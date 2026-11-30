@@ -852,9 +852,6 @@ a{color:inherit;text-decoration:none}
 .ui__field>span{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:.7em .9em;background:#fff;border:1px solid rgba(21,18,19,.15);border-radius:.5em}
 .ui__field em{font-style:normal;font-size:.8em;color:rgba(21,18,19,.6)}
 .ui__field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
-.ui__field>.ui__typed{justify-content:flex-start;gap:.1em;border-color:var(--ox);box-shadow:0 0 0 1px var(--ox)}
-.ui__typed::after{content:"";width:1px;height:1.1em;background:var(--ox);animation:ui-caret 1s steps(1) infinite}
-@keyframes ui-caret{50%{opacity:0}}
 .ui__file{display:flex;align-items:center;gap:.6em;padding:.6em .9em;border:1px dashed rgba(21,18,19,.3);border-radius:.5em;font-size:.9em}
 .ui__file i,.ui__note-line i{flex:none;width:.8em;height:1em;border:1px solid var(--ox);border-radius:.15em}
 .ui__actions{display:flex;justify-content:flex-end;align-items:center;gap:1.2em}
