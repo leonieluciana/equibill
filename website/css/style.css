@@ -623,6 +623,33 @@ a{color:inherit;text-decoration:none}
   .pdp-details{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(40px,6vw,100px)}
 }
 
+/* 15a) Produktseite: Galerie „Papierstapel“ (Entscheidung 30.11.2026) ----------------------------
+   Ab zwei Bildern. Ohne JavaScript stehen alle Bilder untereinander. Mit JavaScript (Abschnitt 7 in app.js,
+   Klasse .is-stack) liegen sie wie gedruckte Vorlagen leicht verdreht übereinander; das oberste Blatt
+   fliegt beim Blättern zur Seite und wandert nach hinten. data-pos: 0 = vorn, 1 und 2 = dahinter. */
+.gallery__stack{display:grid;gap:14px}
+.gallery__card{position:relative;margin:0}
+.gallery.is-stack .gallery__stack{display:block;position:relative;aspect-ratio:4/3;touch-action:pan-y;cursor:pointer}
+.gallery.is-stack .gallery__card{position:absolute;inset:0;border-radius:14px;box-shadow:0 30px 50px -30px rgba(0,0,0,.85);transform-origin:50% 120%;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .6s ease}
+.gallery.is-stack .gallery__card[data-pos="0"]{z-index:3}
+.gallery.is-stack .gallery__card[data-pos="1"]{z-index:2;transform:rotate(2.5deg) translate(2%,1.5%) scale(.96);filter:brightness(.78)}
+.gallery.is-stack .gallery__card[data-pos="2"]{z-index:1;transform:rotate(-3deg) translate(-2%,2.5%) scale(.93);filter:brightness(.62)}
+.gallery.is-stack .gallery__card[data-pos="3"]{z-index:0;opacity:0}
+.gallery.is-stack .gallery__card.is-out{transform:translateX(60%) rotate(14deg);opacity:0}
+.gallery__bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:28px}
+.gallery__btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font:400 18px/1 var(--sans);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.gallery__btn:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.gallery__count{font:500 11px/1 var(--sans);letter-spacing:.24em;font-variant-numeric:tabular-nums}
+.gallery__count b{font-weight:500;color:var(--accent)}
+.gallery__thumbs{display:flex;gap:8px;margin-left:auto}
+.gallery__thumb{position:relative;width:58px;aspect-ratio:4/3;padding:0;border:1px solid transparent;border-radius:6px;overflow:hidden;background:var(--smoke);opacity:.55;cursor:pointer;transition:opacity .3s,border-color .3s}
+.gallery__thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gallery__thumb:hover,.gallery__thumb[aria-current="true"]{opacity:1}
+.gallery__thumb[aria-current="true"]{border-color:var(--accent)}
+@media(max-width:420px){.gallery__thumbs{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.gallery.is-stack .gallery__card{transition:none}}
+
 /* 16) Unterseiten: Seitenkopf (Shop) und Software-Seite (software.html, Noir) ---------------------
    Farben über --line und --accent, damit dieselben Bausteine hell und dunkel funktionieren. */
 .page-head{padding:clamp(30px,5vw,70px) var(--pad) 0;max-width:1100px}

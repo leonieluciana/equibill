@@ -92,6 +92,35 @@ Leicht aufgefächert, ordentlich.
 
 ---
 
+## Ebene 2b: Galeriebilder für die Produktseiten (Papierstapel, je Produkt 2 weitere)
+
+Im **selben Chat** wie die Packshots erzeugen, damit Untergrund, Licht und Requisiten gleich bleiben.
+Je Produkt: **G1 Detail** (eine Seite nah) und **G2 in Benutzung** (Vorlage auf Tablet/Smartphone, nur Hände).
+Format wieder Querformat 1536 × 1024, Hauptmotiv mittig mit Luft links und rechts.
+
+```
+Galeriebilder: Erzeuge zu jedem Produkt zwei weitere Bilder derselben Serie (gleicher Ivory/Blush-
+Untergrund, gleiches Fensterlicht von links, gleiche Requisiten, gleiche Typografie):
+G1 Detail: Nahaufnahme einer einzelnen Seite der Vorlage, leicht schräg von oben, geringe
+Schärfentiefe, Texte gut lesbar und korrekt.
+G2 In Benutzung: Zwei Hände (nur Hände und Unterarme in dunklem Pullover, kein Gesicht, kein
+Schmuck mit Logo) halten ein Tablet ohne Herstellerlogo, auf dem dieselbe Vorlage als Datei zu
+sehen ist – ohne Programmoberfläche (kein Excel, kein Canva, kein PDF-Programm), nur die Seite.
+Bestätige kurz, dann schicke ich dir die Produkte einzeln.
+```
+
+| Produkt | G1 Detail | G2 In Benutzung |
+|---|---|---|
+| Tournament Planner | „Kostenkalkulation je Turnier“ nah, Füllfederhalter am Rand | Tablet mit „Saisonplan 2027“ |
+| Rider Portfolio | Profilseite „Dein Name“ nah | Tablet mit „Sponsorenpräsentation“ |
+| Horse Portfolio | Seite „Steckbrief“ mit Abstammung nah | Tablet mit Titelseite „Exposé – Dein Pferd“ |
+| Social Media Kit | zwei quadratische Beitragsvorlagen nah | Hand hält Smartphone ohne Logo mit der Story „Turnier Wochenende“ (ohne Oberfläche eines sozialen Netzwerks) |
+| Equestrian Business Kit | „Angebot“ nah (Summe korrekt) | Tablet mit „Kostenübersicht“ |
+
+Dateinamen nach dem Aufbereiten: `<produkt>-ki-galerie-1.webp`, `<produkt>-ki-galerie-2.webp`.
+
+---
+
 ## Ebene 1: Grundstil Kategorien (Schwarz-Weiß-Serie)
 
 ```

@@ -1,6 +1,7 @@
 /* EquiBill – kleine Demo-Logik für alle Seiten (kein Backend, keine Übertragung an Server)
    1) Mobiles Menü   2) Kategorie-Filter im Shop   3) Warenkorb (lokal im Browser) und Demo-Kasse   4) Effekte
    5) Sortiment-Navigation (Shop)   6) Software-Seite: Tabs, abspielende Mockups, interaktive Demo
+   7) Produktseiten: Galerie „Papierstapel“
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -1014,4 +1015,101 @@
     demoForm.hidden = false;
     render(-1, false);
   }
+
+  /* ---------- 7) Produktseiten: Galerie „Papierstapel“ ----------
+     Ab zwei Bildern (.gallery__card) werden sie zum Stapel (Klasse .is-stack, Gestaltung in style.css 15a).
+     Blättern per Klick auf den Stapel, Wischen, Pfeil-Schaltflächen, Pfeiltasten oder Vorschaubild.
+     Nur das oberste Bild ist für Screenreader sichtbar; der Zähler wird angesagt (aria-live). */
+  document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
+    var stack = gallery.querySelector('.gallery__stack');
+    var cards = [].slice.call(gallery.querySelectorAll('.gallery__card'));
+    var n = cards.length;
+    if (!stack || n < 2) { return; }
+    var current = 0;
+
+    function el(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) { node.className = cls; }
+      if (text) { node.textContent = text; }
+      return node;
+    }
+    function two(i) { return String(i + 1).padStart(2, '0'); }
+
+    // Bedienleiste: zurück, weiter, Zähler, Vorschaubilder
+    var bar = el('div', 'gallery__bar');
+    var prev = el('button', 'gallery__btn', '←');
+    var next = el('button', 'gallery__btn', '→');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Vorheriges Bild');
+    next.setAttribute('aria-label', 'Nächstes Bild');
+    var count = el('p', 'gallery__count');          // sichtbar: „02 / 03“
+    var countNow = el('b');
+    var visible = el('span');
+    visible.setAttribute('aria-hidden', 'true');
+    visible.append(countNow, ' / ' + two(n - 1));
+    var spoken = el('span', 'sr-only');              // angesagt: „Bild 2 von 3“
+    spoken.setAttribute('aria-live', 'polite');
+    count.append(visible, spoken);
+    var thumbs = el('div', 'gallery__thumbs');
+    var thumbButtons = cards.map(function (card, i) {
+      var b = el('button', 'gallery__thumb');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Bild ' + (i + 1) + ' von ' + n + ' zeigen');
+      var img = el('img');
+      img.src = card.querySelector('img').currentSrc || card.querySelector('img').src;
+      img.alt = '';
+      img.loading = 'lazy';
+      b.append(img);
+      b.addEventListener('click', function () { go(i); });
+      thumbs.append(b);
+      return b;
+    });
+    bar.append(prev, next, count, thumbs);
+    gallery.append(bar);
+    gallery.classList.add('is-stack');
+
+    function render() {
+      cards.forEach(function (card, i) {
+        var pos = (i - current + n) % n;
+        card.dataset.pos = String(Math.min(pos, 3));
+        card.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+      });
+      countNow.textContent = two(current);
+      spoken.textContent = 'Bild ' + (current + 1) + ' von ' + n;
+      thumbButtons.forEach(function (b, i) { b.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+    }
+
+    function go(index) {
+      index = (index + n) % n;
+      if (index === current) { return; }
+      var leaving = cards[current];
+      current = index;
+      if (reduceMotion) { render(); return; }
+      leaving.classList.add('is-out');            // oberstes Blatt fliegt zur Seite …
+      window.setTimeout(function () {
+        render();                                  // … und wandert danach nach hinten
+        leaving.classList.remove('is-out');
+      }, 280);
+    }
+
+    prev.addEventListener('click', function () { go(current - 1); });
+    next.addEventListener('click', function () { go(current + 1); });
+    gallery.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    });
+    // Klick auf den Stapel = weiter; Wischen nach links/rechts = vor/zurück
+    var startX = null;
+    stack.addEventListener('pointerdown', function (e) { startX = e.clientX; });
+    stack.addEventListener('pointerup', function (e) {
+      if (startX === null) { return; }
+      var dx = e.clientX - startX;
+      startX = null;
+      go(Math.abs(dx) > 40 && dx > 0 ? current - 1 : current + 1);
+    });
+    stack.addEventListener('pointercancel', function () { startX = null; });
+
+    render();
+  });
+
 })();
