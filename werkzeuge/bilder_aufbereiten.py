@@ -4,6 +4,7 @@
 Erzeugt aus bilder-original/ die fertigen WebP-Dateien für die Website.
 
 Je Bild: Ausschnitt (Anteile 0–1 des Originals) -> Schwarz-Weiß -> Zielbreite -> WebP.
+Ausnahme (Entscheidung 30.11.2026): Produkt-Packshots (KI) bleiben farbig, 4. Angabe "farbe".
 Metadaten (EXIF, GPS, ICC) werden nicht übernommen: Pillow schreibt sie nur, wenn man sie
 ausdrücklich mitgibt. Qualität sinkt in 5er-Schritten, bis die Datei höchstens 300 KB hat.
 """
@@ -15,7 +16,7 @@ SRC = Path(sys.argv[1])  # bilder-original
 DST = Path(sys.argv[2])  # website/assets/images/fotos
 LIMIT = 300 * 1024
 
-# name: (Original, (links, oben, rechts, unten) als Anteil, Zielbreite)
+# name: (Original, (links, oben, rechts, unten) als Anteil, Zielbreite[, "farbe"])
 JOBS = {
     # Hero: volles Hochformat 2:3; Startseitenbild groß -> 1600 px breit (Handout: 1600–2000)
     "hero-schimmel-boxentuer": ("hero-schimmel-boxentuer.jpg", (0, 0, 1, 1), 1600),
@@ -34,6 +35,8 @@ JOBS = {
     # KI-Bilder (ChatGPT, 1536 × 1024): Person mittig zuschneiden, nicht hochrechnen (Originalbreite)
     "kategorie-tools-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png", (0, 0, 0.78, 1), 1198),
     "kategorie-design-ki-reiterin-smartphone": ("Entspannte Pause im Pferdestall-4.png", (0.30, 0, 1, 1), 1075),
+    # Produkt-Packshots (KI, 1448 × 1086 = 4:3): voller Ausschnitt, Originalbreite, farbig (Oxblood-Akzent)
+    "horse-portfolio-ki-expose": ("ChatGPT-Bild 30. Nov. 2026, 13_03_31-1.png", (0, 0, 1, 1), 1448, "farbe"),
 }
 
 
@@ -53,11 +56,14 @@ def box_for(img, spec):
     return (round(l * w), round(t * h), round(r * w), round(b * h))
 
 
-for name, (src, spec, width) in JOBS.items():
+for name, (src, spec, width, *opt) in JOBS.items():
     img = Image.open(SRC / src)
     img = ImageOps.exif_transpose(img)          # Drehung aus EXIF anwenden, bevor EXIF wegfällt
     img = img.crop(box_for(img, spec))
-    img = ImageOps.grayscale(img)               # Bildstil: Schwarz-Weiß
+    if "farbe" in opt:
+        img = img.convert("RGB")                # Packshot: Farbe behalten (ohne Transparenz)
+    else:
+        img = ImageOps.grayscale(img)           # Bildstil: Schwarz-Weiß
     height = round(img.height * width / img.width)
     img = img.resize((width, height), Image.LANCZOS)
     out = DST / f"{name}.webp"

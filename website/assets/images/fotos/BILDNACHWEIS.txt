@@ -11,7 +11,7 @@ Namensnennung nicht verpflichtend, aber hier freiwillig angegeben. Keine „Unsp
 Lizenz am 25.11.2026 auf der jeweiligen Fotoseite geprüft; Originale erneut geladen am 30.11.2026.
 
 KI-BILDER (ChatGPT)
-Zwei Bilder sind mit ChatGPT (OpenAI, Tarif Plus/Pro) am 30.11.2026 erzeugt. Laut den
+Drei Bilder sind mit ChatGPT (OpenAI, Tarif Plus/Pro) am 30.11.2026 erzeugt. Laut den
 Nutzungsbedingungen von OpenAI gehören die Ergebnisse der Nutzerin; ein Urheberrecht entsteht
 voraussichtlich nicht. Sie sind direkt am Bild als „KI-generiert“ gekennzeichnet. Die Originale
 mit Herkunftsdaten (C2PA) liegen in bilder-original/ (nicht im Repository).
@@ -24,18 +24,20 @@ Hinweise:
 - Aufbereitung mit werkzeuge/bilder_aufbereiten.py: Zuschnitt, Schwarz-Weiß, etwa doppelte
   Anzeigebreite, WebP, höchstens 300 KB, ohne Metadaten. Vorschaubilder (240 px) in vorschau/.
 - Bildstil (Entscheidung 25.11.2026): hochwertige Schwarz-Weiß-Fotografie, Low-Key, ruhige Momente.
+  Ausnahme (30.11.2026): KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent).
 
 Datei                                        | Motiv                                   | Urheber/Quelle      | Quelle
 ---------------------------------------------|-----------------------------------------|---------------------|--------------------------------------------
 hero-schimmel-boxentuer.webp                 | Schimmel über dunkler Boxentür          | Artur Aldyrkhanov   | https://unsplash.com/de/fotos/YGV0MvcmtZI
 ueber-uns-reiterin-zaun.webp                 | Reiterin von hinten am Holzzaun         | Philippe Oursel     | https://unsplash.com/de/fotos/u3YBxRCRVvs
 rider-portfolio-reiterin.webp                | Reiterin im Sattel, Detail              | Louise Pilgaard     | https://unsplash.com/de/fotos/3SM_F21nzSw
-horse-portfolio-stall.webp                   | Pferdekopf im dunklen Stall, Gegenlicht | Oleksii Rozanov     | https://unsplash.com/de/fotos/gphKStm87Fg
+horse-portfolio-stall.webp                   | Pferdekopf im Stall (Software, Abschluss)| Oleksii Rozanov     | https://unsplash.com/de/fotos/gphKStm87Fg
 manage-laptop.webp                           | Laptop auf Holzregal                    | Sincerely Media     | https://unsplash.com/de/fotos/OOHsoUNRxt8
 social-media-kit-smartphone.webp             | Hand mit Smartphone                     | Kelly Sikkema       | https://unsplash.com/de/fotos/roJv_dmHKVA
 business-kit-notizbuch.webp                  | Dunkles Notizbuch                       | Justin Morgan       | https://unsplash.com/de/fotos/2_BrZ3AJ_78
 kategorie-tools-ki-reiterin-laptop.webp      | Reiterin am Laptop in der Sattelkammer  | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 kategorie-design-ki-reiterin-smartphone.webp | Reiterin mit Smartphone in Stallgasse   | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+horse-portfolio-ki-expose.webp               | Exposé-Vorlage „Dein Pferd“ (farbig)    | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 
 Nicht mehr verwendet:
 - JPEG-Fassungen vom 25.11.2026, Notizbuch Tournament Planner (Kelly Sikkema, q3blHqtnhog; seit Runde 6
