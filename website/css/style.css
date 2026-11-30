@@ -543,8 +543,8 @@ a{color:inherit;text-decoration:none}
 
 /* 12) Footer ------------------------------------------------------------------------------------ */
 .site-footer{background:var(--ink);color:var(--ivory);padding:clamp(50px,7vw,100px) var(--pad) 30px}
-/* Logo im Fuß: aktuelle Logodatei (heller Schriftzug, dunkelrotes Steilsprung-Signet, für dunkle Flächen),
-   bewusst klein und zurückgenommen; volle Deckkraft bei Hover/Fokus. */
+/* Logo im Fuß: equibill-logo-blush.svg = aktuelle Logodatei mit Signet in Blush wie im Noir-Kopf (Original mit
+   dunkelrotem Signet: EquiBill_Logo_transparent.svg). Bewusst klein und zurückgenommen; voll bei Hover/Fokus. */
 .footer-logo{display:inline-block;width:120px;margin-bottom:28px;opacity:.85;line-height:0;transition:opacity .3s}
 .footer-logo img{display:block;width:100%;height:auto}
 .footer-logo:hover,.footer-logo:focus-visible{opacity:1}
