@@ -3,12 +3,12 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 2 (Neuaufbereitung aus den Originalen). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
 - **Speicherort:** fertige Bilder in `website/assets/images/fotos/` (entspricht `website/bilder` aus der Aufgabe; Ordner bewusst beibehalten, weil CLAUDE.md, CSS-Kommentare und alle Seiten darauf aufbauen). Originale in `bilder-original/` (nicht im Repository, steht in `.gitignore`). Aufbereitung reproduzierbar mit `werkzeuge/bilder_aufbereiten.py`.
-- **Quelle:** ausschließlich Unsplash, Unsplash-Lizenz (keine Unsplash+-Bilder). Keine KI-Bilder.
+- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 zwei KI-Bilder aus ChatGPT (Nr. 11, 12; eigene Regeln unten).
 - **Lizenz:** Unsplash-Lizenz, <https://unsplash.com/de/lizenz> – kostenlos, auch kommerziell, Bearbeitung erlaubt, unwiderruflich. Namensnennung nicht nötig, aber erwünscht (wir nennen sie freiwillig am Bild und auf der Seite „Bildnachweis“).
 - **Bedingungen (für alle):** keine Sammlung zum Aufbau eines konkurrierenden Bilddienstes; Personen und Pferde haben keinen Bezug zu EquiBill und dürfen nicht als Kunden oder Empfehlung erscheinen; keine fremden Marken im Vordergrund.
 - **Öffentlicher Nachweis:** zusätzlich `website/assets/images/fotos/BILDNACHWEIS.txt`; Seite `bildnachweis.html` folgt in Runde 5.
@@ -26,8 +26,10 @@ Stand: 30.11.2026 · Runde 2 (Neuaufbereitung aus den Originalen). „Abgerufen 
 | 06 | social-media-kit-smartphone.webp | Hand mit Smartphone | Shop, Produktseite | ✅ |
 | 07 | tournament-planner-notizbuch.webp | Kariertes Notizbuch | Shop | ⚠️ Frage 6 |
 | 08 | business-kit-notizbuch.webp | Dunkles Notizbuch | Shop, Produktseite | ⚠️ Frage 6 |
-| 09 | kategorie-tools-notizbuch.webp | Spiralnotizbuch | Shop, Kategorie 02 | ✅ |
-| 10 | kategorie-design-frau-hut.jpg | Frau mit Hut und Pferd | Shop, Kategorie 03 | ⚠️ Frage 4 |
+| 09 | kategorie-tools-notizbuch.webp | Spiralnotizbuch | – (ersetzt durch Nr. 11) | ✅ |
+| 10 | kategorie-design-frau-hut.jpg | Frau mit Hut und Pferd | – (ersetzt durch Nr. 12) | ⚠️ Frage 4 |
+| 11 | kategorie-tools-ki-reiterin-laptop.webp | KI: Reiterin am Laptop in der Sattelkammer | Shop, Kategorie 02 | ✅ KI-generiert, gekennzeichnet |
+| 12 | kategorie-design-ki-reiterin-smartphone.webp | KI: Reiterin mit Smartphone in der Stallgasse | Shop, Kategorie 03 | ✅ KI-generiert, gekennzeichnet |
 
 ---
 
@@ -156,7 +158,7 @@ Stand: 30.11.2026 · Runde 2 (Neuaufbereitung aus den Originalen). „Abgerufen 
 | Angabe | Inhalt |
 |---|---|
 | Datei | `kategorie-tools-notizbuch.webp` (1000 × 1440 px, 65 KB); Original: `bilder-original/kategorie-tools-notizbuch.jpg` |
-| Seite | `shop.html`, Kategorie 02 Business Tools (Bildfläche) |
+| Seite | nicht mehr verwendet (bis 30.11.2026: `shop.html`, Kategorie 02 Business Tools); ersetzt durch Nr. 11 |
 | Quelle | <https://unsplash.com/de/fotos/iiaUVel-cJE> |
 | Urheber | Kelly Sikkema |
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
@@ -171,7 +173,7 @@ Stand: 30.11.2026 · Runde 2 (Neuaufbereitung aus den Originalen). „Abgerufen 
 | Angabe | Inhalt |
 |---|---|
 | Datei | `kategorie-design-frau-hut.jpg` (666 × 1000 px, 104 KB) |
-| Seite | `shop.html`, Kategorie 03 Marketing & Design (Bildfläche) |
+| Seite | nicht mehr verwendet (bis 30.11.2026: `shop.html`, Kategorie 03 Marketing & Design); ersetzt durch Nr. 12 |
 | Quelle | <https://unsplash.com/de/fotos/3lCEJSI-Pys> |
 | Urheber | gaspar zaldo |
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
@@ -179,7 +181,52 @@ Stand: 30.11.2026 · Runde 2 (Neuaufbereitung aus den Originalen). „Abgerufen 
 | Änderungen | in Schwarz-Weiß umgewandelt, verkleinert auf 1000 px Höhe, JPEG |
 | Alternativtext | leer (Stimmungsbild; Kategoriename steht als Text daneben) |
 | Abgerufen am | 25.11.2026 |
-| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzen** durch Motiv ohne erkennbare Person 5 ✅ 6 – |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzt** durch Nr. 12 (KI-Bild, keine reale Person) 5 ✅ 6 – |
+
+## KI-Bilder: gemeinsame Angaben (Nr. 11, 12)
+
+| Angabe | Inhalt |
+|---|---|
+| Anbieter | ChatGPT (OpenAI), Bilderzeugung im Chat |
+| Tarif | ChatGPT Plus / Pro (Bezahltarif) |
+| Erzeugt am | 30.11.2026 |
+| Bedingungen (laut Handout 3.4, Stand 30.11.2026; OpenAI EU Terms of Use vom 16.01.2026) | Ergebnisse gehören der Nutzerin; OpenAI überträgt seine Rechte daran, soweit vorhanden. Ergebnisse sind nicht einzigartig. Inhalte können ins Training einfließen (abschaltbar). |
+| Urheberrecht | Nur per Prompt erzeugt, daher nach AG München (13.02.2026) und OLG Düsseldorf (02.04.2026) voraussichtlich **kein** Schutz als Werk oder Lichtbild; andere könnten ein gleiches Bild nutzen. |
+| Kennzeichnung | Fotorealistisch, könnte als echtes Foto wirken (Art. 50 Abs. 4 KI-Verordnung) → sichtbarer Hinweis **„KI-generiert“ direkt am Bild** (Bildunterschrift) und auf der Seite „Bildnachweis“. |
+| Herkunftsdaten | Originale (PNG) enthalten C2PA-Herkunftsdaten von OpenAI; nicht absichtlich entfernt. Beim Umwandeln in WebP gehen sie verloren (Handout 3.4); die Originale bleiben in `bilder-original/` aufbewahrt. |
+| Personen | Keine reale Person abgebildet (KI-erzeugt). Die Figuren werden nicht als Kundinnen, Nutzerinnen von EquiBill oder Empfehlung dargestellt. |
+| Prompts | **offen:** Prompts und ggf. Zwischenstände ergänzen (Nachweis der eigenen Gestaltungsentscheidungen, Handout 2.8). |
+| Nicht verwendet | 40 weitere ChatGPT-Bilder vom 30.11.2026 in `bilder-original/`; ausgeschlossen u. a. Nr. 34/37 der Sichtung (Apple-Logo auf dem Laptop, Frage 5) und Nr. 04 (erfundene Software-Oberfläche, würde EquiBill Manage anders zeigen, als es ist, Frage 6). |
+
+## 11 · KI: Reiterin am Laptop in der Sattelkammer (Kategorie Business Tools)
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `kategorie-tools-ki-reiterin-laptop.webp` (1198 × 1024 px, 64 KB); Original: `bilder-original/ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png` (1536 × 1024 px) |
+| Seite | `shop.html`, Kategorie 02 Business Tools (Bildfläche) |
+| Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
+| Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
+| Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
+| Bedingungen | Kennzeichnung „KI-generiert“ am Bild; nicht als Kundin oder Empfehlung darstellen |
+| Änderungen | rechts beschnitten (Person mittig), keine Vergrößerung (Originalbreite), bereits Schwarz-Weiß, WebP, Metadaten und C2PA-Daten durch Umwandlung entfallen |
+| Alternativtext | leer (Bildfläche ist `aria-hidden`, Kategoriename steht als Text daneben) |
+| Abgerufen am | erzeugt 30.11.2026 |
+| Prüfung | 1 ✅ Anbieter und Bedingungen bekannt 2 ✅ kommerzielle Nutzung erlaubt 3 ✅ 4 ✅ keine reale Person 5 ✅ keine Logos (Laptop ohne Marke, Helm ohne erkennbares Zeichen) 6 – Stimmungsbild einer Kategorie |
+
+## 12 · KI: Reiterin mit Smartphone in der Stallgasse (Kategorie Marketing & Design)
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `kategorie-design-ki-reiterin-smartphone.webp` (1075 × 1024 px, 64 KB); Original: `bilder-original/Entspannte Pause im Pferdestall-4.png` (1536 × 1024 px) |
+| Seite | `shop.html`, Kategorie 03 Marketing & Design (Bildfläche) |
+| Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
+| Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
+| Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
+| Bedingungen | Kennzeichnung „KI-generiert“ am Bild; nicht als Kundin oder Empfehlung darstellen |
+| Änderungen | links beschnitten (Person mittig), keine Vergrößerung (Originalbreite), bereits Schwarz-Weiß, WebP, Metadaten und C2PA-Daten durch Umwandlung entfallen |
+| Alternativtext | leer (Bildfläche ist `aria-hidden`, Kategoriename steht als Text daneben) |
+| Abgerufen am | erzeugt 30.11.2026 |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ keine reale Person 5 ✅ Smartphone ohne erkennbares Logo 6 – Stimmungsbild einer Kategorie |
 
 ---
 
@@ -191,6 +238,7 @@ Frühere Farbfotos liegen in `_archiv/_archiv_2026-11-25_farbfotos/` (Nachweis i
 
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). Die Seiten verwenden noch die alten JPEG-Dateien (Umstellung in Runde 4).
-3. Nr. 10 ersetzen, Nr. 07/03 in der Shop-Karte durch Mockups ersetzen, Nr. 08 klären. (Nr. 05 erledigt.)
-4. Alternativtexte überarbeiten: Bedeutung statt Beschreibung, Zusatz „Schwarz-Weiß“ streichen, wo er nichts zur Aussage beiträgt.
-5. Seite `bildnachweis.html`, im Fuß jeder Seite verlinkt.
+3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). Offen: Nr. 07/03 in der Shop-Karte durch Mockups ersetzen, Nr. 08 klären. (Nr. 05 erledigt.)
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11/12 ergänzen.
+5. Alternativtexte überarbeiten: Bedeutung statt Beschreibung, Zusatz „Schwarz-Weiß“ streichen, wo er nichts zur Aussage beiträgt.
+6. Seite `bildnachweis.html`, im Fuß jeder Seite verlinkt.
