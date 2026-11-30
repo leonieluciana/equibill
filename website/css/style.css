@@ -705,7 +705,7 @@ a{color:inherit;text-decoration:none}
 .swp-note--left{text-align:left}
 
 /* 1) Product Hero: Text oben (Desktop zweispaltig), darunter breites App-Fenster */
-.swp-hero{display:grid;gap:clamp(44px,6vw,90px);padding:22px var(--pad) clamp(70px,9vw,140px)}
+.swp-hero{display:grid;gap:clamp(44px,6vw,90px);padding:22px var(--pad) clamp(36px,4vw,64px)}  /* unten knapp: die Demo folgt direkt */
 .swp-hero>*{min-width:0}
 .swp-hero__text{display:grid;gap:var(--gap-title)}
 .swp-hero__title{margin:0;font:400 clamp(58px,12vw,190px)/var(--lh-display) var(--serif);letter-spacing:-.045em}
@@ -723,7 +723,7 @@ a{color:inherit;text-decoration:none}
 }
 
 /* 2) Problem und Lösung: Zettel-Illustration links (klebt beim Scrollen), vier Paare rechts */
-.swp-problem,.swp-features,.swp-demo,.swp-cases,.swp-pricing{border-top:1px solid var(--line)}
+.swp-problem,.swp-features,.swp-cases,.swp-pricing{border-top:1px solid var(--line)}  /* Demo direkt unter dem Hero: ohne Linie */
 .swp-problem__grid{display:grid;gap:clamp(40px,6vw,90px)}
 .swp-problem__grid>*{min-width:0}
 @media(min-width:960px){
@@ -916,7 +916,7 @@ a{color:inherit;text-decoration:none}
 .swp-zoom.is-zoom .swp-zoom__stage{position:sticky;top:var(--header-h,64px);height:calc(100svh - var(--header-h,64px));
   display:grid;place-items:center;overflow:hidden}
 .swp-zoom.is-zoom .swp-zoom__stage>*{grid-area:1/1}
-.swp-zoom.is-zoom .swp-zoom__head{margin:0;max-width:62ch;text-align:center;justify-items:center;
+.swp-zoom.is-zoom .swp-zoom__head{align-self:start;margin:clamp(16px,4vh,48px) 0 0;max-width:62ch;text-align:center;justify-items:center;
   transform:translateY(var(--head-y,0px));opacity:var(--head-o,1)}
 .swp-zoom.is-zoom .swp-zoom__device{width:100%;transform:translateY(var(--dev-y,0px)) scale(var(--dev-s,1));transform-origin:50% 50%;will-change:transform}
 .swp-zoom.is-zoom .statement--split .word{opacity:1}  /* Wort-für-Wort-Effekt (4b) hier nicht, der Zoom inszeniert */

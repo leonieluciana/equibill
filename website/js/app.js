@@ -571,7 +571,7 @@
         return;
       }
       dzWrap.style.setProperty('--header-h', (dzHeader ? dzHeader.offsetHeight : 64) + 'px');
-      dzDistance = Math.round(window.innerHeight * 1.2);             // Scrollweg für den Zoom
+      dzDistance = Math.round(window.innerHeight * 0.9);             // Scrollweg für den Zoom (kurz halten)
       dzWrap.style.height = (dzStage.offsetHeight + dzDistance) + 'px';
       dzUpdate();
     }
@@ -585,11 +585,16 @@
       var h = dzStage.clientHeight, w = dzStage.clientWidth;
       // Endgröße: volle Größe, aber nie größer, als Bühne (abzüglich Rand) es erlaubt
       var sEnd = Math.min(1, (h - 48) / dzDevice.offsetHeight, (w - 32) / dzDevice.offsetWidth);
-      var sStart = Math.min(0.45, sEnd);
+      // Start: Demo steht direkt unter dem Hinweistext (Überschrift oben auf der Bühne), nicht weit unten.
+      // Startgröße höchstens 50 % und so klein, dass sie unter dem Text ganz auf die Bühne passt (niedrige Bildschirme).
+      // Die Demo ist in der Bühne mittig; yStart verschiebt ihre Mitte so, dass ihre Oberkante 28 px unter dem Text liegt.
+      var headBottom = dzHead.offsetTop + dzHead.offsetHeight;
+      var sStart = Math.max(0.2, Math.min(0.5, sEnd, (h - headBottom - 28 - 16) / dzDevice.offsetHeight));
+      var yStart = Math.max(0, headBottom + 28 + dzDevice.offsetHeight * sStart / 2 - h / 2);
       dzStage.style.setProperty('--dev-s', (sStart + (sEnd - sStart) * e).toFixed(4));
-      dzStage.style.setProperty('--dev-y', ((1 - e) * h * 0.3).toFixed(1) + 'px');    // startet unten, rückt in die Mitte
-      var f = dzClamp((e - 0.15) / 0.5);                              // Überschrift: blendet aus und wandert nach oben
-      dzStage.style.setProperty('--head-y', (-h * 0.08 - f * h * 0.2).toFixed(1) + 'px');
+      dzStage.style.setProperty('--dev-y', ((1 - e) * yStart).toFixed(1) + 'px');     // rückt beim Zoomen in die Mitte
+      var f = dzClamp((e - 0.1) / 0.45);                              // Überschrift: blendet aus und wandert nach oben
+      dzStage.style.setProperty('--head-y', (-f * h * 0.15).toFixed(1) + 'px');
       dzStage.style.setProperty('--head-o', (1 - f).toFixed(3));
       dzHead.style.visibility = f >= 1 ? 'hidden' : '';               // ganz ausgeblendet: nicht mehr anklickbar/fokussierbar
     }
