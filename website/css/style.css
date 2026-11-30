@@ -92,8 +92,6 @@ a{color:inherit;text-decoration:none}
 
 /* 4) Header ------------------------------------------------------------------ */
 .site-header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px var(--pad);background:rgba(243,239,232,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(21,18,19,.12)}
-.wordmark{font:400 18px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:.5em}
-.wordmark i{display:inline-block;width:1.4em;height:1px;background:var(--ox)}
 
 /* Logo im Header: Inline-SVG, Farben über Variablen (hell: Ink + Oxblood).
    SVG Line Animation beim Laden: Eine feine Linie zeichnet die Umrisse nach
@@ -126,7 +124,6 @@ a{color:inherit;text-decoration:none}
    deshalb gilt bis 1239 px die Schaltfläche „Menü“. Wert muss zu js/app.js passen. */
 @media(min-width:1240px){
   .site-header{display:grid;grid-template-columns:1fr auto 1fr;padding:20px var(--pad)}
-  .wordmark{grid-column:2;grid-row:1;font-size:24px;letter-spacing:.2em}
   .logo-link{grid-column:2;grid-row:1;width:230px}
   .nav-desktop{display:flex;gap:26px;grid-column:1;grid-row:1}
   .nav-mobile{display:none}
@@ -546,7 +543,11 @@ a{color:inherit;text-decoration:none}
 
 /* 12) Footer ------------------------------------------------------------------------------------ */
 .site-footer{background:var(--ink);color:var(--ivory);padding:clamp(50px,7vw,100px) var(--pad) 30px}
-.site-footer .wordmark{font-size:clamp(30px,8vw,100px);justify-content:center;margin-bottom:46px}
+/* Logo im Fuß: aktuelle Logodatei (heller Schriftzug, dunkelrotes Steilsprung-Signet, für dunkle Flächen),
+   bewusst klein und zurückgenommen; volle Deckkraft bei Hover/Fokus. */
+.footer-logo{display:inline-block;width:120px;margin-bottom:28px;opacity:.85;line-height:0;transition:opacity .3s}
+.footer-logo img{display:block;width:100%;height:auto}
+.footer-logo:hover,.footer-logo:focus-visible{opacity:1}
 .site-footer__cols{display:grid;gap:28px;grid-template-columns:repeat(2,minmax(0,1fr));padding:30px 0;border-top:1px solid rgba(243,239,232,.25)}
 .site-footer h2{margin:0 0 12px;opacity:.6}
 .site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -1198,7 +1199,6 @@ a{color:inherit;text-decoration:none}
 /* 17) Sehr schmale Smartphones (< 360 px): Header und Footer verhindern horizontales Scrollen */
 @media(max-width:359px){
   .site-header{gap:8px}
-  .wordmark{font-size:15px;letter-spacing:.1em}
   .header-cart{letter-spacing:.08em}
 }
 
