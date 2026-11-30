@@ -237,7 +237,7 @@ Stand: 30.11.2026 · Runde 10 (Social Media Kit mit KI-Packshot Nr. 16, farbig; 
 | Angabe | Inhalt |
 |---|---|
 | Datei | `horse-portfolio-ki-expose.webp` (1448 × 1086 px, 132 KB, **farbig**); Original: `bilder-original/ChatGPT-Bild 30. Nov. 2026, 13_03_31-1.png` (1448 × 1086 px) |
-| Seite | `shop.html` (Produktkarte Horse Portfolio, 4:3, verzögert geladen), `produkte/horse-portfolio.html` (Produktbild oben, nicht verzögert; ab 900 px im 4:5-Rahmen, Ausschnitt nach links verschoben (object-position 10 %), damit die Titelseite sichtbar bleibt) |
+| Seite | `shop.html` (Produktkarte Horse Portfolio, 4:3, verzögert geladen), `produkte/horse-portfolio.html` (Produktbild oben, nicht verzögert; seit dem Bildkonzept 4:3, nicht beschnitten) |
 | Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
 | Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
 | Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
