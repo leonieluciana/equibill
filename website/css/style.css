@@ -576,7 +576,6 @@ a{color:inherit;text-decoration:none}
 /* Button invertiert: Ivory-Fläche mit Ink-Schrift, Hover Blush (Ink auf Blush 12,04:1) */
 .theme-noir .btn{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
 .theme-noir .btn:hover{background:var(--blush);border-color:var(--blush);color:var(--ink)}
-.theme-noir .site-footer{border-top:1px solid var(--smoke)}
 .theme-noir .toast{background:var(--ivory);color:var(--ink)}
 .theme-noir .photo figcaption{color:var(--ink)}  /* Bildnachweis: Ink auf hellem Etikett, sonst Ivory auf Ivory */
 .theme-noir .product__points li::before{background:var(--blush)}
