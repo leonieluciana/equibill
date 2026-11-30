@@ -5,12 +5,13 @@ Erzeugt aus bilder-original/ die fertigen WebP-Dateien für die Website.
 
 Je Bild: Ausschnitt (Anteile 0–1 des Originals) -> Schwarz-Weiß -> Zielbreite -> WebP.
 Ausnahme (Entscheidung 30.11.2026): Produkt-Packshots (KI) bleiben farbig, 4. Angabe "farbe".
+Angabe "freigestellt" (Runde 19): Laptop per Maske freistellen (transparenter Hintergrund, WebP mit Alphakanal).
 Metadaten (EXIF, GPS, ICC) werden nicht übernommen: Pillow schreibt sie nur, wenn man sie
 ausdrücklich mitgibt. Qualität sinkt in 5er-Schritten, bis die Datei höchstens 300 KB hat.
 """
 import sys
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageDraw
 
 SRC = Path(sys.argv[1])  # bilder-original
 DST = Path(sys.argv[2])  # website/assets/images/fotos
@@ -42,6 +43,10 @@ JOBS = {
     "social-media-kit-ki-flatlay": ("Elegantes EquiBill Reitturnier Flatlay.png", (86/1536, 0, 1451/1536, 1), 1365, "farbe"),
     # EquiBill Manage: Laptop frontal, leerer Bildschirm (x 388–1144, y 234–701 px im Original); dort blendet CSS die echte Oberfläche ein
     "manage-laptop-ki-flatlay": ("Minimalistischer Laptop mit Lederhandschuh.png", (135/1536, 0, 1500/1536, 1), 1365, "farbe"),
+    # Software-Seite, Hero (Runde 19): derselbe KI-Laptop freigestellt (Hintergrund transparent, Handschuh entfernt),
+    # Gehäuse Schwarz-Weiß; die echte Oberfläche blendet CSS auf den Bildschirm. Ausschnitt = Laptop + 4 px Rand,
+    # Originalbreite 904 px (nicht hochgerechnet). Maske: siehe laptop_maske()
+    "manage-laptop-ki-freigestellt": ("Minimalistischer Laptop mit Lederhandschuh.png", (318/1536, 202/1024, 1218/1536, 866/1024), 900, "freigestellt"),
     "business-kit-ki-flatlay": ("Elegante EquiBill Reitunterlagen im Flatlay.png", (110/1536, 0, 1475/1536, 1), 1365, "farbe"),
     # Galeriebilder der Produktseiten (Papierstapel): 1536 × 1024, mittiger 4:3-Ausschnitt, farbig
     "tournament-planner-ki-galerie-1": ("Elegante Turnierkosten-Kalkulation-1.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
@@ -73,11 +78,32 @@ def box_for(img, spec):
     return (round(l * w), round(t * h), round(r * w), round(b * h))
 
 
+def laptop_maske(size):
+    """Maske für den frontal fotografierten KI-Laptop (Original 1536 × 1024): weiß = Laptop, schwarz = transparent.
+    Kanten von Hand am Original abgelesen (Runde 19): Deckel x 374–1162, y 206–726 (oben abgerundet);
+    Unterteil von y 726 (x 372–1164) schräg nach außen bis y 838 (x 322–1214), Unterkante y 862 mit runden Ecken.
+    Achse x = 768 (symmetrisch). Gezeichnet in vierfacher Größe und verkleinert -> weiche, saubere Kanten."""
+    k = 4
+    m = Image.new("L", (size[0] * k, size[1] * k), 0)
+    d = ImageDraw.Draw(m)
+    S = lambda pts: [(x * k, y * k) for x, y in pts]
+    d.rounded_rectangle([374 * k, 206 * k, 1162 * k, 728 * k], radius=16 * k, fill=255, corners=(True, True, False, False))
+    d.polygon(S([(372, 726), (1164, 726), (1214, 838), (1214, 850), (1210, 858), (1202, 862),
+                 (334, 862), (326, 858), (322, 850), (322, 838)]), fill=255)
+    return m.resize(size, Image.LANCZOS)
+
+
 for name, (src, spec, width, *opt) in JOBS.items():
     img = Image.open(SRC / src)
     img = ImageOps.exif_transpose(img)          # Drehung aus EXIF anwenden, bevor EXIF wegfällt
+    if "freigestellt" in opt:                   # Laptop freistellen: Maske als Transparenz, dann zuschneiden
+        alpha = laptop_maske(img.size)
+        img = ImageOps.grayscale(img).convert("RGBA")   # Gehäuse Schwarz-Weiß
+        img.putalpha(alpha)
     img = img.crop(box_for(img, spec))
-    if "farbe" in opt:
+    if "freigestellt" in opt:
+        pass                                    # schon Schwarz-Weiß mit Transparenz
+    elif "farbe" in opt:
         img = img.convert("RGB")                # Packshot: Farbe behalten (ohne Transparenz)
     else:
         img = ImageOps.grayscale(img)           # Bildstil: Schwarz-Weiß

@@ -3,12 +3,12 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 16 (Nr. 36: animiertes Foto in der Markeneinführung der Startseite). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 19 (Nr. 36: animiertes Foto in der Markeneinführung der Startseite; Nr. 37: freigestellter Laptop im Hero der Software-Seite). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
 - **Speicherort:** fertige Bilder in `website/assets/images/fotos/` (entspricht `website/bilder` aus der Aufgabe; Ordner bewusst beibehalten, weil CLAUDE.md, CSS-Kommentare und alle Seiten darauf aufbauen). Originale in `bilder-original/` (nicht im Repository, steht in `.gitignore`). Aufbereitung reproduzierbar mit `werkzeuge/bilder_aufbereiten.py`.
-- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–36; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
+- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–37; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
 - **Lizenz:** Unsplash-Lizenz, <https://unsplash.com/de/lizenz> – kostenlos, auch kommerziell, Bearbeitung erlaubt, unwiderruflich. Namensnennung nicht nötig, aber erwünscht (wir nennen sie freiwillig am Bild und auf der Seite „Bildnachweis“).
 - **Bedingungen (für alle):** keine Sammlung zum Aufbau eines konkurrierenden Bilddienstes; Personen und Pferde haben keinen Bezug zu EquiBill und dürfen nicht als Kunden oder Empfehlung erscheinen; keine fremden Marken im Vordergrund.
 - **Öffentlicher Nachweis:** Seite `website/bildnachweis.html` (im Fuß jeder Seite verlinkt); Kurzfassung in `website/assets/images/fotos/BILDNACHWEIS.txt`.
@@ -53,6 +53,7 @@ Stand: 30.11.2026 · Runde 16 (Nr. 36: animiertes Foto in der Markeneinführung 
 | 35 | social-media-kit-ki-galerie-2.webp | KI: Story „Turnier Wochenende“ auf Smartphone (Galerie) | Produktseite Social Media Kit | ✅ KI-generiert, gekennzeichnet |
 | 22 | manage-laptop-ki-flatlay.webp | KI: Laptop frontal mit leerem Bildschirm, Lederhandschuh (Packshot-Serie) | Shop, Produktkarte EquiBill Manage (Display: HTML-Oberfläche) | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
 | 36 | intro-ki-reiterin-stallbogen.webp | KI: Reiterin führt ihr Pferd durch den Stallbogen (S/W) | Startseite, Markeneinführung (animiert) | ✅ KI-generiert, gekennzeichnet |
+| 37 | manage-laptop-ki-freigestellt.webp | KI: Laptop frontal, freigestellt (S/W), Display mit HTML-Oberfläche | Software, Hero | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
 | 15 | business-kit-ki-laptop.webp | KI: Business Kit-Finanzübersicht auf Laptop (farbig) | – (ersetzt durch Serie Nr. 17–21, Runde 11) | ✅ archiviert |
 
 ---
@@ -207,7 +208,7 @@ Stand: 30.11.2026 · Runde 16 (Nr. 36: animiertes Foto in der Markeneinführung 
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzt** durch Nr. 12 (KI-Bild, keine reale Person) 5 ✅ 6 – |
 
-## KI-Bilder: gemeinsame Angaben (Nr. 11–36)
+## KI-Bilder: gemeinsame Angaben (Nr. 11–37)
 
 | Angabe | Inhalt |
 |---|---|
@@ -382,6 +383,19 @@ Nicht verwendet aus dieser Lieferung: „Kostenübersicht Saison 2027 auf Tablet
 | Kennzeichnung | „KI-generiert“ in der Bildunterschrift |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ KI-erzeugt, keine reale Person; Gesicht im Profil, nicht als Kundin oder Empfehlung dargestellt 5 ✅ keine Logos oder Marken 6 – Stimmungsbild |
 
+## 37 · KI: Laptop freigestellt (Software-Seite, Hero, Runde 19)
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `manage-laptop-ki-freigestellt.webp` (900 × 664 px, 13 KB, WebP mit Transparenz); Original: `bilder-original/Minimalistischer Laptop mit Lederhandschuh.png` (dasselbe wie Nr. 22) |
+| Seite | `software.html`, Hero rechts (nicht verzögert geladen, erster sichtbarer Bereich) |
+| Quelle / Urheber | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben; erzeugt am 30.11.2026 |
+| Änderungen | freigestellt per Maske (`laptop_maske()` in `werkzeuge/bilder_aufbereiten.py`, Kanten am Original abgelesen): Hintergrund transparent, Handschuh und Tisch entfernt; Ausschnitt x 318–1218, y 202–866; Schwarz-Weiß; keine Vergrößerung; Metadaten und C2PA-Daten entfallen |
+| Bildschirm | Weißer Bildschirm im Bild x 70–826, y 32–499; CSS blendet dort die echte HTML-Oberfläche ein (`.app--fixed`, fiktive Daten) |
+| Alternativtext | „EquiBill Manage auf einem Laptop: Übersicht mit Umsatz, offenen Rechnungen und letzten Einträgen (Mockup)“ |
+| Kennzeichnung | „KI-generiert · Mockup · fiktive Daten“ unter dem Bild |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ Bearbeitung erlaubt (eigenes KI-Bild) 4 ✅ keine Personen 5 ✅ kein Herstellerlogo sichtbar 6 ✅ Oberfläche ist die echte HTML-Darstellung, kein erfundenes Interface |
+
 ---
 
 ## Nicht mehr verwendet
@@ -395,7 +409,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–36 ergänzen (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–37 ergänzen (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
