@@ -430,7 +430,7 @@ Nicht mehr auf der Startseite: Sortimentsbereich, vollständige Produktübersich
 ### 14.3 Navigation und Unterseiten (Beschlossen 26.11.2026)
 
 - **Navigation:** Software · Shop · Über uns; Warenkorb als eigenständiges Element rechts; FAQ im Fuß verlinkt.
-- **`software.html`** (Variante Noir, Aufbau seit 26.11.2026): Product Hero → Problem und Lösung → sechs Funktionen mit eigenen Mockups (alternierend, Tabs, Statusliste) → interaktive Demo (Pferd, Leistung, Betrag, Rechnung aktualisiert sich; ohne Backend, speichert nichts) → fiktive Anwendungsfälle für Berufsreiter, Bereiterin, Trainer, Pferdebetrieb → Tarife mit Warenkorb je Tarif, Vergleichstabelle und technischen Daten → Software-FAQ → Abschluss-CTA „Weniger Büro. Mehr Pferd.“. Ersetzt die frühere Produktseite von Manage.
+- **`software.html`** (Variante Noir, Aufbau seit 26.11.2026, Reihenfolge geändert am 30.11.2026): Product Hero → interaktive Demo „Probier es aus“ mit Scroll-Zoom (Pferd, Leistung, Betrag, Rechnung aktualisiert sich; ohne Backend, speichert nichts) → App-Fenster „Übersicht“ (Mockup) → Problem und Lösung → sechs Funktionen mit eigenen Mockups (alternierend, Tabs, Statusliste) → fiktive Anwendungsfälle für Berufsreiter, Bereiterin, Trainer, Pferdebetrieb → Tarife mit Warenkorb je Tarif, Vergleichstabelle und technischen Daten → Software-FAQ → Abschluss-CTA „Weniger Büro. Mehr Pferd.“. Ersetzt die frühere Produktseite von Manage.
 - **`shop.html`** (Variante Maison): alle Produkte mit Kategorien, Filter und Links zu den Produktdetailseiten (`produkte/`, Variante Noir).
 - **Über uns, FAQ:** zunächst Anker auf der Startseite.
 

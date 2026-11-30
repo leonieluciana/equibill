@@ -543,6 +543,65 @@
   // Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt keine Animationen.
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* 6d) Software-Seite: Scroll-Zoom „Probier es aus“ (ab 900 px; steht hier vor 4a, damit das Scroll-Reveal
+     die Demo im Zoom-Modus auslässt). Aufbau wie 4d: Die Hülle [data-demo-zoom] wird hoch gemacht, darin klebt
+     die Bühne (CSS „position: sticky“). Auf der Bühne liegen übereinander: Überschrift mit Text und die Demo.
+     Beim Scrollen zoomt die Demo von 45 % auf volle Größe (höchstens so groß, wie die Bühne erlaubt) und rückt
+     in die Mitte; die Überschrift blendet nach oben aus. Gezoomt wird per transform: scale (gleichmäßig, die
+     Demo bleibt dabei bedienbar). Handy, „Bewegung reduzieren“ und ohne JavaScript: normaler Abschnitt. */
+  var dzWrap = document.querySelector('[data-demo-zoom]');
+  if (dzWrap && !reduceMotion) {
+    var dzStage = dzWrap.querySelector('[data-zoom-stage]');
+    var dzHead = dzWrap.querySelector('[data-zoom-head]');
+    var dzDevice = dzWrap.querySelector('[data-zoom-device]');
+    var dzQuery = window.matchMedia('(min-width: 900px)');
+    var dzDistance = 0, dzTicking = false;
+    var dzHeader = document.querySelector('.site-header');
+
+    function dzClamp(x) { return Math.min(1, Math.max(0, x)); }
+    function dzEase(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; } // langsam – schnell – langsam
+
+    function dzLayout() {
+      var active = dzQuery.matches;
+      dzWrap.classList.toggle('is-zoom', active);
+      if (!active) {
+        dzWrap.style.removeProperty('height');
+        ['--dev-s', '--dev-y', '--head-y', '--head-o'].forEach(function (k) { dzStage.style.removeProperty(k); });
+        dzHead.style.removeProperty('visibility');                    // Überschrift wieder zeigen (Handybreite)
+        return;
+      }
+      dzWrap.style.setProperty('--header-h', (dzHeader ? dzHeader.offsetHeight : 64) + 'px');
+      dzDistance = Math.round(window.innerHeight * 1.2);             // Scrollweg für den Zoom
+      dzWrap.style.height = (dzStage.offsetHeight + dzDistance) + 'px';
+      dzUpdate();
+    }
+
+    function dzUpdate() {
+      dzTicking = false;
+      if (!dzWrap.classList.contains('is-zoom')) { return; }
+      var stickyTop = parseFloat(getComputedStyle(dzStage).top) || 0;
+      var p = dzClamp((stickyTop - dzWrap.getBoundingClientRect().top) / Math.max(1, dzDistance));
+      var e = dzEase(dzClamp(p / 0.85));                              // nach 85 % des Wegs ist die Demo groß
+      var h = dzStage.clientHeight, w = dzStage.clientWidth;
+      // Endgröße: volle Größe, aber nie größer, als Bühne (abzüglich Rand) es erlaubt
+      var sEnd = Math.min(1, (h - 48) / dzDevice.offsetHeight, (w - 32) / dzDevice.offsetWidth);
+      var sStart = Math.min(0.45, sEnd);
+      dzStage.style.setProperty('--dev-s', (sStart + (sEnd - sStart) * e).toFixed(4));
+      dzStage.style.setProperty('--dev-y', ((1 - e) * h * 0.3).toFixed(1) + 'px');    // startet unten, rückt in die Mitte
+      var f = dzClamp((e - 0.15) / 0.5);                              // Überschrift: blendet aus und wandert nach oben
+      dzStage.style.setProperty('--head-y', (-h * 0.08 - f * h * 0.2).toFixed(1) + 'px');
+      dzStage.style.setProperty('--head-o', (1 - f).toFixed(3));
+      dzHead.style.visibility = f >= 1 ? 'hidden' : '';               // ganz ausgeblendet: nicht mehr anklickbar/fokussierbar
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!dzTicking) { dzTicking = true; window.requestAnimationFrame(dzUpdate); }
+    }, { passive: true });
+    window.addEventListener('resize', dzLayout);
+    dzQuery.addEventListener('change', dzLayout);
+    dzLayout();
+  }
+
   /* 4a) Scroll-Reveal: Elemente blenden beim Hineinscrollen sanft ein.
      Die Klasse „reveal“ setzt erst JavaScript; ohne JS bleibt alles sichtbar. */
   if (!reduceMotion && 'IntersectionObserver' in window) {
@@ -552,6 +611,8 @@
       '.swp-hero__device, .swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
     );
     // Geschwister in einer Reihe nacheinander einblenden (gestaffelt, max. 4 Stufen)
+    // Im Scroll-Zoom (6d) steuert der Zoom das Einblenden selbst
+    revealTargets = Array.prototype.filter.call(revealTargets, function (el) { return !el.closest('.is-zoom'); });
     revealTargets.forEach(function (el) {
       var index = Array.prototype.indexOf.call(el.parentElement.children, el);
       el.classList.add('reveal');

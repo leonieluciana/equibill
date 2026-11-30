@@ -57,7 +57,7 @@
       <ol><li><a href="index.html">Start</a></li><li aria-current="page">Software</li></ol>
     </nav>
 
-    <!-- 1) PRODUCT HERO: Positionierung, Nutzen, Preis, zwei CTAs + breites App-Fenster (Mockup, fiktive Daten) -->
+    <!-- 1) PRODUCT HERO: Positionierung, Nutzen, Preis, zwei CTAs (App-Fenster seit Runde 18 unter der Demo) -->
     <section class="swp-hero" aria-labelledby="sw-titel">
       <div class="swp-hero__text">
         <span class="label label--accent">Software · Kernprodukt</span>
@@ -72,6 +72,98 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- 2) INTERAKTIVE DEMO (seit Runde 18 direkt unter dem Hero): echte, anklickbare Mini-App (js/app.js 6c).
+         Nichts wird gespeichert. Scroll-Zoom ab 900 px (js/app.js 6d): Die Bühne bleibt stehen, die Demo zoomt
+         von klein auf volle Größe heran, Überschrift und Text blenden aus. Ohne JS: normaler Abschnitt. -->
+    <section class="section swp-demo swp-zoom" id="demo" data-demo-zoom aria-labelledby="demo-titel">
+      <div class="swp-zoom__stage" data-zoom-stage>
+      <div class="section-head swp-zoom__head" data-zoom-head>
+        <span class="label label--accent">Interaktive Demo</span>
+        <h2 id="demo-titel">Probier es aus</h2>
+        <p>Wähle ein Pferd, erfasse eine Leistung und sieh zu, wie sich die Rechnung aktualisiert. Interaktive Demo mit fiktiven Daten: Nichts wird gespeichert oder übertragen.</p>
+      </div>
+
+      <div class="swp-zoom__device" data-zoom-device>
+      <div class="demo" data-demo>
+        <div class="demo__bar" aria-hidden="true"><i></i><i></i><i></i><span>equibill.demo/abrechnung</span></div>
+        <div class="demo__body">
+          <!-- Formular: wird erst mit JavaScript eingeblendet -->
+          <form class="demo__form" data-demo-form hidden novalidate>
+            <h3 class="demo__title">Leistung erfassen</h3>
+            <fieldset class="demo__horses">
+              <legend class="demo__label">1 · Pferd wählen</legend>
+              <div class="demo__horse-row">
+              <label class="demo__horse"><input type="radio" name="pferd" value="quintus" data-owner="A. Muster" data-nr="2026-0041" checked><span><b>Quintus</b><small>A. Muster</small></span></label>
+              <label class="demo__horse"><input type="radio" name="pferd" value="lavinia" data-owner="Hof Beispiel" data-nr="2026-0042"><span><b>Lavinia</b><small>Hof Beispiel</small></span></label>
+              <label class="demo__horse"><input type="radio" name="pferd" value="fiora" data-owner="K. Beispiel" data-nr="2026-0043"><span><b>Fiora</b><small>K. Beispiel</small></span></label>
+              </div>
+            </fieldset>
+            <div class="demo__field">
+              <label class="demo__label" for="demo-leistung">2 · Leistung oder Ausgabe</label>
+              <select id="demo-leistung" name="leistung" data-demo-type>
+                <option value="Training" data-suggest="6000">Training</option>
+                <option value="Beritt Zusatztag" data-suggest="3500">Beritt Zusatztag</option>
+                <option value="Nenngeld" data-suggest="8500">Nenngeld</option>
+                <option value="Transport" data-suggest="14000">Transport</option>
+                <option value="Hufschmied" data-suggest="9500">Hufschmied</option>
+                <option value="Tierarzt (weiterberechnet)" data-suggest="12000">Tierarzt (weiterberechnet)</option>
+              </select>
+            </div>
+            <div class="demo__field">
+              <label class="demo__label" for="demo-betrag">3 · Betrag in Euro</label>
+              <div class="demo__amount"><input id="demo-betrag" name="betrag" type="text" inputmode="decimal" autocomplete="off" value="60,00" aria-describedby="demo-betrag-hinweis demo-betrag-fehler" data-demo-amount><span aria-hidden="true">€</span></div>
+              <p class="demo__hint" id="demo-betrag-hinweis">Vorschlag aus der Vereinbarung, änderbar. Zum Beispiel 95,50</p>
+              <p class="demo__error" id="demo-betrag-fehler" data-demo-error></p>
+            </div>
+            <button class="btn demo__submit" type="submit">Zur Abrechnung hinzufügen</button>
+            <button class="demo__reset" type="button" data-demo-reset>Demo zurücksetzen</button>
+          </form>
+          <noscript><p class="demo__nojs">Die interaktive Demo braucht JavaScript. Rechts siehst du eine Beispielrechnung.</p></noscript>
+
+          <!-- Rechnungsübersicht: Startwerte stehen hier im HTML; js/app.js liest sie ein und baut die Liste neu auf -->
+          <div class="demo__out">
+            <div class="demo__invoice">
+              <p class="demo__inv-head"><span class="demo__label">Rechnungsvorschau · Entwurf</span><span data-demo-nr>Nr. 2026-0041</span></p>
+              <p class="demo__inv-to">Kunde: <b data-demo-owner>A. Muster</b> · Pferd: <b data-demo-horse>Quintus</b></p>
+              <ol class="demo__items" data-demo-items="quintus">
+                <li data-cents="62000"><span>Beritt November</span><b>620,00&nbsp;€</b></li>
+                <li data-cents="6000"><span>Training</span><b>60,00&nbsp;€</b></li>
+                <li data-cents="8500"><span>Nenngeld S*</span><b>85,00&nbsp;€</b></li>
+              </ol>
+              <ol class="demo__items" data-demo-items="lavinia" hidden>
+                <li data-cents="62000"><span>Beritt November</span><b>620,00&nbsp;€</b></li>
+                <li data-cents="14000"><span>Transport Turnier</span><b>140,00&nbsp;€</b></li>
+                <li data-cents="11850"><span>Tierarzt (weiterberechnet)</span><b>118,50&nbsp;€</b></li>
+              </ol>
+              <ol class="demo__items" data-demo-items="fiora" hidden>
+                <li data-cents="54000"><span>Beritt November</span><b>540,00&nbsp;€</b></li>
+                <li data-cents="9500"><span>Hufschmied</span><b>95,00&nbsp;€</b></li>
+              </ol>
+              <p class="demo__inv-total"><span>Gesamt</span><b data-demo-sum>765,00&nbsp;€</b></p>
+            </div>
+            <div class="demo__overview">
+              <p class="demo__label">Übersicht November</p>
+              <ul>
+                <li><span>Quintus <small>A. Muster</small></span><b data-demo-overview="quintus">765,00&nbsp;€</b></li>
+                <li><span>Lavinia <small>Hof Beispiel</small></span><b data-demo-overview="lavinia">878,50&nbsp;€</b></li>
+                <li><span>Fiora <small>K. Beispiel</small></span><b data-demo-overview="fiora">635,00&nbsp;€</b></li>
+              </ul>
+              <p class="demo__all"><span>Alle Rechnungen</span><b data-demo-total>2.278,50&nbsp;€</b></p>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only" role="status" aria-live="polite" data-demo-live></p>
+      </div>
+      <p class="swp-note swp-note--left">Interaktive Demo · fiktive Pferde, Kunden und Beträge · keine echte Software</p>
+      </div>
+      </div>
+    </section>
+
+    <!-- 2b) ÜBERSICHT: breites App-Fenster (Mockup, fiktive Daten), richtet sich beim Scrollen auf; Gestaltung über
+         .swp-hero__device (Name aus der Zeit, als es im Hero stand). Seit Runde 18 direkt unter der Demo. -->
+    <section class="swp-overview" aria-label="Übersicht in EquiBill Manage (Mockup)">
       <figure class="swp-hero__device">
         <div class="app" role="img" aria-label="Oberfläche von EquiBill Manage (Mockup mit fiktiven Daten): Übersicht mit Umsatz, offenen Beträgen, letzten Einträgen je Pferd und Rechnungsstatus">
           <div class="app__win" aria-hidden="true">
@@ -121,7 +213,7 @@
       </figure>
     </section>
 
-    <!-- 2) PROBLEM UND LÖSUNG: gezeichnete „Zettelwirtschaft“, die sich beim Hineinscrollen zu einer Rechnung ordnet -->
+    <!-- 3) PROBLEM UND LÖSUNG: gezeichnete „Zettelwirtschaft“, die sich beim Hineinscrollen zu einer Rechnung ordnet -->
     <section class="section swp-problem" id="loesung" aria-labelledby="loesung-titel">
       <div class="section-head">
         <span class="label label--accent">Problem und Lösung</span>
@@ -166,7 +258,7 @@
       </div>
     </section>
 
-    <!-- 3) FUNKTIONEN: sechs Funktionen in drei Kompositionen (alternierend, Tabs, breite Statusliste) -->
+    <!-- 4) FUNKTIONEN: sechs Funktionen in drei Kompositionen (alternierend, Tabs, breite Statusliste) -->
     <section class="section swp-features" id="funktionen" aria-labelledby="funktionen-titel">
       <div class="section-head">
         <span class="label label--accent">Funktionen</span>
@@ -350,87 +442,6 @@
           </div>
         </div>
       </article>
-    </section>
-
-    <!-- 4) INTERAKTIVE DEMO: echte, anklickbare Mini-App (js/app.js, Abschnitt 6c). Nichts wird gespeichert. -->
-    <section class="section swp-demo" id="demo" aria-labelledby="demo-titel">
-      <div class="section-head">
-        <span class="label label--accent">Interaktive Demo</span>
-        <h2 id="demo-titel">Probier es aus</h2>
-        <p>Wähle ein Pferd, erfasse eine Leistung und sieh zu, wie sich die Rechnung aktualisiert. Interaktive Demo mit fiktiven Daten: Nichts wird gespeichert oder übertragen.</p>
-      </div>
-
-      <div class="demo" data-demo>
-        <div class="demo__bar" aria-hidden="true"><i></i><i></i><i></i><span>equibill.demo/abrechnung</span></div>
-        <div class="demo__body">
-          <!-- Formular: wird erst mit JavaScript eingeblendet -->
-          <form class="demo__form" data-demo-form hidden novalidate>
-            <h3 class="demo__title">Leistung erfassen</h3>
-            <fieldset class="demo__horses">
-              <legend class="demo__label">1 · Pferd wählen</legend>
-              <div class="demo__horse-row">
-              <label class="demo__horse"><input type="radio" name="pferd" value="quintus" data-owner="A. Muster" data-nr="2026-0041" checked><span><b>Quintus</b><small>A. Muster</small></span></label>
-              <label class="demo__horse"><input type="radio" name="pferd" value="lavinia" data-owner="Hof Beispiel" data-nr="2026-0042"><span><b>Lavinia</b><small>Hof Beispiel</small></span></label>
-              <label class="demo__horse"><input type="radio" name="pferd" value="fiora" data-owner="K. Beispiel" data-nr="2026-0043"><span><b>Fiora</b><small>K. Beispiel</small></span></label>
-              </div>
-            </fieldset>
-            <div class="demo__field">
-              <label class="demo__label" for="demo-leistung">2 · Leistung oder Ausgabe</label>
-              <select id="demo-leistung" name="leistung" data-demo-type>
-                <option value="Training" data-suggest="6000">Training</option>
-                <option value="Beritt Zusatztag" data-suggest="3500">Beritt Zusatztag</option>
-                <option value="Nenngeld" data-suggest="8500">Nenngeld</option>
-                <option value="Transport" data-suggest="14000">Transport</option>
-                <option value="Hufschmied" data-suggest="9500">Hufschmied</option>
-                <option value="Tierarzt (weiterberechnet)" data-suggest="12000">Tierarzt (weiterberechnet)</option>
-              </select>
-            </div>
-            <div class="demo__field">
-              <label class="demo__label" for="demo-betrag">3 · Betrag in Euro</label>
-              <div class="demo__amount"><input id="demo-betrag" name="betrag" type="text" inputmode="decimal" autocomplete="off" value="60,00" aria-describedby="demo-betrag-hinweis demo-betrag-fehler" data-demo-amount><span aria-hidden="true">€</span></div>
-              <p class="demo__hint" id="demo-betrag-hinweis">Vorschlag aus der Vereinbarung, änderbar. Zum Beispiel 95,50</p>
-              <p class="demo__error" id="demo-betrag-fehler" data-demo-error></p>
-            </div>
-            <button class="btn demo__submit" type="submit">Zur Abrechnung hinzufügen</button>
-            <button class="demo__reset" type="button" data-demo-reset>Demo zurücksetzen</button>
-          </form>
-          <noscript><p class="demo__nojs">Die interaktive Demo braucht JavaScript. Rechts siehst du eine Beispielrechnung.</p></noscript>
-
-          <!-- Rechnungsübersicht: Startwerte stehen hier im HTML; js/app.js liest sie ein und baut die Liste neu auf -->
-          <div class="demo__out">
-            <div class="demo__invoice">
-              <p class="demo__inv-head"><span class="demo__label">Rechnungsvorschau · Entwurf</span><span data-demo-nr>Nr. 2026-0041</span></p>
-              <p class="demo__inv-to">Kunde: <b data-demo-owner>A. Muster</b> · Pferd: <b data-demo-horse>Quintus</b></p>
-              <ol class="demo__items" data-demo-items="quintus">
-                <li data-cents="62000"><span>Beritt November</span><b>620,00&nbsp;€</b></li>
-                <li data-cents="6000"><span>Training</span><b>60,00&nbsp;€</b></li>
-                <li data-cents="8500"><span>Nenngeld S*</span><b>85,00&nbsp;€</b></li>
-              </ol>
-              <ol class="demo__items" data-demo-items="lavinia" hidden>
-                <li data-cents="62000"><span>Beritt November</span><b>620,00&nbsp;€</b></li>
-                <li data-cents="14000"><span>Transport Turnier</span><b>140,00&nbsp;€</b></li>
-                <li data-cents="11850"><span>Tierarzt (weiterberechnet)</span><b>118,50&nbsp;€</b></li>
-              </ol>
-              <ol class="demo__items" data-demo-items="fiora" hidden>
-                <li data-cents="54000"><span>Beritt November</span><b>540,00&nbsp;€</b></li>
-                <li data-cents="9500"><span>Hufschmied</span><b>95,00&nbsp;€</b></li>
-              </ol>
-              <p class="demo__inv-total"><span>Gesamt</span><b data-demo-sum>765,00&nbsp;€</b></p>
-            </div>
-            <div class="demo__overview">
-              <p class="demo__label">Übersicht November</p>
-              <ul>
-                <li><span>Quintus <small>A. Muster</small></span><b data-demo-overview="quintus">765,00&nbsp;€</b></li>
-                <li><span>Lavinia <small>Hof Beispiel</small></span><b data-demo-overview="lavinia">878,50&nbsp;€</b></li>
-                <li><span>Fiora <small>K. Beispiel</small></span><b data-demo-overview="fiora">635,00&nbsp;€</b></li>
-              </ul>
-              <p class="demo__all"><span>Alle Rechnungen</span><b data-demo-total>2.278,50&nbsp;€</b></p>
-            </div>
-          </div>
-        </div>
-        <p class="sr-only" role="status" aria-live="polite" data-demo-live></p>
-      </div>
-      <p class="swp-note swp-note--left">Interaktive Demo · fiktive Pferde, Kunden und Beträge · keine echte Software</p>
     </section>
 
     <!-- 5) ZIELGRUPPEN UND ANWENDUNGSFÄLLE: erfundene Alltagsszenen, keine Kundenberichte -->

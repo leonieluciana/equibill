@@ -721,6 +721,8 @@ a{color:inherit;text-decoration:none}
   .swp-hero__text>.label,.swp-hero__title,.swp-hero__claim{grid-column:1}
   .swp-hero__side{grid-column:2;grid-row:1 / span 3}
 }
+/* Übersicht (Runde 18): das App-Fenster steht unter der Demo in einem eigenen Abschnitt */
+.swp-overview{padding:clamp(40px,6vw,90px) var(--pad) clamp(70px,9vw,140px)}
 .swp-hero__device{position:relative;margin:0;perspective:1600px}
 .swp-hero__device .app{transform-origin:50% 0}
 .swp-hero__device .app__win{box-shadow:0 4em 8em -3em rgba(0,0,0,.85),0 0 0 1px rgba(243,239,232,.08)}
@@ -926,6 +928,19 @@ a{color:inherit;text-decoration:none}
   .ui__status p span:nth-child(1),.ui__status p span:nth-child(3){display:none}
   .ui__stamp{bottom:5.6em}
 }
+
+/* Scroll-Zoom „Probier es aus“ (Runde 18, js/app.js 6d): .is-zoom setzt erst JavaScript (ab 900 px).
+   Die Hülle wird hoch (Höhe per JS), die Bühne bleibt unter dem Kopf stehen (sticky) und füllt den Bildschirm.
+   Überschrift und Demo liegen in derselben Rasterzelle übereinander; JS setzt nur Variablen:
+   --dev-s (Zoom der Demo), --dev-y (Versatz nach unten), --head-y/--head-o (Überschrift wandert hoch, blendet aus). */
+.swp-zoom.is-zoom{position:relative;padding-block:0}
+.swp-zoom.is-zoom .swp-zoom__stage{position:sticky;top:var(--header-h,64px);height:calc(100svh - var(--header-h,64px));
+  display:grid;place-items:center;overflow:hidden}
+.swp-zoom.is-zoom .swp-zoom__stage>*{grid-area:1/1}
+.swp-zoom.is-zoom .swp-zoom__head{margin:0;max-width:62ch;text-align:center;justify-items:center;
+  transform:translateY(var(--head-y,0px));opacity:var(--head-o,1)}
+.swp-zoom.is-zoom .swp-zoom__device{width:100%;transform:translateY(var(--dev-y,0px)) scale(var(--dev-s,1));transform-origin:50% 50%;will-change:transform}
+.swp-zoom.is-zoom .statement--split .word{opacity:1}  /* Wort-für-Wort-Effekt (4b) hier nicht, der Zoom inszeniert */
 
 /* 4) Interaktive Demo: helles App-Fenster auf Noir; Formular links, Rechnung rechts */
 .demo{overflow:hidden;border-radius:18px;background:#fbf8f3;color:var(--ink);box-shadow:0 40px 90px -50px rgba(0,0,0,.9)}
