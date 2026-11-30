@@ -415,4 +415,4 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 ## Änderungsvermerk (30.11.2026, Galerien befüllt)
 
 - Neu: Die fünf Produktseiten zeigen die Galerie „Papierstapel“: Tournament Planner, Rider Portfolio und Equestrian Business Kit mit drei Bildern, Horse Portfolio und Social Media Kit mit zwei (Galeriebilder `*-ki-galerie-*.webp`, Bildliste Nr. 26–33).
-- Offen: Horse Portfolio Detail (Steckbrief) und Social Media Kit „in Benutzung“ nachliefern.
+- Ergänzt (Runde 15): Horse Portfolio Detail und Social Media Kit „in Benutzung“; alle fünf Galerien zeigen jetzt drei Bilder.

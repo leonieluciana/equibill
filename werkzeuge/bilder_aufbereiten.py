@@ -45,8 +45,10 @@ JOBS = {
     "tournament-planner-ki-galerie-2": ("EquiBill Saisonplan 2027 geschniegelt-1.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
     "rider-portfolio-ki-galerie-1": ("Elegantes Reiterportfolio mit Pferdeportrait-4.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
     "rider-portfolio-ki-galerie-2": ("ChatGPT-Bild 30. Nov. 2026, 16_25_35-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "horse-portfolio-ki-galerie-1": ("Elegantes EquiBill-Pferdeexposé mit Füllfederhalter.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
     "horse-portfolio-ki-galerie-2": ("EquiBill Pferde-Exposé auf Tablet-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
     "social-media-kit-ki-galerie-1": ("Elegante EquiBill Trainingskarten-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "social-media-kit-ki-galerie-2": ("Elegante EquiBill-Reitturnierkarten.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
     "business-kit-ki-galerie-1": ("Elegantes Reitangebot mit Pferdefoto-1.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
     "business-kit-ki-galerie-2": ("Kostenübersicht Saison 2027-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
 }
