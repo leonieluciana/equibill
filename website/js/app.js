@@ -607,17 +607,20 @@
     dzLayout();
   }
 
-  /* 6e) Software-Seite: Laptop im Hero klappt beim Scrollen auf. Auf den ersten 40 % einer Bildschirmhöhe
-     dreht sich der Deckel von halb zugeklappt (−80°) auf offen; die Drehung selbst steht im CSS (--open: 0 = zu, 1 = offen).
-     Ohne JavaScript und bei „Bewegung reduzieren“ wird --open nie gesetzt, der Laptop ist dann einfach offen. */
+  /* 6e) Software-Seite: Laptop im Hero erscheint beim ersten Scrollen und klappt dann auf.
+     Weg = die erste halbe Bildschirmhöhe: 0–20 % blendet er ein (--vis, gleitet leicht hoch), 15–100 % dreht sich
+     der Deckel von halb zugeklappt (−80°) auf offen (--open). Die Darstellung selbst steht im CSS.
+     Ohne JavaScript und bei „Bewegung reduzieren“ werden die Werte nie gesetzt: Laptop sichtbar und offen. */
   var laptop = document.querySelector('[data-laptop]');
   if (laptop && !reduceMotion) {
     var lTicking = false;
     function lUpdate() {
       lTicking = false;
-      var p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.4)));
-      var e = 1 - Math.pow(1 - p, 3);                                  // schnell los, sanft am Ende
-      laptop.style.setProperty('--open', e.toFixed(3));
+      var p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
+      var vis = Math.min(1, p / 0.2);                                  // Einblenden
+      var o = Math.min(1, Math.max(0, (p - 0.15) / 0.85));            // Aufklappen
+      laptop.style.setProperty('--vis', vis.toFixed(3));
+      laptop.style.setProperty('--open', (1 - Math.pow(1 - o, 3)).toFixed(3)); // schnell los, sanft am Ende
     }
     window.addEventListener('scroll', function () {
       if (!lTicking) { lTicking = true; window.requestAnimationFrame(lUpdate); }
