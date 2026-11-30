@@ -640,11 +640,12 @@ a{color:inherit;text-decoration:none}
 .gallery.is-stack .gallery__card[data-pos="3"]{z-index:0;opacity:0}
 .gallery.is-stack .gallery__card.is-out{transform:translateX(60%) rotate(14deg);opacity:0}
 .gallery__bar{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:28px}
-.gallery__btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font:400 18px/1 var(--sans);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
-.gallery__btn:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-/* Tastaturfokus: statt eines zweiten Rings um den runden Rahmen (wirkte wie ein Fehler) füllt sich der Knopf
-   wie beim Hover. Blush-Fläche auf Ink ist deutlich erkennbar (Kontrast 12:1), der Fokus bleibt sichtbar. */
-.gallery__btn:focus-visible{outline:none;background:var(--accent);border-color:var(--accent);color:var(--ink)}
+/* Pfeil-Kreise in CI-Dunkelrot (Oxblood), immer gefüllt, Pfeil in Ivory (Kontrast 10,25:1).
+   Oxblood allein hebt sich auf Ink kaum ab (ca. 1,6:1), daher Fläche statt nur Rahmen.
+   Hover und Tastaturfokus: Kreis bleibt dunkelrot, Rand und Pfeil werden Blush (12:1 auf Ink).
+   Kein zusätzlicher Fokusring, der hatte als zweiter Kreis wie ein Fehler gewirkt. */
+.gallery__btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--ox);background:var(--ox);color:var(--ivory);font:400 18px/1 var(--sans);cursor:pointer;transition:color .3s,border-color .3s}
+.gallery__btn:hover,.gallery__btn:focus-visible{outline:none;border-color:var(--blush);color:var(--blush)}
 .gallery__count{font:500 11px/1 var(--sans);letter-spacing:.24em;font-variant-numeric:tabular-nums}
 .gallery__count b{font-weight:500;color:var(--accent)}
 .gallery__thumbs{display:flex;gap:8px;margin-left:auto}
