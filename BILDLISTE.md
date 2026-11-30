@@ -252,7 +252,7 @@ Stand: 30.11.2026 · Runde 10 (Social Media Kit mit KI-Packshot Nr. 16, farbig; 
 | Angabe | Inhalt |
 |---|---|
 | Datei | `rider-portfolio-ki-praesentation.webp` (1448 × 1086 px, 160 KB, **farbig**); Original: `bilder-original/ChatGPT-Bild 30. Nov. 2026, 13_01_37-2.png` (1448 × 1086 px) |
-| Seite | `shop.html` (Produktkarte Rider Portfolio, 4:3, verzögert geladen), `produkte/rider-portfolio.html` (Produktbild oben, nicht verzögert; ab 900 px im 4:5-Rahmen, object-position 30 %, damit Profil- und Titelseite sichtbar bleiben) |
+| Seite | `shop.html` (Produktkarte Rider Portfolio, 4:3, verzögert geladen), `produkte/rider-portfolio.html` (Produktbild oben, nicht verzögert; seit dem Bildkonzept 4:3, nicht beschnitten) |
 | Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
 | Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
 | Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
@@ -267,7 +267,7 @@ Stand: 30.11.2026 · Runde 10 (Social Media Kit mit KI-Packshot Nr. 16, farbig; 
 | Angabe | Inhalt |
 |---|---|
 | Datei | `business-kit-ki-laptop.webp` (1032 × 774 px, 64 KB, **farbig**: Graustufen mit Oxblood-Akzent); Original: `bilder-original/EquiBill_ Reitbusiness-Dashboard am Schreibtisch-3.png` (1536 × 1024 px) |
-| Seite | `shop.html` (Produktkarte Equestrian Business Kit, 4:3, verzögert geladen), `produkte/equestrian-business-kit.html` (Produktbild oben, nicht verzögert; ab 900 px im 4:5-Rahmen, object-position 10 %, damit die Seitenleiste sichtbar bleibt) |
+| Seite | `shop.html` (Produktkarte Equestrian Business Kit, 4:3, verzögert geladen), `produkte/equestrian-business-kit.html` (Produktbild oben, nicht verzögert; seit dem Bildkonzept 4:3, nicht beschnitten) |
 | Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
 | Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
 | Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
@@ -282,7 +282,7 @@ Stand: 30.11.2026 · Runde 10 (Social Media Kit mit KI-Packshot Nr. 16, farbig; 
 | Angabe | Inhalt |
 |---|---|
 | Datei | `social-media-kit-ki-smartphone.webp` (1448 × 1086 px, 140 KB, **farbig**); Original: `bilder-original/ChatGPT-Bild 30. Nov. 2026, 13_05_45-1.png` (1448 × 1086 px) |
-| Seite | `shop.html` (Produktkarte Social Media Kit, 4:3, verzögert geladen), `produkte/social-media-kit.html` (Produktbild oben, nicht verzögert; ab 900 px im 4:5-Rahmen mittig, Smartphone bleibt ganz sichtbar) |
+| Seite | `shop.html` (Produktkarte Social Media Kit, 4:3, verzögert geladen), `produkte/social-media-kit.html` (Produktbild oben, nicht verzögert; seit dem Bildkonzept 4:3, nicht beschnitten) |
 | Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
 | Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
 | Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
@@ -305,7 +305,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–16 ergänzen.
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–16 ergänzen. Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.

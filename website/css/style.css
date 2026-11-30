@@ -596,11 +596,9 @@ a{color:inherit;text-decoration:none}
 .pdp>*{min-width:0}
 .pdp__media{position:relative;margin:0}
 /* Bildfläche: container-type, damit Geräte-Fotos mit Mockup (.shot) wie im Shop „cover“ füllen */
+/* Produktbild immer 4:3 wie die Packshots (Entscheidung 30.11.2026): nichts wird beschnitten, Bilder bleiben scharf */
 .pdp__plate{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:14px;background:var(--smoke);container-type:size}
 .pdp__plate .plate__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* Querformatige Packshots im 4:5-Rahmen (ab 900 px): linken Bildteil zeigen, z. B. Titelseite des Exposés, Seitenleiste im Business Kit */
-.pdp__plate .plate__img--links{object-position:10% 50%}
-.pdp__plate .plate__img--rp{object-position:30% 50%}  /* Rider Portfolio: Profil- und Titelseite */
 .pdp__media .product__note{right:10px;bottom:10px;color:var(--ink)}
 .pdp__info{display:flex;flex-direction:column;gap:18px}
 .pdp__num{font:400 clamp(20px,2vw,26px)/1 var(--serif);font-style:italic;color:var(--blush)}
@@ -628,7 +626,6 @@ a{color:inherit;text-decoration:none}
 @media(min-width:600px){.specs>div{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px}}
 @media(min-width:900px){
   .pdp{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,6vw,100px);align-items:start}
-  .pdp__plate{aspect-ratio:4/5}
   .pdp__info{position:sticky;top:110px}
   .pdp-details{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(40px,6vw,100px)}
 }
