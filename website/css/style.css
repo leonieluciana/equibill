@@ -267,15 +267,6 @@ a{color:inherit;text-decoration:none}
 .shot--laptop{--ar:1100/1203}
 /* Display im Originalfoto (1000 × 666): 290–712 × 221–480 px; WebP-Ausschnitt x 195–805 (Buchrücken links entfernt), volle Höhe */
 .shot--laptop .shot__screen{left:15.57%;top:33.18%;width:69.18%;height:38.89%}
-.shot--phone{--ar:1600/1019}
-.shot--phone .shot__screen{left:41.6%;top:21%;width:13.1%;height:43.6%;border-radius:6%/3%}  /* Display 416–548 × 134–411 px */
-/* Social-Feed auf dem Smartphone-Display */
-.feed{position:absolute;inset:0;padding:22% 9% 8%;display:grid;grid-template-rows:auto 1fr;gap:6%}
-.feed__bar{display:block;height:4px;width:55%;background:var(--ink);border-radius:9px}
-.feed__grid{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-content:start}
-.feed__grid i{display:grid;place-items:center;aspect-ratio:1;font:400 clamp(7px,1.6cqw,12px)/1 var(--serif);font-style:normal;color:var(--ivory)}
-.feed__t1{background:var(--ox)}.feed__t2{background:var(--blush)}.feed__t3{background:var(--ink)}
-.feed__t4{background:#bdb5ab}.feed__t5{background:var(--ink)}.feed__t6{background:var(--ox)}
 /* ---------- Kacheln (inspiriert von landing.love) ----------
    Abgerundete Rahmen-Kachel, Bild mit eigenem Radius eingerückt.
    Hover: Kachel hebt sich (translate) mit weichem Schatten, das Bild zoomt (siehe oben). */
