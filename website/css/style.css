@@ -721,24 +721,6 @@ a{color:inherit;text-decoration:none}
   .swp-hero__text>.label,.swp-hero__title,.swp-hero__claim{grid-column:1}
   .swp-hero__side{grid-column:2;grid-row:1 / span 3}
 }
-/* Übersicht (Runde 18): das App-Fenster steht unter der Demo in einem eigenen Abschnitt */
-.swp-overview{padding:clamp(40px,6vw,90px) var(--pad) clamp(70px,9vw,140px)}
-.swp-hero__device{position:relative;margin:0;perspective:1600px}
-.swp-hero__device .app{transform-origin:50% 0}
-.swp-hero__device .app__win{box-shadow:0 4em 8em -3em rgba(0,0,0,.85),0 0 0 1px rgba(243,239,232,.08)}
-/* Fenster liegt leicht nach hinten gekippt und richtet sich beim Scrollen auf (nur Browser mit Scroll-Timeline) */
-@supports (animation-timeline: view()){
-  .swp-hero__device .app{animation:swp-tilt linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
-}
-@keyframes swp-tilt{from{transform:rotateX(14deg) scale(.95)}to{transform:none}}
-/* Schwebende Interface-Hinweise (dekorativ), blenden nach dem Laden versetzt ein; auf dem Handy ausgeblendet */
-.swp-chip{position:absolute;z-index:2;display:none;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;background:var(--ivory);color:var(--ink);font:400 13px/1.2 var(--sans);white-space:nowrap;box-shadow:0 18px 40px -16px rgba(0,0,0,.85);animation:swp-chip-in .9s cubic-bezier(.2,.8,.2,1) both}
-.swp-chip b{font-weight:500;color:var(--ox)}
-.swp-chip i{width:9px;height:9px;border-radius:50%;background:var(--ox)}
-.swp-chip--a{left:5%;top:-20px;animation-delay:1.2s}
-.swp-chip--b{right:5%;bottom:40px;animation-delay:1.8s}
-@media(min-width:700px){.swp-chip{display:flex}}
-@keyframes swp-chip-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* 2) Problem und Lösung: Zettel-Illustration links (klebt beim Scrollen), vier Paare rechts */
 .swp-problem,.swp-features,.swp-demo,.swp-cases,.swp-pricing{border-top:1px solid var(--line)}

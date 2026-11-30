@@ -608,7 +608,7 @@
     var revealTargets = document.querySelectorAll(
       '.section-head p, .intro__body, .intro__photo, .catnav__item, .product, .manage__intro, .manage__device, .manage__benefit, .manage__stage, ' +
       '.step, .teaser__item, .about__photo, .about p, .faq__list details, .tarif, ' +
-      '.swp-hero__device, .swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
+      '.swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
     );
     // Geschwister in einer Reihe nacheinander einblenden (gestaffelt, max. 4 Stufen)
     // Im Scroll-Zoom (6d) steuert der Zoom das Einblenden selbst
