@@ -91,7 +91,8 @@
       </div>
     </section>
 
-    <!-- 3) PRODUKTE: alle Produkte mit Filter. Preise = Demo-Preise. Fotos = Symbolbilder (Nachweis: bildnachweis.html). -->
+    <!-- 3) PRODUKTE: alle Produkte mit Filter. Preise = Demo-Preise. Fotos = Symbolbilder (Nachweis: bildnachweis.html);
+         Tournament Planner und Rider Portfolio zeigen dasselbe Vorlagen-Mockup wie Startseite und Produktseite (CSS 9b). -->
     <section class="section shop" id="produkte" aria-labelledby="shop-titel">
       <div class="section-head"><span class="label label--accent">Produkte</span><h2 id="shop-titel">Alle Produkte</h2><p>Software und Vorlagen für den Alltag im Pferdebetrieb. Alle Preise sind Demo-Preise.</p></div>
       <div class="filter" role="group" aria-label="Produkte filtern">
@@ -117,7 +118,20 @@
         </article>
         <article class="product" data-cart-product data-category="tools">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
-          <a class="product__plate" href="produkte/tournament-planner.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/tournament-planner-notizbuch.webp" alt="Tournament Planner, Symbolbild: aufgeschlagenes kariertes Notizbuch mit Bleistift" width="1200" height="900" loading="lazy"><span class="product__note">Symbolbild</span></a>
+          <a class="product__plate" href="produkte/tournament-planner.html" tabindex="-1" aria-hidden="true">
+          <span class="tpl" aria-hidden="true">
+            <span class="tpl__sheet">
+              <span class="tpl__head"><b>Turniersaison 2026</b><small>Tournament Planner</small></span>
+              <span class="tpl__row tpl__row--head"><span>Datum</span><span>Turnier</span><span>Pferd</span><span>Nenngeld</span><span>Transport</span><span>Summe</span></span>
+              <span class="tpl__row"><span>12.04.</span><span>Frühjahrsturnier</span><span>Lavinia</span><span>85 €</span><span>140 €</span><span>225 €</span></span>
+              <span class="tpl__row"><span>03.05.</span><span>Reitertage</span><span>Quintus</span><span>120 €</span><span>210 €</span><span>330 €</span></span>
+              <span class="tpl__row"><span>21.06.</span><span>Sommerturnier</span><span>Lavinia</span><span>95 €</span><span>160 €</span><span>255 €</span></span>
+              <span class="tpl__row"><span>16.08.</span><span>Springderby</span><span>Fiora</span><span>150 €</span><span>280 €</span><span>430 €</span></span>
+              <span class="tpl__row"><span>27.09.</span><span>Herbstturnier</span><span>Quintus</span><span>110 €</span><span>190 €</span><span>300 €</span></span>
+              <span class="tpl__row tpl__row--total"><span></span><span>Saison gesamt</span><span></span><span>560 €</span><span>980 €</span><span>1.540 €</span></span>
+            </span>
+          </span>
+          <span class="product__note">Mockup</span></a>
           <div class="product__body">
             <p class="product__meta"><span class="label">Business Tools</span><span class="product__format">Digitale Vorlage</span></p>
             <h3><a class="product__link" data-cart-name href="produkte/tournament-planner.html">Tournament Planner</a></h3>
@@ -131,7 +145,20 @@
         </article>
         <article class="product" data-cart-product data-category="design">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
-          <a class="product__plate" href="produkte/rider-portfolio.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/rider-portfolio-reiterin.webp" alt="Rider Portfolio, Symbolbild: Reiterin im Sattel, Detail mit Schabracke und Reitstiefel" width="1600" height="1067" loading="lazy"><span class="product__note">Symbolbild</span></a>
+          <a class="product__plate" href="produkte/rider-portfolio.html" tabindex="-1" aria-hidden="true">
+          <span class="rpf" aria-hidden="true">
+            <span class="rpf__cover"><img src="assets/images/fotos/rider-portfolio-reiterin.webp" alt="" width="1600" height="1067" loading="lazy"><span class="rpf__cover-title"><small>Rider Portfolio</small><b>Saison 2026</b></span></span>
+            <span class="rpf__page">
+              <small class="rpf__kicker">Profil</small>
+              <b class="rpf__name">Dein Name</b>
+              <span class="rpf__role">Springreiterin · Ausbildungsstall</span>
+              <span class="rpf__lines"><i></i><i></i><i></i></span>
+              <small class="rpf__kicker">Erfolge</small>
+              <span class="rpf__list"><i></i><i></i><i></i></span>
+              <span class="rpf__cta">Sponsoring anfragen</span>
+            </span>
+          </span>
+          <span class="product__note">Mockup</span></a>
           <div class="product__body">
             <p class="product__meta"><span class="label">Marketing &amp; Design</span><span class="product__format">Canva-Vorlage</span></p>
             <h3><a class="product__link" data-cart-name href="produkte/rider-portfolio.html">Rider Portfolio</a></h3>

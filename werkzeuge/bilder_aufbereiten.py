@@ -30,7 +30,6 @@ JOBS = {
     # Smartphone: voller Ausschnitt, damit das eingeblendete Mockup deckungsgleich bleibt
     "social-media-kit-smartphone": ("social-media-kit-smartphone.jpg", (0, 0, 1, 1), 1600),
     # Produktbilder Notizbücher: einheitlich 4:3 (Business Kit eng, ohne Kamera-Logo und Kopfhörer)
-    "tournament-planner-notizbuch": ("tournament-planner-notizbuch.jpg", "4:3", 1200),
     "business-kit-notizbuch": ("business-kit-notizbuch.jpg", (0.225, 0.272, 0.900, 0.6096), 1200),  # 4:3, ohne Kamera-Logo und Kopfhörer
     # KI-Bilder (ChatGPT, 1536 × 1024): Person mittig zuschneiden, nicht hochrechnen (Originalbreite)
     "kategorie-tools-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png", (0, 0, 0.78, 1), 1198),

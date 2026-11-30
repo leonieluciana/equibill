@@ -33,13 +33,13 @@ rider-portfolio-reiterin.webp                | Reiterin im Sattel, Detail       
 horse-portfolio-stall.webp                   | Pferdekopf im dunklen Stall, Gegenlicht | Oleksii Rozanov     | https://unsplash.com/de/fotos/gphKStm87Fg
 manage-laptop.webp                           | Laptop auf Holzregal                    | Sincerely Media     | https://unsplash.com/de/fotos/OOHsoUNRxt8
 social-media-kit-smartphone.webp             | Hand mit Smartphone                     | Kelly Sikkema       | https://unsplash.com/de/fotos/roJv_dmHKVA
-tournament-planner-notizbuch.webp            | Kariertes Notizbuch                     | Kelly Sikkema       | https://unsplash.com/de/fotos/q3blHqtnhog
 business-kit-notizbuch.webp                  | Dunkles Notizbuch                       | Justin Morgan       | https://unsplash.com/de/fotos/2_BrZ3AJ_78
 kategorie-tools-ki-reiterin-laptop.webp      | Reiterin am Laptop in der Sattelkammer  | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 kategorie-design-ki-reiterin-smartphone.webp | Reiterin mit Smartphone in Stallgasse   | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 
 Nicht mehr verwendet:
-- JPEG-Fassungen vom 25.11.2026 und zwei ersetzte Kategoriebilder (Frau mit Hut, gaspar zaldo,
+- JPEG-Fassungen vom 25.11.2026, Notizbuch Tournament Planner (Kelly Sikkema, q3blHqtnhog; seit Runde 6
+  Vorlagen-Mockup) und zwei ersetzte Kategoriebilder (Frau mit Hut, gaspar zaldo,
   3lCEJSI-Pys; Spiralnotizbuch, Kelly Sikkema, iiaUVel-cJE): _archiv/_archiv_2026-11-30_alte-fotos-vor-webp/
 - Farbfassungen: _archiv/_archiv_2026-11-25_farbfotos/ – Stiefel im Steigbügel (Philippe Oursel,
   jckGRV_-FI4), Stallgasse (Paul Millage, HaSmNeQopzw), Springreiter (Valerie Semenova, 9bOYXUlfyik),

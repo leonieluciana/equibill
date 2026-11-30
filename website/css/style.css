@@ -532,6 +532,10 @@ a{color:inherit;text-decoration:none}
 .pdp__plate.pdp__plate--tools{background:var(--plate-tools)}
 .pdp__plate.pdp__plate--design{background:var(--plate-design)}
 .pdp__plate .tpl__sheet{top:50%;translate:0 -50%}
+/* Vorlagen-Mockups in den Produktkarten des Shops (shop.html): Tabelle mittig, Hover = sanfter Zoom wie bei den Fotos */
+.product__plate .tpl__sheet{top:50%;translate:0 -50%}
+.product__plate .tpl__sheet,.product__plate .rpf__cover,.product__plate .rpf__page{transition:scale .7s cubic-bezier(.2,.8,.2,1)}
+.product:hover .product__plate .tpl__sheet,.product:hover .product__plate .rpf__cover,.product:hover .product__plate .rpf__page{scale:1.04}
 
 /* 10) Über EquiBill --------------------------------------------------------------------------- */
 .about{display:grid;gap:30px;align-items:center;background:#ebe5db}

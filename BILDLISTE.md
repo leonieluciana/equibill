@@ -3,7 +3,7 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 5 (Seite Bildnachweis, Bildregeln in CLAUDE.md). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 6 (Shop-Karten Tournament Planner und Rider Portfolio mit Vorlagen-Mockups). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
@@ -20,11 +20,11 @@ Stand: 30.11.2026 · Runde 5 (Seite Bildnachweis, Bildregeln in CLAUDE.md). „A
 |---|---|---|---|---|
 | 01 | hero-schimmel-boxentuer.webp | Schimmel über Boxentür | Startseite Hero | ✅ |
 | 02 | ueber-uns-reiterin-zaun.webp | Reiterin von hinten am Zaun | Startseite Über uns | ✅ |
-| 03 | rider-portfolio-reiterin.webp | Reiterin im Sattel, Detail | Startseite, Software, Shop, Produktseite | ✅ (Frage 6 ⚠️ im Shop) |
+| 03 | rider-portfolio-reiterin.webp | Reiterin im Sattel, Detail | Startseite, Software, Shop, Produktseite (im Shop, auf Start- und Produktseite als Titelbild im Mockup) | ✅ |
 | 04 | horse-portfolio-stall.webp | Pferdekopf im dunklen Stall | Software, Shop, Produktseite | ✅ |
 | 05 | manage-laptop.webp | Laptop auf Holzregal | Shop (2×) | ✅ (Bücher weggeschnitten) |
 | 06 | social-media-kit-smartphone.webp | Hand mit Smartphone | Shop, Produktseite | ✅ |
-| 07 | tournament-planner-notizbuch.webp | Kariertes Notizbuch | Shop | ⚠️ Frage 6 |
+| 07 | tournament-planner-notizbuch.webp | Kariertes Notizbuch | – (Shop-Karte zeigt seit Runde 6 das Vorlagen-Mockup) | ✅ erledigt |
 | 08 | business-kit-notizbuch.webp | Dunkles Notizbuch | Shop, Produktseite | ⚠️ Frage 6 |
 | 09 | kategorie-tools-notizbuch.webp | Spiralnotizbuch | – (ersetzt durch Nr. 11) | ✅ |
 | 10 | kategorie-design-frau-hut.jpg | Frau mit Hut und Pferd | – (ersetzt durch Nr. 12) | ⚠️ Frage 4 |
@@ -68,15 +68,15 @@ Stand: 30.11.2026 · Runde 5 (Seite Bildnachweis, Bildregeln in CLAUDE.md). „A
 | Angabe | Inhalt |
 |---|---|
 | Datei | `rider-portfolio-reiterin.webp` (1600 × 1067 px, 85 KB); Original: `bilder-original/rider-portfolio-reiterin.jpg` |
-| Seite | Startseite (Titelbild im Rider-Portfolio-Mockup), `software.html` (Anwendungsfälle), `shop.html` (Produktkarte Rider Portfolio), `produkte/rider-portfolio.html` (Titelbild im Mockup) |
+| Seite | Startseite (Titelbild im Rider-Portfolio-Mockup), `software.html` (Anwendungsfälle), `shop.html` (Produktkarte Rider Portfolio, seit Runde 6 als Titelbild im Mockup), `produkte/rider-portfolio.html` (Titelbild im Mockup) |
 | Quelle | <https://unsplash.com/de/fotos/3SM_F21nzSw> |
 | Urheber | Louise Pilgaard |
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | voller Bildausschnitt (3:2), in Schwarz-Weiß umgewandelt, verkleinert auf 1600 px Breite (auf der Software-Seite hochkant beschnitten angezeigt), WebP, Metadaten entfernt |
-| Alternativtext | Software-Seite: „Reiterin im Sattel, Detail mit Schabracke und Reitstiefel“ · Shop: „Rider Portfolio, Symbolbild: Reiterin im Sattel, Detail mit Schabracke und Reitstiefel“ · im Mockup (Startseite, Produktseite): leer, weil das Mockup als Ganzes beschrieben ist |
+| Alternativtext | Software-Seite: „Reiterin im Sattel, Detail mit Schabracke und Reitstiefel“ · im Mockup (Startseite, Shop, Produktseite): leer, weil das Mockup als Ganzes beschrieben ist |
 | Abgerufen am | 25.11.2026 |
-| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ Gesichter nicht sichtbar 5 ✅ keine Logos erkennbar 6 ⚠️ Shop-Karte zeigt ein Foto, die Produktseite das Vorlagen-Mockup → Shop-Karte auf Mockup umstellen |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ Gesichter nicht sichtbar 5 ✅ keine Logos erkennbar 6 ✅ seit Runde 6 zeigt auch die Shop-Karte das Vorlagen-Mockup (Foto als Titelbild der Vorlage) |
 
 ## 04 · Pferdekopf im dunklen Stall
 
@@ -128,7 +128,7 @@ Stand: 30.11.2026 · Runde 5 (Seite Bildnachweis, Bildregeln in CLAUDE.md). „A
 | Angabe | Inhalt |
 |---|---|
 | Datei | `tournament-planner-notizbuch.webp` (1200 × 900 px, 67 KB); Original: `bilder-original/tournament-planner-notizbuch.jpg` |
-| Seite | `shop.html` (Produktkarte Tournament Planner) |
+| Seite | nicht mehr verwendet (bis 30.11.2026, Runde 6: `shop.html`, Produktkarte Tournament Planner); Datei im Archiv `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/` |
 | Quelle | <https://unsplash.com/de/fotos/q3blHqtnhog> |
 | Urheber | Kelly Sikkema |
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
@@ -136,7 +136,7 @@ Stand: 30.11.2026 · Runde 5 (Seite Bildnachweis, Bildregeln in CLAUDE.md). „A
 | Änderungen | mittig auf 4:3 zugeschnitten, in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
 | Alternativtext | „Tournament Planner, Symbolbild: aufgeschlagenes kariertes Notizbuch mit Bleistift“ |
 | Abgerufen am | 25.11.2026 |
-| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ 6 ⚠️ Produkt ist eine digitale Vorlage, das Foto zeigt ein Papier-Notizbuch → in der Shop-Karte das gezeichnete Vorlagen-Mockup zeigen (wie Produktseite); Foto entfällt dann |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ 6 ⚠️ Produkt ist eine digitale Vorlage, das Foto zeigt ein Papier-Notizbuch → ✅ erledigt (Runde 6): Shop-Karte zeigt das gezeichnete Vorlagen-Mockup wie Startseite und Produktseite; Foto entfällt |
 
 ## 08 · Dunkles Notizbuch
 
@@ -240,7 +240,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
-3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). Offen: Nr. 07/03 in der Shop-Karte durch Mockups ersetzen, Nr. 08 klären. (Nr. 05 erledigt.)
+3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). Offen: Nr. 08 (Business Kit) klären. (Nr. 05 erledigt.)
 4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11/12 ergänzen.
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
