@@ -396,3 +396,7 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Geändert: Tournament Planner, Rider Portfolio, Horse Portfolio, Social Media Kit und Equestrian Business Kit zeigen in Shop und auf den Produktseiten je einen Packshot der einheitlichen KI-Serie (`*-ki-flatlay.webp`, 1365 × 1024 px). Die gezeichneten Mockups bleiben nur im Startseiten-Teaser; nicht mehr genutzte CSS-Regeln (`.pdp__plate--tools/--design`, `.product__plate .tpl/.rpf`) entfernt. Frühere Einzel-Packshots im Archiv. Regel in Kap. 14 angepasst.
 - Offen: EquiBill Manage (neuer Laptop mit eingeblendeter Oberfläche), Kategorien 01–03 (S/W-Serie).
 - Sicherung: `_archiv/_archiv_2026-11-30_vor-packshot-serie/CLAUDE.md`.
+
+## Änderungsvermerk (30.11.2026, Manage-Laptop)
+
+- Geändert: Produktkarte EquiBill Manage im Shop zeigt den Laptop aus der Packshot-Serie (`manage-laptop-ki-flatlay.webp`) mit eingeblendeter echter Oberfläche (`.shot--serie` in `css/style.css`), gekennzeichnet „KI-generiert · Mockup“. Das Unsplash-Laptopfoto bleibt bis zur Umstellung der Kategorien in Kategorie 01.

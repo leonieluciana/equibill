@@ -3,12 +3,12 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 11 (einheitliche Packshot-Serie Nr. 17–21 nach Bildkonzept vom 30.11.2026; Nr. 13–16 archiviert). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 12 (EquiBill Manage: Laptop Nr. 22 aus der Packshot-Serie mit eingeblendeter HTML-Oberfläche). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
 - **Speicherort:** fertige Bilder in `website/assets/images/fotos/` (entspricht `website/bilder` aus der Aufgabe; Ordner bewusst beibehalten, weil CLAUDE.md, CSS-Kommentare und alle Seiten darauf aufbauen). Originale in `bilder-original/` (nicht im Repository, steht in `.gitignore`). Aufbereitung reproduzierbar mit `werkzeuge/bilder_aufbereiten.py`.
-- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–21; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
+- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–22; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
 - **Lizenz:** Unsplash-Lizenz, <https://unsplash.com/de/lizenz> – kostenlos, auch kommerziell, Bearbeitung erlaubt, unwiderruflich. Namensnennung nicht nötig, aber erwünscht (wir nennen sie freiwillig am Bild und auf der Seite „Bildnachweis“).
 - **Bedingungen (für alle):** keine Sammlung zum Aufbau eines konkurrierenden Bilddienstes; Personen und Pferde haben keinen Bezug zu EquiBill und dürfen nicht als Kunden oder Empfehlung erscheinen; keine fremden Marken im Vordergrund.
 - **Öffentlicher Nachweis:** Seite `website/bildnachweis.html` (im Fuß jeder Seite verlinkt); Kurzfassung in `website/assets/images/fotos/BILDNACHWEIS.txt`.
@@ -22,7 +22,7 @@ Stand: 30.11.2026 · Runde 11 (einheitliche Packshot-Serie Nr. 17–21 nach Bild
 | 02 | ueber-uns-reiterin-zaun.webp | Reiterin von hinten am Zaun | Startseite Über uns | ✅ |
 | 03 | rider-portfolio-reiterin.webp | Reiterin im Sattel, Detail | Startseite (Titelbild im Teaser-Mockup), Software | ✅ (Shop und Produktseite seit Runde 8: Nr. 14) |
 | 04 | horse-portfolio-stall.webp | Pferdekopf im dunklen Stall | Software (Abschluss) | ✅ (Shop und Produktseite seit Runde 7: Nr. 13) |
-| 05 | manage-laptop.webp | Laptop auf Holzregal | Shop (2×) | ✅ (Bücher weggeschnitten) |
+| 05 | manage-laptop.webp | Laptop auf Holzregal | Shop, Kategorie 01 (Produktkarte seit Runde 12: Nr. 22) | ✅ (Bücher weggeschnitten) |
 | 06 | social-media-kit-smartphone.webp | Hand mit Smartphone | – (ersetzt durch Nr. 16, Runde 10) | ✅ erledigt |
 | 07 | tournament-planner-notizbuch.webp | Kariertes Notizbuch | – (Shop-Karte zeigt seit Runde 6 das Vorlagen-Mockup) | ✅ erledigt |
 | 08 | business-kit-notizbuch.webp | Dunkles Notizbuch | – (ersetzt durch Nr. 15, Runde 9) | ✅ erledigt |
@@ -38,6 +38,7 @@ Stand: 30.11.2026 · Runde 11 (einheitliche Packshot-Serie Nr. 17–21 nach Bild
 | 19 | horse-portfolio-ki-flatlay.webp | KI: Exposé „Dein Pferd“: Titelseite, Steckbrief, Abstammung, Kontakt (Packshot-Serie) | Shop, Produktseite Horse Portfolio | ✅ KI-generiert, gekennzeichnet |
 | 20 | social-media-kit-ki-flatlay.webp | KI: Beitrags- und Story-Vorlagen, eine auf Smartphone (Packshot-Serie) | Shop, Produktseite Social Media Kit | ✅ KI-generiert, gekennzeichnet |
 | 21 | business-kit-ki-flatlay.webp | KI: Briefbogen, Angebot, Kostenübersicht, Checkliste in Ledermappe (Packshot-Serie) | Shop, Produktseite Equestrian Business Kit | ✅ KI-generiert, gekennzeichnet |
+| 22 | manage-laptop-ki-flatlay.webp | KI: Laptop frontal mit leerem Bildschirm, Lederhandschuh (Packshot-Serie) | Shop, Produktkarte EquiBill Manage (Display: HTML-Oberfläche) | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
 | 15 | business-kit-ki-laptop.webp | KI: Business Kit-Finanzübersicht auf Laptop (farbig) | – (ersetzt durch Serie Nr. 17–21, Runde 11) | ✅ archiviert |
 
 ---
@@ -192,7 +193,7 @@ Stand: 30.11.2026 · Runde 11 (einheitliche Packshot-Serie Nr. 17–21 nach Bild
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzt** durch Nr. 12 (KI-Bild, keine reale Person) 5 ✅ 6 – |
 
-## KI-Bilder: gemeinsame Angaben (Nr. 11–21)
+## KI-Bilder: gemeinsame Angaben (Nr. 11–22)
 
 | Angabe | Inhalt |
 |---|---|
@@ -310,6 +311,19 @@ Gemeinsam für alle fünf: Quelle KI-generiert mit ChatGPT (OpenAI), siehe gemei
 | 20 | `social-media-kit-ki-flatlay.webp` (110 KB) | `bilder-original/Elegantes EquiBill Reitturnier Flatlay.png` | 86 px | „Social Media Kit: Beitrags- und Story-Vorlagen für Training, Zitat, Turnierergebnis und Turnierwochenende, eine davon auf einem Smartphone“ | ✅ keine Oberfläche eines sozialen Netzwerks, Smartphone ohne Herstellerzeichen, Platzhalter („Turnier Beispiel“, „Musterstadt“, „Pferd A“) |
 | 21 | `business-kit-ki-flatlay.webp` (148 KB) | `bilder-original/Elegante EquiBill Reitunterlagen im Flatlay.png` | 110 px | „Equestrian Business Kit: Briefbogen, Angebot, Kostenübersicht und Checkliste in einer Ledermappe“ | ✅ Zahlen stimmen (Angebot 1.400 € + 19 % = 1.666 €; Kostenübersicht 24.100 €), Platzhalter („Max Mustermann“, „Musterstraße“) |
 
+## 22 · KI: Laptop für EquiBill Manage (Packshot-Serie, Runde 12)
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `manage-laptop-ki-flatlay.webp` (1365 × 1024 px, 43 KB, farbig); Original: `bilder-original/Minimalistischer Laptop mit Lederhandschuh.png` (1536 × 1024 px) |
+| Seite | `shop.html`, Produktkarte EquiBill Manage (verzögert geladen) |
+| Quelle / Urheber / Lizenz | KI-generiert mit ChatGPT (OpenAI), Prompt „Bild 1“ aus `werkzeuge/ki-bildprompts.md`; siehe gemeinsame Angaben |
+| Bedingungen | Kennzeichnung am Bild „KI-generiert · Mockup“ (Foto KI-generiert, Bildschirminhalt selbst gezeichnet) |
+| Änderungen | 4:3-Ausschnitt ab x 135 px, keine Vergrößerung, Farbe beibehalten, WebP, Metadaten und C2PA-Daten entfallen. Auf den leeren Bildschirm (Original x 388–1144, y 234–701 px) blendet `css/style.css` (`.shot--serie`) die echte HTML-Oberfläche `.app--fixed` ein |
+| Alternativtext | „EquiBill Manage auf einem Laptop: Übersicht mit Umsatz, offenen Rechnungen und letzten Einträgen (Mockup)“ |
+| Abgerufen am | erzeugt 30.11.2026 |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ keine Person 5 ✅ Laptop ohne Herstellerzeichen 6 ✅ Bildschirm zeigt die echte EquiBill-Manage-Oberfläche (HTML/CSS), keine KI-erfundene Software |
+
 ---
 
 ## Nicht mehr verwendet
@@ -323,7 +337,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–21 ergänzen (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–22 ergänzen (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.

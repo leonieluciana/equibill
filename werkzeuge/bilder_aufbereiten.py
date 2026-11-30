@@ -37,6 +37,8 @@ JOBS = {
     "rider-portfolio-ki-flatlay": ("Elegantes Reiterportfolio mit Sponsorenbroschüre.png", (120/1536, 0, 1485/1536, 1), 1365, "farbe"),
     "horse-portfolio-ki-flatlay": ("Elegantes EquiBill-Pferdeexposé.png", (70/1536, 0, 1435/1536, 1), 1365, "farbe"),
     "social-media-kit-ki-flatlay": ("Elegantes EquiBill Reitturnier Flatlay.png", (86/1536, 0, 1451/1536, 1), 1365, "farbe"),
+    # EquiBill Manage: Laptop frontal, leerer Bildschirm (x 388–1144, y 234–701 px im Original); dort blendet CSS die echte Oberfläche ein
+    "manage-laptop-ki-flatlay": ("Minimalistischer Laptop mit Lederhandschuh.png", (135/1536, 0, 1500/1536, 1), 1365, "farbe"),
     "business-kit-ki-flatlay": ("Elegante EquiBill Reitunterlagen im Flatlay.png", (110/1536, 0, 1475/1536, 1), 1365, "farbe"),
 }
 

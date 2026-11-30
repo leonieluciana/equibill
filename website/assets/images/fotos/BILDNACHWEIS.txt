@@ -11,7 +11,7 @@ Namensnennung nicht verpflichtend, aber hier freiwillig angegeben. Keine „Unsp
 Lizenz am 25.11.2026 auf der jeweiligen Fotoseite geprüft; Originale erneut geladen am 30.11.2026.
 
 KI-BILDER (ChatGPT)
-Sieben Bilder sind mit ChatGPT (OpenAI, Tarif Plus/Pro) am 30.11.2026 erzeugt. Laut den
+Acht Bilder sind mit ChatGPT (OpenAI, Tarif Plus/Pro) am 30.11.2026 erzeugt. Laut den
 Nutzungsbedingungen von OpenAI gehören die Ergebnisse der Nutzerin; ein Urheberrecht entsteht
 voraussichtlich nicht. Sie sind direkt am Bild als „KI-generiert“ gekennzeichnet. Die Originale
 mit Herkunftsdaten (C2PA) liegen in bilder-original/ (nicht im Repository).
@@ -20,7 +20,7 @@ Hinweise:
 - Alle Bilder sind SYMBOLBILDER. Abgebildete Personen, Pferde und Orte haben keinen Bezug zu
   EquiBill; sie sind keine Kundinnen oder Kunden und empfehlen keine Produkte. Die Personen auf
   den KI-Bildern sind nicht real.
-- Auf dem Laptop-Display (manage-laptop.webp) ist ein selbst gezeichnetes Mockup eingeblendet (CSS).
+- Auf den Laptop-Displays (manage-laptop.webp, manage-laptop-ki-flatlay.webp) ist ein selbst gezeichnetes Mockup eingeblendet (CSS).
 - Aufbereitung mit werkzeuge/bilder_aufbereiten.py: Zuschnitt, Schwarz-Weiß, etwa doppelte
   Anzeigebreite, WebP, höchstens 300 KB, ohne Metadaten. Vorschaubilder (240 px) in vorschau/.
 - Bildstil (Entscheidung 25.11.2026): hochwertige Schwarz-Weiß-Fotografie, Low-Key, ruhige Momente.
@@ -32,13 +32,14 @@ hero-schimmel-boxentuer.webp                 | Schimmel über dunkler Boxentür 
 ueber-uns-reiterin-zaun.webp                 | Reiterin von hinten am Holzzaun         | Philippe Oursel     | https://unsplash.com/de/fotos/u3YBxRCRVvs
 rider-portfolio-reiterin.webp                | Reiterin im Sattel (Start, Software)    | Louise Pilgaard     | https://unsplash.com/de/fotos/3SM_F21nzSw
 horse-portfolio-stall.webp                   | Pferdekopf im Stall (Software, Abschluss)| Oleksii Rozanov     | https://unsplash.com/de/fotos/gphKStm87Fg
-manage-laptop.webp                           | Laptop auf Holzregal                    | Sincerely Media     | https://unsplash.com/de/fotos/OOHsoUNRxt8
+manage-laptop.webp                           | Laptop auf Holzregal (Kategorie 01)     | Sincerely Media     | https://unsplash.com/de/fotos/OOHsoUNRxt8
 kategorie-tools-ki-reiterin-laptop.webp      | Reiterin am Laptop in der Sattelkammer  | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 kategorie-design-ki-reiterin-smartphone.webp | Reiterin mit Smartphone in Stallgasse   | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 tournament-planner-ki-flatlay.webp           | Tournament Planner (Packshot)           | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 rider-portfolio-ki-flatlay.webp              | Rider Portfolio (Packshot)              | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 horse-portfolio-ki-flatlay.webp              | Horse Portfolio (Packshot)              | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 social-media-kit-ki-flatlay.webp             | Social Media Kit (Packshot)             | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+manage-laptop-ki-flatlay.webp                | EquiBill Manage, Laptop (Packshot)      | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 business-kit-ki-flatlay.webp                 | Equestrian Business Kit (Packshot)      | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 
 Nicht mehr verwendet:
