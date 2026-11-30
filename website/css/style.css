@@ -712,11 +712,24 @@ a{color:inherit;text-decoration:none}
 .swp-hero__title{margin:0;font:400 var(--swp-title)/var(--lh-display) var(--serif);letter-spacing:-.045em}
 .swp-hero__title em{color:var(--accent)}
 .swp-hero__claim{margin:0;max-width:20ch;font:italic 400 clamp(26px,3.4vw,44px)/1.1 var(--serif)}
-/* Rechte Seite: freigestellter Laptop (Runde 19). Das Foto hat einen transparenten Hintergrund; auf den weißen
-   Bildschirm (im Bild x 70–826, y 32–499 von 900 × 664 px) legt .swp-laptop__screen die echte Oberfläche (.app--fixed). */
-.swp-laptop{position:relative;margin:0;width:100%;max-width:880px;justify-self:end}  /* Bild ist 900 px breit: nicht größer anzeigen */
-.swp-laptop>img{display:block;width:100%;height:auto}
-.swp-laptop__screen{left:7.78%;top:4.82%;width:84%;height:70.33%;border-radius:.2em}
+/* Rechte Seite: freigestellter Laptop (Runde 19) mit Aufklapp-Effekt (Runde 20).
+   Das Foto (900 × 664 px, transparent) liegt zweimal übereinander:
+   - .swp-laptop__base: ganzes Bild, aber nur das Unterteil sichtbar (ab dem Scharnier, y 523 = 78,77 %).
+   - .swp-laptop__lid: Deckel (y 0–524), darin dasselbe Bild oben bündig und die echte Oberfläche (.app--fixed)
+     auf dem Bildschirm (im Deckel x 70–826, y 32–499). Der Deckel dreht sich ums Scharnier (transform-origin unten).
+   --open (0 = zu, 1 = offen) setzt js/app.js 6e beim Scrollen; ohne JavaScript bleibt 1, also offen. */
+.swp-laptop{position:relative;margin:0;width:100%;max-width:880px;justify-self:end;perspective:3000px;perspective-origin:50% -30%}  /* Bild ist 900 px breit: nicht größer anzeigen */
+.swp-laptop__base{display:block;width:100%;height:auto;clip-path:inset(78.77% 0 0 0)}
+.swp-laptop__lid{position:absolute;left:0;top:0;width:100%;aspect-ratio:900/524;transform-style:preserve-3d;
+  transform-origin:50% 100%;transform:rotateX(calc((1 - var(--open, 1)) * -88deg));will-change:transform}
+/* Vorderseite: Foto des Deckels mit Bildschirm. Rückseite: fast zugeklappt sieht man von oben auf den Deckel;
+   die gibt es im Foto nicht, daher eine gezeichnete silberne Fläche in Deckelform (x 56–844, y 4–524), ohne Logo. */
+.swp-laptop__front,.swp-laptop__back{position:absolute;inset:0;backface-visibility:hidden}
+.swp-laptop__front{overflow:hidden}
+.swp-laptop__front>img{display:block;width:100%;height:auto}
+.swp-laptop__back{left:6.22%;right:6.22%;top:.76%;border-radius:1.8% 1.8% 0 0 / 3.1% 3.1% 0 0;transform:rotateX(180deg);
+  background:linear-gradient(180deg,#c9c9c9 0%,#a9a9a9 55%,#8d8d8d 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.swp-laptop__screen{left:7.78%;top:6.11%;width:84%;height:89.12%;border-radius:.2em}
 .swp-laptop .swp-note{margin-top:10px}
 .swp-hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
 @media(min-width:1000px){

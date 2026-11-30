@@ -607,6 +607,25 @@
     dzLayout();
   }
 
+  /* 6e) Software-Seite: Laptop im Hero klappt beim Scrollen auf. Auf den ersten 40 % einer Bildschirmhöhe
+     dreht sich der Deckel von fast zu (−88°) auf offen; die Drehung selbst steht im CSS (--open: 0 = zu, 1 = offen).
+     Ohne JavaScript und bei „Bewegung reduzieren“ wird --open nie gesetzt, der Laptop ist dann einfach offen. */
+  var laptop = document.querySelector('[data-laptop]');
+  if (laptop && !reduceMotion) {
+    var lTicking = false;
+    function lUpdate() {
+      lTicking = false;
+      var p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.4)));
+      var e = 1 - Math.pow(1 - p, 3);                                  // schnell los, sanft am Ende
+      laptop.style.setProperty('--open', e.toFixed(3));
+    }
+    window.addEventListener('scroll', function () {
+      if (!lTicking) { lTicking = true; window.requestAnimationFrame(lUpdate); }
+    }, { passive: true });
+    window.addEventListener('resize', lUpdate);
+    lUpdate();
+  }
+
   /* 4a) Scroll-Reveal: Elemente blenden beim Hineinscrollen sanft ein.
      Die Klasse „reveal“ setzt erst JavaScript; ohne JS bleibt alles sichtbar. */
   if (!reduceMotion && 'IntersectionObserver' in window) {
