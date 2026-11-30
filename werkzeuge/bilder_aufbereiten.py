@@ -1,0 +1,68 @@
+"""Aufruf im Projektordner: python3 werkzeuge/bilder_aufbereiten.py bilder-original website/assets/images/fotos
+(braucht die Bibliothek Pillow: python3 -m pip install --user pillow)
+
+Erzeugt aus bilder-original/ die fertigen WebP-Dateien für die Website.
+
+Je Bild: Ausschnitt (Anteile 0–1 des Originals) -> Schwarz-Weiß -> Zielbreite -> WebP.
+Metadaten (EXIF, GPS, ICC) werden nicht übernommen: Pillow schreibt sie nur, wenn man sie
+ausdrücklich mitgibt. Qualität sinkt in 5er-Schritten, bis die Datei höchstens 300 KB hat.
+"""
+import sys
+from pathlib import Path
+from PIL import Image, ImageOps
+
+SRC = Path(sys.argv[1])  # bilder-original
+DST = Path(sys.argv[2])  # website/assets/images/fotos
+LIMIT = 300 * 1024
+
+# name: (Original, (links, oben, rechts, unten) als Anteil, Zielbreite)
+JOBS = {
+    # Hero: volles Hochformat 2:3; Startseitenbild groß -> 1600 px breit (Handout: 1600–2000)
+    "hero-schimmel-boxentuer": ("hero-schimmel-boxentuer.jpg", (0, 0, 1, 1), 1600),
+    # Über uns: unscharfes Auto rechts entfernt, 4:5 wie die Bildfläche
+    "ueber-uns-reiterin-zaun": ("ueber-uns-reiterin-zaun.jpg", "about", 1200),  # siehe box_for
+    # Rider Portfolio: 3:2 voll, wird auf der Software-Seite hochkant beschnitten -> 1600
+    "rider-portfolio-reiterin": ("rider-portfolio-reiterin.jpg", (0, 0, 1, 1), 1600),
+    # Pferdekopf: 2:3 voll, auch großflächig im Abschluss der Software-Seite -> 1200
+    "horse-portfolio-stall": ("horse-portfolio-stall.jpg", (0, 0, 1, 1), 1200),
+    # Laptop: links die Bücher (lesbare Titel) und rechts symmetrisch abschneiden, volle Höhe
+    "manage-laptop": ("manage-laptop.jpg", (0.195, 0, 0.805, 1), 1100),
+    # Smartphone: voller Ausschnitt, damit das eingeblendete Mockup deckungsgleich bleibt
+    "social-media-kit-smartphone": ("social-media-kit-smartphone.jpg", (0, 0, 1, 1), 1600),
+    # Produktbilder Notizbücher: einheitlich 4:3 (Business Kit eng, ohne Kamera-Logo und Kopfhörer)
+    "tournament-planner-notizbuch": ("tournament-planner-notizbuch.jpg", "4:3", 1200),
+    "business-kit-notizbuch": ("business-kit-notizbuch.jpg", (0.225, 0.272, 0.900, 0.6096), 1200),  # 4:3, ohne Kamera-Logo und Kopfhörer
+    # Kategorie Business Tools: Hochformat wie bisher
+    "kategorie-tools-notizbuch": ("kategorie-tools-notizbuch.jpg", (0, 0, 1, 1), 1000),
+}
+
+
+def box_for(img, spec):
+    w, h = img.size
+    if spec == "4:3":  # größtmöglicher mittiger 4:3-Ausschnitt
+        if w / h > 4 / 3:
+            cw = round(h * 4 / 3); x = (w - cw) // 2
+            return (x, 0, x + cw, h)
+        ch = round(w * 3 / 4); y = (h - ch) // 2
+        return (0, y, w, y + ch)
+    if spec == "about":  # x 4–80 % (unscharfes Auto rechts entfernt), 4:5, oben ab 8,8 %
+        x0, x1 = round(w * 0.04), round(w * 0.80)
+        ch = round((x1 - x0) * 5 / 4); y = round(h * 0.088)
+        return (x0, y, x1, y + ch)
+    l, t, r, b = spec
+    return (round(l * w), round(t * h), round(r * w), round(b * h))
+
+
+for name, (src, spec, width) in JOBS.items():
+    img = Image.open(SRC / src)
+    img = ImageOps.exif_transpose(img)          # Drehung aus EXIF anwenden, bevor EXIF wegfällt
+    img = img.crop(box_for(img, spec))
+    img = ImageOps.grayscale(img)               # Bildstil: Schwarz-Weiß
+    height = round(img.height * width / img.width)
+    img = img.resize((width, height), Image.LANCZOS)
+    out = DST / f"{name}.webp"
+    for q in range(82, 40, -5):
+        img.save(out, "WEBP", quality=q, method=6)   # ohne exif=/icc_profile= -> keine Metadaten
+        if out.stat().st_size <= LIMIT:
+            break
+    print(f"{out.name:38} {width:>5} x {height:<5} q={q:<3} {out.stat().st_size // 1024:>4} KB")
