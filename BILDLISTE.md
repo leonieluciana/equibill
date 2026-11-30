@@ -3,12 +3,12 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 9 (Business Kit mit KI-Packshot Nr. 15, farbig; Nr. 08 archiviert). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
 - **Speicherort:** fertige Bilder in `website/assets/images/fotos/` (entspricht `website/bilder` aus der Aufgabe; Ordner bewusst beibehalten, weil CLAUDE.md, CSS-Kommentare und alle Seiten darauf aufbauen). Originale in `bilder-original/` (nicht im Repository, steht in `.gitignore`). Aufbereitung reproduzierbar mit `werkzeuge/bilder_aufbereiten.py`.
-- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–14; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
+- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–15; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
 - **Lizenz:** Unsplash-Lizenz, <https://unsplash.com/de/lizenz> – kostenlos, auch kommerziell, Bearbeitung erlaubt, unwiderruflich. Namensnennung nicht nötig, aber erwünscht (wir nennen sie freiwillig am Bild und auf der Seite „Bildnachweis“).
 - **Bedingungen (für alle):** keine Sammlung zum Aufbau eines konkurrierenden Bilddienstes; Personen und Pferde haben keinen Bezug zu EquiBill und dürfen nicht als Kunden oder Empfehlung erscheinen; keine fremden Marken im Vordergrund.
 - **Öffentlicher Nachweis:** Seite `website/bildnachweis.html` (im Fuß jeder Seite verlinkt); Kurzfassung in `website/assets/images/fotos/BILDNACHWEIS.txt`.
@@ -25,13 +25,14 @@ Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). �
 | 05 | manage-laptop.webp | Laptop auf Holzregal | Shop (2×) | ✅ (Bücher weggeschnitten) |
 | 06 | social-media-kit-smartphone.webp | Hand mit Smartphone | Shop, Produktseite | ✅ |
 | 07 | tournament-planner-notizbuch.webp | Kariertes Notizbuch | – (Shop-Karte zeigt seit Runde 6 das Vorlagen-Mockup) | ✅ erledigt |
-| 08 | business-kit-notizbuch.webp | Dunkles Notizbuch | Shop, Produktseite | ⚠️ Frage 6 |
+| 08 | business-kit-notizbuch.webp | Dunkles Notizbuch | – (ersetzt durch Nr. 15, Runde 9) | ✅ erledigt |
 | 09 | kategorie-tools-notizbuch.webp | Spiralnotizbuch | – (ersetzt durch Nr. 11) | ✅ |
 | 10 | kategorie-design-frau-hut.jpg | Frau mit Hut und Pferd | – (ersetzt durch Nr. 12) | ⚠️ Frage 4 |
 | 11 | kategorie-tools-ki-reiterin-laptop.webp | KI: Reiterin am Laptop in der Sattelkammer | Shop, Kategorie 02 | ✅ KI-generiert, gekennzeichnet |
 | 12 | kategorie-design-ki-reiterin-smartphone.webp | KI: Reiterin mit Smartphone in der Stallgasse | Shop, Kategorie 03 | ✅ KI-generiert, gekennzeichnet |
 | 13 | horse-portfolio-ki-expose.webp | KI: Exposé-Vorlage „Dein Pferd“ (farbig) | Shop, Produktseite Horse Portfolio | ✅ KI-generiert, gekennzeichnet |
 | 14 | rider-portfolio-ki-praesentation.webp | KI: Rider Portfolio „Dein Name · Saison 2026“ (farbig) | Shop, Produktseite Rider Portfolio | ✅ KI-generiert, gekennzeichnet |
+| 15 | business-kit-ki-laptop.webp | KI: Business Kit-Finanzübersicht auf Laptop (farbig) | Shop, Produktseite Equestrian Business Kit | ✅ KI-generiert, gekennzeichnet, Excel-Leiste weggeschnitten |
 
 ---
 
@@ -145,7 +146,7 @@ Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). �
 | Angabe | Inhalt |
 |---|---|
 | Datei | `business-kit-notizbuch.webp` (1200 × 900 px, 215 KB); Original: `bilder-original/business-kit-notizbuch.jpg` |
-| Seite | `shop.html` (Produktkarte Equestrian Business Kit), `produkte/equestrian-business-kit.html` |
+| Seite | bis Runde 8: `shop.html` (Produktkarte Equestrian Business Kit), `produkte/equestrian-business-kit.html`; seit Runde 9 nicht mehr verwendet (Nr. 15), Datei in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/` |
 | Quelle | <https://unsplash.com/de/fotos/2_BrZ3AJ_78> |
 | Urheber | Justin Morgan |
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
@@ -153,7 +154,7 @@ Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). �
 | Änderungen | eng auf 4:3 zugeschnitten (Kamera mit Markenschriftzug und Kopfhörer am Rand entfernt), in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
 | Alternativtext | „Equestrian Business Kit, Symbolbild: dunkles Notizbuch mit Stift auf einem Schreibblock“ |
 | Abgerufen am | 25.11.2026 |
-| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ Kamera mit Markenschriftzug und Kopfhörer weggeschnitten (Runde 2) 6 ⚠️ Produkt sind digitale Business-Vorlagen, das Foto zeigt Papier → passenderes Motiv oder Vorlagen-Mockup (Entscheidung offen) |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ Kamera mit Markenschriftzug und Kopfhörer weggeschnitten (Runde 2) 6 ⚠️ Produkt sind digitale Business-Vorlagen, das Foto zeigt Papier → passenderes Motiv oder Vorlagen-Mockup → erledigt in Runde 9 durch KI-Packshot Nr. 15 |
 
 ## 09 · Spiralnotizbuch (Kategorie Business Tools)
 
@@ -185,13 +186,13 @@ Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). �
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzt** durch Nr. 12 (KI-Bild, keine reale Person) 5 ✅ 6 – |
 
-## KI-Bilder: gemeinsame Angaben (Nr. 11–14)
+## KI-Bilder: gemeinsame Angaben (Nr. 11–15)
 
 | Angabe | Inhalt |
 |---|---|
 | Anbieter | ChatGPT (OpenAI), Bilderzeugung im Chat |
 | Tarif | ChatGPT Plus / Pro (Bezahltarif) |
-| Erzeugt am | 30.11.2026 (Nr. 11/12 vormittags, Nr. 13 um 13:03 Uhr, Nr. 14 um 13:01 Uhr) |
+| Erzeugt am | 30.11.2026 (Nr. 11/12 vormittags, Nr. 13 um 13:03 Uhr, Nr. 14 um 13:01 Uhr, Nr. 15 um 13:07 Uhr) |
 | Bedingungen (laut Handout 3.4, Stand 30.11.2026; OpenAI EU Terms of Use vom 16.01.2026) | Ergebnisse gehören der Nutzerin; OpenAI überträgt seine Rechte daran, soweit vorhanden. Ergebnisse sind nicht einzigartig. Inhalte können ins Training einfließen (abschaltbar). |
 | Urheberrecht | Nur per Prompt erzeugt, daher nach AG München (13.02.2026) und OLG Düsseldorf (02.04.2026) voraussichtlich **kein** Schutz als Werk oder Lichtbild; andere könnten ein gleiches Bild nutzen. |
 | Kennzeichnung | Fotorealistisch, könnte als echtes Foto wirken (Art. 50 Abs. 4 KI-Verordnung) → sichtbarer Hinweis **„KI-generiert“ direkt am Bild** (Bildunterschrift) und auf der Seite „Bildnachweis“. |
@@ -260,20 +261,35 @@ Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). �
 | Abgerufen am | erzeugt 30.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ Personen nur angeschnitten bzw. klein, KI-erzeugt, keine reale Person 5 ✅ Rosette und Notizbuch mit neutralem Pferdesymbol, keine fremden Logos 6 ✅ Platzhalter („Dein Name“, „Musterstadt“, „Reitturnier Beispiel“) – Erfolge im Bild sind erkennbar Beispieltexte der Vorlage, keine Behauptung über reale Personen |
 
+## 15 · KI: Equestrian Business Kit auf einem Laptop
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `business-kit-ki-laptop.webp` (1032 × 774 px, 64 KB, **farbig**: Graustufen mit Oxblood-Akzent); Original: `bilder-original/EquiBill_ Reitbusiness-Dashboard am Schreibtisch-3.png` (1536 × 1024 px) |
+| Seite | `shop.html` (Produktkarte Equestrian Business Kit, 4:3, verzögert geladen), `produkte/equestrian-business-kit.html` (Produktbild oben, nicht verzögert; ab 900 px im 4:5-Rahmen, object-position 10 %, damit die Seitenleiste sichtbar bleibt) |
+| Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
+| Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
+| Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
+| Bedingungen | Kennzeichnung „KI-generiert“ am Bild; zeigt eine Gestaltungsidee der Vorlage mit fiktiven Zahlen, keine fertige Datei |
+| Änderungen | zugeschnitten auf 4:3 (x 300–1332 px, y ab 250 px): **Titel- und Menüleiste der Tabellenkalkulation mit Excel-Logo entfernt**; keine Vergrößerung, Farbe beibehalten, WebP, Metadaten und C2PA-Daten durch Umwandlung entfallen |
+| Alternativtext | „Equestrian Business Kit: Finanzübersicht mit Umsatz, Ausgaben, Ergebnis und Ausgaben nach Kategorien auf einem Laptop“ |
+| Abgerufen am | erzeugt 30.11.2026 |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ keine Person 5 ✅ Excel-Leiste und ‑Logo weggeschnitten; Laptop ohne Herstellerzeichen; nur eigene Wortmarke „EquiBill“ (Bildschirm, Notizbuch) 6 ✅ Produkt sind digitale Vorlagen; Bild zeigt eine Finanzübersicht als Tabellenblatt (fiktive Zahlen, rechnerisch stimmig: 42.600 € − 27.890 € = 14.710 €, Marge 34,5 %). Kleiner KI-Schreibfehler in der Legende („Tierarzt“ verzerrt) – in Anzeigegröße kaum lesbar |
+
 ---
 
 ## Nicht mehr verwendet
 
 Frühere Farbfotos liegen in `_archiv/_archiv_2026-11-25_farbfotos/` (Nachweis in `BILDNACHWEIS.txt`). Sie sind nicht auf der Website.
 
-Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.webp` liegen seit 30.11.2026 in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/`. Nr. 09 und 10 sind nicht mehr auf der Website.
+Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.webp` liegen seit 30.11.2026 (ab Runde 9 auch `business-kit-notizbuch.webp`) in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/`. Nr. 09 und 10 sind nicht mehr auf der Website.
 
 ## Offene Punkte (nächste Runden)
 
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
-3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). Offen: Nr. 08 (Business Kit) klären. (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–14 ergänzen.
-6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), Business Kit (Laptop-Dashboard, Excel-Leiste müsste weg), Social Media Kit (Smartphone).
+3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–15 ergänzen.
+6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), Social Media Kit (Smartphone).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.

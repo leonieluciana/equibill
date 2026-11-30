@@ -7,3 +7,4 @@ Archiv 30.11.2026 (Tag 46, Runde 4): Fotos, die auf der Website nicht mehr verwe
 
 Lizenz und Fotografen: siehe website/assets/images/fotos/BILDNACHWEIS.txt und BILDLISTE.md.
 - tournament-planner-notizbuch.webp (Runde 6): Shop-Karte zeigt jetzt das Vorlagen-Mockup wie Startseite und Produktseite.
+- business-kit-notizbuch.webp (Runde 9): Shop-Karte und Produktseite zeigen jetzt den KI-Packshot business-kit-ki-laptop.webp.

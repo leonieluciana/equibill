@@ -30,14 +30,14 @@ JOBS = {
     "manage-laptop": ("manage-laptop.jpg", (0.195, 0, 0.805, 1), 1100),
     # Smartphone: voller Ausschnitt, damit das eingeblendete Mockup deckungsgleich bleibt
     "social-media-kit-smartphone": ("social-media-kit-smartphone.jpg", (0, 0, 1, 1), 1600),
-    # Produktbilder Notizbücher: einheitlich 4:3 (Business Kit eng, ohne Kamera-Logo und Kopfhörer)
-    "business-kit-notizbuch": ("business-kit-notizbuch.jpg", (0.225, 0.272, 0.900, 0.6096), 1200),  # 4:3, ohne Kamera-Logo und Kopfhörer
     # KI-Bilder (ChatGPT, 1536 × 1024): Person mittig zuschneiden, nicht hochrechnen (Originalbreite)
     "kategorie-tools-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png", (0, 0, 0.78, 1), 1198),
     "kategorie-design-ki-reiterin-smartphone": ("Entspannte Pause im Pferdestall-4.png", (0.30, 0, 1, 1), 1075),
     # Produkt-Packshots (KI, 1448 × 1086 = 4:3): voller Ausschnitt, Originalbreite, farbig (Oxblood-Akzent)
     "horse-portfolio-ki-expose": ("ChatGPT-Bild 30. Nov. 2026, 13_03_31-1.png", (0, 0, 1, 1), 1448, "farbe"),
     "rider-portfolio-ki-praesentation": ("ChatGPT-Bild 30. Nov. 2026, 13_01_37-2.png", (0, 0, 1, 1), 1448, "farbe"),
+    # Business Kit (1536 × 1024): oben ab y 250 px abgeschnitten -> Excel-Leiste und -Logo (fremde Marke) entfallen; 4:3, x 300–1332 px
+    "business-kit-ki-laptop": ("EquiBill_ Reitbusiness-Dashboard am Schreibtisch-3.png", (300/1536, 250/1024, 1332/1536, 1), 1032, "farbe"),
 }
 
 
