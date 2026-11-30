@@ -608,7 +608,7 @@
   }
 
   /* 6e) Software-Seite: Laptop im Hero klappt beim Scrollen auf. Auf den ersten 40 % einer Bildschirmhöhe
-     dreht sich der Deckel von fast zu (−88°) auf offen; die Drehung selbst steht im CSS (--open: 0 = zu, 1 = offen).
+     dreht sich der Deckel von halb zugeklappt (−80°) auf offen; die Drehung selbst steht im CSS (--open: 0 = zu, 1 = offen).
      Ohne JavaScript und bei „Bewegung reduzieren“ wird --open nie gesetzt, der Laptop ist dann einfach offen. */
   var laptop = document.querySelector('[data-laptop]');
   if (laptop && !reduceMotion) {
