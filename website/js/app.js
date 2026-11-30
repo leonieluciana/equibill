@@ -543,76 +543,6 @@
   // Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt keine Animationen.
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* 4f) Scroll-Zoom Markeneinführung (ab 900 px, Startseite): Das Foto startet bildschirmfüllend und
-     schrumpft beim Scrollen in seinen Platz in der rechten Spalte; Überschrift und Text blenden dabei ein.
-     Aufbau wie 4d: Die Hülle [data-intro-zoom] wird hoch gemacht, darin klebt die Bühne (.intro, sticky).
-     Das Foto wird auf die Bühne gelegt; an seiner alten Stelle bleibt ein leerer Platzhalter (.intro__slot),
-     der das Ziel vorgibt. Pro Bild rechnet update() Position und Größe zwischen „ganze Bühne“ und Platzhalter.
-     Größe statt transform: scale, damit das Hochformat-Foto nicht verzerrt (object-fit: cover passt den Ausschnitt an).
-     Steht vor 4a, damit das Scroll-Reveal das Foto im Zoom-Modus auslässt. Handy und „Bewegung reduzieren“: aus. */
-  var zoomWrap = document.querySelector('[data-intro-zoom]');
-  if (zoomWrap && !reduceMotion) {
-    var zStage = zoomWrap.querySelector('[data-intro-stage]');
-    var zPhoto = zoomWrap.querySelector('[data-intro-photo]');
-    var zImg = zPhoto.querySelector('img');
-    var zSlot = document.createElement('div');
-    zSlot.className = 'intro__slot';
-    zSlot.setAttribute('aria-hidden', 'true');
-    var zQuery = window.matchMedia('(min-width: 900px)');
-    var zDistance = 0, zTicking = false;
-    var siteHeader = document.querySelector('.site-header');
-
-    function zEase(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; } // langsam – schnell – langsam
-    function zClamp(x) { return Math.min(1, Math.max(0, x)); }
-
-    function zLayout() {
-      var active = zQuery.matches;
-      if (active && !zoomWrap.classList.contains('is-zoom')) {
-        zPhoto.replaceWith(zSlot);            // Platzhalter an die alte Stelle …
-        zStage.appendChild(zPhoto);           // … Foto auf die Bühne
-        zPhoto.classList.remove('reveal', 'is-visible');
-        zoomWrap.classList.add('is-zoom');
-      } else if (!active && zoomWrap.classList.contains('is-zoom')) {
-        zSlot.replaceWith(zPhoto);            // Foto zurück in den Textfluss
-        zoomWrap.classList.remove('is-zoom');
-        ['left', 'top', 'width', 'height', 'border-radius'].forEach(function (k) { zPhoto.style.removeProperty(k); });
-        zImg.style.removeProperty('scale');
-        zoomWrap.style.removeProperty('height');
-        zStage.style.removeProperty('--t');
-      }
-      if (!active) { return; }
-      zoomWrap.style.setProperty('--header-h', (siteHeader ? siteHeader.offsetHeight : 64) + 'px');
-      zDistance = Math.round(window.innerHeight * 1.1);       // so viel Scrollweg hat die Animation
-      zoomWrap.style.height = (zStage.offsetHeight + zDistance) + 'px';
-      zUpdate();
-    }
-
-    function zUpdate() {
-      zTicking = false;
-      if (!zoomWrap.classList.contains('is-zoom')) { return; }
-      var stickyTop = parseFloat(getComputedStyle(zStage).top) || 0;
-      var p = zClamp((stickyTop - zoomWrap.getBoundingClientRect().top) / Math.max(1, zDistance));
-      var e = zEase(zClamp(p / 0.8));        // Foto ist nach 80 % des Wegs an seinem Platz
-      var g = zStage.getBoundingClientRect();
-      var s = zSlot.getBoundingClientRect();
-      function mix(a, b) { return (a + (b - a) * e).toFixed(1) + 'px'; }
-      zPhoto.style.left = mix(0, s.left - g.left);
-      zPhoto.style.top = mix(0, s.top - g.top);
-      zPhoto.style.width = mix(g.width, s.width);
-      zPhoto.style.height = mix(g.height, s.height);
-      zPhoto.style.borderRadius = mix(0, 2);
-      zImg.style.scale = (1 + 0.12 * (1 - e)).toFixed(3);       // Bild selbst zoomt leicht mit (Tiefe)
-      zStage.style.setProperty('--t', zClamp((p - 0.55) / 0.4).toFixed(3)); // Text ab 55 % des Wegs
-    }
-
-    window.addEventListener('scroll', function () {
-      if (!zTicking) { zTicking = true; window.requestAnimationFrame(zUpdate); }
-    }, { passive: true });
-    window.addEventListener('resize', zLayout);
-    zQuery.addEventListener('change', zLayout);
-    zLayout();
-  }
-
   /* 4a) Scroll-Reveal: Elemente blenden beim Hineinscrollen sanft ein.
      Die Klasse „reveal“ setzt erst JavaScript; ohne JS bleibt alles sichtbar. */
   if (!reduceMotion && 'IntersectionObserver' in window) {
@@ -622,8 +552,6 @@
       '.swp-hero__device, .swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
     );
     // Geschwister in einer Reihe nacheinander einblenden (gestaffelt, max. 4 Stufen)
-    // Im Scroll-Zoom (4f) steuert der Zoom das Einblenden selbst
-    revealTargets = Array.prototype.filter.call(revealTargets, function (el) { return !el.closest('.is-zoom'); });
     revealTargets.forEach(function (el) {
       var index = Array.prototype.indexOf.call(el.parentElement.children, el);
       el.classList.add('reveal');
