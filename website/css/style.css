@@ -281,8 +281,8 @@ a{color:inherit;text-decoration:none}
 /* Bildhinweis („KI-generiert“, „Mockup“, „Symbolbild“): Pflichtkennzeichnung direkt am Bild (Kap. 16),
    bewusst dezent: kleine Pille in normaler Schreibweise, halbtransparentes Ink mit Weichzeichner.
    Deckkraft .62 hält Ivory-Text auch auf ganz hellem Bildgrund bei mind. 4,5:1 (WCAG AA). */
-.product__note{position:absolute;right:8px;bottom:8px;z-index:3;font:400 10px/1.2 var(--sans);letter-spacing:.02em;
-  color:var(--ivory);background:rgba(21,18,19,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:3px 8px;border-radius:999px}
+.product__note{position:absolute;right:6px;bottom:6px;z-index:3;font:400 9px/1.2 var(--sans);letter-spacing:.03em;
+  color:var(--ivory);background:rgba(21,18,19,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:2px 6px;border-radius:999px}
 .product__body{display:flex;flex-direction:column;gap:14px;padding:22px 22px 24px;flex:1}
 .product__meta{display:flex;justify-content:space-between;gap:10px;margin:0;align-items:center}
 .product__meta .label{color:var(--ox)}
@@ -596,7 +596,7 @@ a{color:inherit;text-decoration:none}
 /* Produktbild immer 4:3 wie die Packshots (Entscheidung 30.11.2026): nichts wird beschnitten, Bilder bleiben scharf */
 .pdp__plate{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:14px;background:var(--smoke);container-type:size}
 .pdp__plate .plate__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pdp__media .product__note{right:10px;bottom:10px}
+.pdp__media .product__note{right:8px;bottom:8px}
 /* Galerie: nur das vordere Blatt zeigt seinen Hinweis, sonst stehen mehrere Etiketten übereinander */
 .gallery.is-stack .gallery__card:not([data-pos="0"]) .product__note{opacity:0}
 .pdp__info{container-type:inline-size;display:flex;flex-direction:column;gap:18px}
