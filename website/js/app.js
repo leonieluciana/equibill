@@ -547,7 +547,7 @@
      Die Klasse „reveal“ setzt erst JavaScript; ohne JS bleibt alles sichtbar. */
   if (!reduceMotion && 'IntersectionObserver' in window) {
     var revealTargets = document.querySelectorAll(
-      '.section-head p, .intro__body, .catnav__item, .product, .manage__intro, .manage__device, .manage__benefit, .manage__stage, ' +
+      '.section-head p, .intro__body, .intro__photo, .catnav__item, .product, .manage__intro, .manage__device, .manage__benefit, .manage__stage, ' +
       '.step, .teaser__item, .about__photo, .about p, .faq__list details, .tarif, ' +
       '.swp-hero__device, .swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
     );
