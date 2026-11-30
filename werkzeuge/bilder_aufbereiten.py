@@ -31,12 +31,13 @@ JOBS = {
     # KI-Bilder (ChatGPT, 1536 × 1024): Person mittig zuschneiden, nicht hochrechnen (Originalbreite)
     "kategorie-tools-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png", (0, 0, 0.78, 1), 1198),
     "kategorie-design-ki-reiterin-smartphone": ("Entspannte Pause im Pferdestall-4.png", (0.30, 0, 1, 1), 1075),
-    # Produkt-Packshots (KI, 1448 × 1086 = 4:3): voller Ausschnitt, Originalbreite, farbig (Oxblood-Akzent)
-    "horse-portfolio-ki-expose": ("ChatGPT-Bild 30. Nov. 2026, 13_03_31-1.png", (0, 0, 1, 1), 1448, "farbe"),
-    "rider-portfolio-ki-praesentation": ("ChatGPT-Bild 30. Nov. 2026, 13_01_37-2.png", (0, 0, 1, 1), 1448, "farbe"),
-    "social-media-kit-ki-smartphone": ("ChatGPT-Bild 30. Nov. 2026, 13_05_45-1.png", (0, 0, 1, 1), 1448, "farbe"),
-    # Business Kit (1536 × 1024): oben ab y 250 px abgeschnitten -> Excel-Leiste und -Logo (fremde Marke) entfallen; 4:3, x 300–1332 px
-    "business-kit-ki-laptop": ("EquiBill_ Reitbusiness-Dashboard am Schreibtisch-3.png", (300/1536, 250/1024, 1332/1536, 1), 1032, "farbe"),
+    # Packshot-Serie (Bildkonzept 30.11.2026): KI-Flatlays 1536 × 1024, je 4:3-Ausschnitt (1365 px breit,
+    # links ab x px so gewählt, dass die Vorlagen vollständig bleiben), Originalgröße, farbig
+    "tournament-planner-ki-flatlay": ("Saisonplan 2027 mit Turnierunterlagen.png", (120/1536, 0, 1485/1536, 1), 1365, "farbe"),
+    "rider-portfolio-ki-flatlay": ("Elegantes Reiterportfolio mit Sponsorenbroschüre.png", (120/1536, 0, 1485/1536, 1), 1365, "farbe"),
+    "horse-portfolio-ki-flatlay": ("Elegantes EquiBill-Pferdeexposé.png", (70/1536, 0, 1435/1536, 1), 1365, "farbe"),
+    "social-media-kit-ki-flatlay": ("Elegantes EquiBill Reitturnier Flatlay.png", (86/1536, 0, 1451/1536, 1), 1365, "farbe"),
+    "business-kit-ki-flatlay": ("Elegante EquiBill Reitunterlagen im Flatlay.png", (110/1536, 0, 1475/1536, 1), 1365, "farbe"),
 }
 
 

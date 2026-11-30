@@ -9,3 +9,4 @@ Lizenz und Fotografen: siehe website/assets/images/fotos/BILDNACHWEIS.txt und BI
 - tournament-planner-notizbuch.webp (Runde 6): Shop-Karte zeigt jetzt das Vorlagen-Mockup wie Startseite und Produktseite.
 - business-kit-notizbuch.webp (Runde 9): Shop-Karte und Produktseite zeigen jetzt den KI-Packshot business-kit-ki-laptop.webp.
 - social-media-kit-smartphone.webp (Runde 10): Shop-Karte und Produktseite zeigen jetzt den KI-Packshot social-media-kit-ki-smartphone.webp.
+- horse-portfolio-ki-expose, rider-portfolio-ki-praesentation, social-media-kit-ki-smartphone, business-kit-ki-laptop (.webp, Runde 11): ersetzt durch die einheitliche Packshot-Serie *-ki-flatlay.webp (Bildkonzept 30.11.2026).
