@@ -11,7 +11,7 @@ Namensnennung nicht verpflichtend, aber hier freiwillig angegeben. Keine „Unsp
 Lizenz am 25.11.2026 auf der jeweiligen Fotoseite geprüft; Originale erneut geladen am 30.11.2026.
 
 KI-BILDER (ChatGPT)
-Neun Bilder sind mit ChatGPT (OpenAI, Tarif Plus/Pro) am 30.11.2026 erzeugt. Laut den
+17 Bilder sind mit ChatGPT (OpenAI, Tarif Plus/Pro) am 30.11.2026 erzeugt. Laut den
 Nutzungsbedingungen von OpenAI gehören die Ergebnisse der Nutzerin; ein Urheberrecht entsteht
 voraussichtlich nicht. Sie sind direkt am Bild als „KI-generiert“ gekennzeichnet. Die Originale
 mit Herkunftsdaten (C2PA) liegen in bilder-original/ (nicht im Repository).
@@ -20,7 +20,15 @@ Hinweise:
 - Alle Bilder sind SYMBOLBILDER. Abgebildete Personen, Pferde und Orte haben keinen Bezug zu
   EquiBill; sie sind keine Kundinnen oder Kunden und empfehlen keine Produkte. Die Personen auf
   den KI-Bildern sind nicht real.
-- Auf dem Laptop-Display (manage-laptop-ki-flatlay.webp) ist ein selbst gezeichnetes Mockup eingeblendet (CSS).
+- Auf dem Laptop-Display (tournament-planner-ki-galerie-1.webp         | Tournament Planner (Galerie)            | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+tournament-planner-ki-galerie-2.webp         | Tournament Planner (Galerie)            | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+rider-portfolio-ki-galerie-1.webp            | Rider Portfolio (Galerie)               | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+rider-portfolio-ki-galerie-2.webp            | Rider Portfolio (Galerie)               | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+horse-portfolio-ki-galerie-2.webp            | Horse Portfolio (Galerie)               | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+social-media-kit-ki-galerie-1.webp           | Social Media Kit (Galerie)              | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+business-kit-ki-galerie-1.webp               | Business Kit (Galerie)                  | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+business-kit-ki-galerie-2.webp               | Business Kit (Galerie)                  | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+manage-laptop-ki-flatlay.webp) ist ein selbst gezeichnetes Mockup eingeblendet (CSS).
 - Aufbereitung mit werkzeuge/bilder_aufbereiten.py: Zuschnitt, Schwarz-Weiß, etwa doppelte
   Anzeigebreite, WebP, höchstens 300 KB, ohne Metadaten. Vorschaubilder (240 px) in vorschau/.
 - Bildstil (Entscheidung 25.11.2026): hochwertige Schwarz-Weiß-Fotografie, Low-Key, ruhige Momente.

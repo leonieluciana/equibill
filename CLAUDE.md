@@ -411,3 +411,8 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Neu: Galerie „Papierstapel“ für Produktseiten (Entscheidung zwischen zwei Prototypen: A Lookbook-Scroll, B Papierstapel → B). `css/style.css` Abschnitt 15a, `js/app.js` Abschnitt 7. Ab zwei Bildern: Bilder liegen leicht verdreht übereinander; Blättern per Klick, Wischen, Pfeil-Schaltflächen, Pfeiltasten, Vorschaubild; nur das oberste Bild ist für Screenreader sichtbar, Ansage „Bild 2 von 3“. Ohne JavaScript stehen die Bilder untereinander, bei „Bewegung reduzieren“ ohne Flug-Animation. Markup-Regel in Kap. 14.
 - Offen: je Produkt zwei Galeriebilder erzeugen (Prompts in `werkzeuge/ki-bildprompts.md`, Abschnitt 2b); bis dahin zeigen die Produktseiten weiterhin ein Bild.
 - Sicherung: `_archiv/_archiv_2026-11-30_vor-galerie/CLAUDE.md`.
+
+## Änderungsvermerk (30.11.2026, Galerien befüllt)
+
+- Neu: Die fünf Produktseiten zeigen die Galerie „Papierstapel“: Tournament Planner, Rider Portfolio und Equestrian Business Kit mit drei Bildern, Horse Portfolio und Social Media Kit mit zwei (Galeriebilder `*-ki-galerie-*.webp`, Bildliste Nr. 26–33).
+- Offen: Horse Portfolio Detail (Steckbrief) und Social Media Kit „in Benutzung“ nachliefern.

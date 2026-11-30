@@ -40,6 +40,15 @@ JOBS = {
     # EquiBill Manage: Laptop frontal, leerer Bildschirm (x 388–1144, y 234–701 px im Original); dort blendet CSS die echte Oberfläche ein
     "manage-laptop-ki-flatlay": ("Minimalistischer Laptop mit Lederhandschuh.png", (135/1536, 0, 1500/1536, 1), 1365, "farbe"),
     "business-kit-ki-flatlay": ("Elegante EquiBill Reitunterlagen im Flatlay.png", (110/1536, 0, 1475/1536, 1), 1365, "farbe"),
+    # Galeriebilder der Produktseiten (Papierstapel): 1536 × 1024, mittiger 4:3-Ausschnitt, farbig
+    "tournament-planner-ki-galerie-1": ("Elegante Turnierkosten-Kalkulation-1.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "tournament-planner-ki-galerie-2": ("EquiBill Saisonplan 2027 geschniegelt-1.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "rider-portfolio-ki-galerie-1": ("Elegantes Reiterportfolio mit Pferdeportrait-4.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "rider-portfolio-ki-galerie-2": ("ChatGPT-Bild 30. Nov. 2026, 16_25_35-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "horse-portfolio-ki-galerie-2": ("EquiBill Pferde-Exposé auf Tablet-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "social-media-kit-ki-galerie-1": ("Elegante EquiBill Trainingskarten-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "business-kit-ki-galerie-1": ("Elegantes Reitangebot mit Pferdefoto-1.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
+    "business-kit-ki-galerie-2": ("Kostenübersicht Saison 2027-2.png", (85/1536, 0, 1450/1536, 1), 1365, "farbe"),
 }
 
 

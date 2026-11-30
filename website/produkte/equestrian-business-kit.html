@@ -58,10 +58,14 @@
 
     <!-- Produktbereich: Bild + Name, Kurzbeschreibung, Preis, Versand, Warenkorb -->
     <section class="pdp" data-cart-product aria-labelledby="produkt-titel">
-      <figure class="pdp__media">
-        <div class="pdp__plate"><img class="plate__img" src="../assets/images/fotos/business-kit-ki-flatlay.webp" alt="Equestrian Business Kit: Briefbogen, Angebot, Kostenübersicht und Checkliste in einer Ledermappe" width="1365" height="1024"></div>
-        <span class="product__note">KI-generiert</span>
-      </figure>
+      <!-- Galerie „Papierstapel“ (style.css 15a, app.js 7): ohne JavaScript stehen die Bilder untereinander -->
+      <div class="pdp__media gallery" data-gallery role="region" aria-label="Bilder: Equestrian Business Kit">
+        <div class="gallery__stack">
+          <figure class="gallery__card"><div class="pdp__plate"><img class="plate__img" src="../assets/images/fotos/business-kit-ki-flatlay.webp" alt="Equestrian Business Kit: Briefbogen, Angebot, Kostenübersicht und Checkliste in einer Ledermappe" width="1365" height="1024"></div><figcaption class="product__note">KI-generiert</figcaption></figure>
+          <figure class="gallery__card"><div class="pdp__plate"><img class="plate__img" src="../assets/images/fotos/business-kit-ki-galerie-1.webp" alt="Equestrian Business Kit: Vorlage „Angebot“ mit Leistungen, Zwischensumme, Mehrwertsteuer und Gesamtsumme (Beispielwerte)" width="1365" height="1024" loading="lazy"></div><figcaption class="product__note">KI-generiert</figcaption></figure>
+          <figure class="gallery__card"><div class="pdp__plate"><img class="plate__img" src="../assets/images/fotos/business-kit-ki-galerie-2.webp" alt="Equestrian Business Kit: Kostenübersicht Saison 2027 mit Ringdiagramm auf einem Tablet" width="1365" height="1024" loading="lazy"></div><figcaption class="product__note">KI-generiert</figcaption></figure>
+        </div>
+      </div>
       <div class="pdp__info">
         <span class="pdp__num" aria-hidden="true">N° 06</span>
         <p class="pdp__meta"><span class="label label--accent">Business Tools</span><span class="product__format">Digitale Vorlagen</span></p>
