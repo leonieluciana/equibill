@@ -10,3 +10,4 @@ Lizenz und Fotografen: siehe website/assets/images/fotos/BILDNACHWEIS.txt und BI
 - business-kit-notizbuch.webp (Runde 9): Shop-Karte und Produktseite zeigen jetzt den KI-Packshot business-kit-ki-laptop.webp.
 - social-media-kit-smartphone.webp (Runde 10): Shop-Karte und Produktseite zeigen jetzt den KI-Packshot social-media-kit-ki-smartphone.webp.
 - horse-portfolio-ki-expose, rider-portfolio-ki-praesentation, social-media-kit-ki-smartphone, business-kit-ki-laptop (.webp, Runde 11): ersetzt durch die einheitliche Packshot-Serie *-ki-flatlay.webp (Bildkonzept 30.11.2026).
+- manage-laptop, kategorie-tools-ki-reiterin-laptop, kategorie-design-ki-reiterin-smartphone (.webp, Runde 13): ersetzt durch die S/W-Kategorieserie kategorie-*-ki-*.webp; Manage-Karte zeigt seit Runde 12 den Laptop der Packshot-Serie.

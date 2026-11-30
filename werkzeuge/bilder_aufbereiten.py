@@ -26,11 +26,11 @@ JOBS = {
     "rider-portfolio-reiterin": ("rider-portfolio-reiterin.jpg", (0, 0, 1, 1), 1600),
     # Pferdekopf: 2:3 voll, auch großflächig im Abschluss der Software-Seite -> 1200
     "horse-portfolio-stall": ("horse-portfolio-stall.jpg", (0, 0, 1, 1), 1200),
-    # Laptop: links die Bücher (lesbare Titel) und rechts symmetrisch abschneiden, volle Höhe
-    "manage-laptop": ("manage-laptop.jpg", (0.195, 0, 0.805, 1), 1100),
-    # KI-Bilder (ChatGPT, 1536 × 1024): Person mittig zuschneiden, nicht hochrechnen (Originalbreite)
-    "kategorie-tools-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png", (0, 0, 0.78, 1), 1198),
-    "kategorie-design-ki-reiterin-smartphone": ("Entspannte Pause im Pferdestall-4.png", (0.30, 0, 1, 1), 1075),
+    # Kategorien 01–03 (Bildkonzept 30.11.2026): KI-S/W-Serie, voller Ausschnitt in Originalgröße; die Bildfläche
+    # wechselt je nach Breite das Format (4:3, breit, 4:5), der Ausschnitt wird per object-position im CSS gesetzt
+    "kategorie-software-ki-smartphone": ("Pferdestall im Gegenlicht mit Smartphone-1.png", (0, 0, 1, 1), 1024),
+    "kategorie-tools-ki-sattelkammer": ("Stilles Büro im Sattelraum-4.png", (0, 0, 1, 1), 1024),
+    "kategorie-design-ki-reiterin-pferd": ("Inniger Moment zwischen Reiterin und Pferd-5.png", (0, 0, 1, 1), 1672),
     # Packshot-Serie (Bildkonzept 30.11.2026): KI-Flatlays 1536 × 1024, je 4:3-Ausschnitt (1365 px breit,
     # links ab x px so gewählt, dass die Vorlagen vollständig bleiben), Originalgröße, farbig
     "tournament-planner-ki-flatlay": ("Saisonplan 2027 mit Turnierunterlagen.png", (120/1536, 0, 1485/1536, 1), 1365, "farbe"),
