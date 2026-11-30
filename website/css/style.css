@@ -35,6 +35,9 @@
   /* Typografie-Rhythmus (27.11.2026): Zeilenhöhe großer Display-Überschriften, mittlerer Überschriften
      und Abstand von der Überschrift zum Fließtext. Einmal hier ändern, wirkt auf allen Seiten. */
   --lh-display:1.08; --lh-title:1.14; --gap-title:clamp(24px,2.6vw,38px);
+  /* Optische Größe großer Bodoni-Überschriften (30.11.2026), angewendet in Abschnitt 18.
+     Kleinere Zahl = kräftigere Haarlinien. Automatisch wären es bis zu 96 (sehr feine Linien). */
+  --opsz-display:40;
   --plate-software:#E9C9C0; --plate-tools:#D9D2C7; --plate-design:#E0BFB3;
   /* Farben der gezeichneten Produkt-Mockups */
   --mk-bg:#fbf8f3; --mk-ink:#151213; --mk-acc:#6E1423; --mk-soft:#e6ddd2; --mk-line:#d6ccbf; --mk-font:var(--serif);
@@ -1143,3 +1146,14 @@ a{color:inherit;text-decoration:none}
   .wordmark{font-size:15px;letter-spacing:.1em}
   .header-cart{letter-spacing:.08em}
 }
+
+/* 18) Kräftigere Haarlinien großer Überschriften (30.11.2026)
+   Bodoni Moda wählt seine „optische Größe“ automatisch nach der Schriftgröße. Ab ca. 96 px
+   werden die Querstriche nur noch ~1 px dünn und wirken vor allem hell auf Dunkel brüchig.
+   Hier wird für alle großen Display-Überschriften ein kräftigerer Schnitt festgelegt (Wert in
+   Abschnitt 1, --opsz-display). Steht bewusst am Dateiende: die Kurzschreibweise „font:“ in den
+   einzelnen Regeln setzt font-variation-settings sonst wieder zurück. */
+.hero h1,.section-head h2,.catnav__title,.manage h2,.manage__benefit h3,.closing h2,.about h2,
+.pdp__title,.pdp-details h2,.page-head__title,.swp-hero__title,
+.swp-feature h3,.swp-tabs h3,.swp-status h3,.swp-specs__title,.swp-closing h2,
+.cart__done-title,.checkout__title{font-variation-settings:"opsz" var(--opsz-display)}

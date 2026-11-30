@@ -332,3 +332,9 @@ Demo-Warenkorb ohne Server: `warenkorb.html` (Variante A „Maison“) und Absch
 - CSS Abschnitt 16 und JS Abschnitt 6 neu; nicht mehr genutzte Regeln der alten Software-Seite entfernt (`.feature-list`, `.examples`, `.sw-demo`, `.sw-more`, `.sw-hero`).
 - Tarif-Funktionsverteilung als Konzept im Briefing Kap. 10.4 ergänzt.
 - Sicherung: `_archiv/_archiv_2026-11-26_vor-software-seite/`.
+
+## Änderungsvermerk (30.11.2026, Haarlinien)
+
+- Geändert: Große Bodoni-Überschriften nutzten automatisch die optische Größe bis 96 (Haarlinien ~1 px, vor allem hell auf Dunkel brüchig; T und h berührten sich fast). Neu zentral in `css/style.css`: Variable `--opsz-display: 40` (Abschnitt 1) und Abschnitt 18, der sie auf alle großen Display-Überschriften aller Seiten anwendet. Neue große Überschriften dort ergänzen. Schrift, Größen und Laufweite unverändert.
+- Geprüft: Start- und Software-Seite bei 320/390/768/1440 px ohne Überlauf.
+- Sicherung: `_archiv/_archiv_2026-11-30_vor-haarlinien/`.
