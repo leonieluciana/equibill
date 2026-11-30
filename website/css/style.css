@@ -629,7 +629,9 @@ a{color:inherit;text-decoration:none}
    fliegt beim Blättern zur Seite und wandert nach hinten. data-pos: 0 = vorn, 1 und 2 = dahinter. */
 .gallery__stack{display:grid;gap:14px}
 .gallery__card{position:relative;margin:0}
-.gallery.is-stack .gallery__stack{display:block;position:relative;aspect-ratio:4/3;touch-action:pan-y;cursor:pointer}
+/* isolation: die z-index-Werte der Blätter gelten nur innerhalb des Stapels, damit fliegende oder
+   gedrehte Blätter nie über die Bedienleiste darunter geraten (die Leiste liegt mit z-index:1 darüber). */
+.gallery.is-stack .gallery__stack{display:block;position:relative;isolation:isolate;aspect-ratio:4/3;touch-action:pan-y;cursor:pointer}
 .gallery.is-stack .gallery__card{position:absolute;inset:0;border-radius:14px;box-shadow:0 30px 50px -30px rgba(0,0,0,.85);transform-origin:50% 120%;
   transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .45s ease,filter .6s ease}
 .gallery.is-stack .gallery__card[data-pos="0"]{z-index:3}
@@ -637,7 +639,7 @@ a{color:inherit;text-decoration:none}
 .gallery.is-stack .gallery__card[data-pos="2"]{z-index:1;transform:rotate(-3deg) translate(-2%,2.5%) scale(.93);filter:brightness(.62)}
 .gallery.is-stack .gallery__card[data-pos="3"]{z-index:0;opacity:0}
 .gallery.is-stack .gallery__card.is-out{transform:translateX(60%) rotate(14deg);opacity:0}
-.gallery__bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:28px}
+.gallery__bar{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:28px}
 .gallery__btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font:400 18px/1 var(--sans);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .gallery__btn:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 /* Tastaturfokus: statt eines zweiten Rings um den runden Rahmen (wirkte wie ein Fehler) füllt sich der Knopf
