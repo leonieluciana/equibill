@@ -708,18 +708,20 @@ a{color:inherit;text-decoration:none}
 .swp-hero{display:grid;gap:clamp(44px,6vw,90px);padding:22px var(--pad) clamp(36px,4vw,64px)}  /* unten knapp: die Demo folgt direkt */
 .swp-hero>*{min-width:0}
 .swp-hero__text{display:grid;gap:var(--gap-title)}
-.swp-hero__title{margin:0;font:400 clamp(58px,12vw,190px)/var(--lh-display) var(--serif);letter-spacing:-.045em}
+.swp-hero{--swp-title:clamp(58px,12vw,190px)}  /* Titelgröße, auch Grundlage der Spaltenbreite ab 900 px */
+.swp-hero__title{margin:0;font:400 var(--swp-title)/var(--lh-display) var(--serif);letter-spacing:-.045em}
 .swp-hero__title em{color:var(--accent)}
 .swp-hero__claim{margin:0;max-width:20ch;font:italic 400 clamp(26px,3.4vw,44px)/1.1 var(--serif)}
 /* Rechte Seite: freigestellter Laptop (Runde 19). Das Foto hat einen transparenten Hintergrund; auf den weißen
    Bildschirm (im Bild x 70–826, y 32–499 von 900 × 664 px) legt .swp-laptop__screen die echte Oberfläche (.app--fixed). */
-.swp-laptop{position:relative;margin:0;width:100%;max-width:720px;justify-self:end}
+.swp-laptop{position:relative;margin:0;width:100%;max-width:880px;justify-self:end}  /* Bild ist 900 px breit: nicht größer anzeigen */
 .swp-laptop>img{display:block;width:100%;height:auto}
 .swp-laptop__screen{left:7.78%;top:4.82%;width:84%;height:70.33%;border-radius:.2em}
 .swp-laptop .swp-note{margin-top:10px}
 .swp-hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
 @media(min-width:1000px){
-  .swp-hero__text{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(40px,6vw,100px);align-items:end}
+  /* Linke Spalte nur so breit wie „EquiBill“ (ca. 3,3 × Titelgröße, mit Luft 3,4), den Rest bekommt der Laptop */
+  .swp-hero__text{grid-template-columns:calc(3.4 * var(--swp-title)) minmax(0,1fr);column-gap:clamp(32px,4vw,72px);align-items:end}
   .swp-hero__text>.label,.swp-hero__title,.swp-hero__claim{grid-column:1}
   .swp-hero__side{grid-column:2;grid-row:1 / span 3}
 }
