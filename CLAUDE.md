@@ -2,7 +2,7 @@
 
 Diese Datei gilt dauerhaft und verbindlich für jede Zusammenarbeit an EquiBill (Claude-Projekt und Claude Code).
 Ausführliche Inhalte: `PROJECT_BRIEFING.md` (Konzept, Entscheidungen) und `ROADMAP.md` (Planung). Bei Widersprüchen gilt diese Datei, danach das Briefing, danach die Roadmap.
-Stand: 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
+Stand: 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
 
 ## 1. Rolle
 
@@ -78,7 +78,7 @@ Die Designrichtung ist entschieden (24.11.2026): **Atelier, Variante A „Maison
 Alle Werte stammen aus den Designstudien und sind die **vorläufige Basis**. Kontrast (berechnet, WCAG): Ink auf Ivory 16,25:1, Oxblood auf Ivory 10,25:1, Blush auf Ink 12,04:1, Ink auf Blush 12,04:1. **Stone nicht für Text verwenden** (nur 1,77:1 auf Ivory). Weitere Paarungen vor dem Einsatz prüfen.
 
 - **Typografie:** hochkontrastige Didone (Didot / Bodoni 72) für Display, groß, mit kursivem Gegenspieler; Labels in Helvetica Neue Versalien mit weiter Laufweite (ca. +24 %); Nummern als „N°“. Umsetzung mit lokalen Schriftdateien mit offener Lizenz: Bodoni Moda (statt Didot) und Inter (statt Helvetica Neue), siehe Kap. 13; **keine Google Fonts**. Eine finale Hausschrift ist offen.
-- **Bildsprache:** Mittelformat-Look, Fensterlicht, warme Hauttöne, ruhige Porträts und Details (Hände, Zügel, Leder, Stangen im Streiflicht), Stillleben statt Action; Produkte als Packshots auf farbigen Flächen. **Bildstil (Entscheidung 25.11.2026):** hochwertige **Schwarz-Weiß-Fotografie** (Low-Key, Gegenlicht, Körnung, ruhige, intime Momente, Menschen eher von hinten/angeschnitten); auch Software-/Vorlagenfotos in S/W, Markenfarbe nur als Akzent (z. B. Mockup auf dem Display). **Fotos (Entscheidung 25.11.2026):** echte Fotos mit freier Lizenz (Unsplash-Lizenz, keine Unsplash+-Bilder) als **gekennzeichnete Symbolbilder**; jedes Foto mit Fotograf, Link und Lizenz in `website/assets/images/fotos/BILDNACHWEIS.txt`. Eigene Fotos sind langfristig vorzuziehen.
+- **Bildsprache:** Mittelformat-Look, Fensterlicht, warme Hauttöne, ruhige Porträts und Details (Hände, Zügel, Leder, Stangen im Streiflicht), Stillleben statt Action; Produkte als Packshots auf farbigen Flächen. **Bildstil (Entscheidung 25.11.2026):** hochwertige **Schwarz-Weiß-Fotografie** (Low-Key, Gegenlicht, Körnung, ruhige, intime Momente, Menschen eher von hinten/angeschnitten); auch Software-/Vorlagenfotos in S/W, Markenfarbe nur als Akzent (z. B. Mockup auf dem Display). **Fotos (Entscheidung 25.11.2026):** echte Fotos mit freier Lizenz (Unsplash-Lizenz, keine Unsplash+-Bilder) als **gekennzeichnete Symbolbilder**. **KI-Bilder (Entscheidung 30.11.2026):** zusätzlich erlaubt, im selben Bildstil, sichtbar als „KI-generiert“ gekennzeichnet. Nachweis jedes Bildes in `BILDLISTE.md` und auf `bildnachweis.html`; Regeln in Kap. 16. Eigene Fotos sind langfristig vorzuziehen.
 - **Software- und Produkt-Mockups (26.11.2026):** EquiBill Manage wird mit einem detaillierten Interface in HTML/CSS gezeigt (`.app`, fiktive Daten, skaliert über Container-Einheiten; im Laptop-Foto als `.app--fixed`), nicht mit abstrakten Grafiken. Die Vorlagen im Shop-Teaser zeigen ihren tatsächlichen Aufbau (Tabellenblatt Tournament Planner, Seiten des Rider Portfolio) als gezeichnete Packshots auf farbiger Fläche, gekennzeichnet als „Mockup“.
 - **Layout:** asymmetrisches 12-Spalten-Raster, überlappende Bilder, Headline über Bildkanten, Kategorien als Index-Liste, Produkte im versetzten Lookbook-Raster (kein gleichförmiges Kachelraster). Produktkarten als abgerundete Rahmen-Kacheln (Entscheidung 26.11.2026, inspiriert von landing.love), Name in Serif, Hover: Kachel hebt sich leicht, Bild zoomt sanft. **Sortiment (26.11.2026, seit der Neupositionierung auf `shop.html`, nicht mehr auf der Startseite):** keine Kacheln, sondern Editorial Category Navigation – drei große Serifen-Kategorien 01–03 mit Haarlinien links, rechts eine Bildfläche, die bei Hover/Fokus per Fade wechselt; Handy: Bild bleibt oben stehen, die Kategorie in der Mitte des freien Bereichs steuert das Bild; Links filtern weiterhin den Shop. **Effekte (26.11.2026):** Cinematic Hero (Foto großflächig auf Ink, langsamer Zoom, Headline blendet ein; Akzent auf Dunkel = Blush), Scroll-Reveal, Text Reveal aller Abschnitts-Überschriften Wort für Wort, animierte Beispielrechnung (fiktive Werte) und horizontal laufende Manage-Funktionen (ab 900 px; Handy: wischbar), Magnetic Buttons (nur Maus); auf `software.html` zusätzlich: App-Fenster richtet sich beim Scrollen auf, Mockups „spielen ab“ beim Sichtbarwerden (`data-play`), Tabs nach WAI-ARIA, anklickbare Demo; alle Effekte entfallen bei „Bewegung reduzieren“ und ohne JavaScript bleibt alles sichtbar.
 - **Wortmarke (Idee):** EQUI—BILL in gesperrten Didone-Versalien, Mittelstrich in Akzentfarbe; Monogramm „EB“.
@@ -167,7 +167,7 @@ Die langfristige Journey „Berufsreiter → Manage → Shop → Connect → Dis
 ## 10. Technische Standards und Sicherheit
 
 **Aktuelle Phase:** HTML5, CSS, JavaScript nur wenn nötig; semantisches HTML; responsive; saubere Komponentenstruktur; aussagekräftige Dateinamen; möglichst keine externen Abhängigkeiten; lokal ausführbar (Doppelklick auf die HTML-Datei).
-Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `website/` und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
+Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
 
 **Langfristig (noch nicht entschieden):** Stack, Backend, Datenbank, Hosting, Authentifizierung, Zahlungsanbieter. Nicht vorschnell festlegen; abwägen nach Umfang, Lernzielen, Kosten, Wartbarkeit, Skalierbarkeit, Datenschutz, Betrieb und Kenntnisstand der Teilnehmerin.
 
@@ -198,13 +198,15 @@ website/
 ├─ software.html     Landingpage EquiBill Manage (Noir)
 ├─ shop.html         Shop: Kategorien, Filter, alle Produkte (Maison)
 ├─ warenkorb.html    Warenkorb mit Mengen, Summen und Demo-Bestellung (Maison), siehe Kap. 15
+├─ bildnachweis.html Bildnachweis aller Bilder (Maison), im Fuß jeder Seite verlinkt, siehe Kap. 16
 ├─ produkte/         eine Seite je Shop-Produkt (z. B. tournament-planner.html), siehe Kap. 14
 ├─ css/style.css     vollständiges Styling inkl. @font-face (Atelier A „Maison“, B „Noir“ über .theme-noir)
 ├─ js/app.js         Interaktion für alle Seiten: Menü, Shop-Filter (auch per ?kategorie=…), Warenkorb (Kap. 15), Effekte
 ├─ fonts/            lokale Schriften (.woff2) + LIZENZ.txt (Name, Quelle, Lizenz)
 └─ assets/
    └─ images/        Körnungs-Textur, Pfeil-Symbol, Favicon
-      └─ fotos/      Symbolfotos (Unsplash) + BILDNACHWEIS.txt
+      └─ fotos/      fertige Bilder (WebP, Kap. 16) + BILDNACHWEIS.txt
+         └─ vorschau/ Vorschaubilder 240 px für bildnachweis.html
 ```
 
 Regeln:
@@ -249,6 +251,23 @@ Demo-Warenkorb ohne Server: `warenkorb.html` (Variante A „Maison“) und Absch
 - **Sicherheit:** gespeicherte Daten werden beim Lesen geprüft (Typen, Grenzen) und nur bekannte Felder übernommen; Texte werden ausschließlich mit `textContent` eingesetzt, nie mit `innerHTML`. Ist der Speicher blockiert (z. B. privater Modus), erscheint eine Meldung statt eines Fehlers.
 - **Ohne JavaScript:** `warenkorb.html` zeigt einen Hinweis (`<noscript>`); alle anderen Seiten bleiben lesbar.
 - **Testliste bei Änderungen:** Besuch ohne Hineinlegen legt nichts an · Hineinlegen von Shop, Produktseite und Software-Seite · Seitenwechsel und Neuladen · Menge ändern (auch per Tastatur) · Entfernen bis leer (Schlüssel gelöscht) · Summen nachrechnen · Demo-Kasse: leeres Formular (Fehler), falsche PLZ, Testdaten, Zurück/Ändern, Bestellen ohne Häkchen, Bestellung (Warenkorb leer, Zähler 0, nichts im Speicher) · manipulierte Speicherdaten · 320/390/768/1440 px ohne horizontales Scrollen.
+
+## 16. Bilder (Stand 30.11.2026, Tag 46)
+
+Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Rechtsberatung). Ein Bild kommt nur auf die Website, wenn alle Schritte erledigt sind.
+
+- **Rechte prüfen (Entscheidungsweg, Handout Abschnitt 4):** 1) Quelle, Urheber und Lizenz bekannt? 2) kommerzielle Nutzung erlaubt (kein CC … NC)? 3) Bearbeitung erlaubt (sonst unverändert, z. B. CC BY-ND)? 4) Personen erkennbar? → nur mit Einwilligung, sonst anderes Bild. 5) fremde Marken, Logos, Kunstwerke oder lesbare Buchtitel? → anderes Bild oder wegschneiden. 6) Produktbild zeigt die Ware so, wie sie ist? → sonst Bild oder Text anpassen. Im Zweifel nicht nutzen.
+- **Erlaubte Quellen:** Unsplash, Pexels, Pixabay (jeweils Plattformregeln beachten, keine Unsplash+-Bilder), CC0, CC BY/BY-SA/BY-ND mit Nachweis, eigene Fotos, KI-Bilder (siehe unten). **Nicht:** Google-Bildersuche, fremde Websites, Social Media, Herstellerbilder ohne Erlaubnis, CC mit NC.
+- **KI-Bilder:** Anbieter, Tarif, Datum und die damals gültigen Bedingungen in der Bildliste festhalten, Prompts dokumentieren. Fotorealistische KI-Bilder **direkt am Bild** als „KI-generiert“ kennzeichnen (Bildunterschrift; ein Hinweis nur auf der Seite Bildnachweis genügt nicht), zusätzlich auf `bildnachweis.html`. Keine fremden Fotos als Vorlage, keine Bilder mit Logos (z. B. Apple-Logo) und keine erfundenen Software-Oberflächen, die EquiBill Manage anders zeigen, als es ist. KI-Personen nie als Kundinnen, Kunden oder Empfehlung darstellen. Originale mit Herkunftsdaten (C2PA) aufbewahren; nicht absichtlich entfernen (gehen beim Umwandeln in WebP verloren).
+- **Ordner:** Originale in `bilder-original/` (steht in `.gitignore`, nie ins Repository); fertige Bilder in `website/assets/images/fotos/` (entspricht `website/bilder` aus der Aufgabe). Bilder immer im Projekt speichern, nie von fremden Servern einbinden.
+- **Aufbereitung:** nur mit `werkzeuge/bilder_aufbereiten.py` (braucht Pillow), damit jeder Schritt nachvollziehbar und wiederholbar ist: Zuschnitt, Schwarz-Weiß, etwa **doppelte Anzeigebreite** (großes Startseitenbild 1.600–2.000 px, Produktbilder ca. 1.200 px, nie hochrechnen), **WebP**, **höchstens 300 KB**, **ohne Metadaten** (EXIF/GPS). Produktbilder bevorzugt einheitlich 4 : 3. Neue Bilder als Eintrag in `JOBS` ergänzen. Das Skript erzeugt auch die Vorschaubilder (240 px) für `bildnachweis.html`.
+- **Dateinamen:** kurz, beschreibend, klein, Bindestriche, keine Umlaute oder Leerzeichen (`horse-portfolio-stall.webp`); KI-Bilder mit `ki` im Namen.
+- **Einbau:** jedes `<img>` mit `width` und `height` (tatsächliche Pixelmaße der Datei), `loading="lazy"` **nur** unterhalb des ersten sichtbaren Bereichs (nicht beim Hero der Startseite und nicht beim Produktbild oben auf Produktseiten; bei Unsicherheit nachmessen). Geräte-Mockups (`.shot--laptop`, `.shot--phone`): Seitenverhältnis `--ar` und Display-Position in `css/style.css` an den Bildausschnitt anpassen.
+- **Alternativtext (Handout 6.1):** Bedeutung statt wörtlicher Beschreibung, das Wichtigste zuerst, bei Produktbildern Produktname vorn („Tournament Planner, Symbolbild: …“), ohne „Bild von“/„Foto von“, ohne Füllwörter wie „Schwarz-Weiß“, keine Suchbegriff-Listen. Schmuckbilder und Bilder in `aria-hidden`-Flächen: `alt=""`.
+- **Kennzeichnung am Bild:** Fotos „Symbolbild“ (bei Personenfotos mit Fotograf), KI-Bilder „KI-generiert“, gezeichnete Oberflächen „Mockup“.
+- **Nachweis:** jedes Bild in `BILDLISTE.md` (Angaben nach Handout 7.1: Datei, Seite, Quelle, Urheber, Lizenz, Bedingungen, Änderungen, Alternativtext, abgerufen am; bei KI-Bildern zusätzlich Anbieter, Tarif, Datum, Bedingungen) **und** auf `bildnachweis.html` (was, wer, woher, Lizenz, verändert?). `BILDNACHWEIS.txt` als Kurzfassung mitführen. Pflicht bei CC BY: Titel, Urheber, Quelle, Lizenz, Änderungen (TASL). Bildseite und Lizenzseite beim Download als PDF in `bilder-original/` sichern.
+- **Nicht mehr genutzte Bilder** nicht löschen, sondern in einen datierten Ordner in `_archiv/` verschieben (`git mv`), Bildliste nachführen.
+- **Prüfung bei Bildänderungen:** alle Bilder erscheinen, nichts springt beim Laden, jeder Alternativtext passt, Kennzeichnung sichtbar, Mockups deckungsgleich, kein horizontales Scrollen bei 320/390/768/1440 px, Konsole ohne Fehler.
 
 ## Änderungsvermerk (24.11.2026)
 
@@ -338,3 +357,9 @@ Demo-Warenkorb ohne Server: `warenkorb.html` (Variante A „Maison“) und Absch
 - Geändert: Große Bodoni-Überschriften nutzten automatisch die optische Größe bis 96 (Haarlinien ~1 px, vor allem hell auf Dunkel brüchig; T und h berührten sich fast). Neu zentral in `css/style.css`: Variable `--opsz-display: 40` (Abschnitt 1) und Abschnitt 18, der sie auf alle großen Display-Überschriften aller Seiten anwendet. Neue große Überschriften dort ergänzen. Schrift, Größen und Laufweite unverändert.
 - Geprüft: Start- und Software-Seite bei 320/390/768/1440 px ohne Überlauf.
 - Sicherung: `_archiv/_archiv_2026-11-30_vor-haarlinien/`.
+
+## Änderungsvermerk (30.11.2026, Bilder – Tag 46)
+
+- Neu: Kap. 16 „Bilder“ (Entscheidungsweg, Quellen, KI-Bilder, Aufbereitung, Einbau, Alternativtext, Nachweis); Kap. 6 um die Entscheidung KI-Bilder ergänzt; Kap. 10 und 13 (Ordner `BILDLISTE.md`, `werkzeuge/`, `bilder-original/`, `bildnachweis.html`, `fotos/vorschau/`) angepasst.
+- Geändert: alle Fotos aus den Originalen neu als WebP aufbereitet; Kategoriebilder 02/03 im Shop durch KI-Bilder (ChatGPT) ersetzt; Seite `bildnachweis.html` im Fuß aller Seiten verlinkt (statt der Textdatei).
+- Sicherung: `_archiv/_archiv_2026-11-30_vor-bildregeln/CLAUDE.md`; alte JPEG-Fassungen in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/`.

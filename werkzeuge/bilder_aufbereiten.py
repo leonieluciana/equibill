@@ -67,3 +67,10 @@ for name, (src, spec, width) in JOBS.items():
         if out.stat().st_size <= LIMIT:
             break
     print(f"{out.name:38} {width:>5} x {height:<5} q={q:<3} {out.stat().st_size // 1024:>4} KB")
+
+    # Vorschaubild für die Seite „Bildnachweis“: quadratisch aus der Mitte, 240 px (= doppelte Anzeigegröße 120 px)
+    side = min(img.size)
+    x, y = (img.width - side) // 2, (img.height - side) // 2
+    thumb = img.crop((x, y, x + side, y + side)).resize((240, 240), Image.LANCZOS)
+    (DST / "vorschau").mkdir(exist_ok=True)
+    thumb.save(DST / "vorschau" / f"{name}.webp", "WEBP", quality=80, method=6)

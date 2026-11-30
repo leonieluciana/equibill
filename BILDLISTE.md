@@ -3,7 +3,7 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 4 (alle Seiten auf WebP umgestellt, Alternativtexte überarbeitet). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 5 (Seite Bildnachweis, Bildregeln in CLAUDE.md). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
@@ -11,7 +11,7 @@ Stand: 30.11.2026 · Runde 4 (alle Seiten auf WebP umgestellt, Alternativtexte �
 - **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 zwei KI-Bilder aus ChatGPT (Nr. 11, 12; eigene Regeln unten).
 - **Lizenz:** Unsplash-Lizenz, <https://unsplash.com/de/lizenz> – kostenlos, auch kommerziell, Bearbeitung erlaubt, unwiderruflich. Namensnennung nicht nötig, aber erwünscht (wir nennen sie freiwillig am Bild und auf der Seite „Bildnachweis“).
 - **Bedingungen (für alle):** keine Sammlung zum Aufbau eines konkurrierenden Bilddienstes; Personen und Pferde haben keinen Bezug zu EquiBill und dürfen nicht als Kunden oder Empfehlung erscheinen; keine fremden Marken im Vordergrund.
-- **Öffentlicher Nachweis:** zusätzlich `website/assets/images/fotos/BILDNACHWEIS.txt`; Seite `bildnachweis.html` folgt in Runde 5.
+- **Öffentlicher Nachweis:** Seite `website/bildnachweis.html` (im Fuß jeder Seite verlinkt); Kurzfassung in `website/assets/images/fotos/BILDNACHWEIS.txt`.
 - **Prüfung:** Entscheidungsweg nach Handout Abschnitt 4 (Fragen 1–6). ✅ = unbedenklich, ⚠️ = Handlungsbedarf.
 
 ## Übersicht
@@ -243,4 +243,4 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). Offen: Nr. 07/03 in der Shop-Karte durch Mockups ersetzen, Nr. 08 klären. (Nr. 05 erledigt.)
 4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11/12 ergänzen.
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
-6. Seite `bildnachweis.html`, im Fuß jeder Seite verlinkt.
+6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
