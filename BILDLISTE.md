@@ -3,7 +3,7 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 4 (alle Seiten auf WebP umgestellt, Alternativtexte überarbeitet). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
@@ -44,7 +44,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | keine Namensnennung nötig (freiwillig angegeben); siehe Grundsätze |
 | Änderungen | voller Bildausschnitt (2:3), in Schwarz-Weiß umgewandelt, verkleinert auf 1600 px Breite (großes Startseitenbild), WebP, Metadaten entfernt |
-| Alternativtext | „Schimmel schaut mit gesenktem Kopf über eine dunkle Boxentür, Schwarz-Weiß“ |
+| Alternativtext | „Schimmel schaut mit gesenktem Kopf über eine dunkle Boxentür“ |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ keine Person 5 ✅ 6 – (Stimmungsbild, kein Produktbild) |
 
@@ -59,7 +59,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | zugeschnitten auf 4:5 wie die Bildfläche (rechts unscharfes Auto entfernt), in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
-| Alternativtext | „Reiterin von hinten im Schritt an einem Holzzaun entlang, Schwarz-Weiß“ |
+| Alternativtext | „Reiterin im Schritt an einem Holzzaun entlang, von hinten gesehen“ |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ nur von hinten, nicht erkennbar 5 ✅ 6 – |
 
@@ -74,7 +74,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | voller Bildausschnitt (3:2), in Schwarz-Weiß umgewandelt, verkleinert auf 1600 px Breite (auf der Software-Seite hochkant beschnitten angezeigt), WebP, Metadaten entfernt |
-| Alternativtext | Software-Seite: „Reiterin im Sattel, Detailaufnahme in Schwarz-Weiß“ · Shop: „Reiterin im Sattel, Detail mit Schabracke und Reitstiefel, Schwarz-Weiß“ · im Mockup (Startseite, Produktseite): leer, weil das Mockup als Ganzes beschrieben ist |
+| Alternativtext | Software-Seite: „Reiterin im Sattel, Detail mit Schabracke und Reitstiefel“ · Shop: „Rider Portfolio, Symbolbild: Reiterin im Sattel, Detail mit Schabracke und Reitstiefel“ · im Mockup (Startseite, Produktseite): leer, weil das Mockup als Ganzes beschrieben ist |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ Gesichter nicht sichtbar 5 ✅ keine Logos erkennbar 6 ⚠️ Shop-Karte zeigt ein Foto, die Produktseite das Vorlagen-Mockup → Shop-Karte auf Mockup umstellen |
 
@@ -89,7 +89,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | voller Bildausschnitt (2:3), in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
-| Alternativtext | Shop und Produktseite: „Pferdekopf mit Auge in Nahaufnahme im dunklen Stall, Gegenlicht, Schwarz-Weiß“ · Software-Seite: leer (Schmuckbild) |
+| Alternativtext | Shop und Produktseite: „Horse Portfolio, Symbolbild: Pferdekopf in Nahaufnahme im dunklen Stall, Gegenlicht“ · Software-Seite: leer (Schmuckbild) |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ 6 ✅ als Symbolbild gekennzeichnet (Horse Portfolio ist ein Pferde-Portfolio) |
 
@@ -104,7 +104,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | links (Buchrücken mit lesbaren Titeln) und rechts symmetrisch beschnitten, volle Höhe, in Schwarz-Weiß umgewandelt, verkleinert auf 1100 px Breite, WebP, Metadaten entfernt; Display per CSS mit eigenem Mockup überlagert |
-| Alternativtext | Produktkarte: „Laptop auf einem Holzschreibtisch, auf dem Bildschirm das Dashboard von EquiBill Manage (Mockup)“ · Kategorie: leer (Kategorie steht als Text daneben) |
+| Alternativtext | Produktkarte: „EquiBill Manage auf einem Laptop: Übersicht mit Umsatz, offenen Rechnungen und letzten Einträgen (Mockup)“ · Kategorie: leer (Kategorie steht als Text daneben) |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ Buchrücken mit lesbaren Titeln weggeschnitten (Runde 2) 6 ✅ Mockup gekennzeichnet |
 
@@ -119,7 +119,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | voller Bildausschnitt (damit das eingeblendete Mockup deckungsgleich bleibt), in Schwarz-Weiß umgewandelt, verkleinert auf 1600 px Breite, WebP, Metadaten entfernt; Display per CSS mit eigenem Mockup überlagert |
-| Alternativtext | „Hand hält ein Smartphone, auf dem Display Beitragsvorlagen des Social Media Kit (Mockup)“ |
+| Alternativtext | „Social Media Kit auf einem Smartphone: Beitragsvorlagen im Feed (Mockup)“ |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ nur Hand 5 ✅ kein Logo sichtbar 6 ✅ Mockup zeigt Vorlagen, gekennzeichnet |
 
@@ -134,7 +134,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | mittig auf 4:3 zugeschnitten, in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
-| Alternativtext | „Aufgeschlagenes kariertes Notizbuch mit Bleistift auf einem Holztisch“ |
+| Alternativtext | „Tournament Planner, Symbolbild: aufgeschlagenes kariertes Notizbuch mit Bleistift“ |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ 6 ⚠️ Produkt ist eine digitale Vorlage, das Foto zeigt ein Papier-Notizbuch → in der Shop-Karte das gezeichnete Vorlagen-Mockup zeigen (wie Produktseite); Foto entfällt dann |
 
@@ -149,7 +149,7 @@ Stand: 30.11.2026 · Runde 3 (KI-Bilder für Kategorie 02 und 03). „Abgerufen 
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | eng auf 4:3 zugeschnitten (Kamera mit Markenschriftzug und Kopfhörer am Rand entfernt), in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
-| Alternativtext | „Dunkles Notizbuch mit Stift auf einem Schreibblock, Holztisch“ |
+| Alternativtext | „Equestrian Business Kit, Symbolbild: dunkles Notizbuch mit Stift auf einem Schreibblock“ |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ Kamera mit Markenschriftzug und Kopfhörer weggeschnitten (Runde 2) 6 ⚠️ Produkt sind digitale Business-Vorlagen, das Foto zeigt Papier → passenderes Motiv oder Vorlagen-Mockup (Entscheidung offen) |
 
@@ -237,8 +237,8 @@ Frühere Farbfotos liegen in `_archiv/_archiv_2026-11-25_farbfotos/` (Nachweis i
 ## Offene Punkte (nächste Runden)
 
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
-2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). Die Seiten verwenden noch die alten JPEG-Dateien (Umstellung in Runde 4).
+2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). Offen: Nr. 07/03 in der Shop-Karte durch Mockups ersetzen, Nr. 08 klären. (Nr. 05 erledigt.)
 4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11/12 ergänzen.
-5. Alternativtexte überarbeiten: Bedeutung statt Beschreibung, Zusatz „Schwarz-Weiß“ streichen, wo er nichts zur Aussage beiträgt.
+5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. Seite `bildnachweis.html`, im Fuß jeder Seite verlinkt.

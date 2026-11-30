@@ -264,9 +264,10 @@ a{color:inherit;text-decoration:none}
 .shot{position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);translate:-50% -50%}
 .shot>img{width:100%;height:100%;display:block}
 .shot__screen{position:absolute;overflow:hidden;background:var(--mk-bg)}
-.shot--laptop{--ar:1000/666}
-.shot--laptop .shot__screen{left:29%;top:33.2%;width:42.2%;height:38.9%}   /* gemessen im Foto: Display 290–712 × 221–480 px */
-.shot--phone{--ar:1000/636}
+.shot--laptop{--ar:1100/1203}
+/* Display im Originalfoto (1000 × 666): 290–712 × 221–480 px; WebP-Ausschnitt x 195–805 (Buchrücken links entfernt), volle Höhe */
+.shot--laptop .shot__screen{left:15.57%;top:33.18%;width:69.18%;height:38.89%}
+.shot--phone{--ar:1600/1019}
 .shot--phone .shot__screen{left:41.6%;top:21%;width:13.1%;height:43.6%;border-radius:6%/3%}  /* Display 416–548 × 134–411 px */
 /* Social-Feed auf dem Smartphone-Display */
 .feed{position:absolute;inset:0;padding:22% 9% 8%;display:grid;grid-template-rows:auto 1fr;gap:6%}
