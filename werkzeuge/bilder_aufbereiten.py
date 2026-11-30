@@ -32,8 +32,6 @@ JOBS = {
     # Produktbilder Notizbücher: einheitlich 4:3 (Business Kit eng, ohne Kamera-Logo und Kopfhörer)
     "tournament-planner-notizbuch": ("tournament-planner-notizbuch.jpg", "4:3", 1200),
     "business-kit-notizbuch": ("business-kit-notizbuch.jpg", (0.225, 0.272, 0.900, 0.6096), 1200),  # 4:3, ohne Kamera-Logo und Kopfhörer
-    # Kategorie Business Tools: Hochformat wie bisher (seit Runde 3 nicht mehr auf der Website)
-    "kategorie-tools-notizbuch": ("kategorie-tools-notizbuch.jpg", (0, 0, 1, 1), 1000),
     # KI-Bilder (ChatGPT, 1536 × 1024): Person mittig zuschneiden, nicht hochrechnen (Originalbreite)
     "kategorie-tools-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_00-6.png", (0, 0, 0.78, 1), 1198),
     "kategorie-design-ki-reiterin-smartphone": ("Entspannte Pause im Pferdestall-4.png", (0.30, 0, 1, 1), 1075),

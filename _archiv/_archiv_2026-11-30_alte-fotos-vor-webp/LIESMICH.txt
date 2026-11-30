@@ -1,0 +1,8 @@
+Archiv 30.11.2026 (Tag 46, Runde 4): Fotos, die auf der Website nicht mehr verwendet werden.
+
+- 10 JPEG-Fassungen (Stand 25.11.2026), ersetzt durch WebP-Dateien aus den Originalen
+  (werkzeuge/bilder_aufbereiten.py, Nachweis in BILDLISTE.md).
+- kategorie-design-frau-hut.jpg: ersetzt durch KI-Bild (erkennbare Person, Einwilligung nicht nachweisbar).
+- kategorie-tools-notizbuch.jpg/.webp: ersetzt durch KI-Bild.
+
+Lizenz und Fotografen: siehe website/assets/images/fotos/BILDNACHWEIS.txt und BILDLISTE.md.

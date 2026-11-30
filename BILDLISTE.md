@@ -234,6 +234,8 @@ Stand: 30.11.2026 · Runde 4 (alle Seiten auf WebP umgestellt, Alternativtexte �
 
 Frühere Farbfotos liegen in `_archiv/_archiv_2026-11-25_farbfotos/` (Nachweis in `BILDNACHWEIS.txt`). Sie sind nicht auf der Website.
 
+Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.webp` liegen seit 30.11.2026 in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/`. Nr. 09 und 10 sind nicht mehr auf der Website.
+
 ## Offene Punkte (nächste Runden)
 
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
