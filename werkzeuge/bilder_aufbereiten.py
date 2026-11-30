@@ -37,6 +37,7 @@ JOBS = {
     "kategorie-design-ki-reiterin-smartphone": ("Entspannte Pause im Pferdestall-4.png", (0.30, 0, 1, 1), 1075),
     # Produkt-Packshots (KI, 1448 × 1086 = 4:3): voller Ausschnitt, Originalbreite, farbig (Oxblood-Akzent)
     "horse-portfolio-ki-expose": ("ChatGPT-Bild 30. Nov. 2026, 13_03_31-1.png", (0, 0, 1, 1), 1448, "farbe"),
+    "rider-portfolio-ki-praesentation": ("ChatGPT-Bild 30. Nov. 2026, 13_01_37-2.png", (0, 0, 1, 1), 1448, "farbe"),
 }
 
 

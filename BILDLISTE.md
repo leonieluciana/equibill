@@ -3,12 +3,12 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 7 (Horse Portfolio mit KI-Packshot Nr. 13, farbig). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 30.11.2026 · Runde 8 (Rider Portfolio mit KI-Packshot Nr. 14, farbig). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
 - **Speicherort:** fertige Bilder in `website/assets/images/fotos/` (entspricht `website/bilder` aus der Aufgabe; Ordner bewusst beibehalten, weil CLAUDE.md, CSS-Kommentare und alle Seiten darauf aufbauen). Originale in `bilder-original/` (nicht im Repository, steht in `.gitignore`). Aufbereitung reproduzierbar mit `werkzeuge/bilder_aufbereiten.py`.
-- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–13; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
+- **Quelle:** Fotos von Unsplash (Unsplash-Lizenz, keine Unsplash+-Bilder) und seit 30.11.2026 KI-Bilder aus ChatGPT (Nr. 11–14; eigene Regeln unten). **Farbe (Entscheidung 30.11.2026):** Stimmungsfotos schwarz-weiß; KI-Produkt-Packshots bleiben farbig (gedämpft, Oxblood als Akzent), damit die Markenfarbe der Vorlagen sichtbar bleibt.
 - **Lizenz:** Unsplash-Lizenz, <https://unsplash.com/de/lizenz> – kostenlos, auch kommerziell, Bearbeitung erlaubt, unwiderruflich. Namensnennung nicht nötig, aber erwünscht (wir nennen sie freiwillig am Bild und auf der Seite „Bildnachweis“).
 - **Bedingungen (für alle):** keine Sammlung zum Aufbau eines konkurrierenden Bilddienstes; Personen und Pferde haben keinen Bezug zu EquiBill und dürfen nicht als Kunden oder Empfehlung erscheinen; keine fremden Marken im Vordergrund.
 - **Öffentlicher Nachweis:** Seite `website/bildnachweis.html` (im Fuß jeder Seite verlinkt); Kurzfassung in `website/assets/images/fotos/BILDNACHWEIS.txt`.
@@ -20,7 +20,7 @@ Stand: 30.11.2026 · Runde 7 (Horse Portfolio mit KI-Packshot Nr. 13, farbig). �
 |---|---|---|---|---|
 | 01 | hero-schimmel-boxentuer.webp | Schimmel über Boxentür | Startseite Hero | ✅ |
 | 02 | ueber-uns-reiterin-zaun.webp | Reiterin von hinten am Zaun | Startseite Über uns | ✅ |
-| 03 | rider-portfolio-reiterin.webp | Reiterin im Sattel, Detail | Startseite, Software, Shop, Produktseite (im Shop, auf Start- und Produktseite als Titelbild im Mockup) | ✅ |
+| 03 | rider-portfolio-reiterin.webp | Reiterin im Sattel, Detail | Startseite (Titelbild im Teaser-Mockup), Software | ✅ (Shop und Produktseite seit Runde 8: Nr. 14) |
 | 04 | horse-portfolio-stall.webp | Pferdekopf im dunklen Stall | Software (Abschluss) | ✅ (Shop und Produktseite seit Runde 7: Nr. 13) |
 | 05 | manage-laptop.webp | Laptop auf Holzregal | Shop (2×) | ✅ (Bücher weggeschnitten) |
 | 06 | social-media-kit-smartphone.webp | Hand mit Smartphone | Shop, Produktseite | ✅ |
@@ -31,6 +31,7 @@ Stand: 30.11.2026 · Runde 7 (Horse Portfolio mit KI-Packshot Nr. 13, farbig). �
 | 11 | kategorie-tools-ki-reiterin-laptop.webp | KI: Reiterin am Laptop in der Sattelkammer | Shop, Kategorie 02 | ✅ KI-generiert, gekennzeichnet |
 | 12 | kategorie-design-ki-reiterin-smartphone.webp | KI: Reiterin mit Smartphone in der Stallgasse | Shop, Kategorie 03 | ✅ KI-generiert, gekennzeichnet |
 | 13 | horse-portfolio-ki-expose.webp | KI: Exposé-Vorlage „Dein Pferd“ (farbig) | Shop, Produktseite Horse Portfolio | ✅ KI-generiert, gekennzeichnet |
+| 14 | rider-portfolio-ki-praesentation.webp | KI: Rider Portfolio „Dein Name · Saison 2026“ (farbig) | Shop, Produktseite Rider Portfolio | ✅ KI-generiert, gekennzeichnet |
 
 ---
 
@@ -69,7 +70,7 @@ Stand: 30.11.2026 · Runde 7 (Horse Portfolio mit KI-Packshot Nr. 13, farbig). �
 | Angabe | Inhalt |
 |---|---|
 | Datei | `rider-portfolio-reiterin.webp` (1600 × 1067 px, 85 KB); Original: `bilder-original/rider-portfolio-reiterin.jpg` |
-| Seite | Startseite (Titelbild im Rider-Portfolio-Mockup), `software.html` (Anwendungsfälle), `shop.html` (Produktkarte Rider Portfolio, seit Runde 6 als Titelbild im Mockup), `produkte/rider-portfolio.html` (Titelbild im Mockup) |
+| Seite | Startseite (Titelbild im Rider-Portfolio-Mockup des Teasers), `software.html` (Anwendungsfälle); bis Runde 7 auch Titelbild im Mockup auf `shop.html` und `produkte/rider-portfolio.html` (seit Runde 8 Nr. 14) |
 | Quelle | <https://unsplash.com/de/fotos/3SM_F21nzSw> |
 | Urheber | Louise Pilgaard |
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
@@ -184,13 +185,13 @@ Stand: 30.11.2026 · Runde 7 (Horse Portfolio mit KI-Packshot Nr. 13, farbig). �
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzt** durch Nr. 12 (KI-Bild, keine reale Person) 5 ✅ 6 – |
 
-## KI-Bilder: gemeinsame Angaben (Nr. 11–13)
+## KI-Bilder: gemeinsame Angaben (Nr. 11–14)
 
 | Angabe | Inhalt |
 |---|---|
 | Anbieter | ChatGPT (OpenAI), Bilderzeugung im Chat |
 | Tarif | ChatGPT Plus / Pro (Bezahltarif) |
-| Erzeugt am | 30.11.2026 (Nr. 11/12 vormittags, Nr. 13 um 13:03 Uhr) |
+| Erzeugt am | 30.11.2026 (Nr. 11/12 vormittags, Nr. 13 um 13:03 Uhr, Nr. 14 um 13:01 Uhr) |
 | Bedingungen (laut Handout 3.4, Stand 30.11.2026; OpenAI EU Terms of Use vom 16.01.2026) | Ergebnisse gehören der Nutzerin; OpenAI überträgt seine Rechte daran, soweit vorhanden. Ergebnisse sind nicht einzigartig. Inhalte können ins Training einfließen (abschaltbar). |
 | Urheberrecht | Nur per Prompt erzeugt, daher nach AG München (13.02.2026) und OLG Düsseldorf (02.04.2026) voraussichtlich **kein** Schutz als Werk oder Lichtbild; andere könnten ein gleiches Bild nutzen. |
 | Kennzeichnung | Fotorealistisch, könnte als echtes Foto wirken (Art. 50 Abs. 4 KI-Verordnung) → sichtbarer Hinweis **„KI-generiert“ direkt am Bild** (Bildunterschrift) und auf der Seite „Bildnachweis“. |
@@ -244,6 +245,21 @@ Stand: 30.11.2026 · Runde 7 (Horse Portfolio mit KI-Packshot Nr. 13, farbig). �
 | Abgerufen am | erzeugt 30.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ keine Person 5 ✅ nur Wortmarke „EquiBill“, Reiterfigur auf dem Notizbuch neutral, keine fremden Logos 6 ✅ zeigt eine Exposé-Vorlage mit Platzhaltern („Dein Pferd“, „Vorname Nachname“, deinname@beispiel.de); als KI-generiert gekennzeichnet. Hinweis: Beispieldisziplin im Bild ist Dressur, das Produkt ist disziplinoffen |
 
+## 14 · KI: Rider Portfolio „Dein Name · Saison 2026“
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `rider-portfolio-ki-praesentation.webp` (1448 × 1086 px, 160 KB, **farbig**); Original: `bilder-original/ChatGPT-Bild 30. Nov. 2026, 13_01_37-2.png` (1448 × 1086 px) |
+| Seite | `shop.html` (Produktkarte Rider Portfolio, 4:3, verzögert geladen), `produkte/rider-portfolio.html` (Produktbild oben, nicht verzögert; ab 900 px im 4:5-Rahmen, object-position 30 %, damit Profil- und Titelseite sichtbar bleiben) |
+| Quelle | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben |
+| Urheber | keine menschliche Urheberin des Bildes; erzeugt von der Projektinhaberin per Prompt |
+| Lizenz | Nutzungsbedingungen OpenAI (siehe oben) |
+| Bedingungen | Kennzeichnung „KI-generiert“ am Bild; zeigt eine Gestaltungsidee der Vorlage, keine fertige Datei |
+| Änderungen | voller Ausschnitt (4:3), keine Vergrößerung, **Farbe beibehalten** (Packshot), WebP, Metadaten und C2PA-Daten durch Umwandlung entfallen |
+| Alternativtext | „Rider Portfolio: Titelseite „Saison 2026“, Profilseite mit Platzhalter „Dein Name“ und Sponsorenpräsentation“ |
+| Abgerufen am | erzeugt 30.11.2026 |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ Personen nur angeschnitten bzw. klein, KI-erzeugt, keine reale Person 5 ✅ Rosette und Notizbuch mit neutralem Pferdesymbol, keine fremden Logos 6 ✅ Platzhalter („Dein Name“, „Musterstadt“, „Reitturnier Beispiel“) – Erfolge im Bild sind erkennbar Beispieltexte der Vorlage, keine Behauptung über reale Personen |
+
 ---
 
 ## Nicht mehr verwendet
@@ -257,7 +273,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). Offen: Nr. 08 (Business Kit) klären. (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–13 ergänzen.
-6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): Rider Portfolio „Dein Name · Saison 2026“, Business Kit (Laptop-Dashboard, Excel-Leiste müsste weg), Social Media Kit (Smartphone).
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–14 ergänzen.
+6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), Business Kit (Laptop-Dashboard, Excel-Leiste müsste weg), Social Media Kit (Smartphone).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
