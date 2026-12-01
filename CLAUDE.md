@@ -14,7 +14,7 @@ Arbeite nicht nur ausführend, sondern beratend, kritisch und vorausschauend: Id
 - **Langfristig:** Professionelle, skalierbare, potenziell marktfähige digitale Plattform für den professionellen Reitsport (Software-first).
 - **Aktuell:** Projekt der Weiterbildung zur KI-Managerin (DSP Academy, KI-Manager, Baustein 3: KI-gestützte Webentwicklung mit Claude Code). Ergebnis ist ein **fiktives** Unternehmen mit professioneller Website, Software-Landingpage und Demo-Shop (Software-first). Abschluss der Weiterbildung: März 2027.
 - **Aktuelle Positionierung (Entscheidung 26.11.2026):** EquiBill ist ein **Softwareunternehmen für den professionellen Pferdesport**. Herzstück ist **EquiBill Manage**, eine digitale Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pferdebetriebe. Ergänzend bietet EquiBill digitale Business-Tools sowie Marketing- und Designvorlagen in einem **separaten Onlineshop** an. Die Software ist das Kerngeschäft; der Shop wird visuell und inhaltlich **nicht gleichwertig** behandelt. (Vorher: „Concept Store“ mit Shop im Mittelpunkt, nicht mehr gültig.)
-- **Claims:** „The Business Behind the Sport.“ und „Weniger Büro. Mehr Pferd.“ (beide im Hero, Beschlossen); Markeneinführung: „Du machst den Sport. Wir vereinfachen das Business dahinter.“ Weitere (vorläufig, derzeit nicht eingesetzt): Connecting horses, people & business. · Dein Pferdebusiness. Einfach digital.
+- **Claims:** „The Business Behind the Sport.“ (im Hero, Beschlossen) und „Weniger Büro. Mehr Pferd.“ (seit 01.12.2026 nicht mehr im Hero der Startseite, weiterhin im Abschluss-CTA der Software-Seite); Markeneinführung: „Du machst den Sport. Wir vereinfachen das Business dahinter.“ Weitere (vorläufig, derzeit nicht eingesetzt): Connecting horses, people & business. · Dein Pferdebusiness. Einfach digital.
 - **Zielgruppe (primär):** selbstständige Berufsreiter, Bereiter, Trainer, Ausbildungs- und Turnierställe, kleine/mittlere Pferdebetriebe, Fokus Spring- und Ausbildungsreitsport. Der geografische Startfokus (Norddeutschland) ist eine **interne** Planungsannahme und wird in der Markenkommunikation nicht genannt (Entscheidung 26.11.2026).
 
 ## 3. Strategische Ebenen (verbindlich)
@@ -103,7 +103,7 @@ Alle Werte stammen aus den Designstudien und sind die **vorläufige Basis**. Kon
 
 **Aufbau der Startseite (Beschlossen 26.11.2026, Software-first, Kopf plus acht Bereiche):**
 
-1. **Hero:** Cinematic Hero mit „The Business Behind the Sport.“ und „Weniger Büro. Mehr Pferd.“, klar als Software kommuniziert. Primärer CTA „Software entdecken“ (→ `software.html`), sekundärer CTA „Zum Shop“ (→ `shop.html`).
+1. **Hero:** Cinematic Hero mit „The Business Behind the Sport.“ (ohne Zweit-Claim, seit 01.12.2026), klar als Software kommuniziert. Primärer CTA „Software entdecken“ (→ `software.html`), sekundärer CTA „Zum Shop“ (→ `shop.html`).
 2. **Markeneinführung:** „Du machst den Sport. Wir vereinfachen das Business dahinter.“ Was EquiBill ist, für wen, welches Problem.
 3. **EquiBill Manage:** größter Bereich; großes Geräte-Mockup, Kundennutzen, animierte Beispielrechnung, horizontal laufende Funktionen, Preis „ab 19 €/Monat“, CTAs „Software entdecken“ und „Tarife vergleichen“.
 4. **So funktioniert’s:** Erfassen → Verwalten → Abrechnen als versetzte Treppe.
@@ -427,3 +427,9 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Geändert: Im Hero der Software-Seite ersetzt ein freigestellter Laptop (KI-Bild Nr. 22, per Maske freigestellt, S/W; Bildliste Nr. 37) mit der echten HTML-Oberfläche auf dem Bildschirm den Beschreibungstext, den Preis „ab 19 €/Monat“ und die zwei Schaltflächen. Preise stehen weiterhin unter Tarife (mit Demo-Hinweis). Außerdem entfallen: App-Fenster „Übersicht“ unter der Demo, Fokus-Rahmen und Cursor im Mockup „Leistung erfassen“, Trennlinie über der Demo.
 - Sicherung: Git-Commit 00dc97f.
 - Neu (Runde 20): Aufklapp-Effekt für den Laptop im Software-Hero; ohne JavaScript und bei „Bewegung reduzieren“ ist er offen. Sicherung: Git-Commit 7b852be.
+
+## Änderungsvermerk (01.12.2026, Startseite)
+
+- Geändert: Markeneinführung ab 900 px mit Foto links und Statement/Text rechts (vorher große leere Fläche links).
+- Entfernt: Claim „Weniger Büro. Mehr Pferd.“ aus dem Hero der Startseite (Wunsch der Teilnehmerin); Kap. 2 und 7 angepasst. Der Claim bleibt im Abschluss-CTA von `software.html`.
+- Sicherung: Git-Commit b053565.

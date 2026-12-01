@@ -28,7 +28,7 @@
 | Projektname | EquiBill *(Arbeitsname, Beschlossen für die Weiterbildung; finaler Name Offen)* |
 | Arbeitstitel | The Equestrian Business Platform |
 | Übergeordneter Claim | Connecting horses, people & business. *(Vorläufig)* |
-| Website-Claims | The Business Behind the Sport. · Weniger Büro. Mehr Pferd. *(im Hero eingesetzt)* · Du machst den Sport. Wir vereinfachen das Business dahinter. *(Markeneinführung)* |
+| Website-Claims | The Business Behind the Sport. · Weniger Büro. Mehr Pferd. *(Abschluss-CTA der Software-Seite; seit 01.12.2026 nicht mehr im Hero der Startseite)* · Du machst den Sport. Wir vereinfachen das Business dahinter. *(Markeneinführung)* |
 | Alternative Headline | Dein Pferdebusiness. Einfach digital. *(Vorläufig)* |
 | Branche | Reitsport, Digitalisierung, Software, digitale Produkte, Plattformökonomie |
 | Aktuelle Positionierung | **Softwareunternehmen für den professionellen Pferdesport**: Kernprodukt EquiBill Manage, ergänzend ein separater Onlineshop mit digitalen Business-Tools sowie Marketing- und Designvorlagen *(Beschlossen 26.11.2026; vorher „Concept Store“)* |
@@ -416,7 +416,7 @@ Mobile First, responsive, intuitive Navigation, klare Informationshierarchie, gr
 | # | Bereich | Inhalt |
 |---|---|---|
 | – | Kopf | Logo (animiert), Navigation Software · Shop · Über uns, Warenkorb (FAQ im Fuß) |
-| 1 | Hero | Cinematic Hero, „The Business Behind the Sport.“, „Weniger Büro. Mehr Pferd.“; CTA „Software entdecken“, sekundär „Zum Shop“ |
+| 1 | Hero | Cinematic Hero, „The Business Behind the Sport.“; CTA „Software entdecken“, sekundär „Zum Shop“ |
 | 2 | Markeneinführung | „Du machst den Sport. Wir vereinfachen das Business dahinter.“ Was, für wen, welches Problem |
 | 3 | EquiBill Manage | Größter Bereich: Geräte-Mockup, Kundennutzen, animierte Beispielrechnung (fiktiv), Funktionen, „ab 19 €/Monat“ |
 | 4 | So funktioniert’s | Erfassen → Verwalten → Abrechnen |
