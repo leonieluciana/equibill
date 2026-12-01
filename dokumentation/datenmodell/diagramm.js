@@ -57,6 +57,14 @@
       flaeche.innerHTML = ergebnis.svg;     // SVG stammt von Mermaid (securityLevel strict), nicht aus Nutzereingaben
       var svg = flaeche.querySelector('svg');
       if (svg) {
+        // Einpassen: feste Pixelmaße von Mermaid entfernen, Seitenverhältnis über viewBox.
+        // Die Originalbreite dient als Obergrenze, damit die kleine Übersicht nicht aufgebläht wird.
+        var vb = svg.viewBox && svg.viewBox.baseVal;
+        if (vb && vb.width) svg.style.setProperty('--originalbreite', Math.round(vb.width) + 'px');
+        svg.removeAttribute('width');
+        svg.removeAttribute('height');
+        svg.style.removeProperty('max-width');
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
         svg.setAttribute('role', 'img');
         svg.setAttribute('aria-label', ansicht === 'voll'
           ? 'ER-Diagramm mit allen neun Tabellen und ihren Spalten'
@@ -75,4 +83,31 @@
   });
 
   zeichne('kompakt');
+
+  // ---------- Großansicht: ganzes Diagramm auf einen Blick ----------
+  // Legt die Diagramm-Fläche per CSS-Klasse über das ganze Fenster (keine Browser-Vollbild-
+  // Funktion nötig, funktioniert daher überall). Schließen mit dem Knopf oder mit Escape.
+  var figur = document.getElementById('diagramm-figur');
+  var grossKnopf = document.getElementById('vollbild-knopf');
+
+  function grossansicht(an) {
+    figur.classList.toggle('diagramm--gross', an);
+    document.body.classList.toggle('hat-grossansicht', an);
+    grossKnopf.setAttribute('aria-pressed', String(an));
+    grossKnopf.textContent = an ? 'Schließen (Esc)' : 'Großansicht';
+    if (!an) figur.scrollIntoView({ block: 'start' });
+  }
+
+  if (figur && grossKnopf) {
+    grossKnopf.hidden = false;   // ohne JavaScript bleibt der Knopf verborgen
+    grossKnopf.addEventListener('click', function () {
+      grossansicht(!figur.classList.contains('diagramm--gross'));
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && figur.classList.contains('diagramm--gross')) {
+        grossansicht(false);
+        grossKnopf.focus();
+      }
+    });
+  }
 })();

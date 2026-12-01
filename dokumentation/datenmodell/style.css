@@ -35,6 +35,7 @@ html{ scroll-behavior:smooth; }
 
 body{
   margin:0;
+  overflow-x:clip;   /* 100vw enthält unter Windows die Scrollleiste; verhindert seitliches Scrollen */
   background:var(--ivory);
   color:var(--ink);
   font:400 1rem/1.6 var(--sans);
@@ -75,7 +76,8 @@ main{ max-width:var(--breite); margin:0 auto; padding:0 var(--rand); }
 
 .hero{ padding:clamp(48px, 9vw, 120px) 0 48px; }
 h1{
-  font:var(--serif-gewicht) clamp(2.3rem, 7vw, 5.2rem)/1.08 var(--serif);
+  font:var(--serif-gewicht) clamp(2rem, 7vw, 5.2rem)/1.08 var(--serif);
+  hyphens:auto; overflow-wrap:break-word;   /* lange Wörter brechen auf schmalen Bildschirmen um */
   font-variation-settings:"opsz" var(--serif-opsz);
   margin:0 0 28px; max-width:16ch; letter-spacing:-.01em;
 }
@@ -91,7 +93,7 @@ h1 em{ font-style:italic; color:var(--oxblood); }
   gap:0; margin:0 0 40px; border-top:1px solid var(--linie);
 }
 .zahlen div{ padding:20px 16px 20px 0; border-bottom:1px solid var(--linie); }
-.zahlen dt{ font:500 .72rem/1.4 var(--sans); letter-spacing:.24em; text-transform:uppercase; }
+.zahlen dt{ font:500 .72rem/1.4 var(--sans); letter-spacing:.24em; text-transform:uppercase; hyphens:auto; overflow-wrap:break-word; }
 .zahlen dd{ margin:6px 0 0; font:var(--serif-gewicht) clamp(2rem, 4vw, 3rem)/1.1 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); }
 .zahlen dd.klein{ font-size:1.2rem; padding-top:.6rem; }
 
@@ -124,13 +126,45 @@ h2{
 }
 .schalter button[aria-pressed="true"]{ background:var(--ink); color:var(--ivory); }
 
-.diagramm{ margin:0; }
+/* Das Diagramm bricht aus der 1200-px-Spalte aus und nutzt die volle Fensterbreite
+   (abzüglich Seitenrand). Es wird auf die Breite eingepasst, nie größer als im Original. */
+.diagramm{
+  margin:0;
+  width:calc(100vw - 2 * var(--rand));
+  margin-left:calc(50% - 50vw + var(--rand));
+}
 .diagramm__flaeche{
   background:#FBF9F5;
   border:1px solid var(--linie); border-radius:14px;
-  padding:24px; overflow:auto; max-height:85vh;
+  padding:clamp(12px, 2vw, 24px); overflow-x:auto;
 }
-.diagramm__flaeche svg{ display:block; margin:0 auto; height:auto; }
+.diagramm__flaeche svg{ display:block; margin:0 auto; width:100%; height:auto; }
+/* Auf schmalen Bildschirmen wäre die Schrift sonst winzig: Mindestbreite, dann seitlich wischen. */
+@media (max-width:700px){ .diagramm__flaeche svg{ min-width:640px; } }
+
+.diagramm__leiste{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin:8px 0 20px; }
+.diagramm__leiste .schalter{ margin:0; }
+.vollbild-knopf{
+  font:500 .78rem/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
+  background:transparent; color:var(--ink); border:1px solid var(--ink); border-radius:999px;
+  padding:12px 20px; cursor:pointer;
+}
+.vollbild-knopf:hover{ background:var(--ink); color:var(--ivory); }
+.vollbild-knopf[hidden]{ display:none; }
+
+/* Großansicht: das Diagramm legt sich über das ganze Fenster und wird in Breite UND Höhe
+   eingepasst, damit alles auf einen Blick zu sehen ist (Klasse setzt diagramm.js). */
+.diagramm.diagramm--gross{
+  position:fixed; inset:0; z-index:100;
+  width:auto; margin:0;
+  background:#FBF9F5;
+  display:flex; flex-direction:column;
+}
+.diagramm--gross .diagramm__leiste{ margin:0; padding:12px 16px; }
+.diagramm--gross .diagramm__flaeche{ flex:1; min-height:0; border:0; border-radius:0; overflow:hidden; padding:8px 16px; }
+.diagramm--gross .diagramm__flaeche svg{ width:100%; height:100%; max-width:none; min-width:0; }
+.diagramm--gross figcaption{ margin:0; padding:6px 16px 12px; }
+body.hat-grossansicht{ overflow:hidden; }   /* Seite dahinter scrollt nicht mit */
 .diagramm__status{ margin:0; font-size:.95rem; }
 .diagramm figcaption{ font-size:.85rem; margin-top:10px; max-width:80ch; }
 
@@ -192,3 +226,7 @@ h2{
   border-top:1px solid var(--linie); font-size:.85rem;
 }
 .fuss p{ max-width:90ch; }
+
+/* Diagramm: nie größer als die Originalgröße (Wert setzt diagramm.js), im Vollbild frei einpassen */
+.diagramm__flaeche svg{ max-width:var(--originalbreite, none); }
+.diagramm--gross .diagramm__flaeche svg{ max-width:none; }

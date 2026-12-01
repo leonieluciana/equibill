@@ -6,7 +6,7 @@
   <title>Datenmodell Shop – EquiBill (Demo)</title>
   <meta name="description" content="Übersicht des geplanten Datenmodells des fiktiven EquiBill-Shops: ER-Diagramm, Tabellen, Beziehungen und Legende der Krähenfuß-Notation. Konzept, keine operative Datenbank.">
   <!-- Diese Seite wird aus ../../datenmodell.md abgeleitet. Änderungen immer zuerst dort, dann hier nachziehen. -->
-  <link rel="stylesheet" href="style.css?v=4"><!-- ?v=… bei jeder CSS-Änderung erhöhen, damit der Browser keine alte Fassung zeigt -->
+  <link rel="stylesheet" href="style.css?v=7"><!-- ?v=… bei jeder CSS-Änderung erhöhen, damit der Browser keine alte Fassung zeigt -->
 </head>
 <body>
 
@@ -54,12 +54,14 @@
     <h2>ER-Diagramm</h2>
     <p>Krähenfuß-Notation, erzeugt aus dem Mermaid-Text in <code>datenmodell.md</code>. Die <b>Übersicht</b> zeigt nur Tabellen und Beziehungen, die <b>vollständige Ansicht</b> alle Spalten mit Schlüsseln (PK, FK, UK) und Kurzregeln.</p>
 
-    <div class="schalter" role="group" aria-label="Ansicht des Diagramms">
-      <button type="button" data-ansicht="kompakt" aria-pressed="true">Übersicht</button>
-      <button type="button" data-ansicht="voll" aria-pressed="false">Alle Spalten</button>
-    </div>
-
-    <figure class="diagramm">
+    <figure class="diagramm" id="diagramm-figur">
+      <div class="diagramm__leiste">
+        <div class="schalter" role="group" aria-label="Ansicht des Diagramms">
+          <button type="button" data-ansicht="kompakt" aria-pressed="true">Übersicht</button>
+          <button type="button" data-ansicht="voll" aria-pressed="false">Alle Spalten</button>
+        </div>
+        <button type="button" class="vollbild-knopf" id="vollbild-knopf" aria-pressed="false" hidden>Großansicht</button>
+      </div>
       <div class="diagramm__flaeche" id="diagramm-flaeche" tabindex="0" aria-label="ER-Diagramm des Shop-Datenmodells, horizontal scrollbar">
         <p class="diagramm__status" id="diagramm-status">Diagramm wird gezeichnet …</p>
       </div>
@@ -451,6 +453,6 @@ erDiagram
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
-<script src="diagramm.js"></script>
+<script src="diagramm.js?v=7"></script>
 </body>
 </html>
