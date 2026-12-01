@@ -221,7 +221,7 @@ Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung de
 | Kennzeichnung | Fotorealistisch, könnte als echtes Foto wirken (Art. 50 Abs. 4 KI-Verordnung) → sichtbarer Hinweis **„KI-generiert“ direkt am Bild** (Bildunterschrift) und auf der Seite „Bildnachweis“. |
 | Herkunftsdaten | Originale (PNG) enthalten C2PA-Herkunftsdaten von OpenAI; nicht absichtlich entfernt. Beim Umwandeln in WebP gehen sie verloren (Handout 3.4); die Originale bleiben in `bilder-original/` aufbewahrt. |
 | Personen | Keine reale Person abgebildet (KI-erzeugt). Die Figuren werden nicht als Kundinnen, Nutzerinnen von EquiBill oder Empfehlung dargestellt. |
-| Prompts | **offen:** Prompts und ggf. Zwischenstände ergänzen (Nachweis der eigenen Gestaltungsentscheidungen, Handout 2.8). |
+| Prompts | Nachgetragen am 01.12.2026 für Nr. 11–16, 23–36 und 38 (Abschnitte „Prompts Nr. 34 und 35“ und „Prompts aus dem Chat „Bildprompt für EquiBill““). **Offen:** Nr. 17–22 und 37 (Packshot-Serie). |
 | Nicht verwendet | Weitere ChatGPT-Bilder (Sichtung 30.11.2026: 42 Bilder bis 11:08 Uhr, 5 um 11:55 Uhr, 22 von 11:59 bis 13:07 Uhr; Auswahl in den nächsten Runden). Bisher ausgeschlossen: Bilder mit Excel-Oberfläche oder ‑Logo (fremde Marke, Frage 5; Produktform teils offen, Frage 6), „Anna Reiter/Keller/Weber“ (erfundene Erfolge), Social-Media-Kit-Tablet mit „EQ“-Monogramm und fremden Schriften/Farben (Frage 6), außerdem vom 30.11.2026 in `bilder-original/`; ausgeschlossen u. a. Nr. 34/37 der Sichtung (Apple-Logo auf dem Laptop, Frage 5) und Nr. 04 (erfundene Software-Oberfläche, würde EquiBill Manage anders zeigen, als es ist, Frage 6). |
 
 ## 11 · KI: Reiterin am Laptop in der Sattelkammer (Kategorie Business Tools)
@@ -423,6 +423,101 @@ Die Prompts zeigen die eigenen Gestaltungsentscheidungen (Handout 2.8): Platzhal
 | Kennzeichnung | „KI-generiert“ in der Bildunterschrift |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ KI-erzeugt, keine reale Person; nicht als Kundin oder Empfehlung dargestellt 5 ✅ Laptop ohne Logo, Helmemblem unscharf und nicht lesbar, kein Markenname 6 ✅ Laptop-Bildschirm nicht sichtbar, zeigt also keine erfundene Oberfläche |
 
+## Prompts aus dem Chat „Bildprompt für EquiBill“ (30.11.2026)
+
+Nachweis: geteilter ChatGPT-Chat „Bildprompt für EquiBill“, <https://chatgpt.com/share/6b0eb959-67b4-83ed-9d33-b8f5cad03f4a> (begonnen 30.11.2026, 10:27 Uhr; abgerufen am 01.12.2026). Prompts wörtlich aus dem Chat. Den Master-Prompt hat ChatGPT auf Wunsch der Projektinhaberin formuliert (Ausgangsprompt und vier hochgeladene Referenzbilder als Stilvorgabe, „without directly replicating their compositions“); die Motive und Korrekturen stammen von ihr.
+
+**Zuordnung:** Die geteilte Ansicht zeigt die Bilder nicht („Bild wird geladen…“). Zugeordnet wird deshalb über Inhalt, Uhrzeit und Nummer im Dateinamen der Originale in `bilder-original/` (Uhrzeit = Download, kurz nach der Erzeugung). **Sicher** = Prompt beschreibt genau dieses Motiv bzw. Uhrzeit und Anzahl passen eindeutig; **wahrscheinlich** = nur über die Reihenfolge erschließbar.
+
+### A · Master-Prompt Schwarz-Weiß-Bildwelt (Grundlage für Nr. 11, 12, 23–25, 36, 38)
+
+```
+Create an exceptionally high-end editorial equestrian photograph for EquiBill, a premium digital brand and software platform for professional equestrians, riders, trainers and equestrian businesses.
+
+Use the attached reference images as visual direction for the artistic style, lighting, atmosphere, tonal range and photographic quality, without directly replicating their compositions.
+
+Art direction:
+- Timeless fine-art black-and-white photography
+- Luxury equestrian editorial aesthetic
+- Authentic European professional equestrian culture
+- Deep blacks, soft midtones and delicate highlights
+- Subtle, organic 35mm analog film grain
+- Rich, slightly matte monochrome tonal range
+- Natural directional lighting and atmospheric shadows
+- Intimate, quiet and emotionally engaging compositions
+- Sophisticated minimalism and intentional negative space
+- Authentic, unstaged moments with documentary character
+- Exceptional attention to textures: horsehair, leather, wood, textiles and skin
+
+Photographic execution:
+Photographed as if by an internationally renowned equestrian and fashion editorial photographer, using a professional full-frame camera with a 50mm or 85mm prime lens, natural available light, selective depth of field and carefully considered framing.
+
+The image should feel organic, cinematic, tactile and emotionally authentic. Prioritize realistic horse anatomy, natural human proportions, authentic equestrian equipment and believable interactions between horses and humans.
+
+Brand atmosphere:
+Understated luxury, quiet confidence, dedication, craftsmanship, trust, professionalism and the deep connection between horses and humans.
+
+Avoid:
+Generic stock photography, artificial AI aesthetics, excessive retouching, HDR effects, oversharpening, artificial studio lighting, glossy commercial aesthetics, fantasy elements, exaggerated poses, incorrect horse anatomy, distorted hands, unrealistic riding equipment, visible logos, typography, watermarks and graphic overlays.
+
+The final photograph must look like an authentic image from a premium printed equestrian lifestyle magazine or an international luxury brand campaign.
+
+High-resolution, photorealistic, editorial quality, suitable for a premium website.
+```
+
+### B · Motiv-Prompts (jeweils an den Master-Prompt angehängt)
+
+| N° | Prompt (wörtlich) | Folgeprompt | Zuordnung |
+|---|---|---|---|
+| 36 | A professional female equestrian leading a sport horse through a traditional European stable aisle. Authentic working moment, understated equestrian clothing, leather riding boots, soft backlighting and natural movement. Portrait 4:5 composition. | „5 weitere fotos“ | sicher: Original `Im Stallbogen_ Frau und Pferd im Gegenlicht-5.png` (10:48 Uhr, Bild 5 von 5) |
+| 38, 11 | A professional female equestrian reviewing her business administration on a sleek laptop at a rustic wooden desk inside a contemporary stable office. Riding helmet, handwritten notebook and equestrian equipment subtly visible. Authentic, natural and never resembling corporate stock photography. Landscape 3:2. | „10 fotos erstellen“ | sicher: zehn Originale `ChatGPT-Bild 30. Nov. 2026, 11_05_56-1` bis `11_06_04-10`; Nr. 38 = `-7`, Nr. 11 = `-6` |
+| 12 | (wie Nr. 38/11, im selben Chat danach) | „auch noch 5 fotos am handy im stall arbeitend“ | sicher: Original `Entspannte Pause im Pferdestall-4.png` (11:08 Uhr, Teil der fünf Bilder 11:08:20–11:08:23) |
+| 23–25 | „Erstelle jeweils 3 fotos zu den kategorien im selben stil wie oben beschrieben“ (zwei Bilder hochgeladen) sowie „Bild B: Hände an einem Schreibtisch in der Sattelkammer, die gedruckte Tabellen und ein Notizbuch ordnen; Zaumzeug im Hintergrund. Bild C: Eine Reiterin von hinten auf einer Stallbank, ein Smartphone in der Hand, Abendlicht durch das Stalltor. 3 weitere fotos“ (Bild B/C aus `werkzeuge/ki-bildprompts.md`, Ebene 1) | – | wahrscheinlich: Originale von 14:44–14:50 Uhr; welches Bild aus welcher Nachricht stammt, ist in der geteilten Ansicht nicht erkennbar |
+
+### C · Erste Produktbilder (Nr. 13–16, inzwischen archiviert)
+
+Prompts kurz, Inhalt kam über hochgeladene Bildschirmfotos der Produktseiten: zuerst „3 fotos im selben stil zu: Business Tools · Digitale Vorlage · Tournament Planner … hübsch im selben design wie equibill und CI berücksichtigen“, Korrektur „das soll ja eine excel tabelle werden, die nicht über das software tool läuft, sondern als einzelnes produkt käuflich zu erwerben ist. fotos einzeln und nicht als collage exportieren“, danach je Produkt „jetzt 3 fotos hierfür“ (Nr. 14 Rider Portfolio, 13:01 Uhr), „jetzt 3 fotos für hier“ (Nr. 13 Horse Portfolio, 13:03 Uhr), „jetzt hierfür“ (Nr. 16 Social Media Kit, 13:05 Uhr), „und hierfür 3“ (Nr. 15 Equestrian Business Kit, 13:07 Uhr). Zuordnung wahrscheinlich (Reihenfolge und Uhrzeiten).
+
+### D · Galeriebilder (Nr. 26–33)
+
+Grundprompt der Serie (einmal vorab gesendet):
+
+```
+Erstelle eine Serie fotorealistischer Produktfotos für eine fiktive Vorlagenmarke im Pferdesport namens „EquiBill“. Die Bilder ergänzen eine bestehende Packshot-Serie und müssen genau gleich aussehen. Für alle Bilder gilt:
+
+- Format: Querformat 1536 × 1024 px. Hauptmotiv mittig mit etwas Luft links und rechts.
+- Untergrund: helles, warmes Ivory (#F3EFE8) mit einer diagonalen Fläche in Blush (#E9C9C0), matt, feines Papier- oder Leinengefüge. Kein Holz, kein dunkler Hintergrund.
+- Licht: weiches Fensterlicht von links mit sanften Schattenstreifen, Mittelformat-Look, leichtes Korn.
+- Farben: gedämpft, warm, fast monochrom; Oxblood (#6E1423) nur als kleiner Akzent.
+- Requisiten (sparsam, höchstens zwei pro Bild): brauner Lederreithandschuh, Füllfederhalter in Oxblood, kleine Oxblood-Satinschleife.
+- Vorlagen-Gestaltung: cremeweißes Papier, oben die Wortmarke „EquiBill“ zwischen zwei feinen Linien, Überschriften in eleganter kursiver Didone-Serifenschrift in Oxblood, Tabellen mit zartrosa Kopfzeilen, Schwarz-Weiß-Fotos von Pferden.
+- Personen: nur Hände und Unterarme in einem schlichten dunklen Pullover, nie ein Gesicht, kein Schmuck, keine Uhr mit Logo. Hände natürlich, fünf Finger.
+- Geräte: Tablet und Smartphone schlicht, schwarzer Rahmen, ohne Herstellerlogo, ohne Kamera-Markenzeichen.
+- Verboten: echte Marken und Logos, Programmoberflächen (kein Excel, kein Canva, kein PDF-Programm, kein Instagram), echte Namen, echte Telefonnummern. Nur Platzhalter wie „Dein Name“, „Dein Pferd“, „Pferd A“, „Turnier Beispiel“, „Musterstadt“.
+- Alle Texte korrekt auf Deutsch und gut lesbar; alle Zahlen rechnerisch stimmig.
+
+Ich schicke dir gleich nacheinander zehn Bildwünsche. Erzeuge pro Nachricht genau 2 Bilder. Bestätige kurz.
+```
+
+Bildwünsche, jeweils mit dem Zusatz „2 unterschiedliche fotos“; Zuordnung sicher (Inhalt):
+
+| N° | Prompt (wörtlich, ohne Zusatz) |
+|---|---|
+| 26 | Bild 1: Nahaufnahme eines gedruckten Blatts „Kostenkalkulation je Turnier“ (Tournament Planner) leicht schräg von oben, geringe Schärfentiefe. Tabelle mit Spalten „Kostenposition“ und „Betrag (Beispiel)“: Nenngeld 80,00 €, Transport (Hin- und Rückfahrt) 120,00 €, Übernachtung 90,00 €, Verpflegung (Pferd & Reiter) 30,00 €, Sonstiges 20,00 €; letzte Zeile „Gesamtkosten je Turnier 340,00 €“. Füllfederhalter am rechten Rand. |
+| 27 | Bild 2: Zwei Hände halten ein Tablet ohne Logo leicht schräg über dem Ivory-Untergrund. Auf dem Bildschirm nur die Seite „Saisonplan 2027“ als Dokument (ohne Programmoberfläche): Tabelle mit Datum, Turnier (Turnier Beispiel I–V), Pferd (Pferd A/B), Nenngeld, Transport, Summe; Gesamtsumme 390,00 € + 660,00 € = 1.050,00 €. Daneben liegt ein Lederhandschuh. |
+| 28 | Bild 3: Nahaufnahme der gedruckten Profilseite des „Rider Portfolio“: Überschrift „Dein Name“, darunter „Reiterin \| Beritt \| Turniersport“, Schwarz-Weiß-Foto eines Pferdekopfs, Abschnitte „Profil“, „Sportlicher Werdegang“, „Erfolge (Auswahl)“ nur mit grauen Platzhalterzeilen. Leicht schräg von oben, geringe Schärfentiefe, Oxblood-Schleife am Rand. |
+| 29 | Bild 4: Zwei Hände halten ein Tablet ohne Logo. Auf dem Bildschirm nur die Seite „Sponsorenpräsentation – Saison 2027“ als Dokument (ohne Programmoberfläche): Schwarz-Weiß-Foto eines Springpferds über einem Hindernis, darunter „Warum eine Partnerschaft?“ mit vier kleinen Symbolen. Daneben liegt die gedruckte Titelseite „Rider Portfolio“. |
+| 30 | Bild 6: Zwei Hände halten ein Tablet ohne Logo. Auf dem Bildschirm nur die Titelseite „Exposé – Dein Pferd“ mit dem Untertitel „Sportpferd zum Verkauf“ und einem Schwarz-Weiß-Porträt eines braunen Pferds mit Blesse, als Dokument ohne Programmoberfläche. Daneben ein Lederhandschuh. |
+| 31 | Bild 7: Nahaufnahme von zwei gedruckten quadratischen Beitragsvorlagen nebeneinander: „Training heute“ mit Checkliste (Springgymnastik ✓, Distanzen ✓, Kondition) und Schwarz-Weiß-Foto eines eingeflochtenen Pferdehalses; daneben ein Zitat „Konstanz schlägt Talent.“ in kursiver Serifenschrift. Leicht schräg von oben, geringe Schärfentiefe. |
+| 32 | Bild 9: Nahaufnahme der gedruckten Vorlage „Angebot“: Empfänger „Max Mustermann, Pferdeweg 5, 12345 Musterstadt“, Tabelle mit Trainingsberitt 1.000,00 €, Turniervorbereitung 250,00 €, Transport Turnier (pauschal) 150,00 €; Zwischensumme 1.400,00 €, zzgl. 19 % MwSt. 266,00 €, Gesamtsumme 1.666,00 €. Leicht schräg von oben, geringe Schärfentiefe, Füllfederhalter am Rand. |
+| 33 | Bild 10: Zwei Hände halten ein Tablet ohne Logo. Auf dem Bildschirm nur die Seite „Kostenübersicht – Saison 2027“ als Dokument ohne Programmoberfläche: Beritt & Training 12.000,00 €, Turniere 6.450,00 €, Transport 2.800,00 €, Tierarzt & Gesundheit 1.250,00 €, Hufschmied 920,00 €, Sonstiges 680,00 €, Gesamt 24.100,00 €, dazu ein Ringdiagramm. Daneben die Ledermappe in Oxblood. |
+
+Bild 5 (Steckbrief) und Bild 8 (Story auf Smartphone) wurden nicht verwendet; die eingesetzten Fassungen Nr. 34 und 35 entstanden mit überarbeiteten Prompts in einem zweiten Chat (Abschnitt „Prompts Nr. 34 und 35“).
+
+### E · Nicht in diesem Chat
+
+Packshot-Serie Nr. 17–22 und Laptop Nr. 37 (Grundstil „Packshot-Serie“ aus `werkzeuge/ki-bildprompts.md`): eigener Chat, Nachweis noch offen. Der Chat enthält außerdem einen Mockup-Prompt (Software-Oberfläche in Geräte-Fotos einsetzen); daraus wird kein Bild verwendet, weil KI-Oberflächen EquiBill Manage anders zeigen würden, als es ist (Kap. 16).
+
 ## Nicht mehr verwendet
 
 Frühere Farbfotos liegen in `_archiv/_archiv_2026-11-25_farbfotos/` (Nachweis in `BILDNACHWEIS.txt`). Sie sind nicht auf der Website.
@@ -434,7 +529,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–33 und 36–38 ergänzen (✅ Nr. 34 und 35 eingetragen, 01.12.2026) (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
+4. Offen (selbst erledigen): Prompts der Packshot-Serie Nr. 17–22 und 37 ergänzen (✅ Nr. 11–16, 23–36 und 38 eingetragen, 01.12.2026; Zuordnung Nr. 13–16 und 23–25 nur wahrscheinlich) (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
