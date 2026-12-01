@@ -371,6 +371,17 @@ Gemeinsam: KI-generiert mit ChatGPT (OpenAI), Prompts „Ebene 2b“ aus `werkze
 
 Nicht verwendet aus dieser Lieferung: „Kostenübersicht Saison 2027 auf Tablet-1“ (Beträge um eine Zeile verrutscht, Frage 6), weitere Varianten derselben Motive. ✅ Nachgeliefert (Runde 15): Nr. 34 Horse Portfolio Detail, Nr. 35 Social Media Kit „in Benutzung“.
 
+### Prompts Nr. 34 und 35 (Runde 15)
+
+Erzeugt am 30.11.2026 um 16:41 Uhr als Folgeprompts im selben Chat wie die übrigen Galeriebilder; „derselben Serie“ bezieht sich auf den Grundstil aus `werkzeuge/ki-bildprompts.md` (Ebene 2b). Nachweis: geteilter ChatGPT-Chat „Bildprompt schreiben“, <https://chatgpt.com/share/6b0eb937-72b4-83eb-b106-c1fdeab79da4> (abgerufen am 01.12.2026). Prompts wörtlich:
+
+| N° | Prompt |
+|---|---|
+| 34 | Bitte noch ein Bild derselben Serie (gleicher Ivory/Blush-Untergrund, gleiches Fensterlicht von links, gleiche Typografie): Nahaufnahme der gedruckten Seite „Steckbrief“ eines Pferde-Exposés von EquiBill, leicht schräg von oben, geringe Schärfentiefe. Oben die Wortmarke „EquiBill“ zwischen zwei feinen Linien, rechts daneben klein „Exposé – Dein Pferd“. Tabelle mit zartrosa linker Spalte: Name – Dein Pferd · Rasse – Warmblut · Alter – 7 Jahre · Stockmaß – 1,72 m · Farbe – Braun · Geschlecht – Wallach. Jeder Wert steht genau in derselben Zeile wie seine Bezeichnung. Darunter der Abschnitt „Abstammung“ als kleiner Stammbaum: „Dein Pferd“ → „Vater (z. B. Hengst A)“ und „Mutter (z. B. Stute B)“. Kein Kontaktfeld, keine Telefonnummer. Am Rand ein Füllfederhalter in Oxblood. Querformat 1536 × 1024. |
+| 35 | Bitte noch ein Bild derselben Serie (gleicher Ivory/Blush-Untergrund, gleiches Fensterlicht von links): Eine Hand (nur Hand und Unterarm im dunklen Pullover, kein Gesicht, kein Schmuck) hält ein schlichtes Smartphone mit schwarzem Rahmen und ohne Herstellerlogo leicht schräg über dem Untergrund. Auf dem Display füllt nur die Story-Vorlage „Turnier Wochenende“ von EquiBill den Bildschirm: oben die Wortmarke „EquiBill“, Überschrift „Turnier Wochenende“ in kursiver Oxblood-Serifenschrift, darunter ein kleines Ortssymbol mit „Turnier Beispiel“ und ein Schwarz-Weiß-Foto eines Springplatzes mit Hindernisstangen. Keine Oberfläche eines sozialen Netzwerks: keine Symbole, keine Profilnamen, keine Herzen, keine Statusleiste mit Logos. Daneben liegen die gedruckten Beitragsvorlagen „Training heute“ und „Konstanz schlägt Talent.“. Querformat 1536 × 1024. |
+
+Die Prompts zeigen die eigenen Gestaltungsentscheidungen (Handout 2.8): Platzhalter statt echter Daten, kein Kontaktfeld, kein Herstellerlogo, keine Oberfläche eines sozialen Netzwerks.
+
 ## 36 · KI: Reiterin führt ihr Pferd durch den Stallbogen (Startseite, Runde 16; seit 01.12.2026 archiviert, ersetzt durch Nr. 38)
 
 | Angabe | Inhalt |
@@ -423,7 +434,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–37 ergänzen (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
+4. Offen (selbst erledigen): Prompts der KI-Bilder Nr. 11–33 und 36–38 ergänzen (✅ Nr. 34 und 35 eingetragen, 01.12.2026) (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
