@@ -167,7 +167,7 @@ Die langfristige Journey „Berufsreiter → Manage → Shop → Connect → Dis
 ## 10. Technische Standards und Sicherheit
 
 **Aktuelle Phase:** HTML5, CSS, JavaScript nur wenn nötig; semantisches HTML; responsive; saubere Komponentenstruktur; aussagekräftige Dateinamen; möglichst keine externen Abhängigkeiten; lokal ausführbar (Doppelklick auf die HTML-Datei).
-Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
+Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `dokumentation/` (eigenständige Dokumentationsseiten außerhalb der Website, Kap. 17), `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
 
 **Langfristig (noch nicht entschieden):** Stack, Backend, Datenbank, Hosting, Authentifizierung, Zahlungsanbieter. Nicht vorschnell festlegen; abwägen nach Umfang, Lernzielen, Kosten, Wartbarkeit, Skalierbarkeit, Datenschutz, Betrieb und Kenntnisstand der Teilnehmerin.
 
@@ -286,6 +286,7 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Neue **Architekturentscheidungen** werden nachvollziehbar begründet und in `datenmodell.md` (Kap. 12.3 dort) eingetragen; offene Punkte bleiben getrennt in Kap. 20 dort.
 - **Destruktive Änderungen** (Tabellen/Spalten entfernen, Datentypen verengen, Beziehungen lösen, Daten löschen) nur mit **ausdrücklicher Zustimmung** der Teilnehmerin.
 - Bei Dokumentationsaufgaben zum Datenmodell werden **bestehende Website-Dateien nicht verändert**.
+- **HTML-Ansicht** `dokumentation/datenmodell/index.html` (mit `style.css`, `diagramm.js`, eigenen Schriften in `fonts/`): Onboarding-Seite mit ER-Diagramm, Tabellenerklärungen und Legende, abgeleitet aus `datenmodell.md`. Reihenfolge bei Änderungen: erst `datenmodell.md`, dann die HTML-Seite nachziehen (Mermaid-Text, Tabellenkarten, Beziehungen). Das Diagramm zeichnet Mermaid 11.4.1 (MIT) von cdn.jsdelivr.net; ohne Internet bleibt der Mermaid-Text sichtbar. Ausnahme von der CDN-Regel, weil die Seite nicht zur Website gehört. Lokal testen über `python3 -m http.server 8744` im Ordner `dokumentation/` (Vorschau-Eintrag `equibill-dokumentation`).
 
 ## Änderungsvermerk (24.11.2026)
 
@@ -456,3 +457,9 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 
 - Neu: `datenmodell.md` auf oberster Projektebene (neun Tabellen, 105 Spalten, Mermaid-ER-Diagramm, Beispieldaten, offene Fragen) und Kap. 17 „Datenmodell Shop“ mit verbindlichen Regeln; Kap. 10 (Projektstruktur) um `datenmodell.md` ergänzt. Keine vorhandenen Regeln entfernt, Website unverändert.
 - Sicherung: `_archiv/_archiv_2026-12-01_vor-datenmodell/CLAUDE.md`.
+
+## Änderungsvermerk (01.12.2026, Datenmodell als HTML-Seite – Bonus Tag 47)
+
+- Neu: Ordner `dokumentation/datenmodell/` mit Onboarding-Seite zum Datenmodell (ER-Diagramm mit Schalter Übersicht/alle Spalten, Mermaid-Quelltext, Legende der Linienenden, Karten je Tabelle, Beziehungen in beide Richtungen, Grundregeln, offene Fragen); Gestaltung Atelier „Maison“. Kap. 10 und 17 ergänzt. Website unverändert.
+- Geprüft: Mermaid-Diagramm rendert im Browser (Mermaid 11.4.1) ohne Fehler, 9 Tabellen, 13 Beziehungen, keine Konsolenfehler; kein horizontales Scrollen bei 320/390/768/1440 px.
+- Sicherung: `_archiv/_archiv_2026-12-01_vor-datenmodell-html/` (CLAUDE.md, datenmodell.md).

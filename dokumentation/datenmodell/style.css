@@ -1,0 +1,190 @@
+/* =========================================================
+   Datenmodell-Dokumentation EquiBill – Gestaltung
+   Atelier, Variante A „Maison“ (wie CLAUDE.md Kap. 6).
+   Eigenständige Seite außerhalb von website/; Schriften lokal in fonts/.
+   ========================================================= */
+
+/* ---------- 1. Schriften (lokal, SIL OFL 1.1) ---------- */
+@font-face{ font-family:"Bodoni Moda"; font-style:normal; font-weight:400 900; font-display:swap; src:url("fonts/BodoniModa-opsz-normal.woff2") format("woff2"); }
+@font-face{ font-family:"Bodoni Moda"; font-style:italic; font-weight:400 900; font-display:swap; src:url("fonts/BodoniModa-opsz-italic.woff2") format("woff2"); }
+@font-face{ font-family:"Inter"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/Inter-400.woff2") format("woff2"); }
+@font-face{ font-family:"Inter"; font-style:normal; font-weight:500; font-display:swap; src:url("fonts/Inter-500.woff2") format("woff2"); }
+
+/* ---------- 2. Farben und Grundwerte ---------- */
+:root{
+  --ivory:#F3EFE8;
+  --ink:#151213;
+  --oxblood:#6E1423;
+  --blush:#E9C9C0;
+  --stone:#BDB5AB;          /* nur für Linien, nie für Text (Kontrast 1,77:1) */
+  --linie:rgba(21,18,19,.18);
+  --serif:"Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
+  --sans:"Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --rand:clamp(16px, 5vw, 64px);
+  --breite:1200px;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+
+body{
+  margin:0;
+  background:var(--ivory);
+  color:var(--ink);
+  font:400 1rem/1.6 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+
+a{ color:var(--oxblood); }
+code{ font-family:var(--mono); font-size:.88em; background:rgba(110,20,35,.07); padding:.05em .3em; border-radius:3px; }
+b, strong{ font-weight:500; }
+
+.skip{ position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--ivory); padding:.6em 1em; z-index:10; }
+.skip:focus{ left:16px; top:16px; }
+
+:focus-visible{ outline:2px solid var(--oxblood); outline-offset:3px; }
+
+/* Labels: Versalien mit weiter Laufweite */
+.label{
+  font:500 .72rem/1.4 var(--sans);
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--oxblood);
+  margin:0 0 .8rem;
+}
+
+/* ---------- 3. Kopf ---------- */
+.kopf{
+  max-width:var(--breite); margin:0 auto;
+  padding:24px var(--rand);
+  display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap;
+  border-bottom:1px solid var(--linie);
+}
+.wortmarke{ font:400 1.15rem/1 var(--serif); letter-spacing:.32em; margin:0; }
+.wortmarke span{ color:var(--oxblood); }
+.kopf .label{ margin:0; color:var(--ink); }
+
+/* ---------- 4. Einstieg ---------- */
+main{ max-width:var(--breite); margin:0 auto; padding:0 var(--rand); }
+
+.hero{ padding:clamp(48px, 9vw, 120px) 0 48px; }
+h1{
+  font:400 clamp(2.3rem, 7vw, 5.2rem)/1.08 var(--serif);
+  font-variation-settings:"opsz" 40;
+  margin:0 0 28px; max-width:16ch; letter-spacing:-.01em;
+}
+h1 em{ font-style:italic; color:var(--oxblood); }
+.lead{ font-size:clamp(1.05rem, 1.6vw, 1.25rem); max-width:62ch; margin:0 0 24px; }
+.hinweis{
+  max-width:62ch; margin:0 0 40px; padding-left:16px;
+  border-left:2px solid var(--oxblood); font-size:.95rem;
+}
+
+.zahlen{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+  gap:0; margin:0 0 40px; border-top:1px solid var(--linie);
+}
+.zahlen div{ padding:20px 16px 20px 0; border-bottom:1px solid var(--linie); }
+.zahlen dt{ font:500 .72rem/1.4 var(--sans); letter-spacing:.24em; text-transform:uppercase; }
+.zahlen dd{ margin:6px 0 0; font:400 clamp(2rem, 4vw, 3rem)/1.1 var(--serif); font-variation-settings:"opsz" 40; }
+.zahlen dd.klein{ font-size:1.2rem; padding-top:.6rem; }
+
+.merksatz{ max-width:70ch; font:italic 400 1.2rem/1.6 var(--serif); margin:0; }
+.merksatz .label{ display:block; font-style:normal; }
+.merksatz b{ font-style:normal; font-family:var(--sans); font-size:.9em; }
+
+/* ---------- 5. Inhaltsverzeichnis ---------- */
+.toc{ border-top:1px solid var(--linie); border-bottom:1px solid var(--linie); margin:0 0 24px; }
+.toc ol{ list-style:none; margin:0; padding:14px 0; display:flex; flex-wrap:wrap; gap:6px 28px; counter-reset:toc; }
+.toc li{ counter-increment:toc; }
+.toc a{ color:var(--ink); text-decoration:none; font-size:.95rem; }
+.toc a::before{ content:"0" counter(toc) " "; color:var(--oxblood); font-size:.75rem; letter-spacing:.1em; }
+.toc a:hover{ color:var(--oxblood); }
+
+/* ---------- 6. Abschnitte ---------- */
+.abschnitt{ padding:clamp(48px, 7vw, 96px) 0 0; }
+h2{
+  font:400 clamp(1.9rem, 4.5vw, 3.2rem)/1.14 var(--serif);
+  font-variation-settings:"opsz" 40;
+  margin:0 0 24px;
+}
+.abschnitt > p{ max-width:68ch; }
+
+/* ---------- 7. Diagramm ---------- */
+.schalter{ display:inline-flex; border:1px solid var(--ink); border-radius:999px; overflow:hidden; margin:8px 0 20px; }
+.schalter button{
+  font:500 .78rem/1 var(--sans); letter-spacing:.14em; text-transform:uppercase;
+  background:transparent; color:var(--ink); border:0; padding:12px 20px; cursor:pointer;
+}
+.schalter button[aria-pressed="true"]{ background:var(--ink); color:var(--ivory); }
+
+.diagramm{ margin:0; }
+.diagramm__flaeche{
+  background:#FBF9F5;
+  border:1px solid var(--linie); border-radius:14px;
+  padding:24px; overflow:auto; max-height:85vh;
+}
+.diagramm__flaeche svg{ display:block; margin:0 auto; height:auto; }
+.diagramm__status{ margin:0; font-size:.95rem; }
+.diagramm figcaption{ font-size:.85rem; margin-top:10px; max-width:80ch; }
+
+.quelltext{ margin-top:20px; border-top:1px solid var(--linie); padding-top:12px; }
+.quelltext summary{ cursor:pointer; font:500 .78rem/1.4 var(--sans); letter-spacing:.14em; text-transform:uppercase; padding:6px 0; }
+.quelltext pre{
+  background:var(--ink); color:var(--ivory); padding:20px; border-radius:10px;
+  overflow:auto; max-height:480px; font:400 .82rem/1.5 var(--mono);
+}
+
+/* ---------- 8. Legende ---------- */
+.legende{ list-style:none; padding:0; margin:8px 0 32px; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+.legende li{ border:1px solid var(--linie); border-radius:14px; padding:18px; background:#FBF9F5; }
+.legende svg{ width:100%; max-width:220px; height:auto; display:block; margin-bottom:12px; }
+.legende svg line, .legende svg polyline{ stroke:var(--ink); stroke-width:2; fill:none; }
+.legende svg circle{ stroke:var(--ink); stroke-width:2; fill:#FBF9F5; }
+.legende svg .tab{ fill:var(--blush); stroke:var(--ink); stroke-width:1; }
+.legende div{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+.legende div b{ font:400 1.25rem/1.2 var(--serif); }
+.legende div span{ margin-left:auto; color:var(--oxblood); font-weight:500; }
+
+.schluessel{ margin:0 0 28px; display:grid; gap:10px; max-width:80ch; }
+.schluessel div{ display:grid; grid-template-columns:56px 1fr; gap:12px; align-items:baseline; }
+.schluessel dt{ font:500 .8rem/1 var(--sans); letter-spacing:.14em; background:var(--ink); color:var(--ivory); padding:6px 0; text-align:center; border-radius:4px; }
+.schluessel dd{ margin:0; }
+
+.beispiel{ background:var(--blush); border-radius:14px; padding:20px 24px; max-width:70ch; }
+.beispiel .label{ display:block; color:var(--ink); }
+
+/* ---------- 9. Tabellen-Karten ---------- */
+.gruppe{ font:500 .78rem/1.4 var(--sans); letter-spacing:.24em; text-transform:uppercase; margin:40px 0 16px; padding-bottom:10px; border-bottom:1px solid var(--linie); }
+.karten{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:16px; }
+.karte{ border:1px solid var(--linie); border-radius:14px; padding:22px; background:#FBF9F5; }
+.karte__nr{ font:500 .72rem/1.4 var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--oxblood); margin:0 0 8px; }
+.karte h4{ margin:0 0 10px; font-weight:400; }
+.karte h4 code{ font:400 1.35rem/1.2 var(--serif); background:none; padding:0; }
+.karte p{ margin:0 0 12px; }
+.karte ul{ margin:0; padding-left:18px; font-size:.93rem; }
+.karte li + li{ margin-top:6px; }
+.karte code{ overflow-wrap:anywhere; }
+
+/* ---------- 10. Beziehungstabelle ---------- */
+.tabelle-scroll{ overflow-x:auto; border:1px solid var(--linie); border-radius:14px; }
+.beziehungen{ width:100%; min-width:760px; border-collapse:collapse; font-size:.92rem; }
+.beziehungen th{ text-align:left; font:500 .72rem/1.4 var(--sans); letter-spacing:.16em; text-transform:uppercase; padding:14px 16px; background:var(--ink); color:var(--ivory); }
+.beziehungen td{ padding:12px 16px; border-top:1px solid var(--linie); vertical-align:top; }
+.beziehungen td:nth-child(3){ white-space:nowrap; color:var(--oxblood); font-weight:500; }
+.beziehungen tr.nm td{ background:var(--blush); }
+
+/* ---------- 11. Regeln und offene Fragen ---------- */
+.regeln, .offen{ max-width:80ch; padding:0; list-style:none; margin:0; }
+.regeln li{ padding:16px 0; border-bottom:1px solid var(--linie); }
+.offen li{ padding:10px 0; border-bottom:1px solid var(--linie); }
+.offen b{ display:inline-block; min-width:5.5em; color:var(--oxblood); }
+
+/* ---------- 12. Fuß ---------- */
+.fuss{
+  max-width:var(--breite); margin:96px auto 0; padding:32px var(--rand) 48px;
+  border-top:1px solid var(--linie); font-size:.85rem;
+}
+.fuss p{ max-width:90ch; }

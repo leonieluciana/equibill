@@ -524,7 +524,7 @@ erDiagram
     }
 ```
 
-**Prüfung der Mermaid-Syntax:** manuell geprüft, **nicht** gerendert (Details im Änderungsprotokoll, Kap. 21). Bitte vor der Präsentation einmal in der GitHub-Ansicht oder einer Markdown-Vorschau mit Mermaid öffnen.
+**Prüfung der Mermaid-Syntax:** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft.
 
 ## 11. Legende zur Krähenfuß-Notation
 
@@ -1073,3 +1073,9 @@ Getroffene Entscheidungen stehen in Kap. 12.3; hier stehen nur **offene** Punkte
 - **Mermaid-Prüfung:** Die Syntax wurde **manuell** gegen die Mermaid-Regeln für `erDiagram` geprüft (gültige Kardinalitätszeichen `||`, `|o`, `o|`, `o{`, `|{`; Schlüssel `PK`, `FK`, `UK`, kombiniert als `FK, UK`; Kommentare in Anführungszeichen; Selbstreferenz bei `zahlungen`; Bezeichner ohne Umlaute). Ein **Rendering wurde nicht durchgeführt**: Im Projekt ist kein Mermaid-Werkzeug installiert (kein Node.js, kein `mmdc`), und ein Test im Browser war in dieser Sitzung nicht möglich. Es wird also **nicht** behauptet, dass das Diagramm fehlerfrei dargestellt wird. Prüfen lässt es sich z. B. in der GitHub-Ansicht der Datei (privates Repository) oder in der Markdown-Vorschau eines Editors mit Mermaid-Unterstützung.
 
 **Nicht verändert:** Website (`website/`), Corporate Design, Assets, bestehende Funktionen.
+
+### Version 1.0.1 (01.12.2026, Tag 47, Bonus)
+
+- **Keine strukturelle Änderung** (Tabellen, Spalten, Datentypen und Beziehungen unverändert).
+- **Neu:** HTML-Ansicht `dokumentation/datenmodell/index.html` für Onboarding, externe Entwickler und Partner (ER-Diagramm, kurze Erklärung je Tabelle, Legende der Linienenden). Sie übernimmt den Mermaid-Text aus Kap. 10 wörtlich; bei Änderungen zuerst dieses Dokument anpassen, dann die Seite.
+- **Mermaid-Rendering ausgeführt (01.12.2026):** Diagramm im Browser mit Mermaid 11.4.1 gezeichnet, ohne Fehlermeldung; 9 Tabellen, 13 Beziehungslinien, Marker für genau eins, null oder eins, null bis viele und eins bis viele vorhanden; Konsole ohne Fehler. Damit ist die Einschränkung „Rendering nicht durchgeführt“ aus Version 1.0 erledigt. Nicht geprüft: Darstellung in der GitHub-Ansicht.

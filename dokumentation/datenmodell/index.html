@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenmodell Shop – EquiBill (Demo)</title>
+  <meta name="description" content="Übersicht des geplanten Datenmodells des fiktiven EquiBill-Shops: ER-Diagramm, Tabellen, Beziehungen und Legende der Krähenfuß-Notation. Konzept, keine operative Datenbank.">
+  <!-- Diese Seite wird aus ../../datenmodell.md abgeleitet. Änderungen immer zuerst dort, dann hier nachziehen. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="kopf">
+  <p class="wortmarke" aria-label="EquiBill">EQUI<span aria-hidden="true">—</span>BILL</p>
+  <p class="label">Dokumentation · Onboarding</p>
+</header>
+
+<main id="inhalt">
+
+  <!-- ========== Einstieg ========== -->
+  <section class="hero">
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.0 · Stand 01.12.2026</p>
+    <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
+    <p class="lead">Diese Seite erklärt das geplante Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
+    <p class="hinweis"><strong>Konzept, keine Datenbank.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Es gibt keine laufende Datenbank, kein Backend und keine Zahlungsabwicklung. Alle Namen, Preise und Beispielwerte sind erfunden. Login, Passwörter und Tracking sind bewusst nicht Teil dieses Modells.</p>
+
+    <dl class="zahlen">
+      <div><dt>Tabellen</dt><dd>9</dd></div>
+      <div><dt>Spalten</dt><dd>105</dd></div>
+      <div><dt>Beziehungen</dt><dd>13</dd></div>
+      <div><dt>Zieldatenbank</dt><dd class="klein">PostgreSQL-kompatibel</dd></div>
+    </dl>
+
+    <p class="merksatz"><span class="label">In einem Satz</span>
+      Eine <b>Kategorie</b> enthält <b>Produkte</b>; ein Download-Produkt hat <b>Versionen</b> mit <b>Dateien</b>; ein <b>Kunde</b> gibt <b>Bestellungen</b> auf, die aus <b>Bestellpositionen</b> bestehen und über <b>Zahlungen</b> bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein <b>Abonnement</b>, dessen Folgeabrechnungen wieder als Bestellpositionen erscheinen.</p>
+  </section>
+
+  <nav class="toc" aria-label="Inhalt dieser Seite">
+    <ol>
+      <li><a href="#diagramm">ER-Diagramm</a></li>
+      <li><a href="#legende">Legende</a></li>
+      <li><a href="#tabellen">Tabellen</a></li>
+      <li><a href="#beziehungen">Beziehungen</a></li>
+      <li><a href="#regeln">Grundregeln</a></li>
+      <li><a href="#offen">Offene Fragen</a></li>
+    </ol>
+  </nav>
+
+  <!-- ========== 1 Diagramm ========== -->
+  <section id="diagramm" class="abschnitt">
+    <p class="label">N° 01</p>
+    <h2>ER-Diagramm</h2>
+    <p>Krähenfuß-Notation, erzeugt aus dem Mermaid-Text in <code>datenmodell.md</code>. Die <b>Übersicht</b> zeigt nur Tabellen und Beziehungen, die <b>vollständige Ansicht</b> alle Spalten mit Schlüsseln (PK, FK, UK) und Kurzregeln.</p>
+
+    <div class="schalter" role="group" aria-label="Ansicht des Diagramms">
+      <button type="button" data-ansicht="kompakt" aria-pressed="true">Übersicht</button>
+      <button type="button" data-ansicht="voll" aria-pressed="false">Alle Spalten</button>
+    </div>
+
+    <figure class="diagramm">
+      <div class="diagramm__flaeche" id="diagramm-flaeche" tabindex="0" aria-label="ER-Diagramm des Shop-Datenmodells, horizontal scrollbar">
+        <p class="diagramm__status" id="diagramm-status">Diagramm wird gezeichnet …</p>
+      </div>
+      <figcaption>Exakte Datentypen, zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie stehen unten bei den Tabellen und in <code>datenmodell.md</code>, Kap. 6, 8 und 13.</figcaption>
+    </figure>
+
+    <details class="quelltext" id="quelltext">
+      <summary>Mermaid-Quelltext anzeigen</summary>
+      <p>Diesen Text kannst du z. B. in die GitHub-Ansicht oder den Mermaid Live Editor kopieren. Ohne Internetverbindung wird das Diagramm oben nicht gezeichnet; der Text bleibt hier lesbar.</p>
+<pre id="mermaid-quelle">
+erDiagram
+    kategorien ||--o{ produkte : "enthaelt"
+    produkte ||--o{ produktversionen : "hat Versionen"
+    produktversionen ||--o{ produktdateien : "besteht aus"
+    kunden ||--o{ bestellungen : "gibt auf"
+    bestellungen ||--|{ bestellpositionen : "enthaelt"
+    produkte ||--o{ bestellpositionen : "wird gekauft in"
+    produktversionen |o--o{ bestellpositionen : "gekaufte Version"
+    bestellungen ||--o{ zahlungen : "wird bezahlt durch"
+    zahlungen |o--o{ zahlungen : "wird erstattet durch"
+    kunden ||--o{ abonnements : "schliesst ab"
+    produkte ||--o{ abonnements : "wird abonniert als"
+    bestellpositionen ||--o| abonnements : "begruendet"
+    abonnements |o--o{ bestellpositionen : "Folgeabrechnung"
+
+    kategorien {
+        int kategorie_id PK "automatisch"
+        text name "Pflicht"
+        text beschreibung "optional"
+        text kategoriebild "optional"
+        text slug UK "Pflicht, eindeutig"
+        int sortierreihenfolge "Default 0"
+        boolean sichtbar "Default false"
+        timestamptz erstellt_am "Default now"
+    }
+
+    produkte {
+        int produkt_id PK "automatisch"
+        text name "Pflicht"
+        text beschreibung "optional"
+        int preis_cent "netto, mind. 0"
+        text waehrung "Default EUR"
+        int kategorie_id FK "Pflicht"
+        text produktart "download oder software"
+        text abrechnungsart "one_time oder subscription"
+        text abrechnungsintervall "NULL bei one_time"
+        boolean verfuegbar "Default false"
+        text produktbild "optional"
+        timestamptz erstellt_am "Default now"
+    }
+
+    kunden {
+        int kunden_id PK "automatisch"
+        text vorname "Pflicht"
+        text nachname "Pflicht"
+        text email "Pflicht"
+        text firma "Pflicht bei business"
+        text strasse "optional"
+        text hausnummer "optional"
+        text postleitzahl "optional"
+        text ort "optional"
+        text land "ISO-Code, optional"
+        timestamptz erstellt_am "Default now"
+        text kundentyp "private oder business"
+    }
+
+    bestellungen {
+        int bestell_id PK "automatisch"
+        text bestellnummer UK "Pflicht, eindeutig"
+        int kunden_id FK "Pflicht"
+        timestamptz bestelldatum "Default now"
+        text bestellstatus "Default created"
+        int nettobetrag_cent "Summe Positionen"
+        int steuerbetrag_cent "Summe Positionen"
+        int bruttobetrag_cent "netto plus Steuer"
+        text waehrung "Default EUR"
+        text rechnung_vorname "Snapshot"
+        text rechnung_nachname "Snapshot"
+        text rechnung_firma "Snapshot, optional"
+        text rechnung_strasse "Snapshot"
+        text rechnung_hausnummer "Snapshot"
+        text rechnung_postleitzahl "Snapshot"
+        text rechnung_ort "Snapshot"
+        text rechnung_land "Snapshot"
+    }
+
+    bestellpositionen {
+        int positions_id PK "automatisch"
+        int bestell_id FK "Pflicht"
+        int produkt_id FK "Pflicht"
+        int produktversion_id FK "Pflicht bei Download"
+        int abonnement_id FK "nur Folgeabrechnung"
+        text historischer_produktname "Snapshot"
+        int menge "mind. 1"
+        int netto_einzelpreis_cent "Snapshot"
+        int brutto_einzelpreis_cent "nur Anzeige"
+        numeric mehrwertsteuersatz "Snapshot"
+        int steuerbetrag_cent "je Position gerundet"
+        int gesamtpreis_cent "brutto, massgeblich"
+        text historische_abrechnungsart "Snapshot"
+        text historisches_abrechnungsintervall "Snapshot"
+    }
+
+    zahlungen {
+        int zahlungs_id PK "automatisch"
+        int bestell_id FK "Pflicht"
+        int zahlungsbetrag_cent "immer positiv"
+        text waehrung "Default EUR"
+        text zahlungsart "paypal card bank_transfer sepa_debit"
+        text zahlungsstatus "Default pending"
+        timestamptz erstellt_am "Default now"
+        timestamptz zahlungsdatum "nur bei succeeded"
+        text transaktions_id UK "mit Anbieter eindeutig"
+        text zahlungsanbieter "optional"
+        text vorgangsart "payment oder refund"
+        int urspruengliche_zahlungs_id FK "Pflicht bei refund"
+        text fehlergrund "nur bei failed"
+    }
+
+    produktversionen {
+        int produktversion_id PK "automatisch"
+        int produkt_id FK "Pflicht"
+        text versionsnummer "eindeutig je Produkt"
+        text aenderungsbeschreibung "optional"
+        timestamptz erstellt_am "Default now"
+        timestamptz veroeffentlicht_am "optional"
+        boolean aktiv "Default false, max. eine je Produkt"
+    }
+
+    produktdateien {
+        int datei_id PK "automatisch"
+        int produktversion_id FK "Pflicht"
+        text dateiname "eindeutig je Version"
+        text dateiformat "pdf docx xlsx zip png jpg svg"
+        text dateipfad UK "interne Referenz"
+        timestamptz erstellt_am "Default now"
+        boolean aktiv "Default false"
+    }
+
+    abonnements {
+        int abonnement_id PK "automatisch"
+        int kunden_id FK "Pflicht"
+        int produkt_id FK "Pflicht"
+        int urspruengliche_positions_id FK, UK "Pflicht, eindeutig"
+        int vereinbarter_preis_cent "netto, Vertrag"
+        text waehrung "Default EUR"
+        text abrechnungsintervall "Pflicht"
+        text abonnementstatus "Default pending"
+        date vertragsbeginn "Pflicht"
+        date aktuelle_periode_beginn "bedingt"
+        date aktuelle_periode_ende "bedingt"
+        date naechste_abrechnung "bedingt"
+        timestamptz kuendigung_am "Pflicht bei cancelled"
+        date vertragsende "bedingt"
+        timestamptz erstellt_am "Default now"
+    }
+</pre>
+    </details>
+  </section>
+
+  <!-- ========== 2 Legende ========== -->
+  <section id="legende" class="abschnitt">
+    <p class="label">N° 02</p>
+    <h2>Legende der Linienenden</h2>
+    <p>Das Zeichen steht immer an der Seite der Tabelle, deren <b>Anzahl</b> es beschreibt. Das innere Zeichen (direkt an der Tabelle) ist das Maximum, das äußere das Minimum.</p>
+
+    <ul class="legende">
+      <li>
+        <svg viewBox="0 0 220 40" role="img" aria-label="Zwei senkrechte Striche am Linienende">
+          <line x1="10" y1="20" x2="200" y2="20"/><rect class="tab" x="200" y="6" width="14" height="28"/>
+          <line x1="178" y1="10" x2="178" y2="30"/><line x1="188" y1="10" x2="188" y2="30"/>
+        </svg>
+        <div><code>||</code><b>genau eins</b><span>1</span></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 220 40" role="img" aria-label="Kreis und Strich am Linienende">
+          <line x1="10" y1="20" x2="200" y2="20"/><rect class="tab" x="200" y="6" width="14" height="28"/>
+          <circle cx="170" cy="20" r="6"/><line x1="188" y1="10" x2="188" y2="30"/>
+        </svg>
+        <div><code>|o</code> / <code>o|</code><b>null oder eins</b><span>0..1</span></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 220 40" role="img" aria-label="Kreis und Krähenfuß am Linienende">
+          <line x1="10" y1="20" x2="200" y2="20"/><rect class="tab" x="200" y="6" width="14" height="28"/>
+          <circle cx="170" cy="20" r="6"/><polyline points="200,8 182,20 200,32"/>
+        </svg>
+        <div><code>o{</code> / <code>}o</code><b>null bis viele</b><span>0..n</span></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 220 40" role="img" aria-label="Strich und Krähenfuß am Linienende">
+          <line x1="10" y1="20" x2="200" y2="20"/><rect class="tab" x="200" y="6" width="14" height="28"/>
+          <line x1="172" y1="10" x2="172" y2="30"/><polyline points="200,8 182,20 200,32"/>
+        </svg>
+        <div><code>|{</code> / <code>}|</code><b>eins bis viele</b><span>1..n</span></div>
+      </li>
+    </ul>
+
+    <dl class="schluessel">
+      <div><dt>PK</dt><dd><b>Primärschlüssel</b> – identifiziert jede Zeile eindeutig (z. B. <code>bestell_id</code>), wird automatisch vergeben.</dd></div>
+      <div><dt>FK</dt><dd><b>Fremdschlüssel</b> – verweist auf den Primärschlüssel einer anderen (oder derselben) Tabelle.</dd></div>
+      <div><dt>UK</dt><dd><b>Eindeutiger Schlüssel</b> – der Wert darf nur einmal vorkommen (z. B. <code>bestellnummer</code>).</dd></div>
+    </dl>
+
+    <p class="beispiel"><span class="label">Lesebeispiel</span>
+      <code>kategorien ||--o{ produkte</code><br>
+      Von links: „Eine Kategorie enthält <b>null bis viele</b> Produkte.“<br>
+      Von rechts: „Ein Produkt gehört zu <b>genau einer</b> Kategorie.“</p>
+  </section>
+
+  <!-- ========== 3 Tabellen ========== -->
+  <section id="tabellen" class="abschnitt">
+    <p class="label">N° 03</p>
+    <h2>Die neun Tabellen</h2>
+    <p>Gruppiert nach Aufgabe. Je Tabelle: Zweck, Schlüssel und das Wichtigste, was man beim Arbeiten damit wissen muss.</p>
+
+    <h3 class="gruppe">Sortiment</h3>
+    <div class="karten">
+      <article class="karte">
+        <p class="karte__nr">01 · 8 Spalten</p>
+        <h4><code>kategorien</code></h4>
+        <p>Gliedert das Sortiment: Software, Business Tools, Marketing &amp; Design.</p>
+        <ul>
+          <li><b>PK</b> <code>kategorie_id</code> · <b>UK</b> <code>slug</code></li>
+          <li>Der <code>slug</code> (z. B. <code>tools</code>) entspricht dem heutigen Shop-Filter <code>?kategorie=tools</code>.</li>
+          <li>Neue Kategorien sind zunächst unsichtbar.</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">02 · 12 Spalten</p>
+        <h4><code>produkte</code></h4>
+        <p>Das allgemeine Angebot: Downloads und Software-Tarife (jeder Tarif von EquiBill Manage ist ein eigenes Produkt).</p>
+        <ul>
+          <li><b>PK</b> <code>produkt_id</code> · <b>FK</b> <code>kategorie_id</code></li>
+          <li><code>preis_cent</code> = aktueller <b>Netto</b>-Listenpreis in Cent.</li>
+          <li><code>produktart</code>: download/software; <code>abrechnungsart</code>: one_time/subscription.</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">07 · 7 Spalten</p>
+        <h4><code>produktversionen</code></h4>
+        <p>Veröffentlichte Versionen eines Download-Produkts (z. B. 1.0, 1.1).</p>
+        <ul>
+          <li><b>PK</b> <code>produktversion_id</code> · <b>FK</b> <code>produkt_id</code></li>
+          <li>Versionsnummer als Text, damit „1.10“ nicht zu „1.1“ wird.</li>
+          <li>Höchstens eine aktive Verkaufsversion je Produkt.</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">08 · 7 Spalten</p>
+        <h4><code>produktdateien</code></h4>
+        <p>Die einzelnen Dateien einer Version (PDF, XLSX, ZIP …).</p>
+        <ul>
+          <li><b>PK</b> <code>datei_id</code> · <b>FK</b> <code>produktversion_id</code></li>
+          <li><code>dateipfad</code> ist eine interne Referenz, keine öffentliche Download-Adresse.</li>
+          <li>Dateien alter Versionen bleiben erhalten, weil frühere Käufer sie brauchen.</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="gruppe">Kunden und Kauf</h3>
+    <div class="karten">
+      <article class="karte">
+        <p class="karte__nr">03 · 12 Spalten</p>
+        <h4><code>kunden</code></h4>
+        <p>Die <b>aktuellen</b> Kundendaten, Privat- oder Geschäftskunde.</p>
+        <ul>
+          <li><b>PK</b> <code>kunden_id</code></li>
+          <li>Keine Passwörter, keine Login-Daten.</li>
+          <li>Postleitzahl als Text (führende Null bleibt erhalten), Land als ISO-Code (<code>DE</code>).</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">04 · 17 Spalten</p>
+        <h4><code>bestellungen</code></h4>
+        <p>Ein Einkauf mit Summen und Rechnungsanschrift.</p>
+        <ul>
+          <li><b>PK</b> <code>bestell_id</code> · <b>UK</b> <code>bestellnummer</code> · <b>FK</b> <code>kunden_id</code></li>
+          <li><code>rechnung_*</code> ist eine <b>Momentaufnahme</b> zum Kaufzeitpunkt; ein Umzug ändert alte Bestellungen nicht.</li>
+          <li>Brutto = Netto + Steuer, alles in Cent.</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">05 · 14 Spalten</p>
+        <h4><code>bestellpositionen</code></h4>
+        <p>Die einzelnen Produkte einer Bestellung. Löst die <b>n : m</b>-Beziehung zwischen Bestellungen und Produkten auf.</p>
+        <ul>
+          <li><b>PK</b> <code>positions_id</code> · <b>FK</b> <code>bestell_id</code>, <code>produkt_id</code>, <code>produktversion_id</code>, <code>abonnement_id</code></li>
+          <li>Speichert Name, Preis, Steuersatz und Abrechnungsart <b>zum Kaufzeitpunkt</b>.</li>
+          <li>Steuer je Position kaufmännisch gerundet.</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="gruppe">Geld und Verträge</h3>
+    <div class="karten">
+      <article class="karte">
+        <p class="karte__nr">06 · 13 Spalten</p>
+        <h4><code>zahlungen</code></h4>
+        <p>Zahlungen, fehlgeschlagene Versuche und Rückerstattungen.</p>
+        <ul>
+          <li><b>PK</b> <code>zahlungs_id</code> · <b>FK</b> <code>bestell_id</code>, <code>urspruengliche_zahlungs_id</code> (Selbstbezug)</li>
+          <li>Rückerstattung = <b>neue Zeile</b> mit <code>vorgangsart = 'refund'</code>; die ursprüngliche Zahlung bleibt unverändert.</li>
+          <li>Keine Kartennummern, Prüfziffern oder Banking-Zugangsdaten.</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">09 · 15 Spalten</p>
+        <h4><code>abonnements</code></h4>
+        <p>Der konkrete Software-Vertrag (EquiBill Manage) mit eigenem, vereinbartem Preis.</p>
+        <ul>
+          <li><b>PK</b> <code>abonnement_id</code> · <b>FK</b> <code>kunden_id</code>, <code>produkt_id</code>, <code>urspruengliche_positions_id</code></li>
+          <li>Entsteht aus einer Bestellposition; jede Folgeabrechnung ist eine eigene Bestellung.</li>
+          <li>Vertragstage als <code>DATE</code>, Periodenende einschließlich.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========== 4 Beziehungen ========== -->
+  <section id="beziehungen" class="abschnitt">
+    <p class="label">N° 04</p>
+    <h2>Beziehungen in beide Richtungen gelesen</h2>
+    <p>Jede Linie im Diagramm hat zwei Leserichtungen. Erst wenn beide Sätze stimmen, ist die Beziehung richtig.</p>
+
+    <div class="tabelle-scroll" tabindex="0" role="region" aria-label="Tabelle der Beziehungen, horizontal scrollbar">
+      <table class="beziehungen">
+        <thead>
+          <tr><th scope="col">Nr.</th><th scope="col">Beziehung</th><th scope="col">Art</th><th scope="col">Von links gelesen</th><th scope="col">Von rechts gelesen</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>B1</td><td><code>kategorien – produkte</code></td><td>1 : 0..n</td><td>Eine Kategorie enthält null bis viele Produkte.</td><td>Ein Produkt gehört zu genau einer Kategorie.</td></tr>
+          <tr><td>B2</td><td><code>produkte – produktversionen</code></td><td>1 : 0..n</td><td>Ein Produkt hat null bis viele Versionen (Software-Abos keine).</td><td>Eine Version gehört zu genau einem Produkt.</td></tr>
+          <tr><td>B3</td><td><code>produktversionen – produktdateien</code></td><td>1 : 0..n</td><td>Eine Version hat null bis viele Dateien.</td><td>Eine Datei gehört zu genau einer Version.</td></tr>
+          <tr><td>B4</td><td><code>kunden – bestellungen</code></td><td>1 : 0..n</td><td>Ein Kunde hat null bis viele Bestellungen.</td><td>Eine Bestellung gehört zu genau einem Kunden.</td></tr>
+          <tr><td>B5</td><td><code>bestellungen – bestellpositionen</code></td><td>1 : 1..n</td><td>Eine Bestellung hat mindestens eine Position.</td><td>Eine Position gehört zu genau einer Bestellung.</td></tr>
+          <tr><td>B6</td><td><code>produkte – bestellpositionen</code></td><td>1 : 0..n</td><td>Ein Produkt kommt in null bis vielen Positionen vor.</td><td>Eine Position verweist auf genau ein Produkt.</td></tr>
+          <tr><td>B7</td><td><code>produktversionen – bestellpositionen</code></td><td>0..1 : 0..n</td><td>Eine Version wurde in null bis vielen Positionen gekauft.</td><td>Eine Position verweist auf null oder eine Version (Pflicht bei Downloads).</td></tr>
+          <tr><td>B8</td><td><code>bestellungen – zahlungen</code></td><td>1 : 0..n</td><td>Eine Bestellung hat null bis viele Zahlungsvorgänge.</td><td>Ein Zahlungsvorgang gehört zu genau einer Bestellung.</td></tr>
+          <tr><td>B9</td><td><code>zahlungen – zahlungen</code></td><td>0..1 : 0..n</td><td>Eine Zahlung kann null bis viele Rückerstattungen haben.</td><td>Eine Rückerstattung verweist auf genau eine ursprüngliche Zahlung.</td></tr>
+          <tr><td>B10</td><td><code>kunden – abonnements</code></td><td>1 : 0..n</td><td>Ein Kunde hat null bis viele Abos.</td><td>Ein Abo gehört zu genau einem Kunden.</td></tr>
+          <tr><td>B11</td><td><code>produkte – abonnements</code></td><td>1 : 0..n</td><td>Ein Tarif hat null bis viele Abos.</td><td>Ein Abo betrifft genau ein Produkt.</td></tr>
+          <tr><td>B12</td><td><code>bestellpositionen – abonnements</code></td><td>1 : 0..1</td><td>Eine Position begründet höchstens ein Abo.</td><td>Ein Abo wurde von genau einer Position begründet.</td></tr>
+          <tr><td>B13</td><td><code>abonnements – bestellpositionen</code></td><td>0..1 : 0..n</td><td>Ein Abo hat null bis viele Folgeabrechnungen.</td><td>Eine Position gehört zu null oder einem Abo.</td></tr>
+          <tr class="nm"><td>–</td><td><code>bestellungen – produkte</code></td><td>n : m</td><td>Eine Bestellung enthält viele Produkte.</td><td>Ein Produkt steckt in vielen Bestellungen. → aufgelöst über <code>bestellpositionen</code> (B5 + B6).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== 5 Regeln ========== -->
+  <section id="regeln" class="abschnitt">
+    <p class="label">N° 05</p>
+    <h2>Grundregeln</h2>
+    <ul class="regeln">
+      <li><b>Geld in ganzen Cent.</b> 29,00 € wird als <code>2900</code> gespeichert (<code>INTEGER</code>), nie als Kommazahl. So entstehen keine Rundungsfehler.</li>
+      <li><b>Zeit mit Zeitzone.</b> Zeitpunkte als <code>TIMESTAMPTZ</code>; reine Vertragstage als <code>DATE</code>.</li>
+      <li><b>Postleitzahl, Hausnummer, Versionsnummer als Text.</b> Damit bleiben <code>01234</code>, <code>12a</code> und <code>1.10</code> erhalten.</li>
+      <li><b>Atomare Werte.</b> Vor- und Nachname, Straße und Hausnummer, Betrag und Währung stehen in getrennten Spalten; keine Listen in einer Spalte.</li>
+      <li><b>Momentaufnahmen beim Kauf.</b> Name, Preis, Steuersatz und Rechnungsanschrift werden eingefroren. Das ist keine Redundanz: „wie heißt das Produkt heute?“ und „wie hieß es beim Kauf?“ sind verschiedene Tatsachen.</li>
+      <li><b>Nichts Verkauftes löschen.</b> Alle Fremdschlüssel mit <code>ON DELETE RESTRICT</code>: Ein Kunde mit Bestellungen oder ein verkauftes Produkt lässt sich nicht löschen. Rückerstattungen sind neue Zahlungsvorgänge.</li>
+      <li><b>Keine Zugangsdaten.</b> Keine Passwörter, Login-Daten, Kartennummern oder Banking-Zugänge im Modell.</li>
+    </ul>
+  </section>
+
+  <!-- ========== 6 Offene Fragen ========== -->
+  <section id="offen" class="abschnitt">
+    <p class="label">N° 06</p>
+    <h2>Offene Fragen</h2>
+    <p>Noch nicht entschieden; ausführlich in <code>datenmodell.md</code>, Kap. 20.</p>
+    <ul class="offen">
+      <li><b>O1</b> Datenbank- und Hosting-Anbieter</li>
+      <li><b>O2</b> Datenschutz- und Löschkonzept (rechtlich nicht geprüft)</li>
+      <li><b>O3</b> Rechnungsnummern und Tabelle <code>rechnungen</code></li>
+      <li><b>O4–O6</b> Steuerliche Sonderfälle, Auslandskunden, Netto- oder Brutto-Grundlage</li>
+      <li><b>O7</b> Download-Zugriff und -Protokoll</li>
+      <li><b>O8</b> Rabatte und Gutscheine</li>
+      <li><b>O9</b> Zahlungsanbieter und Kauf auf Rechnung</li>
+      <li><b>O10–O12</b> Abo-Verlängerung, Tarifwechsel, mehrere Lizenzen</li>
+      <li><b>O13–O14</b> Login/Registrierung und Tracking (folgen als eigene Themen)</li>
+      <li><b>O15–O18</b> Status „erstattet“, Produktform der Vorlagen, deaktivierte Dateien, größere IDs</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="fuss">
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.0 (01.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; es gibt keine echte Datenbank und keine echte Bestellung. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script src="diagramm.js"></script>
+</body>
+</html>

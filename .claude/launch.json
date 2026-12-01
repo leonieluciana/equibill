@@ -5,6 +5,11 @@
       "name": "equibill-website",
       "url": "http://localhost:8743",
       "port": 8743
+    },
+    {
+      "name": "equibill-dokumentation",
+      "url": "http://localhost:8744",
+      "port": 8744
     }
   ]
 }
