@@ -2,7 +2,7 @@
 
 Diese Datei gilt dauerhaft und verbindlich für jede Zusammenarbeit an EquiBill (Claude-Projekt und Claude Code).
 Ausführliche Inhalte: `PROJECT_BRIEFING.md` (Konzept, Entscheidungen) und `ROADMAP.md` (Planung). Bei Widersprüchen gilt diese Datei, danach das Briefing, danach die Roadmap.
-Stand: 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
+Stand: 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
 
 ## 1. Rolle
 
@@ -167,7 +167,7 @@ Die langfristige Journey „Berufsreiter → Manage → Shop → Connect → Dis
 ## 10. Technische Standards und Sicherheit
 
 **Aktuelle Phase:** HTML5, CSS, JavaScript nur wenn nötig; semantisches HTML; responsive; saubere Komponentenstruktur; aussagekräftige Dateinamen; möglichst keine externen Abhängigkeiten; lokal ausführbar (Doppelklick auf die HTML-Datei).
-Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
+Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
 
 **Langfristig (noch nicht entschieden):** Stack, Backend, Datenbank, Hosting, Authentifizierung, Zahlungsanbieter. Nicht vorschnell festlegen; abwägen nach Umfang, Lernzielen, Kosten, Wartbarkeit, Skalierbarkeit, Datenschutz, Betrieb und Kenntnisstand der Teilnehmerin.
 
@@ -268,6 +268,24 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - **Nachweis:** jedes Bild in `BILDLISTE.md` (Angaben nach Handout 7.1: Datei, Seite, Quelle, Urheber, Lizenz, Bedingungen, Änderungen, Alternativtext, abgerufen am; bei KI-Bildern zusätzlich Anbieter, Tarif, Datum, Bedingungen) **und** auf `bildnachweis.html` (was, wer, woher, Lizenz, verändert?). `BILDNACHWEIS.txt` als Kurzfassung mitführen. Pflicht bei CC BY: Titel, Urheber, Quelle, Lizenz, Änderungen (TASL). Bildseite und Lizenzseite beim Download als PDF in `bilder-original/` sichern.
 - **Nicht mehr genutzte Bilder** nicht löschen, sondern in einen datierten Ordner in `_archiv/` verschieben (`git mv`), Bildliste nachführen.
 - **Prüfung bei Bildänderungen:** alle Bilder erscheinen, nichts springt beim Laden, jeder Alternativtext passt, Kennzeichnung sichtbar, Mockups deckungsgleich, kein horizontales Scrollen bei 320/390/768/1440 px, Konsole ohne Fehler.
+
+## 17. Datenmodell Shop (Stand 01.12.2026, Tag 47)
+
+`datenmodell.md` (oberste Projektebene) beschreibt die geplante relationale Datenstruktur des Shops: neun Tabellen (`kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen`, `zahlungen`, `produktversionen`, `produktdateien`, `abonnements`), PostgreSQL-kompatible Datentypen, Mermaid-ER-Diagramm, fiktive Beispieldaten. **Reines Konzept:** keine operative Datenbank, keine SQL-Migrationen, kein Backend, keine Zahlungsintegration. Die heutige Website (Produktdaten im HTML, Warenkorb im `localStorage`, Kap. 14 und 15) bleibt davon unberührt. Die Fachanwendung EquiBill Manage (Pferde, Beritt, Turniere usw.) ist nicht Teil dieses Modells.
+
+**Verbindliche Regeln:**
+
+- `datenmodell.md` ist die **zentrale fachliche Dokumentation** der Shop-Datenstruktur.
+- Änderungen an Tabellen, Spalten, Datentypen oder Beziehungen werden **zuerst in `datenmodell.md` dokumentiert** (inkl. Änderungsprotokoll, Kap. 21 dort), erst danach umgesetzt.
+- Das **ER-Diagramm** (Mermaid, Kap. 10 dort) wird bei jeder strukturellen Änderung aktualisiert. Ein erfolgreiches Rendering wird nur behauptet, wenn es tatsächlich getestet wurde.
+- Bestehende Datenstrukturen und **historische Kaufdaten** werden nicht unkontrolliert verändert. Historische Momentaufnahmen (Rechnungsanschrift, Produktname, Preise, Steuersatz, Abrechnungsbedingungen, gekaufte Version, Endbeträge) sind gewollt und keine Redundanz.
+- **Geldbeträge in ganzen Cent** (`INTEGER`), nie Gleitkommazahlen. Netto-Positionsbetrag ist Berechnungsgrundlage, Steuer je Position kaufmännisch gerundet (Kap. 15 dort).
+- **Historische Bestellungen und Produktversionen bleiben erhalten:** keine Löschung verkaufter Produkte, Bestellungen, Zahlungen, Abos oder benötigter Dateien; Löschregel `RESTRICT`, kein unkontrolliertes `CASCADE`; Rückerstattungen als neue Zahlungsvorgänge.
+- **Keine Zugangsdaten:** keine Passwörter, Login-Daten, Kartennummern, Prüfziffern oder Banking-Zugangsdaten im Datenmodell.
+- **Nur fiktive Beispieldaten** (`example.com`-Adressen, Platzhalter wie `demo_txn_…`); Produktnamen und Preise wie in Kap. 5.
+- Neue **Architekturentscheidungen** werden nachvollziehbar begründet und in `datenmodell.md` (Kap. 12.3 dort) eingetragen; offene Punkte bleiben getrennt in Kap. 20 dort.
+- **Destruktive Änderungen** (Tabellen/Spalten entfernen, Datentypen verengen, Beziehungen lösen, Daten löschen) nur mit **ausdrücklicher Zustimmung** der Teilnehmerin.
+- Bei Dokumentationsaufgaben zum Datenmodell werden **bestehende Website-Dateien nicht verändert**.
 
 ## Änderungsvermerk (24.11.2026)
 
@@ -433,3 +451,8 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Geändert: Markeneinführung ab 900 px mit Foto links und Statement/Text rechts (vorher große leere Fläche links).
 - Entfernt: Claim „Weniger Büro. Mehr Pferd.“ aus dem Hero der Startseite (Wunsch der Teilnehmerin); Kap. 2 und 7 angepasst. Der Claim bleibt im Abschluss-CTA von `software.html`.
 - Sicherung: Git-Commit b053565.
+
+## Änderungsvermerk (01.12.2026, Datenmodell Shop – Tag 47)
+
+- Neu: `datenmodell.md` auf oberster Projektebene (neun Tabellen, 105 Spalten, Mermaid-ER-Diagramm, Beispieldaten, offene Fragen) und Kap. 17 „Datenmodell Shop“ mit verbindlichen Regeln; Kap. 10 (Projektstruktur) um `datenmodell.md` ergänzt. Keine vorhandenen Regeln entfernt, Website unverändert.
+- Sicherung: `_archiv/_archiv_2026-12-01_vor-datenmodell/CLAUDE.md`.
