@@ -23,10 +23,10 @@
   --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --rand:clamp(16px, 5vw, 64px);
   --breite:1200px;
-  /* Bodoni-Stärke: 400 war zu fein (Haarlinien kaum sichtbar). 600 = halbfett.
+  /* Bodoni-Stärke: 400 war zu fein (Haarlinien kaum sichtbar). 700 = fett (Bereich 400–900).
      Optische Größe niedriger = kräftigere Haarlinien. Hier zentral anpassen. */
-  --serif-gewicht:600;
-  --serif-opsz:24;
+  --serif-gewicht:700;
+  --serif-opsz:11;   /* Bereich 6–96; klein = dicke Haarlinien */
 }
 
 *,*::before,*::after{ box-sizing:border-box; }
