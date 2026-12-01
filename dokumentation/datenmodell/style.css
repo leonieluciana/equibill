@@ -23,6 +23,10 @@
   --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --rand:clamp(16px, 5vw, 64px);
   --breite:1200px;
+  /* Bodoni-Stärke: 400 war zu fein (Haarlinien kaum sichtbar). 600 = halbfett.
+     Optische Größe niedriger = kräftigere Haarlinien. Hier zentral anpassen. */
+  --serif-gewicht:600;
+  --serif-opsz:24;
 }
 
 *,*::before,*::after{ box-sizing:border-box; }
@@ -62,7 +66,7 @@ b, strong{ font-weight:500; }
   display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap;
   border-bottom:1px solid var(--linie);
 }
-.wortmarke{ font:400 1.15rem/1 var(--serif); letter-spacing:.32em; margin:0; }
+.wortmarke{ font:var(--serif-gewicht) 1.15rem/1 var(--serif); letter-spacing:.32em; margin:0; }
 .wortmarke span{ color:var(--oxblood); }
 .kopf .label{ margin:0; color:var(--ink); }
 
@@ -71,8 +75,8 @@ main{ max-width:var(--breite); margin:0 auto; padding:0 var(--rand); }
 
 .hero{ padding:clamp(48px, 9vw, 120px) 0 48px; }
 h1{
-  font:400 clamp(2.3rem, 7vw, 5.2rem)/1.08 var(--serif);
-  font-variation-settings:"opsz" 40;
+  font:var(--serif-gewicht) clamp(2.3rem, 7vw, 5.2rem)/1.08 var(--serif);
+  font-variation-settings:"opsz" var(--serif-opsz);
   margin:0 0 28px; max-width:16ch; letter-spacing:-.01em;
 }
 h1 em{ font-style:italic; color:var(--oxblood); }
@@ -88,10 +92,10 @@ h1 em{ font-style:italic; color:var(--oxblood); }
 }
 .zahlen div{ padding:20px 16px 20px 0; border-bottom:1px solid var(--linie); }
 .zahlen dt{ font:500 .72rem/1.4 var(--sans); letter-spacing:.24em; text-transform:uppercase; }
-.zahlen dd{ margin:6px 0 0; font:400 clamp(2rem, 4vw, 3rem)/1.1 var(--serif); font-variation-settings:"opsz" 40; }
+.zahlen dd{ margin:6px 0 0; font:var(--serif-gewicht) clamp(2rem, 4vw, 3rem)/1.1 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); }
 .zahlen dd.klein{ font-size:1.2rem; padding-top:.6rem; }
 
-.merksatz{ max-width:70ch; font:italic 400 1.2rem/1.6 var(--serif); margin:0; }
+.merksatz{ max-width:70ch; font:italic 500 1.2rem/1.6 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); margin:0; }
 .merksatz .label{ display:block; font-style:normal; }
 .merksatz b{ font-style:normal; font-family:var(--sans); font-size:.9em; }
 
@@ -106,8 +110,8 @@ h1 em{ font-style:italic; color:var(--oxblood); }
 /* ---------- 6. Abschnitte ---------- */
 .abschnitt{ padding:clamp(48px, 7vw, 96px) 0 0; }
 h2{
-  font:400 clamp(1.9rem, 4.5vw, 3.2rem)/1.14 var(--serif);
-  font-variation-settings:"opsz" 40;
+  font:var(--serif-gewicht) clamp(1.9rem, 4.5vw, 3.2rem)/1.14 var(--serif);
+  font-variation-settings:"opsz" var(--serif-opsz);
   margin:0 0 24px;
 }
 .abschnitt > p{ max-width:68ch; }
@@ -145,7 +149,7 @@ h2{
 .legende svg circle{ stroke:var(--ink); stroke-width:2; fill:#FBF9F5; }
 .legende svg .tab{ fill:var(--blush); stroke:var(--ink); stroke-width:1; }
 .legende div{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
-.legende div b{ font:400 1.25rem/1.2 var(--serif); }
+.legende div b{ font:var(--serif-gewicht) 1.25rem/1.2 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); }
 .legende div span{ margin-left:auto; color:var(--oxblood); font-weight:500; }
 
 .schluessel{ margin:0 0 28px; display:grid; gap:10px; max-width:80ch; }
@@ -162,7 +166,7 @@ h2{
 .karte{ border:1px solid var(--linie); border-radius:14px; padding:22px; background:#FBF9F5; }
 .karte__nr{ font:500 .72rem/1.4 var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--oxblood); margin:0 0 8px; }
 .karte h4{ margin:0 0 10px; font-weight:400; }
-.karte h4 code{ font:400 1.35rem/1.2 var(--serif); background:none; padding:0; }
+.karte h4 code{ font:var(--serif-gewicht) 1.35rem/1.2 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); background:none; padding:0; }
 .karte p{ margin:0 0 12px; }
 .karte ul{ margin:0; padding-left:18px; font-size:.93rem; }
 .karte li + li{ margin-top:6px; }
