@@ -5,8 +5,8 @@
    ========================================================= */
 
 /* ---------- 1. Schriften (lokal, SIL OFL 1.1) ---------- */
-@font-face{ font-family:"Bodoni Moda"; font-style:normal; font-weight:400 900; font-display:swap; src:url("fonts/BodoniModa-opsz-normal.woff2") format("woff2"); }
-@font-face{ font-family:"Bodoni Moda"; font-style:italic; font-weight:400 900; font-display:swap; src:url("fonts/BodoniModa-opsz-italic.woff2") format("woff2"); }
+@font-face{ font-family:"Bodoni Moda"; font-style:normal; font-weight:600 900; font-display:swap; src:url("fonts/BodoniModa-opsz-normal.woff2") format("woff2"); }
+@font-face{ font-family:"Bodoni Moda"; font-style:italic; font-weight:600 900; font-display:swap; src:url("fonts/BodoniModa-opsz-italic.woff2") format("woff2"); }
 @font-face{ font-family:"Inter"; font-style:normal; font-weight:400; font-display:swap; src:url("fonts/Inter-400.woff2") format("woff2"); }
 @font-face{ font-family:"Inter"; font-style:normal; font-weight:500; font-display:swap; src:url("fonts/Inter-500.woff2") format("woff2"); }
 
@@ -95,7 +95,7 @@ h1 em{ font-style:italic; color:var(--oxblood); }
 .zahlen dd{ margin:6px 0 0; font:var(--serif-gewicht) clamp(2rem, 4vw, 3rem)/1.1 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); }
 .zahlen dd.klein{ font-size:1.2rem; padding-top:.6rem; }
 
-.merksatz{ max-width:70ch; font:italic 500 1.2rem/1.6 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); margin:0; }
+.merksatz{ max-width:70ch; font:italic var(--serif-gewicht) 1.2rem/1.6 var(--serif); font-variation-settings:"opsz" var(--serif-opsz); margin:0; }
 .merksatz .label{ display:block; font-style:normal; }
 .merksatz b{ font-style:normal; font-family:var(--sans); font-size:.9em; }
 
