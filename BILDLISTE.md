@@ -221,7 +221,7 @@ Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung de
 | Kennzeichnung | Fotorealistisch, könnte als echtes Foto wirken (Art. 50 Abs. 4 KI-Verordnung) → sichtbarer Hinweis **„KI-generiert“ direkt am Bild** (Bildunterschrift) und auf der Seite „Bildnachweis“. |
 | Herkunftsdaten | Originale (PNG) enthalten C2PA-Herkunftsdaten von OpenAI; nicht absichtlich entfernt. Beim Umwandeln in WebP gehen sie verloren (Handout 3.4); die Originale bleiben in `bilder-original/` aufbewahrt. |
 | Personen | Keine reale Person abgebildet (KI-erzeugt). Die Figuren werden nicht als Kundinnen, Nutzerinnen von EquiBill oder Empfehlung dargestellt. |
-| Prompts | Nachgetragen am 01.12.2026 für Nr. 11–16, 23–36 und 38 (Abschnitte „Prompts Nr. 34 und 35“ und „Prompts aus dem Chat „Bildprompt für EquiBill““). **Offen:** Nr. 17–22 und 37 (Packshot-Serie). |
+| Prompts | Nachgetragen am 01.12.2026 für alle KI-Bilder Nr. 11–38, aus drei geteilten Chats (Abschnitte „Prompts Nr. 34 und 35“, „Prompts aus dem Chat „Bildprompt für EquiBill““ und „Prompts aus dem Chat „Fotorealistische Packshots erstellen““). |
 | Nicht verwendet | Weitere ChatGPT-Bilder (Sichtung 30.11.2026: 42 Bilder bis 11:08 Uhr, 5 um 11:55 Uhr, 22 von 11:59 bis 13:07 Uhr; Auswahl in den nächsten Runden). Bisher ausgeschlossen: Bilder mit Excel-Oberfläche oder ‑Logo (fremde Marke, Frage 5; Produktform teils offen, Frage 6), „Anna Reiter/Keller/Weber“ (erfundene Erfolge), Social-Media-Kit-Tablet mit „EQ“-Monogramm und fremden Schriften/Farben (Frage 6), außerdem vom 30.11.2026 in `bilder-original/`; ausgeschlossen u. a. Nr. 34/37 der Sichtung (Apple-Logo auf dem Laptop, Frage 5) und Nr. 04 (erfundene Software-Oberfläche, würde EquiBill Manage anders zeigen, als es ist, Frage 6). |
 
 ## 11 · KI: Reiterin am Laptop in der Sattelkammer (Kategorie Business Tools)
@@ -429,7 +429,7 @@ Nachweis: geteilter ChatGPT-Chat „Bildprompt für EquiBill“, <https://chatgp
 
 **Zuordnung:** Die geteilte Ansicht zeigt die Bilder nicht („Bild wird geladen…“). Zugeordnet wird deshalb über Inhalt, Uhrzeit und Nummer im Dateinamen der Originale in `bilder-original/` (Uhrzeit = Download, kurz nach der Erzeugung). **Sicher** = Prompt beschreibt genau dieses Motiv bzw. Uhrzeit und Anzahl passen eindeutig; **wahrscheinlich** = nur über die Reihenfolge erschließbar.
 
-### A · Master-Prompt Schwarz-Weiß-Bildwelt (Grundlage für Nr. 11, 12, 23–25, 36, 38)
+### A · Master-Prompt Schwarz-Weiß-Bildwelt (Grundlage für Nr. 11, 12, 36, 38)
 
 ```
 Create an exceptionally high-end editorial equestrian photograph for EquiBill, a premium digital brand and software platform for professional equestrians, riders, trainers and equestrian businesses.
@@ -472,7 +472,7 @@ High-resolution, photorealistic, editorial quality, suitable for a premium websi
 | 36 | A professional female equestrian leading a sport horse through a traditional European stable aisle. Authentic working moment, understated equestrian clothing, leather riding boots, soft backlighting and natural movement. Portrait 4:5 composition. | „5 weitere fotos“ | sicher: Original `Im Stallbogen_ Frau und Pferd im Gegenlicht-5.png` (10:48 Uhr, Bild 5 von 5) |
 | 38, 11 | A professional female equestrian reviewing her business administration on a sleek laptop at a rustic wooden desk inside a contemporary stable office. Riding helmet, handwritten notebook and equestrian equipment subtly visible. Authentic, natural and never resembling corporate stock photography. Landscape 3:2. | „10 fotos erstellen“ | sicher: zehn Originale `ChatGPT-Bild 30. Nov. 2026, 11_05_56-1` bis `11_06_04-10`; Nr. 38 = `-7`, Nr. 11 = `-6` |
 | 12 | (wie Nr. 38/11, im selben Chat danach) | „auch noch 5 fotos am handy im stall arbeitend“ | sicher: Original `Entspannte Pause im Pferdestall-4.png` (11:08 Uhr, Teil der fünf Bilder 11:08:20–11:08:23) |
-| 23–25 | „Erstelle jeweils 3 fotos zu den kategorien im selben stil wie oben beschrieben“ (zwei Bilder hochgeladen) sowie „Bild B: Hände an einem Schreibtisch in der Sattelkammer, die gedruckte Tabellen und ein Notizbuch ordnen; Zaumzeug im Hintergrund. Bild C: Eine Reiterin von hinten auf einer Stallbank, ein Smartphone in der Hand, Abendlicht durch das Stalltor. 3 weitere fotos“ (Bild B/C aus `werkzeuge/ki-bildprompts.md`, Ebene 1) | – | wahrscheinlich: Originale von 14:44–14:50 Uhr; welches Bild aus welcher Nachricht stammt, ist in der geteilten Ansicht nicht erkennbar |
+| – | „Erstelle jeweils 3 fotos zu den kategorien im selben stil wie oben beschrieben“ (zwei Bilder hochgeladen) | – | kein Bild davon verwendet (die Kategoriebilder Nr. 23–25 stammen aus dem Chat „Fotorealistische Packshots erstellen“, siehe unten) |
 
 ### C · Erste Produktbilder (Nr. 13–16, inzwischen archiviert)
 
@@ -514,9 +514,69 @@ Bildwünsche, jeweils mit dem Zusatz „2 unterschiedliche fotos“; Zuordnung s
 
 Bild 5 (Steckbrief) und Bild 8 (Story auf Smartphone) wurden nicht verwendet; die eingesetzten Fassungen Nr. 34 und 35 entstanden mit überarbeiteten Prompts in einem zweiten Chat (Abschnitt „Prompts Nr. 34 und 35“).
 
-### E · Nicht in diesem Chat
+### E · Der Mockup-Prompt in diesem Chat
 
-Packshot-Serie Nr. 17–22 und Laptop Nr. 37 (Grundstil „Packshot-Serie“ aus `werkzeuge/ki-bildprompts.md`): eigener Chat, Nachweis noch offen. Der Chat enthält außerdem einen Mockup-Prompt (Software-Oberfläche in Geräte-Fotos einsetzen); daraus wird kein Bild verwendet, weil KI-Oberflächen EquiBill Manage anders zeigen würden, als es ist (Kap. 16).
+Der Chat enthält außerdem einen Mockup-Prompt (Software-Oberfläche in Geräte-Fotos einsetzen); daraus wird kein Bild verwendet, weil KI-Oberflächen EquiBill Manage anders zeigen würden, als es ist (Kap. 16).
+
+## Prompts aus dem Chat „Fotorealistische Packshots erstellen“ (30.11.2026)
+
+Nachweis: geteilter ChatGPT-Chat „Fotorealistische Packshots erstellen“, <https://chatgpt.com/share/6b0eba10-85a8-83eb-b544-8fc5fdea50e2> (begonnen 30.11.2026, 14:31 Uhr; abgerufen am 01.12.2026). Prompts wörtlich; die Grundprompts entsprechen den Vorlagen in `werkzeuge/ki-bildprompts.md` (Ebene 2 und Ebene 1).
+
+### F · Packshot-Serie (Nr. 17–22, 37)
+
+Grundprompt:
+
+```
+Erstelle eine Serie fotorealistischer Produktfotos (Packshots) für eine fiktive Software- und Vorlagenmarke im Pferdesport namens „EquiBill“. Für alle Bilder dieser Serie gilt:
+
+- Format: Querformat 1536 × 1024 px. Hauptmotiv mittig mit etwas Luft links und rechts, damit ein 4:3-Ausschnitt möglich ist.
+- Perspektive: Flatlay leicht schräg von oben (ca. 60°), ruhig und aufgeräumt.
+- Untergrund: helles, warmes Ivory (#F3EFE8) mit einer Fläche in Blush (#E9C9C0), matt, feines Papier- oder Leinengefüge. Kein dunkles Holz.
+- Licht: weiches Fensterlicht von links, sanfte lange Schatten, Mittelformat-Look, leichtes Korn.
+- Farben: gedämpft, warm, fast monochrom; Oxblood (#6E1423) nur als kleiner Akzent.
+- Requisiten (immer dieselben, sparsam): brauner Lederreithandschuh, Füllfederhalter in Oxblood, ein Stück Lederzügel. Höchstens zwei Requisiten pro Bild.
+- Typografie auf den Vorlagen: elegante Didone-Serifenschrift für Überschriften, schlichte Grotesk für Text. Wortmarke „EquiBill“ dezent.
+- Verboten: echte Marken, Logos, Gerätehersteller-Zeichen (kein Apfel, kein „MacBook“), Programmoberflächen fremder Software (kein Excel, kein Word, kein Instagram), erkennbare Gesichter, echte Namen. Nur Platzhalter wie „Dein Name“, „Dein Pferd“, „Musterstadt“, „Turnier Beispiel“.
+- Texte auf den Vorlagen korrekt auf Deutsch und gut lesbar, Zahlen rechnerisch stimmig.
+
+Bestätige kurz, dann schicke ich dir die einzelnen Produkte.
+```
+
+| N° | Prompt (wörtlich) | Zuordnung |
+|---|---|---|
+| 22, 37 | Bild 1: Ein schlanker, silberner Laptop ohne Herstellerlogo, frontal und gerade von vorn fotografiert (nicht schräg), aufgeklappt auf dem Ivory-Untergrund. Der Bildschirm ist gleichmäßig hell-elfenbeinfarben und komplett leer (kein Inhalt, keine Spiegelung), damit später eine Oberfläche eingeblendet werden kann. Daneben der Lederhandschuh. | sicher: `Minimalistischer Laptop mit Lederhandschuh.png` (14:35 Uhr); Nr. 37 ist dasselbe Bild, freigestellt |
+| 17 | Bild 2: Gedruckte Tabellenvorlagen „Tournament Planner“: oben „Saisonplan 2027“ (Querformat) mit Spalten Datum, Turnier, Pferd, Nenngeld, Transport, Summe; fünf Beispielzeilen mit Platzhaltern (Turnier Beispiel, Pferd A, Pferd B), Gesamtsumme rechnerisch korrekt. Darunter „Kostenkalkulation je Turnier“ und „Jahresübersicht“ mit kleinem Balkendiagramm. Keine Programmoberfläche (kein Excel, kein Google Sheets), nur Papier. Füllfederhalter daneben. | sicher: `Saisonplan 2027 mit Turnierunterlagen.png` (14:35 Uhr) |
+| 18 | Bild 3: Drei gedruckte Seiten „Rider Portfolio – Saison 2027“: Titelseite mit Schwarz-Weiß-Foto einer Reiterin von hinten, Profilseite „Dein Name“ mit Platzhalterzeilen, Seite „Sponsorenpräsentation“. Eine kleine Oxblood-Schleife als Akzent. | sicher: `Elegantes Reiterportfolio mit Sponsorenbroschüre.png` (14:36 Uhr) |
+| 19 | Bild 4: Gedrucktes Pferde-Exposé: Titelseite „Exposé – Dein Pferd“ mit Schwarz-Weiß-Porträt eines Pferdekopfs, Innenseite mit Steckbrief (Rasse, Alter, Stockmaß als Platzhalter), Abstammung und Kontaktfeld „Vorname Nachname“. | sicher: `Elegantes EquiBill-Pferdeexposé.png` (14:37 Uhr) |
+| 20 | Bild 5: Ein Smartphone ohne Herstellerlogo liegt auf dem Ivory-Untergrund, daneben gedruckte Vorlagen im EquiBill-Stil: zwei quadratische Beiträge (1:1), ein Beitrag 4:5 und eine Story (9:16): „Training heute“, ein Zitat, „Turnierergebnis“ mit Platzhalter. Auf dem Display dieselbe Vorlage als Beitrag, ohne Oberfläche eines sozialen Netzwerks. | sicher: `Elegantes EquiBill Reitturnier Flatlay.png` (14:38 Uhr) |
+| 21 | Bild 6: Eine aufgeschlagene Mappe mit mehreren gedruckten Business-Vorlagen im EquiBill-Stil: „Angebot“ (Platzhalter-Adresse, Summe korrekt), „Kostenübersicht“ mit kleinem Diagramm, „Checkliste“ mit Häkchen-Kästchen und ein Briefbogen mit Wortmarke „EquiBill“. Leicht aufgefächert, ordentlich. | sicher: `Elegante EquiBill Reitunterlagen im Flatlay.png` (14:39 Uhr) |
+
+### G · Schwarz-Weiß-Serie der Kategorien (Nr. 23–25)
+
+Grundprompt mit den Motiven A–C (ergab drei Bilder, 14:40 Uhr; keines davon verwendet):
+
+```
+Erstelle eine Serie fotorealistischer Schwarz-Weiß-Fotografien für eine fiktive Marke im Pferdesport. Für alle Bilder gilt:
+
+- Format: Hochformat 1024 × 1536 px.
+- Stil: hochwertige Schwarz-Weiß-Fotografie, Low-Key, Gegenlicht, feines Korn, ruhige, intime Momente, Mittelformat-Look.
+- Ort: heller, aufgeräumter Reitstall (Stallgasse, Sattelkammer, Büroecke im Stall).
+- Menschen nur von hinten oder angeschnitten, keine erkennbaren Gesichter.
+- Verboten: Logos, Marken, Gerätehersteller-Zeichen, lesbare fremde Programmoberflächen, Schriftzüge auf Kleidung.
+
+Bild A: Eine Reiterin von hinten über die Schulter fotografiert, hält ein Smartphone in der Stallgasse; auf dem Display ist nur eine helle, unscharfe Oberfläche zu ahnen. Pferd im Hintergrund unscharf.
+
+Bild B: Hände an einem Schreibtisch in der Sattelkammer, die gedruckte Tabellen und ein Notizbuch ordnen; Zaumzeug im Hintergrund.
+Bild C: Eine Reiterin von hinten auf einer Stallbank, ein Smartphone in der Hand, Abendlicht durch das Stalltor.
+```
+
+Folgeprompts: „weitere Bilder in 16:9, 20 weitere fotos in dem stil und der reihe wie oben beschrieben“ (ergab eine Collage) → „exportiere diese als einzelne dateien“ (nur 320 × 180 px, nicht verwendet) → „bitte einzeln in höherer auflösung exportieren“ (14:44 Uhr) → „es fehlen noch fotos aus der coollage oben“ (14:46 Uhr) → „bitte final erstellen und finallisieren“ (14:50 Uhr).
+
+| N° | Original | Aus Runde | Zuordnung |
+|---|---|---|---|
+| 23 | `Pferdestall im Gegenlicht mit Smartphone-1.png` (1024 × 1536 px) | „bitte einzeln in höherer auflösung exportieren“ | sicher über Uhrzeit (14:44 Uhr, Bild 1 von 6) |
+| 24 | `Stilles Büro im Sattelraum-4.png` (1024 × 1536 px) | „es fehlen noch fotos aus der coollage oben“ | sicher über Uhrzeit (14:46 Uhr, Bild 4 von 6; ChatGPT merkt dazu an, die Runde sei „teilweise im Hochformat“) |
+| 25 | `Inniger Moment zwischen Reiterin und Pferd-5.png` (1672 × 941 px) | „bitte final erstellen und finallisieren“ | sicher über Uhrzeit (14:50 Uhr, Bild 5 von 6) |
 
 ## Nicht mehr verwendet
 
@@ -529,7 +589,7 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 1. ✅ Originale in `bilder-original/` (Runde 2). Noch offen (selbst erledigen): Bildseite und Lizenzseite als PDF dazulegen.
 2. ✅ Alle Bilder als WebP neu aufbereitet: etwa doppelte Anzeigebreite, alle unter 300 KB, ohne Metadaten (Runde 2). ✅ Alle Seiten verwenden die WebP-Dateien (Runde 4); `width`/`height` überall gesetzt, `loading="lazy"` nur unterhalb des ersten sichtbaren Bereichs (nicht: Hero der Startseite, Produktbild der Produktseiten).
 3. ✅ Nr. 10 ersetzt durch KI-Bild Nr. 12, Nr. 09 durch Nr. 11 (Runde 3). ✅ Nr. 07/03: Shop-Karten zeigen Vorlagen-Mockups (Runde 6). ✅ Nr. 08 (Business Kit) durch KI-Packshot Nr. 15 ersetzt (Runde 9). (Nr. 05 erledigt.)
-4. Offen (selbst erledigen): Prompts der Packshot-Serie Nr. 17–22 und 37 ergänzen (✅ Nr. 11–16, 23–36 und 38 eingetragen, 01.12.2026; Zuordnung Nr. 13–16 und 23–25 nur wahrscheinlich) (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
+4. ✅ Prompts aller KI-Bilder Nr. 11–38 eingetragen (01.12.2026; Zuordnung bei den archivierten Nr. 13–16 nur wahrscheinlich). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md`; Prompts direkt beim Einbau eintragen und den Chat teilen. (Nr. 17–21: Grundstil und Produktteile aus `werkzeuge/ki-bildprompts.md`, ggf. Abweichungen notieren). Für neue Bilder: Vorlagen in `werkzeuge/ki-bildprompts.md` (Bildkonzept zwei Ebenen, Entscheidung 30.11.2026).
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
