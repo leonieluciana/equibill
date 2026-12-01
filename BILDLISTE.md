@@ -3,7 +3,7 @@
 Interner Nachweis aller Bilder der Website (Tag 46, nach Handout „Bilder auf Websites“, Abschnitt 7.1).
 EquiBill ist ein **fiktives Unternehmen** (Weiterbildungsprojekt DSP Academy). Alle Fotos sind **Symbolbilder**.
 
-Stand: 30.11.2026 · Runde 19 (Nr. 36: animiertes Foto in der Markeneinführung der Startseite; Nr. 37: freigestellter Laptop im Hero der Software-Seite). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
+Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung der Startseite); vorher 30.11.2026 · Runde 19 (Nr. 36: animiertes Foto in der Markeneinführung der Startseite; Nr. 37: freigestellter Laptop im Hero der Software-Seite). „Abgerufen am“ = Lizenzprüfung; Originale erneut geladen am 30.11.2026.
 
 ## Grundsätze
 
@@ -52,7 +52,8 @@ Stand: 30.11.2026 · Runde 19 (Nr. 36: animiertes Foto in der Markeneinführung 
 | 34 | horse-portfolio-ki-galerie-1.webp | KI: Steckbrief mit Abstammung (Detail) (Galerie) | Produktseite Horse Portfolio | ✅ KI-generiert, gekennzeichnet |
 | 35 | social-media-kit-ki-galerie-2.webp | KI: Story „Turnier Wochenende“ auf Smartphone (Galerie) | Produktseite Social Media Kit | ✅ KI-generiert, gekennzeichnet |
 | 22 | manage-laptop-ki-flatlay.webp | KI: Laptop frontal mit leerem Bildschirm, Lederhandschuh (Packshot-Serie) | Shop, Produktkarte EquiBill Manage (Display: HTML-Oberfläche) | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
-| 36 | intro-ki-reiterin-stallbogen.webp | KI: Reiterin führt ihr Pferd durch den Stallbogen (S/W) | Startseite, Markeneinführung (animiert) | ✅ KI-generiert, gekennzeichnet |
+| 38 | intro-ki-reiterin-laptop.webp | KI: Reiterin am Laptop im Stallbüro (S/W) | Startseite, Markeneinführung (animiert) | ✅ KI-generiert, gekennzeichnet |
+| 36 | intro-ki-reiterin-stallbogen.webp | KI: Reiterin führt ihr Pferd durch den Stallbogen (S/W) | – (ersetzt durch Nr. 38, Runde 22) | ✅ archiviert |
 | 37 | manage-laptop-ki-freigestellt.webp | KI: Laptop frontal, freigestellt (S/W), Display mit HTML-Oberfläche | Software, Hero | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
 | 15 | business-kit-ki-laptop.webp | KI: Business Kit-Finanzübersicht auf Laptop (farbig) | – (ersetzt durch Serie Nr. 17–21, Runde 11) | ✅ archiviert |
 
@@ -208,7 +209,7 @@ Stand: 30.11.2026 · Runde 19 (Nr. 36: animiertes Foto in der Markeneinführung 
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ⚠️ Gesicht im Profil erkennbar; Einwilligung der Person nicht nachweisbar → **ersetzt** durch Nr. 12 (KI-Bild, keine reale Person) 5 ✅ 6 – |
 
-## KI-Bilder: gemeinsame Angaben (Nr. 11–37)
+## KI-Bilder: gemeinsame Angaben (Nr. 11–38)
 
 | Angabe | Inhalt |
 |---|---|
@@ -370,7 +371,7 @@ Gemeinsam: KI-generiert mit ChatGPT (OpenAI), Prompts „Ebene 2b“ aus `werkze
 
 Nicht verwendet aus dieser Lieferung: „Kostenübersicht Saison 2027 auf Tablet-1“ (Beträge um eine Zeile verrutscht, Frage 6), weitere Varianten derselben Motive. ✅ Nachgeliefert (Runde 15): Nr. 34 Horse Portfolio Detail, Nr. 35 Social Media Kit „in Benutzung“.
 
-## 36 · KI: Reiterin führt ihr Pferd durch den Stallbogen (Startseite, Runde 16)
+## 36 · KI: Reiterin führt ihr Pferd durch den Stallbogen (Startseite, Runde 16; seit 01.12.2026 archiviert, ersetzt durch Nr. 38)
 
 | Angabe | Inhalt |
 |---|---|
@@ -398,11 +399,24 @@ Nicht verwendet aus dieser Lieferung: „Kostenübersicht Saison 2027 auf Tablet
 
 ---
 
+## 38 · KI: Reiterin am Laptop im Stallbüro (Startseite, Runde 22)
+
+| Angabe | Inhalt |
+|---|---|
+| Datei | `intro-ki-reiterin-laptop.webp` (819 × 1024 px, 66 KB); Original: `bilder-original/ChatGPT-Bild 30. Nov. 2026, 11_06_01-7.png` (1536 × 1024 px) |
+| Seite | `index.html`, Bereich 2 „Markeneinführung“, ab 900 px links neben dem Statement (verzögert geladen) |
+| Quelle / Urheber | KI-generiert mit ChatGPT (OpenAI), siehe gemeinsame Angaben; erzeugt am 30.11.2026 um 11:06 Uhr |
+| Änderungen | 4:5-Ausschnitt x 560–1379 px, volle Höhe (Tür links und Vase rechts abgeschnitten); Originalgröße, Schwarz-Weiß, WebP; Metadaten und C2PA-Daten entfallen |
+| Animation | wie Nr. 36: Vorhang von unten mit Zoom, danach leichte Parallaxe; entfällt bei „Bewegung reduzieren“ und ohne JavaScript |
+| Alternativtext | „Reiterin sitzt im Stallbüro am Laptop, neben ihr Sattel und Helm“ |
+| Kennzeichnung | „KI-generiert“ in der Bildunterschrift |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ KI-erzeugt, keine reale Person; nicht als Kundin oder Empfehlung dargestellt 5 ✅ Laptop ohne Logo, Helmemblem unscharf und nicht lesbar, kein Markenname 6 ✅ Laptop-Bildschirm nicht sichtbar, zeigt also keine erfundene Oberfläche |
+
 ## Nicht mehr verwendet
 
 Frühere Farbfotos liegen in `_archiv/_archiv_2026-11-25_farbfotos/` (Nachweis in `BILDNACHWEIS.txt`). Sie sind nicht auf der Website.
 
-Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.webp` liegen seit 30.11.2026 (ab Runde 9 auch `business-kit-notizbuch.webp`, ab Runde 10 `social-media-kit-smartphone.webp`, ab Runde 11 die Einzel-Packshots Nr. 13–16, ab Runde 13 Nr. 05, 11 und 12) in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/`. Nr. 09 und 10 sind nicht mehr auf der Website.
+Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.webp` liegen seit 30.11.2026 (ab Runde 9 auch `business-kit-notizbuch.webp`, ab Runde 10 `social-media-kit-smartphone.webp`, ab Runde 11 die Einzel-Packshots Nr. 13–16, ab Runde 13 Nr. 05, 11 und 12) in `_archiv/_archiv_2026-11-30_alte-fotos-vor-webp/`. Nr. 36 (`intro-ki-reiterin-stallbogen.webp`, mit Vorschaubild) liegt seit 01.12.2026 in `_archiv/_archiv_2026-12-01_vor-intro-bild/`. Nr. 09 und 10 sind nicht mehr auf der Website.
 
 ## Offene Punkte (nächste Runden)
 

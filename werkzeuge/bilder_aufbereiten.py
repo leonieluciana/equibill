@@ -32,9 +32,10 @@ JOBS = {
     "kategorie-software-ki-smartphone": ("Pferdestall im Gegenlicht mit Smartphone-1.png", (0, 0, 1, 1), 1024),
     "kategorie-tools-ki-sattelkammer": ("Stilles Büro im Sattelraum-4.png", (0, 0, 1, 1), 1024),
     "kategorie-design-ki-reiterin-pferd": ("Inniger Moment zwischen Reiterin und Pferd-5.png", (0, 0, 1, 1), 1672),
-    # Startseite, Markeneinführung (Runde 16): Reiterin führt ihr Pferd durch den Stallbogen, von hinten; 4:5 voll,
-    # Anzeige bis ca. 500 px breit -> Originalbreite 1122 px (etwa doppelt, nie hochrechnen)
-    "intro-ki-reiterin-stallbogen": ("Im Stallbogen_ Frau und Pferd im Gegenlicht-5.png", (0, 0, 1, 1), 1122),
+    # Startseite, Markeneinführung (Runde 22, ersetzt "intro-ki-reiterin-stallbogen"): Reiterin am Laptop im Stallbüro;
+    # Original 1536 × 1024 quer -> 4:5-Ausschnitt x 560–1379 (Sattel, Reiterin, Laptop, Pferdebild), volle Höhe,
+    # Originalgröße 819 px (Anzeige bis 520 px; nicht hochgerechnet)
+    "intro-ki-reiterin-laptop": ("ChatGPT-Bild 30. Nov. 2026, 11_06_01-7.png", (560/1536, 0, 1379/1536, 1), 819),
     # Packshot-Serie (Bildkonzept 30.11.2026): KI-Flatlays 1536 × 1024, je 4:3-Ausschnitt (1365 px breit,
     # links ab x px so gewählt, dass die Vorlagen vollständig bleiben), Originalgröße, farbig
     "tournament-planner-ki-flatlay": ("Saisonplan 2027 mit Turnierunterlagen.png", (120/1536, 0, 1485/1536, 1), 1365, "farbe"),
