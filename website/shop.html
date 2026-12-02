@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregel: Die Seite lädt nur eigene Dateien und spricht nur mit der eigenen Supabase-Datenbank (CLAUDE.md Kap. 18) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://flrxxapwydywftlfgrjz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Shop – EquiBill (Demo)</title>
   <meta name="description" content="Shop von EquiBill: digitale Business-Tools sowie Marketing- und Designvorlagen für den Pferdesport, ergänzend zu EquiBill Manage. Fiktives Unternehmen, Demo-Preise.">
   <!-- Shop-Übersicht (Variante A „Maison“): Kategorien, Filter und alle Produkte.
@@ -102,7 +104,7 @@
         <button type="button" data-filter="design" aria-pressed="false">Marketing &amp; Design</button>
       </div>
       <div class="products">
-        <article class="product" data-cart-product data-cart-variant="Basic" data-category="software">
+        <article class="product" data-cart-product data-cart-variant="Basic" data-category="software" data-produkt="EquiBill Manage – Basic">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
           <a class="product__plate" href="software.html" tabindex="-1" aria-hidden="true"><div class="shot shot--serie"><img src="assets/images/fotos/manage-laptop-ki-flatlay.webp" alt="EquiBill Manage auf einem Laptop: Übersicht mit Umsatz, offenen Rechnungen und letzten Einträgen (Mockup)" width="1365" height="1024" loading="lazy"><div class="shot__screen"><div class="app app--fixed" aria-hidden="true"> <div class="app__win" aria-hidden="true"> <div class="app__bar"><i></i><i></i><i></i><span class="app__url">equibill.demo/uebersicht</span></div> <div class="app__body"> <div class="app__nav"> <b class="app__brand">Equi<i></i>Bill</b> <span class="is-active">Übersicht</span><span>Pferde</span><span>Kunden</span><span>Leistungen</span><span>Rechnungen</span><span>Turniere</span> <span class="app__user">Beispielstall</span> </div> <div class="app__main"> <div class="app__head"><div><small>November 2026</small><b>Übersicht</b></div><span class="app__btn">+ Leistung erfassen</span></div> <div class="app__kpis"> <div><small>Umsatz November</small><b>6.240,00 €</b><em>18 Rechnungen</em></div> <div><small>Offen</small><b>1.245,00 €</b><em>3 Rechnungen</em></div> <div><small>Pferde im Beritt</small><b>8</b><em>5 Besitzer</em></div> </div> <div class="app__grid"> <div class="app__card"> <div class="app__card-head"><small>Letzte Einträge</small><span>Alle anzeigen</span></div> <div class="app__row app__row--head"><span>Datum</span><span>Pferd</span><span>Leistung</span><span>Betrag</span></div> <div class="app__row"><span>24.11.</span><span>Quintus</span><span>Nenngeld S*</span><span>85,00 €</span></div> <div class="app__row"><span>23.11.</span><span>Lavinia</span><span>Transport Turnier</span><span>140,00 €</span></div> <div class="app__row"><span>22.11.</span><span>Fiora</span><span>Hufschmied</span><span>95,00 €</span></div> <div class="app__row"><span>21.11.</span><span>Quintus</span><span>Training</span><span>60,00 €</span></div> <div class="app__row"><span>20.11.</span><span>Lavinia</span><span>Tierarzt (weiterber.)</span><span>118,50 €</span></div> </div> <div class="app__card app__card--side"> <div class="app__card-head"><small>Umsatz 2026</small><span>Jan–Nov</span></div> <div class="app__chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div> <div class="app__card-head"><small>Rechnungen</small></div> <ul class="app__invoices"> <li><span>A. Muster</span><b>940,00 €</b><em class="is-open">Offen</em></li> <li><span>Hof Beispiel</span><b>1.380,00 €</b><em class="is-paid">Bezahlt</em></li> <li><span>K. Beispiel</span><b>305,00 €</b><em class="is-draft">Entwurf</em></li> </ul> </div> </div> </div> </div> </div> </div></div></div><span class="product__note">KI-generiert · Mockup</span></a>
           <div class="product__body">
@@ -111,12 +113,12 @@
             <p class="product__desc">Verwaltungs- und Abrechnungssoftware für Berufsreiter und Pferdebetriebe.</p>
             <ul class="product__points"><li>Pferde, Kunden und Kosten an einem Ort</li><li>Monatsabrechnung und PDF-Rechnungen</li><li>Dashboard mit offenen Rechnungen</li></ul>
             <div class="product__buy">
-              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="1900" data-cart-price data-cart-interval="monat">ab 19&nbsp;€/Monat</data><small>Demo-Preis</small></p>
+              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="1900" data-cart-price data-cart-interval="monat">ab <span data-preis-betrag>19&nbsp;€</span>/Monat</data><small>Demo-Preis</small></p>
               <div class="product__links"><a class="textlink" href="software.html" aria-label="Details zu EquiBill Manage">Details</a><button class="btn" type="button" data-cart-add>In den Warenkorb</button></div>
             </div>
           </div>
         </article>
-        <article class="product" data-cart-product data-category="tools">
+        <article class="product" data-cart-product data-category="tools" data-produkt="Tournament Planner">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
           <a class="product__plate" href="produkte/tournament-planner.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/tournament-planner-ki-flatlay.webp" alt="Tournament Planner: Saisonplan mit fünf Beispielturnieren, Kostenkalkulation je Turnier und Jahresübersicht" width="1365" height="1024" loading="lazy"><span class="product__note">KI-generiert</span></a>
           <div class="product__body">
@@ -125,12 +127,12 @@
             <p class="product__desc">Digitale Vorlage für Turnierplanung und Kostenkalkulation.</p>
             <ul class="product__points"><li>Turniertermine und Starts planen</li><li>Nenngelder, Transport und Zusatzkosten kalkulieren</li><li>Kosten je Turnier im Überblick</li></ul>
             <div class="product__buy">
-              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="2900" data-cart-price>29&nbsp;€</data><small>Demo-Preis</small></p>
+              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="2900" data-cart-price><span data-preis-betrag>29&nbsp;€</span></data><small>Demo-Preis</small></p>
               <div class="product__links"><a class="textlink" href="produkte/tournament-planner.html" aria-label="Details zu Tournament Planner">Details</a><button class="btn" type="button" data-cart-add>In den Warenkorb</button></div>
             </div>
           </div>
         </article>
-        <article class="product" data-cart-product data-category="design">
+        <article class="product" data-cart-product data-category="design" data-produkt="Rider Portfolio">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
           <a class="product__plate" href="produkte/rider-portfolio.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/rider-portfolio-ki-flatlay.webp" alt="Rider Portfolio: Titelseite, Profilseite mit Platzhalter „Dein Name“ und Sponsorenpräsentation" width="1365" height="1024" loading="lazy"><span class="product__note">KI-generiert</span></a>
           <div class="product__body">
@@ -139,12 +141,12 @@
             <p class="product__desc">Canva-Vorlage für Reiter- und Sponsorenpräsentationen.</p>
             <ul class="product__points"><li>Profil, Erfolge und Leistungen übersichtlich darstellen</li><li>Bereich für Sponsorenanfragen</li><li>In Canva mit eigenen Fotos und Texten anpassbar</li></ul>
             <div class="product__buy">
-              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="4900" data-cart-price>49&nbsp;€</data><small>Demo-Preis</small></p>
+              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="4900" data-cart-price><span data-preis-betrag>49&nbsp;€</span></data><small>Demo-Preis</small></p>
               <div class="product__links"><a class="textlink" href="produkte/rider-portfolio.html" aria-label="Details zu Rider Portfolio">Details</a><button class="btn" type="button" data-cart-add>In den Warenkorb</button></div>
             </div>
           </div>
         </article>
-        <article class="product" data-cart-product data-category="design">
+        <article class="product" data-cart-product data-category="design" data-produkt="Horse Portfolio">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
           <a class="product__plate" href="produkte/horse-portfolio.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/horse-portfolio-ki-flatlay.webp" alt="Horse Portfolio: Exposé „Dein Pferd“ mit Titelseite, Steckbrief, Abstammung, Beschreibung und Kontaktfeld" width="1365" height="1024" loading="lazy"><span class="product__note">KI-generiert</span></a>
           <div class="product__body">
@@ -153,12 +155,12 @@
             <p class="product__desc">Canva-Vorlage für Pferdeverkaufsexposés.</p>
             <ul class="product__points"><li>Exposé mit Fotos, Daten und Ausbildungsstand</li><li>Für Verkauf und Vorstellung bei Interessenten</li><li>In Canva mit eigenen Fotos und Texten anpassbar</li></ul>
             <div class="product__buy">
-              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="3900" data-cart-price>39&nbsp;€</data><small>Demo-Preis</small></p>
+              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="3900" data-cart-price><span data-preis-betrag>39&nbsp;€</span></data><small>Demo-Preis</small></p>
               <div class="product__links"><a class="textlink" href="produkte/horse-portfolio.html" aria-label="Details zu Horse Portfolio">Details</a><button class="btn" type="button" data-cart-add>In den Warenkorb</button></div>
             </div>
           </div>
         </article>
-        <article class="product" data-cart-product data-category="design">
+        <article class="product" data-cart-product data-category="design" data-produkt="Social Media Kit">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
           <a class="product__plate" href="produkte/social-media-kit.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/social-media-kit-ki-flatlay.webp" alt="Social Media Kit: Beitrags- und Story-Vorlagen für Training, Zitat, Turnierergebnis und Turnierwochenende, eine davon auf einem Smartphone" width="1365" height="1024" loading="lazy"><span class="product__note">KI-generiert</span></a>
           <div class="product__body">
@@ -167,12 +169,12 @@
             <p class="product__desc">Designvorlagen für den Social-Media-Auftritt von Reitern.</p>
             <ul class="product__points"><li>Einheitlicher Look für den Social-Media-Auftritt</li><li>Vorlagen für regelmäßige Beiträge</li><li>Mit eigenen Fotos, Farben und Texten anpassbar</li></ul>
             <div class="product__buy">
-              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="3900" data-cart-price>39&nbsp;€</data><small>Demo-Preis</small></p>
+              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="3900" data-cart-price><span data-preis-betrag>39&nbsp;€</span></data><small>Demo-Preis</small></p>
               <div class="product__links"><a class="textlink" href="produkte/social-media-kit.html" aria-label="Details zu Social Media Kit">Details</a><button class="btn" type="button" data-cart-add>In den Warenkorb</button></div>
             </div>
           </div>
         </article>
-        <article class="product" data-cart-product data-category="tools">
+        <article class="product" data-cart-product data-category="tools" data-produkt="Equestrian Business Kit">
           <!-- Bild führt ebenfalls zur Produktseite; für Tastatur/Screenreader reicht der Link am Namen -->
           <a class="product__plate" href="produkte/equestrian-business-kit.html" tabindex="-1" aria-hidden="true"><img class="plate__img" src="assets/images/fotos/business-kit-ki-flatlay.webp" alt="Equestrian Business Kit: Briefbogen, Angebot, Kostenübersicht und Checkliste in einer Ledermappe" width="1365" height="1024" loading="lazy"><span class="product__note">KI-generiert</span></a>
           <div class="product__body">
@@ -181,7 +183,7 @@
             <p class="product__desc">Digitale Vorlagen für die Betriebsorganisation.</p>
             <ul class="product__points"><li>Vorlagen für den Büroalltag im Pferdebetrieb</li><li>Einheitliche Dokumente statt Einzellösungen</li><li>Eine Sammlung statt vieler einzelner Dateien</li></ul>
             <div class="product__buy">
-              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="9900" data-cart-price>99&nbsp;€</data><small>Demo-Preis</small></p>
+              <p class="product__price"><span class="sr-only">Demo-Preis </span><data value="9900" data-cart-price><span data-preis-betrag>99&nbsp;€</span></data><small>Demo-Preis</small></p>
               <div class="product__links"><a class="textlink" href="produkte/equestrian-business-kit.html" aria-label="Details zu Equestrian Business Kit">Details</a><button class="btn" type="button" data-cart-add>In den Warenkorb</button></div>
             </div>
           </div>
@@ -204,6 +206,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Datenbank: Bibliothek supabase-js (MIT, feste Version), dann die öffentlichen Verbindungswerte, dann die eigene Logik -->
+  <script src="js/vendor/supabase-js-2.119.1/supabase.js" defer></script>
+  <script src="js/supabase-config.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

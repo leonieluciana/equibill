@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregel: Die Seite lädt nur eigene Dateien und spricht nur mit der eigenen Supabase-Datenbank (CLAUDE.md Kap. 18) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://flrxxapwydywftlfgrjz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>EquiBill – The Business Behind the Sport (Demo)</title>
   <meta name="description" content="EquiBill ist ein fiktives Softwareunternehmen (Weiterbildungsprojekt): EquiBill Manage, Verwaltungs- und Abrechnungssoftware für den professionellen Pferdesport, ergänzt durch einen Demo-Shop mit digitalen Vorlagen.">
   <!-- Struktur: index.html · Gestaltung: css/style.css · Logik: js/app.js · Schriften: fonts/ · Bilder: assets/images/
@@ -88,7 +90,7 @@
         <span class="label">Software · Kernprodukt</span>
         <h2 id="manage-titel">EquiBill Manage</h2>
         <p class="manage__lead">Die Verwaltungs- und Abrechnungssoftware für deinen Betrieb. Du erfasst, was im Stall passiert, EquiBill macht daraus die Abrechnung.</p>
-        <p class="manage__price">ab 19&nbsp;€/Monat<small>Demo-Preis</small></p>
+        <p class="manage__price" data-produkt="EquiBill Manage – Basic">ab <span data-preis-betrag>19&nbsp;€</span>/Monat<small>Demo-Preis</small></p>
         <div class="manage__cta">
           <a class="btn btn--light" href="software.html">Software entdecken</a>
           <a class="textlink" href="software.html#tarife">Tarife vergleichen</a>
@@ -216,7 +218,7 @@
             </span>
           </span>
           <span class="product__note">Mockup</span></a>
-          <p class="teaser__meta"><span class="label label--accent">Business Tools</span><span class="teaser__price">29&nbsp;€ <small>Demo-Preis</small></span></p>
+          <p class="teaser__meta"><span class="label label--accent">Business Tools</span><span class="teaser__price" data-produkt="Tournament Planner"><span data-preis-betrag>29&nbsp;€</span> <small>Demo-Preis</small></span></p>
           <h3><a class="product__link" href="produkte/tournament-planner.html">Tournament Planner</a></h3>
           <p>Saisonplan und Kostenkalkulation je Turnier als Tabellenvorlage.</p>
         </article>
@@ -235,7 +237,7 @@
             </span>
           </span>
           <span class="product__note">Mockup</span></a>
-          <p class="teaser__meta"><span class="label label--accent">Marketing &amp; Design</span><span class="teaser__price">49&nbsp;€ <small>Demo-Preis</small></span></p>
+          <p class="teaser__meta"><span class="label label--accent">Marketing &amp; Design</span><span class="teaser__price" data-produkt="Rider Portfolio"><span data-preis-betrag>49&nbsp;€</span> <small>Demo-Preis</small></span></p>
           <h3><a class="product__link" href="produkte/rider-portfolio.html">Rider Portfolio</a></h3>
           <p>Canva-Vorlage für deinen Auftritt bei Sponsoren und Partnern.</p>
         </article>
@@ -267,7 +269,7 @@
         <details><summary>Kann ich EquiBill Manage schon nutzen?</summary><p>Nein. EquiBill Manage ist in dieser Demo ein Konzept. Abbildungen und die Beispielrechnung sind Mockups mit fiktiven Werten.</p></details>
         <details><summary>Brauche ich Manage, um Vorlagen aus dem Shop zu nutzen?</summary><p>Nein. Die Vorlagen im Shop sind einzeln erhältlich. Rider Portfolio, Horse Portfolio und Social Media Kit sind für Canva gedacht; EquiBill steht in keiner Verbindung zu Canva.</p></details>
         <details><summary>Kann ich die Produkte tatsächlich kaufen?</summary><p>Nein. EquiBill ist ein fiktives Unternehmen. Der Warenkorb ist eine Demonstration; es gibt keine Bestellung und keine Zahlung.</p></details>
-        <details><summary>Werden Daten von mir gespeichert?</summary><p>Legst du etwas in den Warenkorb, speichert nur dein Browser die Artikel (Name, Preis, Menge) auf deinem Gerät; nichts wird an einen Server übertragen. In der Demo-Kasse gibst du bitte nur erfundene Testdaten ein: Sie bleiben nur im geöffneten Fenster, werden nicht gespeichert und nach der Demo-Bestellung gelöscht. Karten- oder Kontodaten werden nie abgefragt. Nach der Demo-Bestellung wird auch der Warenkorb gelöscht. Impressum und Datenschutzerklärung sind Platzhalter.</p></details>
+        <details><summary>Werden Daten von mir gespeichert?</summary><p>Legst du etwas in den Warenkorb, speichert nur dein Browser die Artikel (Name, Preis, Menge) auf deinem Gerät; nichts wird an einen Server übertragen. In der Demo-Kasse gibst du bitte nur erfundene Testdaten ein: Sie bleiben nur im geöffneten Fenster, werden nicht gespeichert und nach der Demo-Bestellung gelöscht. Karten- oder Kontodaten werden nie abgefragt. Nach der Demo-Bestellung wird auch der Warenkorb gelöscht. Beim Öffnen von Shop-, Produkt- und Software-Seiten lädt die Website die aktuellen Demo-Preise aus unserer Datenbank bei Supabase (Rechenzentrum Frankfurt). Dabei werden keine Angaben von dir übertragen; technisch bedingt erreicht die Anfrage den Dienst mit deiner IP-Adresse. Impressum und Datenschutzerklärung sind Platzhalter.</p></details>
       </div>
     </section>
 
@@ -293,6 +295,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Datenbank: Bibliothek supabase-js (MIT, feste Version), dann die öffentlichen Verbindungswerte, dann die eigene Logik -->
+  <script src="js/vendor/supabase-js-2.119.1/supabase.js" defer></script>
+  <script src="js/supabase-config.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -616,6 +616,7 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E17 | Die Rolle steht in `kunden.rolle` (`customer` oder `admin`, Standard `customer`). `admin` wird nur von der Betreiberin im SQL Editor vergeben; über die Website darf niemand die Rolle setzen oder ändern, auch nicht beim Registrieren | Angaben aus dem Registrierungsformular (Registrierungsangaben) kann jeder selbst setzen; eine Rolle dort könnte sich jeder selbst geben. Englische technische Werte wie bei allen Statuswerten (Kap. 7, Regel 7) |
 | E18 | `kunden.vorname` und `nachname` sind **optional**; fehlt der Name bei der Registrierung, bleibt das Feld leer und wird in „Mein Konto“ nachgetragen. Der Trigger beim Registrieren entfernt Leerraum am Rand (Leerzeichen, Tabulatoren, Zeilenumbrüche), behandelt reinen Leerraum als leer und kürzt auf 100 Zeichen | Scheitert der Trigger, scheitert die ganze Registrierung. Die Schnittstelle lässt sich auch ohne Formular aufrufen, ein fehlender Name ist also möglich. Pflicht bleibt der Name im Snapshot der Bestellung (`rechnung_*`, E9). Kein Platzhalter wie „Unbekannt“, weil das ein erfundener Wert wäre |
 | E19 | Löschregel von `kunden.konto_id` ist **SET NULL**: Wird ein Login-Konto gelöscht, bleibt der Kunde mit seinen Bestellungen erhalten, nur die Verbindung wird leer | Testkonten lassen sich löschen, die Kaufhistorie bleibt. RESTRICT würde das Löschen von Konten verhindern, CASCADE würde an den Bestellungen (RESTRICT) scheitern und widerspricht der Regel „kein unkontrolliertes CASCADE“. Ersetzt kein Löschkonzept (O2) |
+| E20 | **Die Datenbank rechnet Brutto aus:** Sicht (View) `shop_produkte` mit `netto_cent`, `mwst_satz` (19,00), `steuer_cent`, `brutto_cent`; gespeichert bleibt nur der Nettopreis (`produkte.preis_cent`, E2). Die Sicht läuft mit den Rechten der fragenden Person (`security_invoker = true`) | Die Steuerregel steht an **einer** Stelle (Datenbank) statt in jeder Seite; Website und Verwaltung zeigen nur an. Eine Sicht speichert nichts doppelt (Normalisierungsregel 2), die Tabelle `produkte` bleibt unverändert. Ohne `security_invoker` würde die Sicht mit den Rechten ihres Besitzers laufen und die Zugriffsregeln umgehen. 19 % fest in der Sicht, weil `produkte` keinen Steuersatz hat; Sonderfälle bleiben offen (O4, O5) |
 
 ---
 
@@ -1125,6 +1126,7 @@ Getroffene Entscheidungen stehen in Kap. 12.3; hier stehen nur **offene** Punkte
 | Ä3 | `kunden.vorname`, `nachname` von Pflicht auf **optional**; wenn gefüllt, nicht leer und höchstens 100 Zeichen | Regel gelockert, Längengrenze neu | E18 |
 | Ä4 | Umsetzung von 5 Tabellen in Supabase; F7, F8 und T3 dort erst mit den zugehörigen Tabellen | Umfang der Umsetzung | E15 |
 | Ä5 | Längengrenzen für `firma`, `strasse`, `ort` (100) und `hausnummer`, `postleitzahl` (10) | neue Prüfregel (Fund 1 aus dem letzten Check vor Supabase) | Schutz vor Missbrauch, weil Kunden diese Felder selbst ändern |
+| Ä6 | Sicht `shop_produkte` (Brutto aus Netto, nur lesen) | neue Sicht, keine Tabellenänderung | E20 |
 
 Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Datentyp wird verengt, keine Beziehung wird gelöst. Ä3 lockert eine Regel (mehr erlaubt als vorher); die Längengrenze betrifft nur neue Spalteninhalte, in Supabase gibt es noch keine Kundendaten.
 
@@ -1139,7 +1141,9 @@ Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Date
   - Schema Visualizer: Tabellen und Fremdschlüssel wie im ER-Diagramm (B1, B4, B5, B6, B14 mit `auth.users.id`); `vorname`, `nachname`, `konto_id` optional, `konto_id` eindeutig; `produktversion_id` und `abonnement_id` ohne Verknüpfung (E15).
   - Test als Besucher (Run as `anon`, Rolle im Menü bestätigt): `produkte` liefert 8 verfügbare Produkte; `kunden` und `bestellungen` liefern `ERROR 42501: permission denied` (gewünscht). Den Hinweis von Supabase „GRANT SELECT … TO anon“ bewusst **nicht** befolgt.
   - **Zwischenfall beim Kopieren:** Der erste Lauf von `schema.sql` wurde mit falscher Zeichenkodierung in die Zwischenablage kopiert (Mac Roman statt UTF-8); dadurch hatten 3 Regelnamen mit Umlaut verunstaltete Zeichen (`√`). Tabellen, Spalten und Prüfregeln waren nicht betroffen (keine Umlaute in Namen). Die 3 Regeln wurden gezielt entfernt und beim zweiten Lauf mit richtigem Namen neu angelegt; `seed.sql` lief erst nach der Korrektur. Die Dateien im Projekt waren immer korrekt (UTF-8).
-  - **Noch nicht getestet:** Rechte als angemeldeter Kunde und als Admin (folgt mit Teil D, wenn Testkonten existieren).
+  - **Sicht `shop_produkte` (E20, dritter Lauf von `schema.sql`, „Success“):** als Besucher (`current_user = anon`) 8 Zeilen; `brutto_cent` 1900, 3900, 7900, 2900, 4900, 3900, 3900, 9900 = Website-Preise; `netto_cent + steuer_cent = brutto_cent`.
+  - **Website (Teil C):** liest `shop_produkte` mit dem Publishable Key; über die Website als Besucher `kunden` und `bestellungen` → `42501 permission denied`. Beweis-Test der Teilnehmerin: Tournament Planner netto 2521 → Sicht brutto 3000 → Website 30 €; `verfuegbar = false` → im Shop ausgeblendet, Produktseite „derzeit nicht verfügbar“; danach zurückgesetzt (2437, true) und per Abfrage bestätigt.
+  - **Noch nicht getestet:** Rechte als angemeldeter Kunde und als Admin (folgt mit Teil D, wenn Testkonten existieren); Ändern von Preisen als Besucher über die Website (Test wurde aus Sicherheitsgründen nicht gegen die echte Datenbank ausgeführt; Besucher haben laut `schema.sql` kein Änderungsrecht).
 
 ---
 
@@ -1207,7 +1211,24 @@ Der Trigger darf nie scheitern, weil sonst die ganze Registrierung scheitert. Er
 - **Prüffunktion `ist_admin()`:** gibt wahr zurück, wenn es zur angemeldeten Person (`auth.uid()`) eine Zeile in `kunden` mit `rolle = 'admin'` gibt. Die Zugriffsregeln für den Admin nutzen sie. Sie läuft mit den Rechten der Datenbank, damit die Regel auf `kunden` sich nicht selbst aufruft.
 - **Vergabe:** nur die Betreiberin, mit einem Befehl im SQL Editor für ein bestimmtes Test-Konto. Der Befehl sucht das Konto über das **Login-Konto** (`konto_id` aus `auth.users`), nicht über `kunden.email`: Die E-Mail ist in `kunden` nicht eindeutig (E8), ein Befehl über die E-Mail könnte also mehrere Zeilen treffen. Über die Website gibt es dafür kein Recht (22.3).
 
-### 22.7 Grundsätze für das SQL
+### 22.7 Sicht `shop_produkte`: Preise für die Anzeige (seit 1.1, E20)
+
+Die Website liest Produkte **nicht** direkt aus `produkte`, sondern aus der Sicht `shop_produkte`. Eine Sicht ist eine gespeicherte Abfrage: Sie speichert keine eigenen Daten, sondern rechnet bei jeder Anfrage frisch aus `produkte` und `kategorien`.
+
+| Spalte | Herkunft |
+|---|---|
+| `produkt_id`, `name`, `beschreibung`, `produktart`, `abrechnungsart`, `abrechnungsintervall`, `verfuegbar` | aus `produkte` |
+| `kategorie_slug` | aus `kategorien.slug` (z. B. `tools`) |
+| `netto_cent` | `produkte.preis_cent` |
+| `mwst_satz` | fest `19.00` |
+| `brutto_cent` | `round(netto_cent × (100 + mwst_satz) / 100)`, kaufmännisch gerundet wie `bestellpositionen.brutto_einzelpreis_cent` (Kap. 15) |
+| `steuer_cent` | `brutto_cent − netto_cent` |
+
+Beispiel: Tournament Planner, netto 2437 → brutto round(2437 × 1,19) = round(2900,03) = **2900** (29,00 €), Steuer 463.
+
+**Rechte:** Besucher und Angemeldete dürfen die Sicht lesen. Weil sie mit den Rechten der fragenden Person läuft (`security_invoker = true`), gelten die Zugriffsregeln von `produkte` und `kategorien`: Besucher sehen nur verfügbare Produkte in sichtbaren Kategorien (passt zu T15), der Admin alle.
+
+### 22.8 Grundsätze für das SQL
 
 - **Wiederholbar:** `schema.sql` und `seed.sql` dürfen mehrfach laufen, ohne Fehler und ohne vorhandene Daten zu löschen oder zu überschreiben (`create table if not exists`, Regeln werden ersetzt, `seed.sql` legt nur fehlende Kategorien und Produkte an).
 - **Grenze von `create table if not exists`:** Gibt es eine Tabelle schon, überspringt `schema.sql` sie ganz, auch wenn sich ihre Definition geändert hat. Spätere Änderungen an bestehenden Tabellen brauchen einen eigenen, geprüften Änderungsbefehl (`alter table …`), erst dokumentiert, dann ausgeführt.

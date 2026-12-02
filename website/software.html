@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregel: Die Seite lädt nur eigene Dateien und spricht nur mit der eigenen Supabase-Datenbank (CLAUDE.md Kap. 18) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://flrxxapwydywftlfgrjz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>EquiBill Manage – Software (Demo)</title>
   <meta name="description" content="EquiBill Manage: Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pferdebetriebe. Funktionen, interaktive Demo, Anwendungsfälle und Tarife. Fiktives Unternehmen, Demo-Preise.">
   <!-- Software-Produktseite (Variante B „Noir“ über body.theme-noir).
@@ -456,30 +458,30 @@
         <p>Alle Preise sind Demo-Preise inkl. MwSt. pro Monat. Funktionsverteilung und Leistungsgrenzen sind ein Konzept und nicht endgültig.</p>
       </div>
       <div class="tarife">
-        <article class="tarif" data-cart-product data-cart-variant="Basic" aria-labelledby="tarif-basic">
+        <article class="tarif" data-cart-product data-cart-variant="Basic" data-produkt="EquiBill Manage – Basic" aria-labelledby="tarif-basic">
           <p class="tarif__product label" data-cart-name>EquiBill Manage</p>
           <h3 id="tarif-basic">Basic</h3>
-          <p class="tarif__price"><data value="1900" data-cart-price data-cart-interval="monat">19&nbsp;€</data><small>/Monat · Demo-Preis</small></p>
+          <p class="tarif__price"><data value="1900" data-cart-price data-cart-interval="monat"><span data-preis-betrag>19&nbsp;€</span></data><small>/Monat · Demo-Preis</small></p>
           <p class="tarif__for">Für selbstständige Bereiter mit kleinem Bestand</p>
           <ul class="tarif__list">
             <li>bis 5 Pferde, 1 Benutzer</li><li>Pferde- und Kundenverwaltung</li><li>Leistungs- und Kostenerfassung</li><li>Monatsabrechnung und PDF-Rechnungen</li><li>Rechnungsstatus und offene Posten</li><li>einfaches Dashboard</li>
           </ul>
           <button class="btn tarif__btn" type="button" data-cart-add aria-describedby="tarif-hinweis">In den Warenkorb<span class="sr-only">: Tarif Basic</span></button>
         </article>
-        <article class="tarif tarif--focus" data-cart-product data-cart-variant="Professional" aria-labelledby="tarif-pro">
+        <article class="tarif tarif--focus" data-cart-product data-cart-variant="Professional" data-produkt="EquiBill Manage – Professional" aria-labelledby="tarif-pro">
           <p class="tarif__product label" data-cart-name>EquiBill Manage</p>
           <h3 id="tarif-pro">Professional</h3>
-          <p class="tarif__price"><data value="3900" data-cart-price data-cart-interval="monat">39&nbsp;€</data><small>/Monat · Demo-Preis</small></p>
+          <p class="tarif__price"><data value="3900" data-cart-price data-cart-interval="monat"><span data-preis-betrag>39&nbsp;€</span></data><small>/Monat · Demo-Preis</small></p>
           <p class="tarif__for">Für Berufsreiter mit mehreren Pferden, Kunden und Turnieren</p>
           <ul class="tarif__list">
             <li>bis 25 Pferde, 1 Benutzer</li><li>alle Basic-Funktionen</li><li>Turniermanagement und Turnierkosten</li><li>Sammelrechnungen</li><li>Belegmanagement</li><li>Zahlungserinnerungen</li><li>erweiterte Auswertungen</li><li>KI-Belegerkennung <em>(geplant)</em></li>
           </ul>
           <button class="btn tarif__btn" type="button" data-cart-add aria-describedby="tarif-hinweis">In den Warenkorb<span class="sr-only">: Tarif Professional</span></button>
         </article>
-        <article class="tarif" data-cart-product data-cart-variant="Business" aria-labelledby="tarif-business">
+        <article class="tarif" data-cart-product data-cart-variant="Business" data-produkt="EquiBill Manage – Business" aria-labelledby="tarif-business">
           <p class="tarif__product label" data-cart-name>EquiBill Manage</p>
           <h3 id="tarif-business">Business</h3>
-          <p class="tarif__price"><data value="7900" data-cart-price data-cart-interval="monat">79&nbsp;€</data><small>/Monat · Demo-Preis</small></p>
+          <p class="tarif__price"><data value="7900" data-cart-price data-cart-interval="monat"><span data-preis-betrag>79&nbsp;€</span></data><small>/Monat · Demo-Preis</small></p>
           <p class="tarif__for">Für Ausbildungsställe und Pferdebetriebe mit Team</p>
           <ul class="tarif__list">
             <li>Pferdeanzahl noch offen</li><li>alle Professional-Funktionen</li><li>mehrere Benutzer, Rollen und Rechte</li><li>Management-Dashboard und erweiterte Reports</li><li>Kundenportal für Besitzer <em>(geplant)</em></li>
@@ -583,6 +585,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Datenbank: Bibliothek supabase-js (MIT, feste Version), dann die öffentlichen Verbindungswerte, dann die eigene Logik -->
+  <script src="js/vendor/supabase-js-2.119.1/supabase.js" defer></script>
+  <script src="js/supabase-config.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

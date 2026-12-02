@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregel: Die Seite lädt nur eigene Dateien und spricht nur mit der eigenen Supabase-Datenbank (CLAUDE.md Kap. 18) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://flrxxapwydywftlfgrjz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Bildnachweis – EquiBill (Demo)</title>
   <meta name="description" content="Bildnachweis des EquiBill Demo-Shops: Herkunft, Urheber, Lizenz und Bearbeitung aller Fotos und KI-Bilder der Website. Fiktives Unternehmen aus einem Weiterbildungsprojekt.">
   <!-- Bildnachweis (Variante A „Maison“). Ein Eintrag je Bilddatei, Angaben aus BILDLISTE.md (Projektordner).
@@ -317,6 +319,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Datenbank: Bibliothek supabase-js (MIT, feste Version), dann die öffentlichen Verbindungswerte, dann die eigene Logik -->
+  <script src="js/vendor/supabase-js-2.119.1/supabase.js" defer></script>
+  <script src="js/supabase-config.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

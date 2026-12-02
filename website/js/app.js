@@ -1,7 +1,7 @@
-/* EquiBill – kleine Demo-Logik für alle Seiten (kein Backend, keine Übertragung an Server)
+/* EquiBill – kleine Demo-Logik für alle Seiten (Datenbank und Login bei Supabase, sonst keine Übertragung an Server)
    1) Mobiles Menü   2) Kategorie-Filter im Shop   3) Warenkorb (lokal im Browser) und Demo-Kasse   4) Effekte
    5) Sortiment-Navigation (Shop)   6) Software-Seite: Tabs, abspielende Mockups, interaktive Demo
-   7) Produktseiten: Galerie „Papierstapel“
+   7) Produktseiten: Galerie „Papierstapel“   8) Preise und Verfügbarkeit aus der Datenbank (Supabase)
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -1199,5 +1199,124 @@
 
     render();
   });
+
+  /* ---------- 8) Preise und Verfügbarkeit aus der Datenbank (Supabase, CLAUDE.md Kap. 18) ----------
+     Die Website fragt die Sicht shop_produkte (datenmodell.md, Kap. 22.7). Die Datenbank liefert
+     dort schon den Bruttopreis in Cent; die Website rechnet nichts, sie zeigt nur an.
+
+     Auszeichnung im HTML (Entscheidungen C-1 bis C-3, 02.12.2026):
+       data-produkt="Tournament Planner"  am Abschnitt eines Produkts; der Name ist der Schlüssel
+                                          und muss genau wie in der Datenbank geschrieben sein
+       <span data-preis-betrag>29 €</span> der Betrag, den die Datenbank überschreibt
+       <data value="2900" data-cart-price> der Preis für den Warenkorb (Kap. 15), ebenfalls überschrieben
+     Ablauf:
+       - Die Preise im HTML bleiben als Rückfall stehen (Seite ohne JavaScript/Datenbank vollständig).
+       - „In den Warenkorb“ ist gesperrt, bis die Datenbank geantwortet hat: Gekauft wird nur
+         mit Datenbank-Preisen, nie mit einem veralteten HTML-Preis.
+       - Nicht verfügbar oder nicht gefunden (z. B. umbenannt): „derzeit nicht verfügbar“,
+         Knopf bleibt gesperrt; im Shop wird die Karte ausgeblendet.
+       - Keine Antwort: kurzer Hinweis, Knopf bleibt gesperrt, HTML-Preise bleiben stehen.
+     Texte aus der Datenbank werden nur mit textContent eingesetzt, nie als HTML. */
+  var produktStellen = Array.prototype.slice.call(document.querySelectorAll('[data-produkt]'));
+  if (produktStellen.length) {
+    var DB_WARTEZEIT_MS = 8000; // so lange wird auf die Datenbank gewartet, dann gilt sie als nicht erreichbar
+
+    // Alle Warenkorb-Knöpfe an Produkten zunächst sperren
+    var dbKnoepfe = [];
+    produktStellen.forEach(function (stelle) {
+      stelle.querySelectorAll('[data-cart-add]').forEach(function (k) {
+        k.disabled = true;
+        dbKnoepfe.push(k);
+      });
+    });
+
+    // Betrag in Euro, wie auf der Website üblich: „29 €“, bei Cent-Beträgen „29,50 €“
+    var dbEuro = function (cent) {
+      var ganz = cent % 100 === 0;
+      return new Intl.NumberFormat('de-DE', {
+        style: 'currency', currency: 'EUR',
+        minimumFractionDigits: ganz ? 0 : 2, maximumFractionDigits: ganz ? 0 : 2
+      }).format(cent / 100);
+    };
+
+    // Ein Hinweis je Bereich mit Warenkorb-Knöpfen (Produktseite, Tarife, Shop-Liste)
+    var dbHinweis = function (text) {
+      var bereiche = [];
+      dbKnoepfe.forEach(function (k) {
+        var bereich = k.closest('.pdp__buy, .tarife, .products') || k.parentNode;
+        if (bereiche.indexOf(bereich) === -1) { bereiche.push(bereich); }
+      });
+      bereiche.forEach(function (bereich, i) {
+        var p = document.createElement('p');
+        p.className = 'db-hinweis';
+        p.id = 'db-hinweis-' + i;
+        p.setAttribute('role', 'status');
+        p.textContent = text;
+        bereich.parentNode.insertBefore(p, bereich);
+        dbKnoepfe.forEach(function (k) {
+          if (bereich.contains(k)) { k.setAttribute('aria-describedby', p.id); }
+        });
+      });
+    };
+
+    var dbNichtErreichbar = function (grund) {
+      if (window.console && grund) { console.warn('EquiBill: Datenbank nicht erreichbar –', grund); }
+      dbHinweis('Aktuelle Preise konnten gerade nicht geladen werden. In den Warenkorb legen ist im Moment nicht möglich. Bitte lade die Seite später neu.');
+    };
+
+    var dbEintragen = function (zeilen) {
+      var nachName = {};
+      zeilen.forEach(function (z) { nachName[z.name] = z; });
+
+      produktStellen.forEach(function (stelle) {
+        var zeile = nachName[stelle.getAttribute('data-produkt')];
+        var betraege = stelle.querySelectorAll('[data-preis-betrag]');
+        var cartPreis = stelle.querySelector('[data-cart-price]');
+        var knoepfe = stelle.querySelectorAll('[data-cart-add]');
+
+        // Gültig ist nur eine verfügbare Zeile mit ganzzahligem, nicht negativem Preis
+        if (zeile && zeile.verfuegbar === true && Number.isInteger(zeile.brutto_cent) && zeile.brutto_cent >= 0) {
+          betraege.forEach(function (b) { b.textContent = dbEuro(zeile.brutto_cent); });
+          if (cartPreis) { cartPreis.setAttribute('value', String(zeile.brutto_cent)); }
+          knoepfe.forEach(function (k) { k.disabled = false; });
+          stelle.classList.remove('is-nicht-verfuegbar');
+        } else {
+          // Besucher bekommen nicht verfügbare Produkte gar nicht geliefert (Zugriffsregel):
+          // fehlt die Zeile, gilt das Produkt als nicht verfügbar.
+          betraege.forEach(function (b) { b.textContent = 'derzeit nicht verfügbar'; });
+          stelle.classList.add('is-nicht-verfuegbar');
+        }
+      });
+    };
+
+    var dbKonfig = window.EQUIBILL_SUPABASE;
+    var dbBereit = window.supabase && typeof window.supabase.createClient === 'function' &&
+      dbKonfig && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(dbKonfig.url) &&
+      /^sb_publishable_/.test(dbKonfig.publishableKey);
+
+    if (!dbBereit) {
+      dbNichtErreichbar('Bibliothek oder Konfiguration (js/supabase-config.js) fehlt');
+    } else {
+      // Ein Verbindungsobjekt für die ganze Seite; Teil D (Login) nutzt es später mit.
+      window.equibillDb = window.equibillDb || window.supabase.createClient(dbKonfig.url, dbKonfig.publishableKey);
+      var abbruch = new AbortController();
+      var uhr = setTimeout(function () { abbruch.abort(); }, DB_WARTEZEIT_MS);
+      window.equibillDb
+        .from('shop_produkte')
+        .select('name, brutto_cent, verfuegbar')
+        .abortSignal(abbruch.signal)
+        .then(function (antwort) {
+          clearTimeout(uhr);
+          if (antwort.error || !Array.isArray(antwort.data)) {
+            dbNichtErreichbar(antwort.error ? antwort.error.message : 'keine Daten');
+            return;
+          }
+          dbEintragen(antwort.data);
+        }, function (fehler) {
+          clearTimeout(uhr);
+          dbNichtErreichbar(fehler && fehler.message);
+        });
+    }
+  }
 
 })();

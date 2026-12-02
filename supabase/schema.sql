@@ -13,6 +13,8 @@
 --      ändern darf
 --   5. Schloss 2 – Zugriffsregeln (Row Level Security): welche Zeilen
 --      jemand sieht oder ändert
+--   6. Sicht shop_produkte: rechnet aus dem Nettopreis Steuer und
+--      Bruttopreis für die Anzeige (datenmodell.md, E20, Kap. 22.7)
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -437,5 +439,45 @@ create policy "Admin liest alle Positionen"
 -- Keine Regeln für insert, update und delete auf bestellungen und
 -- bestellpositionen: Bestellungen anlegen kommt erst mit dem Bonus
 -- „Bestellen als Gast“ (eigene Regeln und Missbrauchsschutz).
+
+
+-- =====================================================================
+-- 6. SICHT shop_produkte – Preise für die Anzeige (E20, Kap. 22.7)
+-- =====================================================================
+-- Eine Sicht (View) ist eine gespeicherte Abfrage: Sie speichert keine
+-- eigenen Daten, sondern rechnet bei jeder Anfrage frisch aus produkte.
+-- Gespeichert bleibt nur der Nettopreis; Steuer und Brutto rechnet die
+-- Datenbank hier an EINER Stelle aus. Die Website zeigt nur an.
+--
+-- security_invoker = true: Die Sicht läuft mit den Rechten der Person,
+-- die fragt. Ohne diese Einstellung liefe sie mit den Rechten ihres
+-- Besitzers (postgres) und würde die Zugriffsregeln umgehen – dann sähe
+-- ein Besucher auch nicht verfügbare Produkte.
+--
+-- create or replace view: wiederholbar. Spalten dürfen später nur hinten
+-- ergänzt werden (Umbenennen oder Entfernen braucht einen eigenen Befehl).
+create or replace view public.shop_produkte
+with (security_invoker = true)
+as
+select
+  p.produkt_id,
+  p.name,
+  p.beschreibung,
+  k.slug                                                      as kategorie_slug,
+  p.produktart,
+  p.abrechnungsart,
+  p.abrechnungsintervall,
+  p.preis_cent                                                as netto_cent,
+  19.00::numeric(5, 2)                                        as mwst_satz,   -- Steuersatz Deutschland (O4, O5 offen)
+  round(p.preis_cent * (100 + 19.00) / 100)::integer          as brutto_cent, -- kaufmännisch gerundet (Kap. 15)
+  (round(p.preis_cent * (100 + 19.00) / 100) - p.preis_cent)::integer as steuer_cent,
+  p.verfuegbar
+from public.produkte p
+join public.kategorien k on k.kategorie_id = p.kategorie_id;
+
+-- Rechte: erst entziehen, dann nur Lesen erlauben.
+-- WELCHE Zeilen, entscheiden die Zugriffsregeln von produkte und kategorien.
+revoke all    on public.shop_produkte from anon, authenticated;
+grant  select on public.shop_produkte to   anon, authenticated;
 
 commit;

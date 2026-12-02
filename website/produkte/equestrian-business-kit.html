@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregel: Die Seite lädt nur eigene Dateien und spricht nur mit der eigenen Supabase-Datenbank (CLAUDE.md Kap. 18) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://flrxxapwydywftlfgrjz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Equestrian Business Kit – EquiBill (Demo)</title>
   <meta name="description" content="Equestrian Business Kit: Digitale Vorlagen für die Betriebsorganisation. Demo-Shop eines fiktiven Unternehmens (Weiterbildungsprojekt), Demo-Preis.">
   <!-- Produktseite: gleiche Gestaltung (../css/style.css) und Logik (../js/app.js) wie die Startseite.
@@ -57,7 +59,7 @@
     </nav>
 
     <!-- Produktbereich: Bild + Name, Kurzbeschreibung, Preis, Versand, Warenkorb -->
-    <section class="pdp" data-cart-product aria-labelledby="produkt-titel">
+    <section class="pdp" data-cart-product data-produkt="Equestrian Business Kit" aria-labelledby="produkt-titel">
       <!-- Galerie „Papierstapel“ (style.css 15a, app.js 7): ohne JavaScript stehen die Bilder untereinander -->
       <div class="pdp__media gallery" data-gallery role="region" aria-label="Bilder: Equestrian Business Kit">
         <div class="gallery__stack">
@@ -72,7 +74,7 @@
         <h1 class="pdp__title" id="produkt-titel" data-cart-name>Equestrian Business Kit</h1>
         <p class="pdp__lead">Digitale Vorlagen für die Betriebsorganisation.</p>
         <div class="pdp__buy">
-          <p class="pdp__price"><span class="sr-only">Demo-Preis </span><data value="9900" data-cart-price>99&nbsp;€</data></p>
+          <p class="pdp__price"><span class="sr-only">Demo-Preis </span><data value="9900" data-cart-price><span data-preis-betrag>99&nbsp;€</span></data></p>
           <p class="pdp__tax">inkl. MwSt., zzgl. Versand · Demo-Preis</p>
           <p class="pdp__shipping"><b>Versandkosten:</b> 0&nbsp;€ · digitale Lieferung per Download, kein Versand</p>
           <!-- Legt den Artikel in den Warenkorb (js/app.js liest Name und Preis aus diesem Abschnitt) -->
@@ -122,6 +124,9 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Datenbank: Bibliothek supabase-js (MIT, feste Version), dann die öffentlichen Verbindungswerte, dann die eigene Logik -->
+  <script src="../js/vendor/supabase-js-2.119.1/supabase.js" defer></script>
+  <script src="../js/supabase-config.js" defer></script>
   <script src="../js/app.js" defer></script>
 </body>
 </html>

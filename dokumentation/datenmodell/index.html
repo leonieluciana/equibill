@@ -445,6 +445,7 @@ erDiagram
       </table>
     </div>
     <p>Niemand kann über die Website seine <code>rolle</code> ändern, ein Profil auf ein anderes Konto umhängen oder Bestellungen anlegen.</p>
+    <p><b>Preise für die Website:</b> Die Website liest Produkte aus der Sicht <code>shop_produkte</code>. Gespeichert ist nur der Nettopreis; Steuer (19&nbsp;%) und Bruttopreis rechnet die Datenbank bei jeder Abfrage aus. Die Sicht läuft mit den Rechten der fragenden Person (<code>security_invoker</code>), deshalb sehen Besucher nur verfügbare Produkte. Ausführlich in <code>datenmodell.md</code>, E20 und Kap. 22.7.</p>
   </section>
 
   <!-- ========== 6 Regeln ========== -->
