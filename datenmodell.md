@@ -940,6 +940,8 @@ Version 3 ist das „Business Kit 1.0“ aus dem Briefing mit den vier Dateien. 
 
 `konto_id` ist in den Beispieldaten leer, weil Login-Konten nur durch echte Test-Registrierungen in Supabase entstehen (seit 1.1). Die Beispielkunden und -bestellungen werden **nicht** in Supabase eingespielt; dort landen nur Kategorien und Produkte (Kap. 22).
 
+**Nummern in Supabase:** Die IDs in den Beispieldaten (z. B. `produkt_id = 4` für Tournament Planner) sind nur Beispiele. In Supabase vergibt die Datenbank die Nummern selbst, in der Reihenfolge des Einfügens, die nicht garantiert ist (am 02.12.2026 z. B. Social Media Kit = 1, EquiBill Manage – Basic = 5). Die Website darf sich deshalb **nie auf feste Nummern** verlassen, sondern findet Produkte über den Namen (bzw. Kategorien über den `slug`).
+
 **Adressänderung:** Anna ist am 15.11.2026 vom Pferdeweg 12a in den Koppelweg 7 umgezogen. `kunden` zeigt die **neue** Anschrift; ihre Bestellungen 1–3 (vor dem Umzug) behalten die alte Anschrift „Pferdeweg 12a“.
 
 ### 17.6 `bestellungen`
@@ -1131,7 +1133,13 @@ Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Date
 **Technische Prüfungen:**
 
 - **Mermaid-Rendering (ausgeführt am 02.12.2026):** Fassung 1.1 auf `dokumentation/datenmodell/index.html` im Browser mit Mermaid 11.4.1 gezeichnet, Ansicht „Übersicht“ und „Alle Spalten“: 10 Tabellenkästen (9 Shop-Tabellen + `auth.users`), 14 Beziehungslinien, keine Fehlermeldung, Konsole ohne Fehler; kein horizontales Scrollen bei 320/390/768/1440 px. Ein erster Entwurf schrieb den Anzeigenamen direkt in die Beziehungszeile (`auth_users["auth.users"] |o--o| …`); das lehnt Mermaid 11.4.1 als Syntaxfehler ab. Korrigiert: Anzeigename in einer eigenen Zeile. Nicht geprüft: Darstellung in der GitHub-Ansicht.
-- **SQL in Supabase:** steht noch aus; das Ergebnis wird hier nachgetragen, sobald es tatsächlich ausgeführt wurde.
+- **SQL in Supabase (ausgeführt am 02.12.2026 von der Teilnehmerin im SQL Editor):**
+  - `schema.sql` zweimal ausgeführt, beide Male „Success. No rows returned“ (wiederholbar bestätigt). `seed.sql` einmal ausgeführt, „Success“.
+  - Table Editor: 5 Tabellen, `kategorien` 3 und `produkte` 8 Zeilen, Namen mit Umlauten und Gedankenstrich korrekt; `kunden`, `bestellungen`, `bestellpositionen` leer. 13 Zugriffsregeln.
+  - Schema Visualizer: Tabellen und Fremdschlüssel wie im ER-Diagramm (B1, B4, B5, B6, B14 mit `auth.users.id`); `vorname`, `nachname`, `konto_id` optional, `konto_id` eindeutig; `produktversion_id` und `abonnement_id` ohne Verknüpfung (E15).
+  - Test als Besucher (Run as `anon`, Rolle im Menü bestätigt): `produkte` liefert 8 verfügbare Produkte; `kunden` und `bestellungen` liefern `ERROR 42501: permission denied` (gewünscht). Den Hinweis von Supabase „GRANT SELECT … TO anon“ bewusst **nicht** befolgt.
+  - **Zwischenfall beim Kopieren:** Der erste Lauf von `schema.sql` wurde mit falscher Zeichenkodierung in die Zwischenablage kopiert (Mac Roman statt UTF-8); dadurch hatten 3 Regelnamen mit Umlaut verunstaltete Zeichen (`√`). Tabellen, Spalten und Prüfregeln waren nicht betroffen (keine Umlaute in Namen). Die 3 Regeln wurden gezielt entfernt und beim zweiten Lauf mit richtigem Namen neu angelegt; `seed.sql` lief erst nach der Korrektur. Die Dateien im Projekt waren immer korrekt (UTF-8).
+  - **Noch nicht getestet:** Rechte als angemeldeter Kunde und als Admin (folgt mit Teil D, wenn Testkonten existieren).
 
 ---
 
