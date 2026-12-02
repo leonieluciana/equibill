@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Datenmodell Shop – EquiBill (Demo)</title>
-  <meta name="description" content="Übersicht des geplanten Datenmodells des fiktiven EquiBill-Shops: ER-Diagramm, Tabellen, Beziehungen und Legende der Krähenfuß-Notation. Konzept, keine operative Datenbank.">
+  <meta name="description" content="Übersicht des Datenmodells des fiktiven EquiBill-Shops: ER-Diagramm, Tabellen, Beziehungen, Rollen und Legende der Krähenfuß-Notation. 5 von 9 Tabellen in Supabase umgesetzt, nur erfundene Daten.">
   <!-- Diese Seite wird aus ../../datenmodell.md abgeleitet. Änderungen immer zuerst dort, dann hier nachziehen. -->
-  <link rel="stylesheet" href="style.css?v=7"><!-- ?v=… bei jeder CSS-Änderung erhöhen, damit der Browser keine alte Fassung zeigt -->
+  <link rel="stylesheet" href="style.css?v=8"><!-- ?v=… bei jeder CSS-Änderung erhöhen, damit der Browser keine alte Fassung zeigt -->
 </head>
 <body>
 
@@ -21,16 +21,16 @@
 
   <!-- ========== Einstieg ========== -->
   <section class="hero">
-    <p class="label">N° 00 · Datenmodell Shop · Version 1.0 · Stand 01.12.2026</p>
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.1 · Stand 02.12.2026</p>
     <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
-    <p class="lead">Diese Seite erklärt das geplante Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
-    <p class="hinweis"><strong>Konzept, keine Datenbank.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Es gibt keine laufende Datenbank, kein Backend und keine Zahlungsabwicklung. Alle Namen, Preise und Beispielwerte sind erfunden. Login, Passwörter und Tracking sind bewusst nicht Teil dieses Modells.</p>
+    <p class="lead">Diese Seite erklärt das Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
+    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen; Tracking ist nicht Teil des Modells.</p>
 
     <dl class="zahlen">
       <div><dt>Tabellen</dt><dd>9</dd></div>
-      <div><dt>Spalten</dt><dd>105</dd></div>
-      <div><dt>Beziehungen</dt><dd>13</dd></div>
-      <div><dt>Zieldatenbank</dt><dd class="klein">PostgreSQL-kompatibel</dd></div>
+      <div><dt>Spalten</dt><dd>107</dd></div>
+      <div><dt>Beziehungen</dt><dd>14</dd></div>
+      <div><dt>Datenbank</dt><dd class="klein">PostgreSQL bei Supabase (5 Tabellen)</dd></div>
     </dl>
 
     <p class="merksatz"><span class="label">In einem Satz</span>
@@ -43,6 +43,7 @@
       <li><a href="#legende">Legende</a></li>
       <li><a href="#tabellen">Tabellen</a></li>
       <li><a href="#beziehungen">Beziehungen</a></li>
+      <li><a href="#rollen">Wer darf was</a></li>
       <li><a href="#regeln">Grundregeln</a></li>
       <li><a href="#offen">Offene Fragen</a></li>
     </ol>
@@ -65,7 +66,7 @@
       <div class="diagramm__flaeche" id="diagramm-flaeche" tabindex="0" aria-label="ER-Diagramm des Shop-Datenmodells, horizontal scrollbar">
         <p class="diagramm__status" id="diagramm-status">Diagramm wird gezeichnet …</p>
       </div>
-      <figcaption>Exakte Datentypen, zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie stehen unten bei den Tabellen und in <code>datenmodell.md</code>, Kap. 6, 8 und 13.</figcaption>
+      <figcaption>Exakte Datentypen, zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie stehen unten bei den Tabellen und in <code>datenmodell.md</code>, Kap. 6, 8 und 13. <code>auth.users</code> gehört dem Login-Dienst von Supabase, nicht dem Shop.</figcaption>
     </figure>
 
     <details class="quelltext" id="quelltext">
@@ -86,6 +87,8 @@ erDiagram
     produkte ||--o{ abonnements : "wird abonniert als"
     bestellpositionen ||--o| abonnements : "begruendet"
     abonnements |o--o{ bestellpositionen : "Folgeabrechnung"
+    auth_users["auth.users"]
+    auth_users |o--o| kunden : "Login-Konto von"
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -115,8 +118,8 @@ erDiagram
 
     kunden {
         int kunden_id PK "automatisch"
-        text vorname "Pflicht"
-        text nachname "Pflicht"
+        text vorname "optional, max. 100"
+        text nachname "optional, max. 100"
         text email "Pflicht"
         text firma "Pflicht bei business"
         text strasse "optional"
@@ -126,6 +129,13 @@ erDiagram
         text land "ISO-Code, optional"
         timestamptz erstellt_am "Default now"
         text kundentyp "private oder business"
+        uuid konto_id FK, UK "Login-Konto, optional"
+        text rolle "customer oder admin"
+    }
+
+    auth_users {
+        uuid id PK "Supabase Login-Dienst"
+        text email "Login"
     }
 
     bestellungen {
@@ -275,9 +285,9 @@ erDiagram
   <section id="tabellen" class="abschnitt">
     <p class="label">N° 03</p>
     <h2>Die neun Tabellen</h2>
-    <p>Gruppiert nach Aufgabe. Je Tabelle: Zweck, Schlüssel und das Wichtigste, was man beim Arbeiten damit wissen muss.</p>
+    <p>Gruppiert nach Aufgabe. Je Tabelle: Zweck, Schlüssel und das Wichtigste, was man beim Arbeiten damit wissen muss. In Supabase umgesetzt: 01 bis 05; 06 bis 09 sind geplant.</p>
 
-    <h3 class="gruppe">Sortiment</h3>
+    <h3 class="gruppe">Sortiment (01, 02 umgesetzt; 07, 08 geplant)</h3>
     <div class="karten">
       <article class="karte">
         <p class="karte__nr">01 · 8 Spalten</p>
@@ -324,12 +334,14 @@ erDiagram
     <h3 class="gruppe">Kunden und Kauf</h3>
     <div class="karten">
       <article class="karte">
-        <p class="karte__nr">03 · 12 Spalten</p>
+        <p class="karte__nr">03 · 14 Spalten</p>
         <h4><code>kunden</code></h4>
         <p>Die <b>aktuellen</b> Kundendaten, Privat- oder Geschäftskunde.</p>
         <ul>
-          <li><b>PK</b> <code>kunden_id</code></li>
-          <li>Keine Passwörter, keine Login-Daten.</li>
+          <li><b>PK</b> <code>kunden_id</code> · <b>FK, UK</b> <code>konto_id</code> → <code>auth.users</code></li>
+          <li><code>konto_id</code> verbindet mit dem Login-Konto; leer bei Gästen und nach Löschen des Kontos (SET NULL).</li>
+          <li><code>rolle</code>: <code>customer</code> oder <code>admin</code>; <code>admin</code> wird nur im SQL Editor vergeben.</li>
+          <li>Vor- und Nachname optional (in „Mein Konto“ nachtragbar). Keine Passwörter, keine Login-Daten.</li>
           <li>Postleitzahl als Text (führende Null bleibt erhalten), Land als ISO-Code (<code>DE</code>).</li>
         </ul>
       </article>
@@ -348,14 +360,14 @@ erDiagram
         <h4><code>bestellpositionen</code></h4>
         <p>Die einzelnen Produkte einer Bestellung. Löst die <b>n : m</b>-Beziehung zwischen Bestellungen und Produkten auf.</p>
         <ul>
-          <li><b>PK</b> <code>positions_id</code> · <b>FK</b> <code>bestell_id</code>, <code>produkt_id</code>, <code>produktversion_id</code>, <code>abonnement_id</code></li>
+          <li><b>PK</b> <code>positions_id</code> · <b>FK</b> <code>bestell_id</code>, <code>produkt_id</code>, <code>produktversion_id</code>, <code>abonnement_id</code> (die letzten beiden in Supabase vorerst leer und ohne Verknüpfung)</li>
           <li>Speichert Name, Preis, Steuersatz und Abrechnungsart <b>zum Kaufzeitpunkt</b>.</li>
           <li>Steuer je Position kaufmännisch gerundet.</li>
         </ul>
       </article>
     </div>
 
-    <h3 class="gruppe">Geld und Verträge</h3>
+    <h3 class="gruppe">Geld und Verträge (geplant)</h3>
     <div class="karten">
       <article class="karte">
         <p class="karte__nr">06 · 13 Spalten</p>
@@ -405,15 +417,39 @@ erDiagram
           <tr><td>B11</td><td><code>produkte – abonnements</code></td><td>1 : 0..n</td><td>Ein Tarif hat null bis viele Abos.</td><td>Ein Abo betrifft genau ein Produkt.</td></tr>
           <tr><td>B12</td><td><code>bestellpositionen – abonnements</code></td><td>1 : 0..1</td><td>Eine Position begründet höchstens ein Abo.</td><td>Ein Abo wurde von genau einer Position begründet.</td></tr>
           <tr><td>B13</td><td><code>abonnements – bestellpositionen</code></td><td>0..1 : 0..n</td><td>Ein Abo hat null bis viele Folgeabrechnungen.</td><td>Eine Position gehört zu null oder einem Abo.</td></tr>
+          <tr><td>B14</td><td><code>auth.users – kunden</code></td><td>0..1 : 0..1</td><td>Ein Login-Konto gehört zu höchstens einem Kunden.</td><td>Ein Kunde hat null oder ein Login-Konto (Gast: keines).</td></tr>
           <tr class="nm"><td>–</td><td><code>bestellungen – produkte</code></td><td>n : m</td><td>Eine Bestellung enthält viele Produkte.</td><td>Ein Produkt steckt in vielen Bestellungen. → aufgelöst über <code>bestellpositionen</code> (B5 + B6).</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <!-- ========== 5 Regeln ========== -->
-  <section id="regeln" class="abschnitt">
+  <!-- ========== 5 Rollen ========== -->
+  <section id="rollen" class="abschnitt">
     <p class="label">N° 05</p>
+    <h2>Wer darf was</h2>
+    <p>Die Datenbank schützt mit zwei Schlössern: <b>Rechte</b> (welche Tabelle, welche Aktion) und <b>Zugriffsregeln</b> (Row Level Security: welche Zeilen). Die Website fragt, die Datenbank entscheidet. Ausführlich in <code>datenmodell.md</code>, Kap. 22.</p>
+
+    <div class="tabelle-scroll" tabindex="0" role="region" aria-label="Tabelle der Rollen und Rechte, horizontal scrollbar">
+      <table class="beziehungen rollen">
+        <thead>
+          <tr><th scope="col">Tabelle</th><th scope="col">Besucher</th><th scope="col">Kunde (angemeldet)</th><th scope="col">Admin</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>kategorien</code></td><td>sichtbare lesen</td><td>sichtbare lesen</td><td>alle lesen</td></tr>
+          <tr><td><code>produkte</code></td><td>verfügbare lesen</td><td>verfügbare lesen</td><td>alle lesen, anlegen, ändern; nicht löschen</td></tr>
+          <tr><td><code>kunden</code></td><td>nichts</td><td>nur das eigene Profil lesen; Name, Firma, Kundentyp und Adresse ändern</td><td>alle lesen</td></tr>
+          <tr><td><code>bestellungen</code></td><td>nichts</td><td>eigene lesen</td><td>alle lesen</td></tr>
+          <tr><td><code>bestellpositionen</code></td><td>nichts</td><td>die der eigenen Bestellungen lesen</td><td>alle lesen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Niemand kann über die Website seine <code>rolle</code> ändern, ein Profil auf ein anderes Konto umhängen oder Bestellungen anlegen.</p>
+  </section>
+
+  <!-- ========== 6 Regeln ========== -->
+  <section id="regeln" class="abschnitt">
+    <p class="label">N° 06</p>
     <h2>Grundregeln</h2>
     <ul class="regeln">
       <li><b>Geld in ganzen Cent.</b> 29,00 € wird als <code>2900</code> gespeichert (<code>INTEGER</code>), nie als Kommazahl. So entstehen keine Rundungsfehler.</li>
@@ -421,18 +457,18 @@ erDiagram
       <li><b>Postleitzahl, Hausnummer, Versionsnummer als Text.</b> Damit bleiben <code>01234</code>, <code>12a</code> und <code>1.10</code> erhalten.</li>
       <li><b>Atomare Werte.</b> Vor- und Nachname, Straße und Hausnummer, Betrag und Währung stehen in getrennten Spalten; keine Listen in einer Spalte.</li>
       <li><b>Momentaufnahmen beim Kauf.</b> Name, Preis, Steuersatz und Rechnungsanschrift werden eingefroren. Das ist keine Redundanz: „wie heißt das Produkt heute?“ und „wie hieß es beim Kauf?“ sind verschiedene Tatsachen.</li>
-      <li><b>Nichts Verkauftes löschen.</b> Alle Fremdschlüssel mit <code>ON DELETE RESTRICT</code>: Ein Kunde mit Bestellungen oder ein verkauftes Produkt lässt sich nicht löschen. Rückerstattungen sind neue Zahlungsvorgänge.</li>
-      <li><b>Keine Zugangsdaten.</b> Keine Passwörter, Login-Daten, Kartennummern oder Banking-Zugänge im Modell.</li>
+      <li><b>Nichts Verkauftes löschen.</b> Alle Fremdschlüssel im Shop mit <code>ON DELETE RESTRICT</code> (einzige Ausnahme: <code>konto_id</code> mit SET NULL, löst nur die Verbindung zum Login): Ein Kunde mit Bestellungen oder ein verkauftes Produkt lässt sich nicht löschen. Rückerstattungen sind neue Zahlungsvorgänge.</li>
+      <li><b>Keine Zugangsdaten.</b> Keine Passwörter, Login-Daten, Kartennummern oder Banking-Zugänge im Modell. Passwörter verwaltet nur der Login-Dienst von Supabase, als Hashwert.</li>
     </ul>
   </section>
 
-  <!-- ========== 6 Offene Fragen ========== -->
+  <!-- ========== 7 Offene Fragen ========== -->
   <section id="offen" class="abschnitt">
-    <p class="label">N° 06</p>
+    <p class="label">N° 07</p>
     <h2>Offene Fragen</h2>
     <p>Noch nicht entschieden; ausführlich in <code>datenmodell.md</code>, Kap. 20.</p>
     <ul class="offen">
-      <li><b>O1</b> Datenbank- und Hosting-Anbieter</li>
+      <li><b>O1</b> Datenbank- und Hosting-Anbieter für einen echten Betrieb (im Kurs: Supabase)</li>
       <li><b>O2</b> Datenschutz- und Löschkonzept (rechtlich nicht geprüft)</li>
       <li><b>O3</b> Rechnungsnummern und Tabelle <code>rechnungen</code></li>
       <li><b>O4–O6</b> Steuerliche Sonderfälle, Auslandskunden, Netto- oder Brutto-Grundlage</li>
@@ -440,7 +476,8 @@ erDiagram
       <li><b>O8</b> Rabatte und Gutscheine</li>
       <li><b>O9</b> Zahlungsanbieter und Kauf auf Rechnung</li>
       <li><b>O10–O12</b> Abo-Verlängerung, Tarifwechsel, mehrere Lizenzen</li>
-      <li><b>O13–O14</b> Login/Registrierung und Tracking (folgen als eigene Themen)</li>
+      <li><b>O13</b> Login teilweise erledigt (Supabase); offen: Gastbestellungen einem Konto zuordnen, E-Mail eindeutig?</li>
+      <li><b>O14</b> Tracking (folgt als eigenes Thema)</li>
       <li><b>O15–O18</b> Status „erstattet“, Produktform der Vorlagen, deaktivierte Dateien, größere IDs</li>
     </ul>
   </section>
@@ -448,8 +485,8 @@ erDiagram
 </main>
 
 <footer class="fuss">
-  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.0 (01.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
-  <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; es gibt keine echte Datenbank und keine echte Bestellung. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.1 (02.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>

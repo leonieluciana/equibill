@@ -2,7 +2,7 @@
 
 Diese Datei gilt dauerhaft und verbindlich für jede Zusammenarbeit an EquiBill (Claude-Projekt und Claude Code).
 Ausführliche Inhalte: `PROJECT_BRIEFING.md` (Konzept, Entscheidungen) und `ROADMAP.md` (Planung). Bei Widersprüchen gilt diese Datei, danach das Briefing, danach die Roadmap.
-Stand: 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
+Stand: 02.12.2026 (Datenbank und Login bei Supabase, Kap. 18, Tag 48); 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
 
 ## 1. Rolle
 
@@ -156,7 +156,7 @@ Die langfristige Journey „Berufsreiter → Manage → Shop → Connect → Dis
 
 - **Ausschließlich fiktive Daten.** Keine echten Personen-, Kunden-, Rechnungs- oder Zugangsdaten; Beispieldaten müssen als erfunden erkennbar sein. Der Prototyp liefert keine echten Daten in das Projekt.
 - **Deutlich sichtbarer Demo-Hinweis** auf der Website (Footer sowie nahe Preisen und Checkout): fiktives Unternehmen, Demo-Preise, keine echte Bestellung.
-- **Keine echte Zahlungsabwicklung:** der Checkout ist eine reine Demo. Keine Zahlungsintegration, keine produktive Datenbank, keine echte Datenverarbeitung.
+- **Keine echte Zahlungsabwicklung:** der Checkout ist eine reine Demo. Keine Zahlungsintegration, keine echten Kundendaten, keine echte Datenverarbeitung. Die Datenbank bei Supabase (seit 02.12.2026, Kap. 18) enthält nur erfundene Produkt- und Testdaten.
 - **Preise** wie im Briefing (Kap. 10); stets als Demo-/Konzeptpreise behandeln; vor Abschluss jeder Runde auf Konsistenz prüfen.
 - **Impressum und Datenschutzerklärung** nur als Platzhalter; keine rechtliche oder steuerliche Konformität behaupten.
 - Startseite liegt in `website`; Kontrast, Preisangaben und Demo-Hinweis werden geprüft; ein Abschnitt „Über uns“ beschreibt das erfundene Unternehmen kurz.
@@ -167,13 +167,14 @@ Die langfristige Journey „Berufsreiter → Manage → Shop → Connect → Dis
 ## 10. Technische Standards und Sicherheit
 
 **Aktuelle Phase:** HTML5, CSS, JavaScript nur wenn nötig; semantisches HTML; responsive; saubere Komponentenstruktur; aussagekräftige Dateinamen; möglichst keine externen Abhängigkeiten; lokal ausführbar (Doppelklick auf die HTML-Datei).
-Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `dokumentation/` (eigenständige Dokumentationsseiten außerhalb der Website, Kap. 17), `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
+Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `supabase/` (SQL für die Datenbank, Kap. 18), `dokumentation/` (eigenständige Dokumentationsseiten außerhalb der Website, Kap. 17), `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
 
-**Langfristig (noch nicht entschieden):** Stack, Backend, Datenbank, Hosting, Authentifizierung, Zahlungsanbieter. Nicht vorschnell festlegen; abwägen nach Umfang, Lernzielen, Kosten, Wartbarkeit, Skalierbarkeit, Datenschutz, Betrieb und Kenntnisstand der Teilnehmerin.
+**Für das Weiterbildungsprojekt entschieden (02.12.2026, Kursvorgabe Tag 48):** Datenbank und Login bei Supabase, Region Frankfurt, kostenloser Tarif (Kap. 18). **Langfristig (noch nicht entschieden):** Stack, Backend, Datenbank und Authentifizierung für den echten Betrieb, Hosting, Zahlungsanbieter. Nicht vorschnell festlegen; abwägen nach Umfang, Lernzielen, Kosten, Wartbarkeit, Skalierbarkeit, Datenschutz, Betrieb und Kenntnisstand der Teilnehmerin.
 
 **Sicherheit:**
 
 - API-Schlüssel, Passwörter und Zugangsdaten **nie** in Code oder auf GitHub, sondern in `.env`-Dateien, die in `.gitignore` stehen. Aktiv darauf hinweisen.
+- **Supabase (seit 02.12.2026, Kap. 18):** Der **Publishable Key** (`sb_publishable_…`) ist öffentlich gedacht und darf in die Website und ins Repository; geschützt wird über Rechte und Zugriffsregeln in der Datenbank. Der **Secret Key** (`sb_secret_…`, umgeht alle Zugriffsregeln) und das **Datenbank-Passwort** kommen **nie** in die Website, nie ins Projekt (auch nicht in eine `.env`, weil die Website keinen Server hat, der sie lesen könnte), nie zu GitHub und nie in den Chat. Das Datenbank-Passwort liegt nur im Passwortmanager der Teilnehmerin. Vor jedem Commit und Push nach `sb_secret_` suchen.
 - Keine Geheimnisse in öffentlich zugänglichem Quellcode.
 - KI-Funktionen (später): dürfen keine Rechnungsbeträge, Erfolge oder Qualifikationen erfinden; Finanzdaten müssen überprüfbar sein.
 
@@ -216,7 +217,7 @@ Regeln:
 - **Pfade relativ** (`css/style.css`, `../fonts/…` und `../assets/images/…` aus dem CSS), damit die Seite per Doppelklick und über localhost läuft.
 - **Mobiles Menü:** `<details class="nav-mobile">` funktioniert ohne JavaScript; `app.js` ergänzt Schließen per Link, Escape, Außenklick und Breitenwechsel (ab 1240 px gilt die Desktop-Navigation; darunter würden die Menüpunkte umbrechen).
 - **Kein horizontales Scrollen:** vor jeder Abgabe bei 320, 390, 768 und 1440 px prüfen.
-- **Weiterhin gültig:** nur fiktive Daten, sichtbarer Demo-Hinweis, keine Zahlung, kein Backend; alles in `_archiv/` (alte Startseite, frühere Entwürfe, Designstudien, Atelier-Vorlage, frühere Fassungen der Projektdateien) bleibt unverändert.
+- **Weiterhin gültig:** nur fiktive Daten, sichtbarer Demo-Hinweis, keine Zahlung, kein eigenes Backend (Datenbank und Login seit 02.12.2026 bei Supabase, Kap. 18); alles in `_archiv/` (alte Startseite, frühere Entwürfe, Designstudien, Atelier-Vorlage, frühere Fassungen der Projektdateien) bleibt unverändert.
 - **Git eingerichtet** (25.11.2026), Hauptzweig `main`, gesichert in einem **privaten** GitHub-Repository. Regelmäßig committen (aussagekräftige Commit-Messages) und hochladen. `.gitignore` schließt `.env`-Dateien, `.DS_Store` und Kursunterlagen (`_archiv/*.pdf`) aus. Commits verwenden die GitHub-Ersatzadresse (noreply), nicht die private E-Mail.
 
 ## 14. Mehrere Seiten (Stand 26.11.2026)
@@ -271,7 +272,7 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 
 ## 17. Datenmodell Shop (Stand 01.12.2026, Tag 47)
 
-`datenmodell.md` (oberste Projektebene) beschreibt die geplante relationale Datenstruktur des Shops: neun Tabellen (`kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen`, `zahlungen`, `produktversionen`, `produktdateien`, `abonnements`), PostgreSQL-kompatible Datentypen, Mermaid-ER-Diagramm, fiktive Beispieldaten. **Reines Konzept:** keine operative Datenbank, keine SQL-Migrationen, kein Backend, keine Zahlungsintegration. Die heutige Website (Produktdaten im HTML, Warenkorb im `localStorage`, Kap. 14 und 15) bleibt davon unberührt. Die Fachanwendung EquiBill Manage (Pferde, Beritt, Turniere usw.) ist nicht Teil dieses Modells.
+`datenmodell.md` (oberste Projektebene) beschreibt die geplante relationale Datenstruktur des Shops: neun Tabellen (`kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen`, `zahlungen`, `produktversionen`, `produktdateien`, `abonnements`), PostgreSQL-kompatible Datentypen, Mermaid-ER-Diagramm, fiktive Beispieldaten. **Seit Version 1.1 (02.12.2026) teilweise umgesetzt:** 5 der 9 Tabellen laufen bei Supabase (Kap. 18 und Kap. 22 dort), die übrigen 4 sind geplant. Keine Zahlungsintegration. Die heutige Website (Produktdaten im HTML, Warenkorb im `localStorage`, Kap. 14 und 15) bleibt davon unberührt. Die Fachanwendung EquiBill Manage (Pferde, Beritt, Turniere usw.) ist nicht Teil dieses Modells.
 
 **Verbindliche Regeln:**
 
@@ -281,12 +282,26 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Bestehende Datenstrukturen und **historische Kaufdaten** werden nicht unkontrolliert verändert. Historische Momentaufnahmen (Rechnungsanschrift, Produktname, Preise, Steuersatz, Abrechnungsbedingungen, gekaufte Version, Endbeträge) sind gewollt und keine Redundanz.
 - **Geldbeträge in ganzen Cent** (`INTEGER`), nie Gleitkommazahlen. Netto-Positionsbetrag ist Berechnungsgrundlage, Steuer je Position kaufmännisch gerundet (Kap. 15 dort).
 - **Historische Bestellungen und Produktversionen bleiben erhalten:** keine Löschung verkaufter Produkte, Bestellungen, Zahlungen, Abos oder benötigter Dateien; Löschregel `RESTRICT`, kein unkontrolliertes `CASCADE`; Rückerstattungen als neue Zahlungsvorgänge.
-- **Keine Zugangsdaten:** keine Passwörter, Login-Daten, Kartennummern, Prüfziffern oder Banking-Zugangsdaten im Datenmodell.
+- **Keine Zugangsdaten:** keine Passwörter, Login-Daten, Kartennummern, Prüfziffern oder Banking-Zugangsdaten im Datenmodell. Passwörter verwaltet ausschließlich der Login-Dienst von Supabase (nur als Hashwert); `kunden` speichert nur die Verbindung `konto_id` und die `rolle`.
 - **Nur fiktive Beispieldaten** (`example.com`-Adressen, Platzhalter wie `demo_txn_…`); Produktnamen und Preise wie in Kap. 5.
 - Neue **Architekturentscheidungen** werden nachvollziehbar begründet und in `datenmodell.md` (Kap. 12.3 dort) eingetragen; offene Punkte bleiben getrennt in Kap. 20 dort.
 - **Destruktive Änderungen** (Tabellen/Spalten entfernen, Datentypen verengen, Beziehungen lösen, Daten löschen) nur mit **ausdrücklicher Zustimmung** der Teilnehmerin.
 - Bei Dokumentationsaufgaben zum Datenmodell werden **bestehende Website-Dateien nicht verändert**.
 - **HTML-Ansicht** `dokumentation/datenmodell/index.html` (mit `style.css`, `diagramm.js`, eigenen Schriften in `fonts/`): Onboarding-Seite mit ER-Diagramm, Tabellenerklärungen und Legende, abgeleitet aus `datenmodell.md`. Reihenfolge bei Änderungen: erst `datenmodell.md`, dann die HTML-Seite nachziehen (Mermaid-Text, Tabellenkarten, Beziehungen). Das Diagramm zeichnet Mermaid 11.4.1 (MIT) von cdn.jsdelivr.net; ohne Internet bleibt der Mermaid-Text sichtbar. Ausnahme von der CDN-Regel, weil die Seite nicht zur Website gehört. Lokal testen über `python3 -m http.server 8744` im Ordner `dokumentation/` (Vorschau-Eintrag `equibill-dokumentation`).
+
+## 18. Datenbank und Login bei Supabase (Stand 02.12.2026, Tag 48)
+
+Grundlage: Kursaufgabe Tag 48 „Datenbank, Login und Rollen“. Fachliche Beschreibung, Rollen-Matrix und Entscheidungen: `datenmodell.md`, Kap. 12.3 (E15–E19) und Kap. 22.
+
+- **Projekt:** Supabase-Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif. Data API an, „Grant API access automatically“ aus, „RLS on new tables automatically“ an. Login per E-Mail und Passwort (mind. 8 Zeichen); E-Mail-Bestätigung **nur im Kurs** aus (ein echter Shop schaltet sie an und nutzt eigenen E-Mail-Versand).
+- **Umfang:** 5 Tabellen (`kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen`); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` bleiben geplant (E15).
+- **SQL im Projekt:** `supabase/schema.sql` (Tabellen, Trigger, Admin-Prüfung, Rechte, Zugriffsregeln) und `supabase/seed.sql` (Kategorien und Produkte). Beide dürfen mehrfach laufen und löschen oder überschreiben keine vorhandenen Daten. Reihenfolge: erst `datenmodell.md`, dann SQL, dann Datenbank. SQL wird nur ausgeführt, wenn es vorher geprüft wurde (letzter Check „wie ein Angreifer“); ausführen tut es die Teilnehmerin im SQL Editor.
+- **Zwei Schlösser:** Rechte (`grant`) **und** Zugriffsregeln (Row Level Security) auf jeder Tabelle. Geschützt wird in der Datenbank, nicht im Browser; versteckte Seiten sind kein Schutz.
+- **Rolle `admin`:** steht nur in `kunden.rolle`, wird nur im SQL Editor vergeben, nie über die Website und nie über Registrierungsangaben.
+- **Schlüssel:** siehe Kap. 10, Sicherheit (Publishable Key erlaubt, Secret Key und Datenbank-Passwort nie).
+- **Testdaten:** nur erfundene Namen; Test-E-Mail-Adressen als eigene Adresse mit Zusatz (`name+kunde@…`), weil Supabase `example.com`/`example.org` ablehnen kann. Keine echten Kundendaten.
+- **Testen:** Regeln mit der Rolle prüfen, für die sie gelten (SQL Editor: Run as `anon` bzw. `authenticated`), nicht als `postgres`. Eine blockierte Änderung meldet keinen Fehler, sondern ändert 0 Zeilen.
+- **Offen (folgt in Teil C/D):** Anbindung der Website (Kap. 13 und 14 sagen noch „Produktdaten fest im HTML, kein Nachladen per JavaScript“; das wird mit der Anbindung angepasst), Registrieren/Anmelden/Mein Konto, Verwaltungsseite.
 
 ## Änderungsvermerk (24.11.2026)
 
@@ -463,3 +478,10 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - Neu: Ordner `dokumentation/datenmodell/` mit Onboarding-Seite zum Datenmodell (ER-Diagramm mit Schalter Übersicht/alle Spalten, Mermaid-Quelltext, Legende der Linienenden, Karten je Tabelle, Beziehungen in beide Richtungen, Grundregeln, offene Fragen); Gestaltung Atelier „Maison“. Kap. 10 und 17 ergänzt. Website unverändert.
 - Geprüft: Mermaid-Diagramm rendert im Browser (Mermaid 11.4.1) ohne Fehler, 9 Tabellen, 13 Beziehungen, keine Konsolenfehler; kein horizontales Scrollen bei 320/390/768/1440 px.
 - Sicherung: `_archiv/_archiv_2026-12-01_vor-datenmodell-html/` (CLAUDE.md, datenmodell.md).
+
+## Änderungsvermerk (02.12.2026, Supabase – Tag 48)
+
+- Neu: Kap. 18 „Datenbank und Login bei Supabase“; Supabase-Regeln zu Publishable Key, Secret Key und Datenbank-Passwort in Kap. 10 (Sicherheit); Ordner `supabase/` in Kap. 10.
+- Geändert: Kap. 9 („keine produktive Datenbank“ → keine echten Kundendaten, Datenbank nur mit erfundenen Daten), Kap. 10 (Datenbank und Login für das Projekt entschieden), Kap. 13 („kein Backend“ → kein eigenes Backend), Kap. 17 („reines Konzept“ → teilweise umgesetzt, Passwörter nur beim Login-Dienst). Keine Regel gestrichen.
+- `datenmodell.md` auf Version 1.1 (E15–E19, Kap. 22).
+- Sicherung: `_archiv/_archiv_2026-12-02_vor-supabase/` (CLAUDE.md, datenmodell.md, Doku-Seite).

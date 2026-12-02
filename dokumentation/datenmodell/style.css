@@ -213,6 +213,9 @@ body.hat-grossansicht{ overflow:hidden; }   /* Seite dahinter scrollt nicht mit 
 .beziehungen td{ padding:12px 16px; border-top:1px solid var(--linie); vertical-align:top; }
 .beziehungen td:nth-child(3){ white-space:nowrap; color:var(--oxblood); font-weight:500; }
 .beziehungen tr.nm td{ background:var(--blush); }
+/* Rollen-Tabelle „Wer darf was“ (seit Version 1.1): gleiche Optik, aber vier gleich breite Spalten, Text darf umbrechen */
+.beziehungen.rollen td, .beziehungen.rollen th{ width:25%; }
+.beziehungen.rollen td:nth-child(3){ white-space:normal; color:inherit; font-weight:400; }
 
 /* ---------- 11. Regeln und offene Fragen ---------- */
 .regeln, .offen{ max-width:80ch; padding:0; list-style:none; margin:0; }

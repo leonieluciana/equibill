@@ -1,8 +1,8 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.0 · Stand 01.12.2026 (Tag 47) · Status: Konzept, keine operative Datenbank**
+**Version 1.1 · Stand 02.12.2026 (Tag 48) · Status: 5 von 9 Tabellen in Supabase umgesetzt, Rest geplant**
 
-> Dieses Dokument beschreibt die geplante Datenstruktur des EquiBill-Shops. Es gibt **keine** laufende Datenbank, keine SQL-Migrationen, kein Backend und keine Zahlungsintegration. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
+> Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
 Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 17.
 
@@ -31,6 +31,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 19. [Beispielhafter Abonnementprozess](#19-beispielhafter-abonnementprozess)
 20. [Offene Fragen und geplante Erweiterungen](#20-offene-fragen-und-geplante-erweiterungen)
 21. [Änderungsprotokoll](#21-änderungsprotokoll)
+22. [Umsetzung in Supabase](#22-umsetzung-in-supabase)
 
 ---
 
@@ -39,18 +40,18 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.0 |
-| Stand | 01.12.2026 |
-| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 |
-| Zieldatenbank (Dokumentation) | PostgreSQL-kompatible Datentypen; Anbieter **nicht** entschieden |
-| Umfang | 9 Tabellen, 105 Spalten |
-| Status | Konzept; Grundlage für eine spätere Umsetzung |
+| Version | 1.1 |
+| Stand | 02.12.2026 |
+| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell) und Tag 48 (Supabase, Login und Rollen) |
+| Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
+| Umfang | 9 Tabellen, 107 Spalten; davon 5 Tabellen in Supabase (E15) |
+| Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
 
 EquiBill ist ein **fiktives** Softwareunternehmen für den professionellen Pferdesport (Weiterbildungsprojekt). Herzstück ist **EquiBill Manage**, eine abonnementbasierte Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pferdebetriebe. Ergänzend verkauft ein separater Onlineshop digitale Business-Tools sowie Marketing- und Designvorlagen.
 
-Die Website (`website/`) zeigt heute einen Demo-Shop **ohne** Datenbank: Produktdaten stehen fest im HTML, der Warenkorb liegt nur im Browser (`localStorage`), die Demo-Kasse überträgt und speichert keine Angaben (siehe `CLAUDE.md`, Kap. 14 und 15). Dieses Datenmodell beschreibt, wie die Daten **später** in einer echten Datenbank aufgebaut wären.
+Die Website (`website/`) zeigt heute einen Demo-Shop **ohne** Datenbank: Produktdaten stehen fest im HTML, der Warenkorb liegt nur im Browser (`localStorage`), die Demo-Kasse überträgt und speichert keine Angaben (siehe `CLAUDE.md`, Kap. 14 und 15). Dieses Datenmodell beschreibt, wie die Daten in einer echten Datenbank aufgebaut sind. Seit Tag 48 (Version 1.1) ist ein Teil davon bei Supabase umgesetzt; wie die Website daran angebunden wird, regelt `CLAUDE.md`.
 
 ## 3. Ziel und fachlicher Umfang
 
@@ -77,14 +78,14 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | Bereich | Warum nicht |
 |---|---|
 | Fachanwendung EquiBill Manage (Pferde, Beritt, Turnierkosten, Rechnungen der Nutzer, Stallorganisation) | eigenes Datenmodell, nicht Teil des Shops (ROADMAP: „Datenmodell entwickeln“ für Manage) |
-| Login, Registrierung, Authentifizierung, Passwörter, Benutzerrollen | ausdrücklich ausgeschlossen; es werden **keine** Zugangsdaten gespeichert |
+| Passwörter und Login-Daten in eigenen Tabellen | **seit 1.1:** Registrierung, Anmeldung und Passwörter übernimmt der Login-Dienst von Supabase (`auth.users`, Passwort nur als Hashwert); `kunden` speichert nur die Verbindung `konto_id` und die `rolle`, **keine** Zugangsdaten (Kap. 22) |
 | Tracking und Analytics | ausdrücklich ausgeschlossen |
 | echte Zahlungsabwicklung, Zahlungsanbieter-Anbindung | nur das Speichern von Zahlungsvorgängen wird modelliert |
 | automatische Abo-Verlängerung | nur die Datenstruktur; die Ausführung ist eine spätere Aufgabe |
 | Rabatte, Gutscheine, Rechnungsnummernkreis, Steuer-Sonderfälle | offene Fragen, Kap. 20 |
 | EquiBill Connect, EquiBill Discover | langfristige Vision, nicht umgesetzt |
 
-**Nicht Teil dieser Aufgabe:** SQL-Dateien, Migrationen, Backend, Änderungen an der Website.
+**Nicht Teil der Aufgabe von Tag 47:** SQL-Dateien, Migrationen, Backend, Änderungen an der Website. **Seit Tag 48:** SQL-Dateien in `supabase/` (Kap. 22).
 
 ## 5. Übersicht aller Tabellen
 
@@ -92,14 +93,14 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 |---:|---|---|---:|---|
 | 1 | `kategorien` | Gliederung und Darstellung des Sortiments | 8 | `kategorie_id` |
 | 2 | `produkte` | allgemeines Angebot: Downloads und Software | 12 | `produkt_id` |
-| 3 | `kunden` | **aktuelle** Kundendaten | 12 | `kunden_id` |
+| 3 | `kunden` | **aktuelle** Kundendaten | 14 | `kunden_id` |
 | 4 | `bestellungen` | ein Einkauf inkl. Rechnungsanschrift zum Kaufzeitpunkt | 17 | `bestell_id` |
 | 5 | `bestellpositionen` | einzelne Produkte einer Bestellung inkl. historischer Preise | 14 | `positions_id` |
 | 6 | `zahlungen` | Zahlungen, Zahlungsversuche und Rückerstattungen | 13 | `zahlungs_id` |
 | 7 | `produktversionen` | veröffentlichte Versionen eines digitalen Produkts | 7 | `produktversion_id` |
 | 8 | `produktdateien` | Dateien innerhalb einer Produktversion | 7 | `datei_id` |
 | 9 | `abonnements` | individuell vereinbarte Software-Verträge | 15 | `abonnement_id` |
-| | **Summe** | | **105** | |
+| | **Summe** | | **107** | |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
 
@@ -150,22 +151,26 @@ Zweck: allgemeines Angebot aller digitalen Produkte und Softwareangebote. Dateie
 
 ### 6.3 `kunden`
 
-Zweck: **aktuelle** Kundendaten. Keine Passwörter, keine Login-Daten, keine Authentifizierungsinformationen.
+Zweck: **aktuelle** Kundendaten. Keine Passwörter, keine Login-Daten, keine Authentifizierungsinformationen. Das Login-Konto (E-Mail und Passwort-Hash) verwaltet der Login-Dienst von Supabase in seiner eigenen Tabelle `auth.users`; `kunden` verweist nur über `konto_id` darauf (seit Version 1.1, E16).
 
 | Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
 |---|---|---|---|---|---|
 | `kunden_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | interne Nummer |
-| `vorname` | `TEXT` | – | Pflicht, NOT NULL, CHECK `btrim(vorname) <> ''` | `Anna` | Vorname |
-| `nachname` | `TEXT` | – | Pflicht, NOT NULL, CHECK `btrim(nachname) <> ''` | `Musterfrau` | Nachname |
+| `vorname` | `TEXT` | – | **optional**, NULL; CHECK: wenn gefüllt, dann `btrim(vorname) <> ''` und höchstens 100 Zeichen | `Anna` | Vorname; leer, wenn bei der Registrierung keiner mitkam, in „Mein Konto“ nachtragbar (E18) |
+| `nachname` | `TEXT` | – | **optional**, NULL; CHECK wie `vorname` | `Musterfrau` | Nachname (wie `vorname`, E18) |
 | `email` | `TEXT` | – | Pflicht, NOT NULL, CHECK `email LIKE '_%@_%'`; **nicht** UNIQUE (Kap. 12, E8) | `anna@example.com` | Kontaktadresse; nur `example.com` in Beispielen |
-| `firma` | `TEXT` | – | **bedingt**, NULL; CHECK: `kundentyp = 'business'` ⇒ `firma` NOT NULL und nicht leer | `Reitsport Musterstall` | bei Privatkunden leer |
-| `strasse` | `TEXT` | – | optional, NULL | `Koppelweg` | aktuelle Anschrift; Pflicht nur in der Bestellung (Snapshot), Kap. 13.3 |
-| `hausnummer` | `TEXT` | – | optional, NULL | `7` | Text, weil „12a“ möglich ist |
-| `postleitzahl` | `TEXT` | – | optional, NULL | `01234` | Text, damit die führende Null erhalten bleibt |
-| `ort` | `TEXT` | – | optional, NULL | `Musterstadt` | Ort |
+| `firma` | `TEXT` | – | **bedingt**, NULL; CHECK: `kundentyp = 'business'` ⇒ `firma` NOT NULL und nicht leer; höchstens 100 Zeichen (seit 1.1) | `Reitsport Musterstall` | bei Privatkunden leer |
+| `strasse` | `TEXT` | – | optional, NULL; höchstens 100 Zeichen (seit 1.1) | `Koppelweg` | aktuelle Anschrift; Pflicht nur in der Bestellung (Snapshot), Kap. 13.3 |
+| `hausnummer` | `TEXT` | – | optional, NULL; höchstens 10 Zeichen (seit 1.1) | `7` | Text, weil „12a“ möglich ist |
+| `postleitzahl` | `TEXT` | – | optional, NULL; höchstens 10 Zeichen (seit 1.1) | `01234` | Text, damit die führende Null erhalten bleibt |
+| `ort` | `TEXT` | – | optional, NULL; höchstens 100 Zeichen (seit 1.1) | `Musterstadt` | Ort |
 | `land` | `TEXT` | – | optional, NULL; CHECK `land ~ '^[A-Z]{2}$'` | `DE` | Ländercode nach ISO 3166-1 Alpha-2; Anzeige „Deutschland“ übernimmt die Anwendung |
 | `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-05 10:10:00+02` | Zeitpunkt der Anlage |
 | `kundentyp` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'private'`, CHECK `IN ('private','business')` | `business` | Privat- oder Geschäftskunde |
+| `konto_id` | `UUID` | FK → `auth.users(id)`, UK | **optional**, NULL, UNIQUE; Löschregel **SET NULL** (E16, E19) | `3f2a9c1e-…` | Verbindung zum Login-Konto; leer bei Kunden ohne Konto (Gast, später) und nach Löschen des Kontos |
+| `rolle` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'customer'`, CHECK `IN ('customer','admin')` | `customer` | Rolle im Shop; `admin` wird **nur im SQL Editor** vergeben, nie über die Website (E17) |
+
+Neue Spalten in Version 1.1: `konto_id`, `rolle`; `vorname` und `nachname` sind seit 1.1 optional (vorher Pflicht).
 
 ### 6.4 `bestellungen`
 
@@ -306,6 +311,7 @@ Zusätzlich: `UNIQUE (abonnement_id, produkt_id)` als technische Hilfsregel für
 | `INTEGER GENERATED ALWAYS AS IDENTITY` | alle Primärschlüssel | Datenbank vergibt die Nummer selbst; niemand kann sie von Hand setzen |
 | `INTEGER` | Fremdschlüssel, Geldbeträge in Cent, Mengen, Sortierreihenfolgen | ganze Zahlen sind exakt; bis 2.147.483.647 (≈ 21,4 Mio. € je Betrag), für den Demo-Shop ausreichend |
 | `TEXT` | Namen, Beschreibungen, Postleitzahlen, Hausnummern, Versionsnummern, Statuswerte, externe Referenzen | flexibel; Prüfung über CHECK statt über Längenbegrenzung |
+| `UUID` | nur `kunden.konto_id` (seit 1.1) | Kennung des Login-Kontos aus `auth.users`; Supabase vergibt sie, deshalb derselbe Typ |
 | `BOOLEAN` | `sichtbar`, `verfuegbar`, `aktiv` | Ja/Nein |
 | `NUMERIC(5,2)` | `mehrwertsteuersatz` | exakte Dezimalzahl (19.00), keine Rundungsfehler wie bei Gleitkommazahlen |
 | `TIMESTAMPTZ` | alle Ereigniszeitpunkte (`erstellt_am`, `bestelldatum`, `zahlungsdatum`, `kuendigung_am`, `veroeffentlicht_am`) | Zeitpunkt mit Zeitzonenbezug; wird intern in UTC gespeichert und bei der Anzeige in deutscher Zeit formatiert |
@@ -345,6 +351,7 @@ Jede der neun Tabellen hat genau einen Primärschlüssel: `kategorie_id`, `produ
 | F11 | `abonnements.kunden_id` | `kunden.kunden_id` | Pflicht | RESTRICT | |
 | F12 | `abonnements.produkt_id` | `produkte.produkt_id` | Pflicht | RESTRICT | |
 | F13 | `abonnements.(urspruengliche_positions_id, produkt_id)` | `bestellpositionen.(positions_id, produkt_id)` | Pflicht | RESTRICT | **zusammengesetzt**: Abo-Produkt = Produkt der begründenden Position |
+| F14 | `kunden.konto_id` | `auth.users.id` (Login-Dienst von Supabase) | optional | **SET NULL** | seit 1.1; einzige Ausnahme von RESTRICT, weil sie nur die Verbindung zum Login löst und keine Shopdaten löscht (E19) |
 
 **Warum zusammengesetzte Fremdschlüssel?** Ein normaler Fremdschlüssel prüft nur „die Version 3 existiert“. Der zusammengesetzte prüft „die Version 3 existiert **und gehört zu Produkt 8**“. Dafür braucht die Zieltabelle eine eindeutige Kombination; deshalb gibt es die technischen Hilfsregeln `UNIQUE (produktversion_id, produkt_id)`, `UNIQUE (abonnement_id, produkt_id)`, `UNIQUE (positions_id, produkt_id)` und `UNIQUE (zahlungs_id, bestell_id, waehrung)`. Sie ändern fachlich nichts, weil der Primärschlüssel ohnehin schon eindeutig ist. Ist die optionale Spalte leer (NULL), wird der zusammengesetzte Schlüssel in PostgreSQL nicht geprüft (Standardverhalten `MATCH SIMPLE`); genau das ist hier gewollt.
 
@@ -367,13 +374,14 @@ Jede der neun Tabellen hat genau einen Primärschlüssel: `kategorie_id`, `produ
 | B11 | `produkte` – `abonnements` | 1 : 0..n | Ein Produkt (Tarif) hat null bis viele Abos. | Ein Abo betrifft genau ein Produkt. |
 | B12 | `bestellpositionen` – `abonnements` (Ursprung) | 1 : 0..1 | Eine Position begründet höchstens ein Abo (Downloads keines). | Ein Abo wurde von genau einer Position begründet. |
 | B13 | `abonnements` – `bestellpositionen` (Folgeabrechnung) | 0..1 : 0..n | Ein Abo hat null bis viele Folgeabrechnungs-Positionen. | Eine Position gehört zu null oder einem Abo als Folgeabrechnung. |
+| B14 | `auth.users` – `kunden` (seit 1.1) | 0..1 : 0..1 | Ein Login-Konto gehört zu höchstens einem Kunden. | Ein Kunde hat null oder ein Login-Konto (Gast: keines). |
 | – | `bestellungen` – `produkte` | n : m | Eine Bestellung enthält viele Produkte. | Ein Produkt steckt in vielen Bestellungen. → **aufgelöst über `bestellpositionen`** (B5 + B6). |
 
 **Konsistenzprüfung der vorgegebenen Beziehungen:** Alle 13 Beziehungen aus dem Briefing sind übernommen. Präzisiert wurden: B1–B3 und B6 sind auf der „vielen“-Seite **null** bis viele (eine neue Kategorie, ein neues Produkt, eine Entwurfsversion haben noch keine Kinder); B5 ist **eins** bis viele, weil jede Bestellung mindestens eine Position hat.
 
 ## 10. Vollständiges Mermaid-ER-Diagramm
 
-Mermaid kennt nur einfache Typnamen. Im Diagramm stehen daher Kurzformen (`int`, `text`, `boolean`, `numeric`, `timestamptz`, `date`); die exakten PostgreSQL-Typen stehen in Kap. 6. Zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie sind in Kap. 8 und 13 beschrieben.
+Mermaid kennt nur einfache Typnamen. Im Diagramm stehen daher Kurzformen (`int`, `text`, `boolean`, `numeric`, `timestamptz`, `date`); die exakten PostgreSQL-Typen stehen in Kap. 6. Zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie sind in Kap. 8 und 13 beschrieben. `auth.users` (seit 1.1) gehört dem Login-Dienst von Supabase, nicht dem Shop; das Diagramm zeigt davon nur die zwei Spalten, die für die Verbindung wichtig sind. In Supabase umgesetzt sind `kategorien`, `produkte`, `kunden`, `bestellungen` und `bestellpositionen` (E15).
 
 ```mermaid
 erDiagram
@@ -390,6 +398,8 @@ erDiagram
     produkte ||--o{ abonnements : "wird abonniert als"
     bestellpositionen ||--o| abonnements : "begruendet"
     abonnements |o--o{ bestellpositionen : "Folgeabrechnung"
+    auth_users["auth.users"]
+    auth_users |o--o| kunden : "Login-Konto von"
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -419,8 +429,8 @@ erDiagram
 
     kunden {
         int kunden_id PK "automatisch"
-        text vorname "Pflicht"
-        text nachname "Pflicht"
+        text vorname "optional, max. 100"
+        text nachname "optional, max. 100"
         text email "Pflicht"
         text firma "Pflicht bei business"
         text strasse "optional"
@@ -430,6 +440,13 @@ erDiagram
         text land "ISO-Code, optional"
         timestamptz erstellt_am "Default now"
         text kundentyp "private oder business"
+        uuid konto_id FK, UK "Login-Konto, optional"
+        text rolle "customer oder admin"
+    }
+
+    auth_users {
+        uuid id PK "Supabase Login-Dienst"
+        text email "Login"
     }
 
     bestellungen {
@@ -524,7 +541,7 @@ erDiagram
     }
 ```
 
-**Prüfung der Mermaid-Syntax:** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft.
+**Prüfung der Mermaid-Syntax (Stand 1.0):** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft. **Version 1.1** (zusätzlich `auth.users`, 14 Beziehungslinien): Prüfung siehe Änderungsprotokoll, Kap. 21.
 
 ## 11. Legende zur Krähenfuß-Notation
 
@@ -580,7 +597,7 @@ Bewusste Momentaufnahmen in diesem Modell:
 
 | Nr. | Entscheidung | Begründung |
 |---|---|---|
-| E1 | Neun Tabellen und 105 Spalten **genau wie im Briefing**; keine zusätzlichen Spalten | Umfang klein halten; fehlende Angaben (z. B. Rechnungsnummer) als offene Fragen statt stiller Erweiterung |
+| E1 | Neun Tabellen und 105 Spalten **genau wie im Briefing**; keine zusätzlichen Spalten | Umfang klein halten; fehlende Angaben (z. B. Rechnungsnummer) als offene Fragen statt stiller Erweiterung. **Seit 1.1 erweitert:** zwei neue Spalten in `kunden` für Login und Rolle (E16, E17), insgesamt 107 Spalten |
 | E2 | `produkte.preis_cent` ist der **Netto**-Listenpreis | Netto ist laut Briefing die Berechnungsgrundlage; der Brutto-Anzeigepreis der Website (z. B. 29 €) ergibt sich daraus (Kap. 15) |
 | E3 | Jeder Tarif von EquiBill Manage ist ein **eigenes Produkt** (Basic, Professional, Business) | ohne eigene Varianten-Tabelle; Name wie im Warenkorb der Website („EquiBill Manage – Basic“) |
 | E4 | Kategorien und Slugs nach dem verbindlichen Sortiment: Software (`software`), Business Tools (`tools`), Marketing & Design (`design`) | identisch mit dem heutigen Shop-Filter `shop.html?kategorie=…` |
@@ -594,6 +611,11 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E12 | `bestellstatus` kennt keinen Wert „erstattet“ | Erstattungsstand ergibt sich aus `zahlungen`; eine Stornierung wird über `cancelled` dokumentiert |
 | E13 | Abo-Zeiträume als `DATE`, Periodenende **einschließlich** | Verträge laufen über Kalendertage; „bis 04.12.“ ist für Menschen verständlicher als ein exklusives Ende |
 | E14 | Länder als ISO-Code | eindeutig, sprachunabhängig, für spätere Steuerregeln nötig |
+| E15 | **In Supabase entstehen zunächst nur 5 Tabellen:** `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (Tag 48). `zahlungen`, `produktversionen`, `produktdateien` und `abonnements` bleiben **geplant**. In `bestellpositionen` bleiben die Spalten `produktversion_id` und `abonnement_id` (leer); ihre Fremdschlüssel F7 und F8 sowie die Regel T3 kommen erst mit den zugehörigen Tabellen | Die Aufgabe braucht nur Produkte, Konten und Bestellungen. Jede weitere Tabelle bräuchte Rechte und Zugriffsregeln, die heute niemand nutzt („Vision groß, erste Umsetzung klein“). Die Spalten bleiben, damit später nichts umgebaut werden muss |
+| E16 | `kunden` erhält eine eigene Verbindungsspalte `konto_id` zum Login-Konto; `kunden_id` bleibt unverändert | Kunden ohne Login (Gastbestellung, Bonus Tag 48) bleiben möglich, wie in E8 vorgesehen. Der Kursweg (Kundennummer = Login-UUID) hätte jeden Kunden an ein Konto gebunden und den Primärschlüssel geändert. Name `konto_id` statt des bei Supabase üblichen `user_id`, damit alle Spaltennamen einheitlich deutsch sind (`kunden_id`, `bestell_id` …); die Werte bleiben englische technische Werte (Kap. 7, Regel 7) |
+| E17 | Die Rolle steht in `kunden.rolle` (`customer` oder `admin`, Standard `customer`). `admin` wird nur von der Betreiberin im SQL Editor vergeben; über die Website darf niemand die Rolle setzen oder ändern, auch nicht beim Registrieren | Angaben aus dem Registrierungsformular (Registrierungsangaben) kann jeder selbst setzen; eine Rolle dort könnte sich jeder selbst geben. Englische technische Werte wie bei allen Statuswerten (Kap. 7, Regel 7) |
+| E18 | `kunden.vorname` und `nachname` sind **optional**; fehlt der Name bei der Registrierung, bleibt das Feld leer und wird in „Mein Konto“ nachgetragen. Der Trigger beim Registrieren entfernt Leerraum am Rand (Leerzeichen, Tabulatoren, Zeilenumbrüche), behandelt reinen Leerraum als leer und kürzt auf 100 Zeichen | Scheitert der Trigger, scheitert die ganze Registrierung. Die Schnittstelle lässt sich auch ohne Formular aufrufen, ein fehlender Name ist also möglich. Pflicht bleibt der Name im Snapshot der Bestellung (`rechnung_*`, E9). Kein Platzhalter wie „Unbekannt“, weil das ein erfundener Wert wäre |
+| E19 | Löschregel von `kunden.konto_id` ist **SET NULL**: Wird ein Login-Konto gelöscht, bleibt der Kunde mit seinen Bestellungen erhalten, nur die Verbindung wird leer | Testkonten lassen sich löschen, die Kaufhistorie bleibt. RESTRICT würde das Löschen von Konten verhindern, CASCADE würde an den Bestellungen (RESTRICT) scheitern und widerspricht der Regel „kein unkontrolliertes CASCADE“. Ersetzt kein Löschkonzept (O2) |
 
 ---
 
@@ -623,6 +645,10 @@ Diese Regeln prüft die Datenbank bei **jedem** Speichern selbst; die Anwendung 
 | Keine doppelte Anbietertransaktion | `UNIQUE (zahlungsanbieter, transaktions_id)` |
 | Keine leeren Pflicht-Texte | `CHECK (btrim(spalte) <> '')` auf allen Namens-, Anschrift- und Nummernfeldern |
 | Firma bei Geschäftskunden | `CHECK (kundentyp = 'private' OR (firma IS NOT NULL AND btrim(firma) <> ''))` |
+| Optionaler Name nicht nur aus Leerzeichen, höchstens 100 Zeichen (seit 1.1) | `CHECK (vorname IS NULL OR (btrim(vorname) <> '' AND char_length(vorname) <= 100))`, ebenso `nachname` |
+| Längengrenzen für die selbst änderbaren Kundenfelder (seit 1.1, Schutz vor Missbrauch) | `CHECK (char_length(…) <= 100)` für `firma`, `strasse`, `ort`; `<= 10` für `hausnummer`, `postleitzahl` |
+| Ein Login-Konto gehört zu höchstens einem Kunden (seit 1.1) | `UNIQUE (konto_id)`; mehrere leere Werte (NULL) sind erlaubt |
+| Nur bekannte Rollen (seit 1.1) | `CHECK (rolle IN ('customer','admin'))` |
 | Einheitliche Statuswerte | `CHECK (… IN (…))` auf allen Status- und Artspalten (Kap. 14) |
 | Höchstens eine aktive Version je Produkt | partieller UNIQUE-Index `ON produktversionen (produkt_id) WHERE aktiv` |
 | Aktive Version ist veröffentlicht | `CHECK (NOT aktiv OR veroeffentlicht_am IS NOT NULL)` |
@@ -660,7 +686,7 @@ Ein `CHECK` sieht nur die eigene Zeile. Regeln, die **andere Zeilen oder Tabelle
 
 | Angabe | Beim Bestellabschluss Pflicht? | Wo Pflicht | Später leerbar (Datenschutz)? |
 |---|---|---|---|
-| Vorname, Nachname | ja | `kunden` und `bestellungen.rechnung_*` | in `kunden`: nur durch Überschreiben mit Platzhalter (NOT NULL) – **offene Frage**; in `bestellungen`: nein, solange Aufbewahrungspflichten bestehen können |
+| Vorname, Nachname | ja | **nur** `bestellungen.rechnung_*` (seit 1.1; in `kunden` optional, E18) | in `kunden`: ja, seit 1.1 optional; in `bestellungen`: nein, solange Aufbewahrungspflichten bestehen können |
 | E-Mail | ja (Bestätigung, Downloads) | `kunden` | nur durch Platzhalter (NOT NULL) – **offene Frage** |
 | Firma | nur bei Geschäftskunden | `kunden` (bedingt), `bestellungen` optional | in `kunden` nur bei Privatkunden leerbar |
 | Straße, Hausnummer, PLZ, Ort, Land | ja | **nur** `bestellungen.rechnung_*` | in `kunden` jederzeit leerbar (optional); in `bestellungen` nein, solange Aufbewahrungspflichten bestehen können |
@@ -693,6 +719,8 @@ Hinweis: Ob und wie lange Rechnungsdaten aufbewahrt werden müssen, ist eine rec
 | | NULL | Nicht zutreffend | echter Datenbankwert NULL bei Einmalzahlung |
 | `kundentyp` | `private` | Privatkunde | DEFAULT |
 | | `business` | Geschäftskunde | Firma Pflicht |
+| `rolle` (seit 1.1) | `customer` | Kunde | DEFAULT; jede Registrierung |
+| | `admin` | Admin | nur im SQL Editor vergeben (E17) |
 | `zahlungsart` | `paypal` | PayPal | technischer Wert laut Briefing; Anbieter nicht entschieden |
 | | `card` | Karte | **keine** Kartendaten gespeichert |
 | | `bank_transfer` | Überweisung / Vorkasse | |
@@ -720,6 +748,7 @@ Hinweis: Ob und wie lange Rechnungsdaten aufbewahrt werden müssen, ist eine rec
 | `zahlungen` | `vorgangsart` | `payment` | |
 | `abonnements` | `abonnementstatus` | `pending` | |
 | `kunden` | `kundentyp` | `private` | |
+| `kunden` | `rolle` | `customer` | jedes neue Konto ist Kunde (seit 1.1) |
 | alle Geldtabellen | `waehrung` | `EUR` | |
 | alle Tabellen | `erstellt_am` / `bestelldatum` | `now()` | |
 
@@ -831,11 +860,12 @@ Drei Rider Portfolio: Netto Position 3 × 4118 = 12354 · Steuer 12354 × 0,19 =
 | Kunde löschen | löscht **keine** Bestellungen (RESTRICT verhindert das Löschen, solange Bestellungen bestehen); stattdessen später Anonymisierung nach Löschkonzept | F4, F11 RESTRICT |
 | Abonnement | beendete Abos bleiben als `expired` erhalten | F13, F8 RESTRICT |
 | Kundenadresse ändern | nur `kunden`; `bestellungen.rechnung_*` bleiben | Snapshot |
+| Login-Konto löschen (seit 1.1) | Kunde und Bestellungen bleiben, `kunden.konto_id` wird leer; der Kunde ist danach wie ein Gast | F14 mit SET NULL (E19) |
 
 **Kein `CASCADE`** für Bestellungen, Positionen, Zahlungen oder Abos. `CASCADE` würde z. B. beim Löschen eines Kunden automatisch alle seine Bestellungen mitlöschen – genau das soll nie passieren.
 
 **Konflikte zwischen Pflichtfeldern und Datenschutz (offen, Kap. 20):**
-1. `kunden.vorname`, `nachname`, `email` sind NOT NULL. Eine Löschung ist nur durch Überschreiben mit Platzhaltern möglich (z. B. „gelöscht“), oder die Spalten werden später optional und eine Spalte wie `anonymisiert_am` kommt hinzu.
+1. `kunden.email` ist NOT NULL. Eine Löschung ist nur durch Überschreiben mit Platzhaltern möglich (z. B. „gelöscht“), oder die Spalte wird später optional und eine Spalte wie `anonymisiert_am` kommt hinzu. (`vorname` und `nachname` sind seit 1.1 optional und damit leerbar, E18.)
 2. `bestellungen.rechnung_*` sind NOT NULL und unveränderlich. Nach Ablauf möglicher Aufbewahrungsfristen müssten sie anonymisiert werden; das widerspricht der Unveränderlichkeit (T12) und braucht eine geregelte Ausnahme.
 3. RESTRICT verhindert das Löschen eines Kunden mit Bestellungen. Das ist gewollt, ersetzt aber kein Löschkonzept.
 
@@ -903,10 +933,12 @@ Version 3 ist das „Business Kit 1.0“ aus dem Briefing mit den vier Dateien. 
 
 ### 17.5 `kunden`
 
-| kunden_id | vorname | nachname | email | firma | strasse | hausnummer | postleitzahl | ort | land | erstellt_am | kundentyp |
-|---:|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Anna | Musterfrau | anna@example.com | Reitsport Musterstall | Koppelweg | 7 | 01234 | Musterstadt | DE | 2026-10-05 10:10:00+02 | business |
-| 2 | Mila | Beispiel | mila.beispiel@example.com | NULL | Musterweg | 12 | 12345 | Musterstadt | DE | 2026-11-20 16:40:00+01 | private |
+| kunden_id | vorname | nachname | email | firma | strasse | hausnummer | postleitzahl | ort | land | erstellt_am | kundentyp | konto_id | rolle |
+|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Anna | Musterfrau | anna@example.com | Reitsport Musterstall | Koppelweg | 7 | 01234 | Musterstadt | DE | 2026-10-05 10:10:00+02 | business | NULL | customer |
+| 2 | Mila | Beispiel | mila.beispiel@example.com | NULL | Musterweg | 12 | 12345 | Musterstadt | DE | 2026-11-20 16:40:00+01 | private | NULL | customer |
+
+`konto_id` ist in den Beispieldaten leer, weil Login-Konten nur durch echte Test-Registrierungen in Supabase entstehen (seit 1.1). Die Beispielkunden und -bestellungen werden **nicht** in Supabase eingespielt; dort landen nur Kategorien und Produkte (Kap. 22).
 
 **Adressänderung:** Anna ist am 15.11.2026 vom Pferdeweg 12a in den Koppelweg 7 umgezogen. `kunden` zeigt die **neue** Anschrift; ihre Bestellungen 1–3 (vor dem Umzug) behalten die alte Anschrift „Pferdeweg 12a“.
 
@@ -1031,7 +1063,7 @@ Getroffene Entscheidungen stehen in Kap. 12.3; hier stehen nur **offene** Punkte
 | O10 | Automatische Abo-Verlängerung | Zeitgesteuerter Lauf, Monatsenden (31.01. + 1 Monat), Mahnfristen bei `past_due` | Ablauflogik |
 | O11 | Vertragsänderungen und Tarifwechsel | Wechsel Basic → Professional: neues Abo oder Änderung mit Historie? Anteilige Abrechnung? Jährliche Tarife? | ggf. Tabelle `abonnement_aenderungen` |
 | O12 | Mehrere Softwarelizenzen in einem Kauf | Was bedeutet `menge = 2` bei einem Abo: ein Vertrag mit zwei Plätzen oder zwei Verträge? (Heute: ein Abo je Position) | ggf. Spalte für Lizenzanzahl oder Regel `menge = 1` bei Abos |
-| O13 | Login und Registrierung | Kundenkonto, Zusammenführen von Gastbestellungen, E-Mail eindeutig? | eigene Tabellen; **keine** Passwörter in `kunden` |
+| O13 | Login und Registrierung | **Teilweise erledigt (1.1):** Kundenkonto über Supabase Auth mit `kunden.konto_id` und `rolle` (E16–E19). Weiter offen: Zusammenführen von Gastbestellungen mit einem späteren Konto, E-Mail eindeutig? | **keine** Passwörter in `kunden` |
 | O14 | Tracking und Analytics | Ob und welche Auswertungen, mit Einwilligung | außerhalb dieses Modells |
 | O15 | Bestellstatus „erstattet“ | Reicht `completed` + Berechnung, oder eigener Status für Teil-/Vollerstattung? | ggf. weiterer Statuswert |
 | O16 | Produktform der Vorlagen | Tournament Planner, Portfolios, Kits sind als Downloads modelliert; Produktform ist laut Briefing noch offen | ggf. andere `produktart` |
@@ -1079,3 +1111,100 @@ Getroffene Entscheidungen stehen in Kap. 12.3; hier stehen nur **offene** Punkte
 - **Keine strukturelle Änderung** (Tabellen, Spalten, Datentypen und Beziehungen unverändert).
 - **Neu:** HTML-Ansicht `dokumentation/datenmodell/index.html` für Onboarding, externe Entwickler und Partner (ER-Diagramm, kurze Erklärung je Tabelle, Legende der Linienenden). Sie übernimmt den Mermaid-Text aus Kap. 10 wörtlich; bei Änderungen zuerst dieses Dokument anpassen, dann die Seite.
 - **Mermaid-Rendering ausgeführt (01.12.2026):** Diagramm im Browser mit Mermaid 11.4.1 gezeichnet, ohne Fehlermeldung; 9 Tabellen, 13 Beziehungslinien, Marker für genau eins, null oder eins, null bis viele und eins bis viele vorhanden; Konsole ohne Fehler. Damit ist die Einschränkung „Rendering nicht durchgeführt“ aus Version 1.0 erledigt. Nicht geprüft: Darstellung in der GitHub-Ansicht.
+
+### Version 1.1 (02.12.2026, Tag 48: Supabase, Login und Rollen)
+
+**Strukturelle Änderungen** (vorher dokumentiert, dann umgesetzt; Sicherung der Fassung 1.0.1: `_archiv/_archiv_2026-12-02_vor-supabase/datenmodell.md`):
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä1 | `kunden.konto_id` (UUID, optional, eindeutig, FK → `auth.users.id`, SET NULL) | neue Spalte, neuer Fremdschlüssel F14, neue Beziehung B14 | E16, E19 |
+| Ä2 | `kunden.rolle` (`customer`/`admin`, Standard `customer`) | neue Spalte | E17 |
+| Ä3 | `kunden.vorname`, `nachname` von Pflicht auf **optional**; wenn gefüllt, nicht leer und höchstens 100 Zeichen | Regel gelockert, Längengrenze neu | E18 |
+| Ä4 | Umsetzung von 5 Tabellen in Supabase; F7, F8 und T3 dort erst mit den zugehörigen Tabellen | Umfang der Umsetzung | E15 |
+| Ä5 | Längengrenzen für `firma`, `strasse`, `ort` (100) und `hausnummer`, `postleitzahl` (10) | neue Prüfregel (Fund 1 aus dem letzten Check vor Supabase) | Schutz vor Missbrauch, weil Kunden diese Felder selbst ändern |
+
+Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Datentyp wird verengt, keine Beziehung wird gelöst. Ä3 lockert eine Regel (mehr erlaubt als vorher); die Längengrenze betrifft nur neue Spalteninhalte, in Supabase gibt es noch keine Kundendaten.
+
+**Angepasst:** Kopf, Kap. 1, 2, 4, 5 (107 Spalten), 6.3, 7 (`UUID`), 8.2 (F14), 9 (B14), 10 (ER-Diagramm mit `auth.users`), 12.3 (E1 ergänzt, E15–E19 neu), 13.1, 13.3, 14.1, 14.2, 16, 17.5, 20 (O13 teilweise erledigt), neues Kap. 22.
+
+**Technische Prüfungen:**
+
+- **Mermaid-Rendering (ausgeführt am 02.12.2026):** Fassung 1.1 auf `dokumentation/datenmodell/index.html` im Browser mit Mermaid 11.4.1 gezeichnet, Ansicht „Übersicht“ und „Alle Spalten“: 10 Tabellenkästen (9 Shop-Tabellen + `auth.users`), 14 Beziehungslinien, keine Fehlermeldung, Konsole ohne Fehler; kein horizontales Scrollen bei 320/390/768/1440 px. Ein erster Entwurf schrieb den Anzeigenamen direkt in die Beziehungszeile (`auth_users["auth.users"] |o--o| …`); das lehnt Mermaid 11.4.1 als Syntaxfehler ab. Korrigiert: Anzeigename in einer eigenen Zeile. Nicht geprüft: Darstellung in der GitHub-Ansicht.
+- **SQL in Supabase:** steht noch aus; das Ergebnis wird hier nachgetragen, sobald es tatsächlich ausgeführt wurde.
+
+---
+
+## 22. Umsetzung in Supabase
+
+Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgesetzt ist und **wer was darf**. Das SQL dazu steht in `supabase/schema.sql` (Tabellen, Trigger, Admin-Prüfung, Rechte, Zugriffsregeln) und `supabase/seed.sql` (Kategorien und Produkte). Reihenfolge bei Änderungen: erst dieses Dokument, dann das SQL, dann die Datenbank.
+
+### 22.1 Umfang
+
+| Angabe | Wert |
+|---|---|
+| Projekt | `equibill`, Region Central EU (Frankfurt), kostenloser Tarif |
+| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15) |
+| Nur geplant | `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` |
+| Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen mit erfundenen Namen |
+| Login | Supabase Auth (E-Mail und Passwort, mind. 8 Zeichen; E-Mail-Bestätigung im Kurs ausgeschaltet) |
+| Schlüssel | In die Website darf nur der **Publishable Key**. Secret Key und Datenbank-Passwort nie (Website, Repository, Chat) |
+
+### 22.2 Wer fragt die Datenbank?
+
+| Rolle | Wer | Woran erkannt |
+|---|---|---|
+| Besucher (`anon`) | jeder, der nicht angemeldet ist | Anfrage ohne Zugangsschein |
+| Kunde (`authenticated`) | jeder, der angemeldet ist | Zugangsschein; die Datenbank liest daraus die UUID (`auth.uid()`) |
+| Admin | angemeldet **und** `kunden.rolle = 'admin'` | Prüffunktion `ist_admin()` (22.6) |
+
+### 22.3 Rollen-Matrix (wer darf was)
+
+| Tabelle | Besucher | Kunde | Admin |
+|---|---|---|---|
+| `kategorien` | sichtbare lesen (`sichtbar = true`) | sichtbare lesen | alle lesen |
+| `produkte` | verfügbare lesen (`verfuegbar = true`) | verfügbare lesen | alle lesen, anlegen, ändern; **nicht löschen** (stattdessen `verfuegbar = false`, Kap. 16) |
+| `kunden` | nichts | **nur die eigene** Zeile lesen; ändern nur `vorname`, `nachname`, `firma`, `kundentyp`, `strasse`, `hausnummer`, `postleitzahl`, `ort`, `land` | alle lesen |
+| `bestellungen` | nichts | eigene lesen (über `kunden.konto_id`) | alle lesen |
+| `bestellpositionen` | nichts | die der eigenen Bestellungen lesen | alle lesen |
+
+**Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen anlegen, ändern oder löschen (Anlegen kommt erst mit dem Bonus „Bestellen als Gast“, mit eigenen Regeln und Missbrauchsschutz); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
+
+### 22.4 Zwei Schlösser
+
+1. **Rechte (`grant`):** welche Rolle eine Tabelle überhaupt lesen oder ändern darf, beim Ändern auch nur bestimmte Spalten. Fehlt das Recht, meldet die Datenbank `permission denied`. Besucher (`anon`) bekommen nur Leserechte auf `kategorien` und `produkte`.
+2. **Zugriffsregeln (Row Level Security, RLS):** welche **Zeilen** eine Anfrage sieht oder ändert. RLS ist auf allen fünf Tabellen an. Passt keine Regel, gibt es keine Zeile und **keinen** Fehler (bei Änderungen: 0 Zeilen geändert).
+
+Beide gehören zusammen: Neue Supabase-Projekte geben keine Tabelle automatisch frei (Projekteinstellung „Grant API access“ aus, „RLS automatisch“ an).
+
+### 22.5 Trigger beim Registrieren
+
+Nach jeder neuen Registrierung (neue Zeile in `auth.users`) legt ein Trigger automatisch die passende Zeile in `kunden` an:
+
+| Spalte | Wert |
+|---|---|
+| `konto_id` | UUID des neuen Login-Kontos |
+| `email` | E-Mail-Adresse des Login-Kontos |
+| `vorname`, `nachname` | aus den Registrierungsangaben (Schlüssel `vorname` und `nachname`); Leerraum am Rand entfernt (Leerzeichen, Tabulatoren, Zeilenumbrüche), nur Leerraum = leer (NULL), auf 100 Zeichen gekürzt (E18) |
+| `rolle` | immer `customer`, egal was mitgeschickt wird (E17) |
+| `kundentyp` | `private` (Standard) |
+| übrige Spalten | leer, in „Mein Konto“ nachtragbar |
+
+Der Trigger darf nie scheitern, weil sonst die ganze Registrierung scheitert. Er läuft mit den Rechten der Datenbank (`security definer`) und festem Suchpfad, damit niemand ihn über eigene Funktionen umlenken kann.
+
+**Bekannte Grenze:** Ändert jemand später seine E-Mail beim Login-Dienst, wird `kunden.email` nicht automatisch angepasst (offen, O13).
+
+### 22.6 Admin-Prüfung und Vergabe der Rolle
+
+- **Prüffunktion `ist_admin()`:** gibt wahr zurück, wenn es zur angemeldeten Person (`auth.uid()`) eine Zeile in `kunden` mit `rolle = 'admin'` gibt. Die Zugriffsregeln für den Admin nutzen sie. Sie läuft mit den Rechten der Datenbank, damit die Regel auf `kunden` sich nicht selbst aufruft.
+- **Vergabe:** nur die Betreiberin, mit einem Befehl im SQL Editor für ein bestimmtes Test-Konto. Der Befehl sucht das Konto über das **Login-Konto** (`konto_id` aus `auth.users`), nicht über `kunden.email`: Die E-Mail ist in `kunden` nicht eindeutig (E8), ein Befehl über die E-Mail könnte also mehrere Zeilen treffen. Über die Website gibt es dafür kein Recht (22.3).
+
+### 22.7 Grundsätze für das SQL
+
+- **Wiederholbar:** `schema.sql` und `seed.sql` dürfen mehrfach laufen, ohne Fehler und ohne vorhandene Daten zu löschen oder zu überschreiben (`create table if not exists`, Regeln werden ersetzt, `seed.sql` legt nur fehlende Kategorien und Produkte an).
+- **Grenze von `create table if not exists`:** Gibt es eine Tabelle schon, überspringt `schema.sql` sie ganz, auch wenn sich ihre Definition geändert hat. Spätere Änderungen an bestehenden Tabellen brauchen einen eigenen, geprüften Änderungsbefehl (`alter table …`), erst dokumentiert, dann ausgeführt.
+- **Rechte nur aus `schema.sql`:** Jeder Lauf entzieht zuerst alle Rechte (`revoke all`) und vergibt dann genau die aus 22.3. Von Hand im Dashboard vergebene Rechte verschwinden dabei; das ist gewollt, die Datei ist die einzige Quelle für Rechte.
+- **`seed.sql` nur beim Einrichten:** Der Seed erkennt Produkte am Namen. Hat der Admin ein Produkt umbenannt, würde ein neuer Lauf es unter dem alten Namen noch einmal anlegen. Deshalb nur in einem neuen Projekt ausführen, nicht nach Änderungen durch den Admin.
+- **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`.
+- **Geldbeträge** in ganzen Cent, `produkte.preis_cent` ist netto (E2); den Bruttopreis für die Anzeige berechnet die Website (Kap. 15).
+- **Nicht umgesetzt** (weil heute niemand Bestellungen schreibt): die tabellenübergreifenden Regeln T1, T2, T12 und T14 bis T16 (Kap. 13.2). Sie werden mit dem Bonus „Bestellen als Gast“ wieder wichtig.
