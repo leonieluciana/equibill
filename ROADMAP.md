@@ -276,3 +276,10 @@ Produktvalidierung · Datenschutz · Sicherheitskonzept · Rechnungsrecht · Zah
 
 - Erledigt: eigenständige Software-Produktseite mit interaktiver Demo (Schritt 9). Offen bleiben Demo-Checkout und Qualitätssicherung (Schritt 10).
 - Sicherung: `_archiv/_archiv_2026-11-26_vor-software-seite/ROADMAP.md`.
+
+## Änderungsvermerk (02.12.2026, EquiBill Manage)
+
+- Entscheidung der Teilnehmerin: Die Arbeit an **EquiBill Manage (MVP 0.1)** beginnt bereits im Weiterbildungsprojekt (vorgezogen aus Spur 2, Phase 2), als Demo mit erfundenen Daten in `manage/`. Gate 0 (reale Weiterführung) bleibt davon unberührt. Tag 48 Teil D (Login, Rollen) bleibt offen und unabhängig.
+- Eigener Rundenplan und eigene Roadmap: `manage/CLAUDE.md` (Kap. 4), `manage/docs/ROADMAP.md`. Runde 1 (Fundament) erledigt.
+- Sicherung: `_archiv/_archiv_2026-12-02_vor-manage/ROADMAP.md`.
+

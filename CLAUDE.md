@@ -167,7 +167,7 @@ Die langfristige Journey „Berufsreiter → Manage → Shop → Connect → Dis
 ## 10. Technische Standards und Sicherheit
 
 **Aktuelle Phase:** HTML5, CSS, JavaScript nur wenn nötig; semantisches HTML; responsive; saubere Komponentenstruktur; aussagekräftige Dateinamen; möglichst keine externen Abhängigkeiten; lokal ausführbar (Doppelklick auf die HTML-Datei).
-Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `supabase/` (SQL für die Datenbank, Kap. 18), `dokumentation/` (eigenständige Dokumentationsseiten außerhalb der Website, Kap. 17), `website/`, `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
+Struktur: Projektordner `equibill/` mit `PROJECT_BRIEFING.md`, `CLAUDE.md`, `ROADMAP.md`, `BILDLISTE.md`, `datenmodell.md` (Datenmodell Shop, Kap. 17), `supabase/` (SQL für die Datenbank, Kap. 18), `dokumentation/` (eigenständige Dokumentationsseiten außerhalb der Website, Kap. 17), `website/`, `manage/` (Anwendung EquiBill Manage, Kap. 19), `werkzeuge/` (Bildaufbereitung, Kap. 16), `bilder-original/` (nur lokal, nicht im Repository) und `_archiv/`. Keine komplexere Architektur, bevor sie gebraucht wird.
 
 **Für das Weiterbildungsprojekt entschieden (02.12.2026, Kursvorgabe Tag 48):** Datenbank und Login bei Supabase, Region Frankfurt, kostenloser Tarif (Kap. 18). **Langfristig (noch nicht entschieden):** Stack, Backend, Datenbank und Authentifizierung für den echten Betrieb, Hosting, Zahlungsanbieter. Nicht vorschnell festlegen; abwägen nach Umfang, Lernzielen, Kosten, Wartbarkeit, Skalierbarkeit, Datenschutz, Betrieb und Kenntnisstand der Teilnehmerin.
 
@@ -311,6 +311,25 @@ Grundlage: Kursaufgabe Tag 48 „Datenbank, Login und Rollen“. Fachliche Besch
   - Verhalten: HTML-Preise bleiben als Rückfall; „In den Warenkorb“ erst nach Antwort der Datenbank; nicht verfügbar oder nicht gefunden → „derzeit nicht verfügbar“, Knopf gesperrt, im Shop ausgeblendet; keine Antwort nach 8 Sekunden → Hinweis, Knopf gesperrt.
   - Ohne Anmeldung legt `supabase-js` nichts im Browser-Speicher an (geprüft: kein localStorage, sessionStorage, Cookie oder IndexedDB).
 - **Offen (folgt in Teil D):** Registrieren/Anmelden/Mein Konto, Verwaltungsseite, Test der Rechte als Kunde und Admin.
+
+## 19. EquiBill Manage – Anwendung (Stand 02.12.2026)
+
+Seit 02.12.2026 entsteht im Ordner `manage/` die Webanwendung **EquiBill Manage (MVP 0.1)**, freigegeben von der Teilnehmerin als Erweiterung des Weiterbildungsprojekts. Eigene Regeln stehen in `manage/CLAUDE.md`, Dokumentation in `manage/docs/`.
+
+**Abgrenzung (verbindlich):**
+
+| Bereich | Ordner | Zweck | Daten |
+|---|---|---|---|
+| Website | `website/` | Marke, Software-Landingpage | HTML |
+| Shop | `website/shop.html`, `produkte/`, `warenkorb.html` | Demo-Shop: EquiBill verkauft Produkte | Preise aus Supabase (`public`, Kap. 18), Warenkorb im Browser |
+| Shop-Datenmodell | `datenmodell.md`, `supabase/` | Bestellungen, Kunden von EquiBill | Supabase-Projekt `equibill`, Schema `public` |
+| **EquiBill Manage** | `manage/` | Software für Berufsreiter: Pferde, Kunden der Reiterin, Leistungen, Turniere, Abrechnung | eigenes Datenmodell `manage/docs/DATA_MODEL.md`; im MVP nur erfundene Demodaten im Browser (`equibill-manage-demo`) |
+
+- Arbeiten an Manage verändern **keine** Datei in `website/`, `supabase/`, `datenmodell.md` oder `dokumentation/` und **keine** Tabelle in Supabase. Eine spätere Anbindung bekommt ein eigenes Schema `manage` und braucht eine ausdrückliche Freigabe.
+- Shop-Kunden (Kunden von EquiBill) und Manage-Kunden (Kunden der Reiterin) sind fachlich verschieden und werden nicht vermischt. Verbindung später nur über den Betrieb (`organizations.shop_customer_id`, P2).
+- Technik wie die Website: HTML, CSS, JavaScript ohne Build und ohne npm (Node.js nicht installiert); Start über localhost Port 8745 (`manage/README.md`).
+- Der frühere Prototyp (lokale HTML-App bis v3.0) wird nicht einbezogen (Entscheidung 02.12.2026).
+- Pflichtanforderungen aus Kap. 9 gelten auch hier: nur erfundene Daten, sichtbarer Demo-Hinweis, keine echte Rechnungsstellung, keine behauptete Rechtskonformität.
 
 ## Änderungsvermerk (24.11.2026)
 
@@ -501,3 +520,9 @@ Grundlage: Kursaufgabe Tag 48 „Datenbank, Login und Rollen“. Fachliche Besch
 - Geändert: Kap. 13 (Ordnerbaum), Kap. 14 (Produktdaten im HTML als Rückfall, Preis/Verfügbarkeit aus der Datenbank), Kap. 15 (Warenkorb-Knopf erst nach Datenbank-Antwort), Kap. 18 (Website-Anbindung). Keine Regel gestrichen.
 - Geändert: FAQ „Werden Daten von mir gespeichert?“ (Startseite) um die Preisabfrage bei Supabase ergänzt (keine Angaben übertragen, IP-Adresse technisch bedingt).
 - Getestet: Preis in Supabase geändert (Tournament Planner netto 2521 → Website 30 €), `verfuegbar = false` (Shop ausgeblendet, Produktseite „derzeit nicht verfügbar“), danach zurückgesetzt (2437, true) und per Abfrage bestätigt.
+
+## Änderungsvermerk (02.12.2026, EquiBill Manage – Runde 1)
+
+- Neu: Kap. 19 „EquiBill Manage – Anwendung“ (Abgrenzung Website, Shop, Shop-Datenmodell, Manage); Ordner `manage/` in Kap. 10 ergänzt. Keine Regel gestrichen.
+- Neu: `manage/` mit eigener `CLAUDE.md`, Dokumentation (`docs/`) und Anwendung (`app/`); Vorschau-Eintrag `equibill-manage` (Port 8745).
+- Sicherung: `_archiv/_archiv_2026-12-02_vor-manage/` (CLAUDE.md, ROADMAP.md, PROJECT_BRIEFING.md, `.claude/launch.json`).

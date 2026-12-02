@@ -10,6 +10,11 @@
       "name": "equibill-dokumentation",
       "url": "http://localhost:8744",
       "port": 8744
+    },
+    {
+      "name": "equibill-manage",
+      "url": "http://localhost:8745",
+      "port": 8745
     }
   ]
 }

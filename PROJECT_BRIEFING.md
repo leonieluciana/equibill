@@ -624,3 +624,9 @@ Ergebnisse werden geprüft auf: Vollständigkeit, technische Funktionsfähigkeit
 - Kap. 10.4: Funktionsverteilung je Tarif als Vergleichstabelle (Konzept) ergänzt.
 - Kap. 14.3: Aufbau der neuen Software-Produktseite mit interaktiver Demo.
 - Sicherung: `_archiv/_archiv_2026-11-26_vor-software-seite/PROJECT_BRIEFING.md`.
+
+## Änderungsvermerk (02.12.2026, EquiBill Manage)
+
+- Entscheidung: EquiBill Manage wird als eigenständige Demo-Anwendung im Ordner `manage/` entwickelt (MVP 0.1), getrennt von Website und Shop; Technik HTML/CSS/JavaScript ohne Build; eigenes Datenmodell (`manage/docs/DATA_MODEL.md`); der Prototyp (Kap. 5) wird nicht einbezogen und bleibt unverändert. Die offenen Punkte „technischer Stack“ und „Integration des Prototyps“ für den echten Betrieb bleiben offen.
+- Sicherung: `_archiv/_archiv_2026-12-02_vor-manage/PROJECT_BRIEFING.md`.
+

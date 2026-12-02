@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sicherheitsregel: nur eigene Dateien, keine Verbindungen nach außen -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="description" content="EquiBill Manage – Verwaltungs- und Abrechnungssoftware für den Pferdesport (Demo mit erfundenen Daten).">
+  <meta name="robots" content="noindex">
+  <title>EquiBill Manage (Demo)</title>
+  <link rel="preload" href="fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Hauptnavigation">
+      <div class="sidebar__head">
+        <a class="brand" href="#/uebersicht" aria-label="EquiBill Manage – zur Übersicht">
+          <span class="brand__mark" aria-hidden="true">EB</span>
+          <span class="brand__text">
+            <span class="brand__word">EQUI<span class="brand__dash">—</span>BILL</span>
+            <span class="brand__product">Manage</span>
+          </span>
+        </a>
+        <button class="icon-btn sidebar__collapse" id="collapse" type="button" aria-controls="sidebar"></button>
+      </div>
+      <nav class="nav" aria-label="Bereiche">
+        <ul class="nav__list" id="nav"></ul>
+      </nav>
+      <ul class="nav__list nav__list--footer" id="nav-footer"></ul>
+    </aside>
+
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="icon-btn topbar__menu" id="menu" type="button" aria-controls="sidebar" aria-label="Navigation öffnen"></button>
+        <span class="topbar__product">EquiBill Manage</span>
+        <span class="topbar__demo">Demo<span class="topbar__demo-long"> · fiktiver Betrieb</span> · erfundene Daten</span>
+      </header>
+      <main class="main" id="main" tabindex="-1">
+        <noscript><p class="error-box">EquiBill Manage braucht JavaScript. Bitte JavaScript aktivieren.</p></noscript>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
