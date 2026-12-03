@@ -48,8 +48,11 @@
         </g>
       </svg>
     </a>
-    <!-- Warenkorb: Zähler aus dem Browser-Speicher (js/app.js, Abschnitt 3) -->
-    <a class="header-cart label" href="warenkorb.html" data-cart-link>Warenkorb (<span data-cart-count>0</span>)</a>
+    <!-- Rechts: Konto (Text wechselt per js/app.js Abschnitt 9 zu „Mein Konto“) und Warenkorb (Zähler aus dem Browser-Speicher, Abschnitt 3) -->
+    <div class="header-tools label">
+      <a class="header-konto" href="konto.html" data-konto-link>Anmelden</a>
+      <a class="header-cart" href="warenkorb.html" data-cart-link>Warenkorb (<span data-cart-count>0</span>)</a>
+    </div>
   </header>
 
   <main id="inhalt">
@@ -269,7 +272,7 @@
         <details><summary>Kann ich EquiBill Manage schon nutzen?</summary><p>Nein. EquiBill Manage ist in dieser Demo ein Konzept. Abbildungen und die Beispielrechnung sind Mockups mit fiktiven Werten.</p></details>
         <details><summary>Brauche ich Manage, um Vorlagen aus dem Shop zu nutzen?</summary><p>Nein. Die Vorlagen im Shop sind einzeln erhältlich. Rider Portfolio, Horse Portfolio und Social Media Kit sind für Canva gedacht; EquiBill steht in keiner Verbindung zu Canva.</p></details>
         <details><summary>Kann ich die Produkte tatsächlich kaufen?</summary><p>Nein. EquiBill ist ein fiktives Unternehmen. Der Warenkorb ist eine Demonstration; es gibt keine Bestellung und keine Zahlung.</p></details>
-        <details><summary>Werden Daten von mir gespeichert?</summary><p>Legst du etwas in den Warenkorb, speichert nur dein Browser die Artikel (Name, Preis, Menge) auf deinem Gerät; nichts wird an einen Server übertragen. In der Demo-Kasse gibst du bitte nur erfundene Testdaten ein: Sie bleiben nur im geöffneten Fenster, werden nicht gespeichert und nach der Demo-Bestellung gelöscht. Karten- oder Kontodaten werden nie abgefragt. Nach der Demo-Bestellung wird auch der Warenkorb gelöscht. Beim Öffnen von Shop-, Produkt- und Software-Seiten lädt die Website die aktuellen Demo-Preise aus unserer Datenbank bei Supabase (Rechenzentrum Frankfurt). Dabei werden keine Angaben von dir übertragen; technisch bedingt erreicht die Anfrage den Dienst mit deiner IP-Adresse. Impressum und Datenschutzerklärung sind Platzhalter.</p></details>
+        <details><summary>Werden Daten von mir gespeichert?</summary><p>Legst du etwas in den Warenkorb, speichert nur dein Browser die Artikel (Name, Preis, Menge) auf deinem Gerät; nichts wird an einen Server übertragen. In der Demo-Kasse gibst du bitte nur erfundene Testdaten ein: Sie bleiben nur im geöffneten Fenster, werden nicht gespeichert und nach der Demo-Bestellung gelöscht. Karten- oder Kontodaten werden nie abgefragt. Nach der Demo-Bestellung wird auch der Warenkorb gelöscht. Beim Öffnen von Shop-, Produkt- und Software-Seiten lädt die Website die aktuellen Demo-Preise aus unserer Datenbank bei Supabase (Rechenzentrum Frankfurt). Dabei werden keine Angaben von dir übertragen; technisch bedingt erreicht die Anfrage den Dienst mit deiner IP-Adresse. Legst du ein Testkonto an, speichert der Login-Dienst von Supabase deine E-Mail-Adresse und dein Passwort (nur als Hashwert, nie im Klartext); Vorname, Nachname und die Adresse aus „Mein Konto“ stehen in unserer Datenbank. Bitte auch dafür nur erfundene Daten verwenden. Solange du angemeldet bist, liegt ein Anmelde-Ausweis in deinem Browser; beim Abmelden wird er gelöscht. Impressum und Datenschutzerklärung sind Platzhalter.</p></details>
       </div>
     </section>
 

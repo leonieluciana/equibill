@@ -2,6 +2,7 @@
    1) Mobiles Menü   2) Kategorie-Filter im Shop   3) Warenkorb (lokal im Browser) und Demo-Kasse   4) Effekte
    5) Sortiment-Navigation (Shop)   6) Software-Seite: Tabs, abspielende Mockups, interaktive Demo
    7) Produktseiten: Galerie „Papierstapel“   8) Preise und Verfügbarkeit aus der Datenbank (Supabase)
+   9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth)   10) Verwaltung (admin.html, nur Rolle admin)
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -1200,6 +1201,21 @@
     render();
   });
 
+  /* ---------- 8·0) Verbindung zur Datenbank (gemeinsam für Abschnitt 8 und 9) ----------
+     Baut höchstens EIN Verbindungsobjekt je Seite. Gibt null zurück, wenn die Bibliothek oder die
+     Konfiguration (js/supabase-config.js) fehlt oder nicht stimmt: Dann bleibt die Seite ohne Datenbank
+     bedienbar. Geprüft wird auch, dass nur ein öffentlicher Schlüssel (sb_publishable_) eingetragen ist. */
+  var dbVerbindung = function () {
+    if (window.equibillDb) { return window.equibillDb; }
+    var konfig = window.EQUIBILL_SUPABASE;
+    var bereit = window.supabase && typeof window.supabase.createClient === 'function' &&
+      konfig && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(konfig.url) &&
+      /^sb_publishable_/.test(konfig.publishableKey);
+    if (!bereit) { return null; }
+    window.equibillDb = window.supabase.createClient(konfig.url, konfig.publishableKey);
+    return window.equibillDb;
+  };
+
   /* ---------- 8) Preise und Verfügbarkeit aus der Datenbank (Supabase, CLAUDE.md Kap. 18) ----------
      Die Website fragt die Sicht shop_produkte (datenmodell.md, Kap. 22.7). Die Datenbank liefert
      dort schon den Bruttopreis in Cent; die Website rechnet nichts, sie zeigt nur an.
@@ -1289,19 +1305,14 @@
       });
     };
 
-    var dbKonfig = window.EQUIBILL_SUPABASE;
-    var dbBereit = window.supabase && typeof window.supabase.createClient === 'function' &&
-      dbKonfig && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(dbKonfig.url) &&
-      /^sb_publishable_/.test(dbKonfig.publishableKey);
+    var db = dbVerbindung();   // gemeinsames Verbindungsobjekt (Abschnitt 8·0)
 
-    if (!dbBereit) {
+    if (!db) {
       dbNichtErreichbar('Bibliothek oder Konfiguration (js/supabase-config.js) fehlt');
     } else {
-      // Ein Verbindungsobjekt für die ganze Seite; Teil D (Login) nutzt es später mit.
-      window.equibillDb = window.equibillDb || window.supabase.createClient(dbKonfig.url, dbKonfig.publishableKey);
       var abbruch = new AbortController();
       var uhr = setTimeout(function () { abbruch.abort(); }, DB_WARTEZEIT_MS);
-      window.equibillDb
+      db
         .from('shop_produkte')
         .select('name, brutto_cent, verfuegbar')
         .abortSignal(abbruch.signal)
@@ -1316,6 +1327,510 @@
           clearTimeout(uhr);
           dbNichtErreichbar(fehler && fehler.message);
         });
+    }
+  }
+
+  /* ---------- 9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth, CLAUDE.md Kap. 18) ----------
+     9a) Auf JEDER Seite: Der Link rechts im Kopf heißt „Anmelden“ oder, mit Anmeldung, „Mein Konto“.
+     9b) Nur auf konto.html: drei Bereiche (data-konto-bereich="anmelden" | "registrieren" | "konto").
+
+     Was wo passiert:
+       - Registrieren: E-Mail und Passwort gehen an den Login-Dienst von Supabase (das Passwort speichert
+         nur er, als Hashwert). Vorname und Nachname gehen als Registrierungsangaben mit; die Zeile in
+         der Tabelle kunden legt danach die Datenbank selbst an (Trigger in supabase/schema.sql).
+         Die Rolle setzt nie die Website: Neue Konten sind immer „customer“.
+       - Anmelden: Supabase gibt dem Browser einen Anmelde-Ausweis (Sitzungstoken). supabase-js legt ihn
+         im Browser-Speicher (localStorage) ab; beim Abmelden wird er gelöscht. Ohne Anmeldung wird
+         nichts gespeichert.
+       - Mein Konto: liest und ändert nur die EIGENE Zeile in kunden. Dass es nur die eigene ist und nur
+         bestimmte Spalten, entscheiden Rechte (grant) und Zugriffsregeln in der Datenbank, nicht dieses
+         Skript. Nach dem Speichern wird geprüft, ob wirklich genau eine Zeile geändert wurde: Eine
+         blockierte Änderung meldet keinen Fehler, sondern ändert 0 Zeilen.
+     Texte aus der Datenbank werden nur mit textContent bzw. als Feldwert eingesetzt, nie als HTML.
+     Passwörter werden nie gespeichert, nie ausgegeben und nach dem Absenden aus dem Feld gelöscht. */
+  var kontoLinks = document.querySelectorAll('[data-konto-link]');
+  var kontoSeite = document.querySelector('[data-konto]');
+  var kontoDb = (kontoLinks.length || kontoSeite) ? dbVerbindung() : null;
+  var kontoNutzer = null;   // angemeldete Person auf konto.html (nur im geöffneten Fenster)
+
+  // 9a) Menü-Link. onAuthStateChange meldet sich beim Laden einmal (INITIAL_SESSION) und danach bei
+  // jeder An- oder Abmeldung, auch aus einem anderen Tab. Hier bewusst keine weiteren Datenbank-
+  // Aufrufe (Empfehlung von Supabase), nur Text und Anzeige ändern.
+  var kontoBeiAbmeldung = null;   // wird in 9b gesetzt
+  if (kontoDb) {
+    kontoDb.auth.onAuthStateChange(function (ereignis, sitzung) {
+      kontoLinks.forEach(function (a) { a.textContent = sitzung ? 'Mein Konto' : 'Anmelden'; });
+      if (ereignis === 'SIGNED_OUT' && kontoBeiAbmeldung) { kontoBeiAbmeldung(); }
+    });
+  }
+
+  // 9b) Seite konto.html
+  if (kontoSeite) {
+    var kStatus = kontoSeite.querySelector('[data-konto-status]');
+    var kBereiche = {};
+    kontoSeite.querySelectorAll('[data-konto-bereich]').forEach(function (b) {
+      kBereiche[b.getAttribute('data-konto-bereich')] = b;
+    });
+    var kFormAn = kBereiche.anmelden;
+    var kFormRe = kBereiche.registrieren;
+    var kFormAdr = kontoSeite.querySelector('[data-konto-adresse]');
+    var K_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var K_PLZ = { DE: /^\d{5}$/, AT: /^\d{4}$/, CH: /^\d{4}$/ };
+
+    var kSetStatus = function (text) { kStatus.textContent = text; kStatus.hidden = !text; };
+
+    // Genau einen Bereich zeigen; mit fokus=true springt der Fokus auf dessen Überschrift
+    var kZeige = function (name, fokus) {
+      Object.keys(kBereiche).forEach(function (k) { kBereiche[k].hidden = k !== name; });
+      kSetStatus('');
+      if (fokus && kBereiche[name]) {
+        var ziel = kBereiche[name].querySelector('[data-konto-fokus]');
+        if (ziel) { ziel.focus(); }
+      }
+    };
+
+    // Fehleranzeige wie in der Demo-Kasse: Meldung am Feld + Übersicht mit Sprunglinks
+    var kFehlerWeg = function (form) {
+      form.querySelectorAll('[aria-invalid]').forEach(function (f) { f.removeAttribute('aria-invalid'); });
+      form.querySelectorAll('.field__error').forEach(function (p) { p.textContent = ''; });
+      var box = form.querySelector('[data-konto-fehler]');
+      box.hidden = true;
+      box.querySelector('[data-konto-fehlerliste]').textContent = '';
+    };
+    // fehler: Liste aus { feld: Eingabefeld oder null, text: Meldung }
+    var kFehlerZeigen = function (form, fehler) {
+      var box = form.querySelector('[data-konto-fehler]');
+      var liste = box.querySelector('[data-konto-fehlerliste]');
+      fehler.forEach(function (f) {
+        var li = document.createElement('li');
+        if (f.feld) {
+          f.feld.setAttribute('aria-invalid', 'true');
+          var amFeld = document.getElementById(f.feld.id + '-fehler');
+          if (amFeld) { amFeld.textContent = f.text; }
+          var link = document.createElement('a');
+          link.href = '#' + f.feld.id;
+          link.textContent = f.text;
+          link.addEventListener('click', function (e) { e.preventDefault(); f.feld.focus(); });
+          li.appendChild(link);
+        } else {
+          li.textContent = f.text;
+        }
+        liste.appendChild(li);
+      });
+      box.hidden = false;
+      box.focus();
+    };
+
+    // Während eine Anfrage läuft: Absenden sperren (verhindert doppeltes Absenden)
+    var kBeschaeftigt = function (form, an) {
+      var knopf = form.querySelector('[type="submit"]');
+      if (knopf) { knopf.disabled = an; }
+      form.setAttribute('aria-busy', an ? 'true' : 'false');
+    };
+
+    // Englische Meldungen von Supabase auf Deutsch. Die Originalmeldung steht nur in der Konsole.
+    var kFehlertext = function (fehler) {
+      var code = (fehler && fehler.code) || '';
+      var text = ((fehler && fehler.message) || '').toLowerCase();
+      if (window.console) { console.warn('EquiBill Konto:', code || '-', fehler && fehler.message); }
+      if (code === 'invalid_credentials' || text.indexOf('invalid login credentials') > -1) {
+        return 'E-Mail oder Passwort stimmt nicht.';
+      }
+      if (code === 'user_already_exists' || code === 'email_exists' || text.indexOf('already registered') > -1) {
+        return 'Für diese E-Mail-Adresse gibt es schon ein Konto. Bitte melde dich an.';
+      }
+      if (code === 'weak_password' || text.indexOf('password should') > -1) {
+        return 'Das Passwort ist zu schwach. Bitte mindestens 8 Zeichen verwenden.';
+      }
+      if (code === 'email_address_invalid' || text.indexOf('is invalid') > -1) {
+        return 'Diese E-Mail-Adresse wird nicht angenommen. Nutze für den Test eine eigene Adresse mit Zusatz, z. B. name+kunde@…';
+      }
+      if (code === 'email_not_confirmed') {
+        return 'Die E-Mail-Adresse ist noch nicht bestätigt.';
+      }
+      if (code.indexOf('rate_limit') > -1 || text.indexOf('rate limit') > -1) {
+        return 'Zu viele Versuche in kurzer Zeit. Bitte warte einen Moment und versuche es dann erneut.';
+      }
+      if (code === 'signup_disabled') {
+        return 'Neue Konten können gerade nicht angelegt werden.';
+      }
+      if (text.indexOf('database error') > -1) {
+        return 'Das Konto konnte nicht angelegt werden: Die Datenbank hat einen Fehler gemeldet.';
+      }
+      if (text.indexOf('fetch') > -1 || text.indexOf('network') > -1) {
+        return 'Keine Verbindung zur Datenbank. Bitte prüfe deine Internetverbindung und versuche es erneut.';
+      }
+      return 'Das hat leider nicht geklappt. Bitte versuche es später erneut.';
+    };
+
+    // Unerwarteter Abbruch einer Anfrage (z. B. keine Verbindung)
+    var kAbbruch = function (form) {
+      return function (fehler) {
+        kBeschaeftigt(form, false);
+        kFehlerZeigen(form, [{ feld: null, text: kFehlertext(fehler) }]);
+      };
+    };
+
+    // Mein Konto: eigene Zeile aus kunden lesen und anzeigen
+    var kMeinKontoLaden = function (nutzer, meldung) {
+      kontoNutzer = nutzer;
+      Object.keys(kBereiche).forEach(function (k) { kBereiche[k].hidden = true; });
+      kSetStatus('Dein Konto wird geladen …');
+      kontoDb.from('kunden')
+        .select('vorname, nachname, email, firma, strasse, hausnummer, postleitzahl, ort, land')
+        .eq('konto_id', nutzer.id)
+        .maybeSingle()
+        .then(function (antwort) {
+          if (antwort.error) {
+            kFehlertext(antwort.error);
+            kSetStatus('Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite neu.');
+            return;
+          }
+          var k = antwort.data;
+          var name = k ? [k.vorname, k.nachname].filter(Boolean).join(' ') : '';
+          kontoSeite.querySelector('[data-konto-name]').textContent = name || '–';
+          kontoSeite.querySelector('[data-konto-email]').textContent = (k && k.email) || nutzer.email || '–';
+          kFehlerWeg(kFormAdr);
+          ['firma', 'strasse', 'hausnummer', 'postleitzahl', 'ort'].forEach(function (feld) {
+            kFormAdr.elements[feld].value = (k && k[feld]) || '';
+          });
+          kFormAdr.elements.land.value = (k && K_PLZ[k.land]) ? k.land : 'DE';
+          kFormAdr.hidden = !k;   // ohne Kundenprofil gibt es nichts zu ändern
+          kZeige('konto', !!meldung);
+          if (!k) { kSetStatus('Zu deinem Login gibt es noch kein Kundenprofil in der Datenbank.'); }
+          if (meldung) { showToast(meldung); }
+        }, function (fehler) {
+          kFehlertext(fehler);
+          kSetStatus('Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite neu.');
+        });
+    };
+
+    // Abgemeldet (auch in einem anderen Tab): Formulare leeren, zurück zu „Anmelden“
+    kontoBeiAbmeldung = function () {
+      if (!kontoNutzer) { return; }
+      kontoNutzer = null;
+      kFormAdr.reset();
+      kontoSeite.querySelector('[data-konto-name]').textContent = '';
+      kontoSeite.querySelector('[data-konto-email]').textContent = '';
+      kZeige('anmelden', true);
+      showToast('Du bist abgemeldet.');
+    };
+
+    // Umschalten „Neu hier? Konto anlegen“ / „Schon registriert? Anmelden“
+    kontoSeite.querySelectorAll('[data-konto-zeige]').forEach(function (knopf) {
+      knopf.addEventListener('click', function () {
+        var ziel = knopf.getAttribute('data-konto-zeige');
+        if (kBereiche[ziel]) { kFehlerWeg(kBereiche[ziel]); kZeige(ziel, true); }
+      });
+    });
+
+    // Anmelden
+    kFormAn.addEventListener('submit', function (e) {
+      e.preventDefault();
+      kFehlerWeg(kFormAn);
+      var email = kFormAn.elements.email;
+      var passwort = kFormAn.elements.passwort;
+      var fehler = [];
+      if (!K_EMAIL.test(email.value.trim())) { fehler.push({ feld: email, text: 'Bitte gib eine gültige E-Mail-Adresse ein.' }); }
+      if (!passwort.value) { fehler.push({ feld: passwort, text: 'Bitte gib dein Passwort ein.' }); }
+      if (fehler.length) { kFehlerZeigen(kFormAn, fehler); return; }
+
+      kBeschaeftigt(kFormAn, true);
+      kontoDb.auth.signInWithPassword({ email: email.value.trim(), password: passwort.value })
+        .then(function (antwort) {
+          kBeschaeftigt(kFormAn, false);
+          passwort.value = '';
+          if (antwort.error) {
+            kFehlerZeigen(kFormAn, [{ feld: null, text: kFehlertext(antwort.error) }]);
+            return;
+          }
+          kFormAn.reset();
+          kMeinKontoLaden(antwort.data.user, 'Du bist angemeldet.');
+        }, kAbbruch(kFormAn));
+    });
+
+    // Registrieren
+    kFormRe.addEventListener('submit', function (e) {
+      e.preventDefault();
+      kFehlerWeg(kFormRe);
+      var f = kFormRe.elements;
+      var fehler = [];
+      if (!f.vorname.value.trim()) { fehler.push({ feld: f.vorname, text: 'Bitte gib deinen Vornamen ein.' }); }
+      if (!f.nachname.value.trim()) { fehler.push({ feld: f.nachname, text: 'Bitte gib deinen Nachnamen ein.' }); }
+      if (!K_EMAIL.test(f.email.value.trim())) { fehler.push({ feld: f.email, text: 'Bitte gib eine gültige E-Mail-Adresse ein.' }); }
+      if (f.passwort.value.length < 8) { fehler.push({ feld: f.passwort, text: 'Das Passwort braucht mindestens 8 Zeichen.' }); }
+      if (fehler.length) { kFehlerZeigen(kFormRe, fehler); return; }
+
+      kBeschaeftigt(kFormRe, true);
+      kontoDb.auth.signUp({
+        email: f.email.value.trim(),
+        password: f.passwort.value,
+        // Registrierungsangaben: nur die Namen. Eine Rolle hier wäre wirkungslos und unsicher
+        // (jeder kann diese Angaben selbst ändern); die Rolle steht nur in kunden.rolle.
+        options: { data: { vorname: f.vorname.value.trim(), nachname: f.nachname.value.trim() } }
+      }).then(function (antwort) {
+        kBeschaeftigt(kFormRe, false);
+        f.passwort.value = '';
+        if (antwort.error) {
+          kFehlerZeigen(kFormRe, [{ feld: null, text: kFehlertext(antwort.error) }]);
+          return;
+        }
+        kFormRe.reset();
+        if (!antwort.data.session) {
+          // Nur, falls „Confirm email“ in Supabase wieder eingeschaltet wird
+          kZeige('anmelden', true);
+          showToast('Konto angelegt. Bitte bestätige zuerst deine E-Mail-Adresse.');
+          return;
+        }
+        kMeinKontoLaden(antwort.data.user, 'Dein Konto ist angelegt. Du bist angemeldet.');
+      }, kAbbruch(kFormRe));
+    });
+
+    // Adresse speichern: nur die eigene Zeile, nur die freigegebenen Spalten
+    kFormAdr.addEventListener('submit', function (e) {
+      e.preventDefault();
+      kFehlerWeg(kFormAdr);
+      if (!kontoNutzer) { return; }
+      var f = kFormAdr.elements;
+      var werte = {
+        firma: f.firma.value.trim(),
+        strasse: f.strasse.value.trim(),
+        hausnummer: f.hausnummer.value.trim(),
+        postleitzahl: f.postleitzahl.value.trim(),
+        ort: f.ort.value.trim(),
+        land: K_PLZ[f.land.value] ? f.land.value : 'DE'
+      };
+      var fehler = [];
+      if (!werte.strasse) { fehler.push({ feld: f.strasse, text: 'Bitte gib die Straße ein.' }); }
+      if (!werte.hausnummer) { fehler.push({ feld: f.hausnummer, text: 'Bitte gib die Hausnummer ein.' }); }
+      if (!K_PLZ[werte.land].test(werte.postleitzahl)) {
+        fehler.push({ feld: f.postleitzahl, text: werte.land === 'DE' ? 'Die PLZ hat in Deutschland 5 Ziffern.' : 'Die PLZ hat in Österreich und der Schweiz 4 Ziffern.' });
+      }
+      if (!werte.ort) { fehler.push({ feld: f.ort, text: 'Bitte gib den Ort ein.' }); }
+      if (fehler.length) { kFehlerZeigen(kFormAdr, fehler); return; }
+      werte.firma = werte.firma || null;   // leeres Feld = keine Firma
+
+      kBeschaeftigt(kFormAdr, true);
+      kontoDb.from('kunden')
+        .update(werte)
+        .eq('konto_id', kontoNutzer.id)
+        .select('kunden_id')   // gibt die tatsächlich geänderten Zeilen zurück
+        .then(function (antwort) {
+          kBeschaeftigt(kFormAdr, false);
+          if (antwort.error) {
+            kFehlertext(antwort.error);
+            kFehlerZeigen(kFormAdr, [{ feld: null, text: 'Die Adresse konnte nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.' }]);
+            return;
+          }
+          if (!Array.isArray(antwort.data) || antwort.data.length !== 1) {
+            kFehlerZeigen(kFormAdr, [{ feld: null, text: 'Die Adresse wurde nicht gespeichert (keine Zeile geändert). Bitte melde dich ab und wieder an.' }]);
+            return;
+          }
+          showToast('Adresse gespeichert.');
+        }, kAbbruch(kFormAdr));
+    });
+
+    // Abmelden: löscht den Anmelde-Ausweis aus dem Browser; die Anzeige wechselt über 9a
+    kontoSeite.querySelector('[data-konto-abmelden]').addEventListener('click', function () {
+      kontoDb.auth.signOut().then(function (antwort) {
+        if (antwort && antwort.error) { kFehlertext(antwort.error); }
+        kontoBeiAbmeldung();
+      }, function () { kontoBeiAbmeldung(); });
+    });
+
+    // Start: Ist schon jemand angemeldet?
+    if (!kontoDb) {
+      kSetStatus('Anmelden ist gerade nicht möglich, weil die Verbindung zur Datenbank fehlt.');
+    } else {
+      kontoDb.auth.getSession().then(function (antwort) {
+        var sitzung = antwort.data && antwort.data.session;
+        if (sitzung) { kMeinKontoLaden(sitzung.user); } else { kZeige('anmelden', false); }
+      }, function () {
+        kSetStatus('Anmelden ist gerade nicht möglich. Bitte lade die Seite später neu.');
+      });
+    }
+  }
+
+  /* ---------- 10) Verwaltung (admin.html, nur Rolle admin, CLAUDE.md Kap. 18) ----------
+     Ablauf: angemeldet? → Datenbank fragen, ob Admin (Funktion ist_admin() aus supabase/schema.sql)
+     → Produkte und Kundenkonten laden. Diese Prüfung im Browser ist nur Komfort: Auch ohne sie würde
+     die Datenbank einem Kunden keine fremden Daten liefern und keine Preisänderung erlauben.
+
+     Preise (Entscheidung D-5, 03.12.2026): Der Admin trägt den NETTO-Preis ein (produkte.preis_cent).
+     Den Bruttopreis rechnet die Datenbank in der Sicht shop_produkte; die Seite zeigt ihn nur an.
+     Umgerechnet wird nur Text ↔ ganze Cent, ohne Kommazahlen-Rechnung.
+     Nach dem Speichern wird geprüft, ob wirklich genau eine Zeile geändert wurde. */
+  var adminSeite = document.querySelector('[data-admin]');
+  if (adminSeite) {
+    var aDb = dbVerbindung();
+    var aStatus = adminSeite.querySelector('[data-admin-status]');
+    var aGesperrt = adminSeite.querySelector('[data-admin-gesperrt]');
+    var aInhalt = adminSeite.querySelector('[data-admin-inhalt]');
+    var aListe = adminSeite.querySelector('[data-admin-produkte]');
+    var aKunden = adminSeite.querySelector('[data-admin-kunden]');
+    var aVorlage = adminSeite.querySelector('[data-admin-vorlage]');
+    var A_PREIS = /^(\d{1,6})(?:[.,](\d{1,2}))?$/;   // z. B. „24,37“, „24.37“ oder „24“
+
+    var aSetStatus = function (text) { aStatus.textContent = text; aStatus.hidden = !text; };
+    var aEuro = function (cent) {
+      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(cent / 100);
+    };
+    // Cent → Feldtext „24,37“
+    var aCentAlsText = function (cent) {
+      return Math.floor(cent / 100) + ',' + String(cent % 100).padStart(2, '0');
+    };
+    // Feldtext → ganze Cent (oder null, wenn ungültig); „24,5“ = 2450 Cent
+    var aTextAlsCent = function (text) {
+      var t = A_PREIS.exec(text.trim());
+      if (!t) { return null; }
+      return parseInt(t[1], 10) * 100 + (t[2] ? parseInt(t[2].padEnd(2, '0'), 10) : 0);
+    };
+
+    // Nicht angemeldet oder kein Admin
+    var aSperren = function (titel, text, linkText) {
+      aSetStatus('');
+      aInhalt.hidden = true;
+      adminSeite.querySelector('[data-admin-gesperrt-titel]').textContent = titel;
+      adminSeite.querySelector('[data-admin-gesperrt-text]').textContent = text;
+      adminSeite.querySelector('[data-admin-gesperrt-link]').textContent = linkText;
+      aGesperrt.hidden = false;
+    };
+    var aFehler = function (fehler) {
+      if (window.console) { console.warn('EquiBill Verwaltung:', fehler && (fehler.code || ''), fehler && fehler.message); }
+      aSetStatus('Die Verwaltung konnte gerade nicht geladen werden. Bitte lade die Seite neu.');
+    };
+
+    // Bruttopreis eines Produkts aus der Sicht shop_produkte (rechnet die Datenbank)
+    var aBruttoLaden = function (id, ausgabe) {
+      return aDb.from('shop_produkte').select('brutto_cent').eq('produkt_id', id).maybeSingle()
+        .then(function (antwort) {
+          ausgabe.textContent = (!antwort.error && antwort.data)
+            ? 'ergibt brutto ' + aEuro(antwort.data.brutto_cent) + ' (rechnet die Datenbank)'
+            : '';
+        });
+    };
+
+    // Eine Produktzeile aus der Vorlage bauen
+    var aProduktZeile = function (p) {
+      var zeile = aVorlage.content.firstElementChild.cloneNode(true);
+      var feld = function (name) { return zeile.querySelector('[data-feld="' + name + '"]'); };
+      var form = zeile.querySelector('form');
+      var preis = feld('preis');
+      var brutto = feld('brutto');
+      var fehler = feld('fehler');
+      var shop = feld('verfuegbar');
+      var knopf = zeile.querySelector('[type="submit"]');
+      var id = 'adm-' + p.produkt_id;
+
+      feld('name').textContent = p.name;
+      feld('kategorie').textContent = (p.kategorien && p.kategorien.name) || '';
+      feld('preis-label').setAttribute('for', id + '-preis');
+      preis.id = id + '-preis';
+      brutto.id = id + '-brutto';
+      fehler.id = id + '-fehler';
+      preis.setAttribute('aria-describedby', brutto.id + ' ' + fehler.id);
+      preis.value = aCentAlsText(p.preis_cent);
+      shop.checked = p.verfuegbar === true;
+      knopf.setAttribute('aria-label', 'Speichern: ' + p.name);
+      aBruttoLaden(p.produkt_id, brutto);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        fehler.textContent = '';
+        preis.removeAttribute('aria-invalid');
+        var cent = aTextAlsCent(preis.value);
+        if (cent === null) {
+          preis.setAttribute('aria-invalid', 'true');
+          fehler.textContent = 'Bitte einen Preis wie 24,37 eingeben (höchstens zwei Nachkommastellen).';
+          preis.focus();
+          return;
+        }
+        knopf.disabled = true;
+        aDb.from('produkte')
+          .update({ preis_cent: cent, verfuegbar: shop.checked })
+          .eq('produkt_id', p.produkt_id)
+          .select('produkt_id, preis_cent, verfuegbar')   // gibt die tatsächlich geänderten Zeilen zurück
+          .then(function (antwort) {
+            knopf.disabled = false;
+            if (antwort.error || !Array.isArray(antwort.data) || antwort.data.length !== 1) {
+              if (antwort.error && window.console) { console.warn('EquiBill Verwaltung:', antwort.error.code, antwort.error.message); }
+              fehler.textContent = 'Nicht gespeichert: Die Datenbank hat keine Zeile geändert. Bist du noch als Admin angemeldet?';
+              return;
+            }
+            preis.value = aCentAlsText(antwort.data[0].preis_cent);
+            shop.checked = antwort.data[0].verfuegbar === true;
+            aBruttoLaden(p.produkt_id, brutto);
+            showToast('Gespeichert: ' + p.name);
+          }, function (f) {
+            knopf.disabled = false;
+            aFehler(f);
+          });
+      });
+      return zeile;
+    };
+
+    var aLaden = function () {
+      aSetStatus('Die Verwaltung wird geladen …');
+      Promise.all([
+        aDb.from('produkte').select('produkt_id, name, preis_cent, verfuegbar, kategorien(name)').order('produkt_id'),
+        aDb.from('kunden').select('kunden_id, vorname, nachname, ort, rolle').order('kunden_id')
+      ]).then(function (antworten) {
+        var produkte = antworten[0], kunden = antworten[1];
+        if (produkte.error || kunden.error) { aFehler(produkte.error || kunden.error); return; }
+
+        aListe.textContent = '';
+        produkte.data.forEach(function (p) { aListe.appendChild(aProduktZeile(p)); });
+
+        aKunden.textContent = '';
+        kunden.data.forEach(function (k) {
+          var tr = document.createElement('tr');
+          [
+            [k.vorname, k.nachname].filter(Boolean).join(' ') || '–',
+            k.ort || '–',
+            k.rolle === 'admin' ? 'Admin' : 'Kunde'
+          ].forEach(function (text) {
+            var td = document.createElement('td');
+            td.textContent = text;
+            tr.appendChild(td);
+          });
+          aKunden.appendChild(tr);
+        });
+
+        aSetStatus('');
+        aGesperrt.hidden = true;
+        aInhalt.hidden = false;
+      }, aFehler);
+    };
+
+    if (!aDb) {
+      aSetStatus('Die Verwaltung ist gerade nicht erreichbar, weil die Verbindung zur Datenbank fehlt.');
+    } else {
+      aDb.auth.getSession().then(function (antwort) {
+        if (!(antwort.data && antwort.data.session)) {
+          aSperren('Bitte anmelden','Die Verwaltung ist nur für Admins. Bitte melde dich zuerst an.', 'Zum Anmelden');
+          return;
+        }
+        // Die Datenbank entscheidet, ob die angemeldete Person Admin ist
+        aDb.rpc('ist_admin').then(function (r) {
+          if (r.error) { aFehler(r.error); return; }
+          if (r.data !== true) {
+            aSperren('Kein Zugriff', 'Diese Seite ist nur für Admins. Mit deinem Konto hast du hier keinen Zugriff.', 'Zu meinem Konto');
+            return;
+          }
+          aLaden();
+        }, aFehler);
+      }, aFehler);
+    }
+
+    // Abmelden in einem anderen Tab: Inhalte sofort ausblenden
+    if (aDb) {
+      aDb.auth.onAuthStateChange(function (ereignis) {
+        if (ereignis === 'SIGNED_OUT') {
+          aListe.textContent = '';
+          aKunden.textContent = '';
+          aSperren('Abgemeldet', 'Du bist abgemeldet. Die Verwaltung ist nur für Admins.', 'Zum Anmelden');
+        }
+      });
     }
   }
 

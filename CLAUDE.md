@@ -2,7 +2,7 @@
 
 Diese Datei gilt dauerhaft und verbindlich für jede Zusammenarbeit an EquiBill (Claude-Projekt und Claude Code).
 Ausführliche Inhalte: `PROJECT_BRIEFING.md` (Konzept, Entscheidungen) und `ROADMAP.md` (Planung). Bei Widersprüchen gilt diese Datei, danach das Briefing, danach die Roadmap.
-Stand: 02.12.2026 (Datenbank und Login bei Supabase, Kap. 18, Tag 48); 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
+Stand: 03.12.2026 (Konto und Verwaltung, Kap. 18, Tag 48 Teil D); 02.12.2026 (Datenbank und Login bei Supabase, Kap. 18, Tag 48); 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
 
 ## 1. Rolle
 
@@ -200,6 +200,8 @@ website/
 ├─ shop.html         Shop: Kategorien, Filter, alle Produkte (Maison)
 ├─ warenkorb.html    Warenkorb mit Mengen, Summen und Demo-Bestellung (Maison), siehe Kap. 15
 ├─ bildnachweis.html Bildnachweis aller Bilder (Maison), im Fuß jeder Seite verlinkt, siehe Kap. 16
+├─ konto.html       Anmelden, Registrieren, Mein Konto (Maison), siehe Kap. 18
+├─ admin.html       Verwaltung nur für die Rolle admin (Maison), nicht im Menü, noindex, siehe Kap. 18
 ├─ produkte/         eine Seite je Shop-Produkt (z. B. tournament-planner.html), siehe Kap. 14
 ├─ css/style.css     vollständiges Styling inkl. @font-face (Atelier A „Maison“, B „Noir“ über .theme-noir)
 ├─ js/app.js         Interaktion für alle Seiten: Menü, Shop-Filter (auch per ?kategorie=…), Warenkorb (Kap. 15), Effekte, Preise aus der Datenbank (Abschnitt 8, Kap. 18)
@@ -229,7 +231,7 @@ Seit dem 26.11.2026 hat die Website neben der Startseite eigene Unterseiten. Es 
 - **Ordner und Dateinamen:** Hauptseiten direkt in `website/` (`index.html`, `software.html`, `shop.html`); gleichartige Seiten in einem Ordner je Seitentyp (`produkte/`, später z. B. `warenkorb/`). Dateinamen klein, Wörter mit Bindestrich, keine Umlaute oder Leerzeichen (`equestrian-business-kit.html`). Produktseite = Produktname aus Kap. 5 in dieser Schreibweise; EquiBill Manage hat statt einer Produktseite `software.html`.
 - **Eine Gestaltung, eine Logik:** alle Seiten binden dieselbe `css/style.css` und `js/app.js` ein, keine seitenspezifischen CSS- oder JS-Dateien, keine Inline-Styles oder -Skripte. Neue Bausteine bekommen einen eigenen, kommentierten Abschnitt in `style.css`.
 - **Relative Pfade je Ebene:** Unterseiten eine Ebene tiefer verwenden `../` (`../css/style.css`, `../js/app.js`, `../assets/images/…`). Seiten müssen per Doppelklick und über localhost funktionieren.
-- **Kopf, Menü und Fuß identisch** zur Startseite (gleiche Punkte, gleiche Reihenfolge, gleicher Demo-Hinweis). Anker der Startseite werden auf anderen Seiten zu `index.html#ueber-uns` bzw. `../index.html#ueber-uns`; Logo und Wortmarke führen zur Startseite. Weg zurück von Produktseiten: Brotkrumen und „Zurück zur Übersicht“ → `../shop.html`. **Jede Änderung an Kopf oder Fuß in allen Seiten nachziehen** und per Suche prüfen.
+- **Kopf, Menü und Fuß identisch** zur Startseite (gleiche Punkte, gleiche Reihenfolge, gleicher Demo-Hinweis). Anker der Startseite werden auf anderen Seiten zu `index.html#ueber-uns` bzw. `../index.html#ueber-uns`; Logo und Wortmarke führen zur Startseite. Rechts im Kopf steht die Gruppe `.header-tools` mit „Anmelden“ (wird per `app.js` Abschnitt 9 zu „Mein Konto“, Link `konto.html` bzw. `../konto.html`) und „Warenkorb“; unter 600 px untereinander, damit das Logo nicht schrumpft. Weg zurück von Produktseiten: Brotkrumen und „Zurück zur Übersicht“ → `../shop.html`. **Jede Änderung an Kopf oder Fuß in allen Seiten nachziehen** und per Suche prüfen.
 - **Produktdaten im HTML, Preis und Verfügbarkeit aus der Datenbank (seit 02.12.2026, Kap. 18):** Name, Texte und Preise stehen weiterhin im HTML (Rückfall ohne JavaScript/Datenbank). `js/app.js` Abschnitt 8 überschreibt Preis und Verfügbarkeit mit den Werten aus der Sicht `shop_produkte`. Jede Preisstelle trägt `data-produkt="…"` mit dem **Produktnamen genau wie in der Datenbank** (Schlüssel) und den Betrag in `<span data-preis-betrag>`. Umbenennen nur gemeinsam in Datenbank und HTML (sonst gilt das Produkt als nicht verfügbar). Name, Preis und Kategorie müssen auf Startseite, Software-Seite, Shop, Produktseite und in Kap. 5 übereinstimmen (vor jeder Abgabe abgleichen). Zwischen Betrag und €-Zeichen steht ein geschütztes Leerzeichen (`19&nbsp;€`), damit nichts umbricht.
 - **Pflichtinhalte jeder Produktseite:** Bild mit Alternativtext und Kennzeichnung „Symbolbild“ (seit 30.11.2026 bei allen Shop-Produkten ein KI-Packshot aus der einheitlichen Serie mit Kennzeichnung „KI-generiert“, Kap. 6; der Startseiten-Teaser zeigt Tournament Planner und Rider Portfolio weiterhin als gezeichnete Mockups), bei mehreren Bildern die Galerie „Papierstapel“ (`<div class="pdp__media gallery" data-gallery role="region" aria-label="Bilder: Produktname">` mit `.gallery__stack` und je Bild `<figure class="gallery__card"><div class="pdp__plate"><img class="plate__img" …></div><figcaption class="product__note">KI-generiert</figcaption></figure>`; erstes Bild nicht verzögert laden, weitere mit `loading="lazy"`; Bedienleiste erzeugt `app.js` Abschnitt 7), Name als einziges `<h1>`, kurze Beschreibung, Preis mit „inkl. MwSt., zzgl. Versand“ und „Demo-Preis“, Versandkosten (digitale Produkte: 0 €, kein Versand), Schaltfläche „In den Warenkorb“ mit `data-cart-add` (Kap. 15), Demo-Hinweis nahe Preis, Beschreibung, technische Daten (als „Vorläufige Konzeptangaben“ gekennzeichnet), Brotkrumen und Link „Zurück zur Übersicht“.
 - **Jede Seite** hat einen eigenen `<title>` („Produktname – EquiBill (Demo)“) und eine eigene `meta description`.
@@ -310,7 +312,16 @@ Grundlage: Kursaufgabe Tag 48 „Datenbank, Login und Rollen“. Fachliche Besch
   - **Sicherheitsregel (Content-Security-Policy)** als `<meta>` im Kopf **jeder** Seite: nur eigene Dateien (`'self'`), Verbindungen nur zur eigenen Supabase-Adresse (`connect-src`). Neue Seiten bekommen dieselbe Zeile; ändert sich die Projektadresse, in allen Seiten anpassen. Getestet über localhost und per Doppelklick (Chrome).
   - Verhalten: HTML-Preise bleiben als Rückfall; „In den Warenkorb“ erst nach Antwort der Datenbank; nicht verfügbar oder nicht gefunden → „derzeit nicht verfügbar“, Knopf gesperrt, im Shop ausgeblendet; keine Antwort nach 8 Sekunden → Hinweis, Knopf gesperrt.
   - Ohne Anmeldung legt `supabase-js` nichts im Browser-Speicher an (geprüft: kein localStorage, sessionStorage, Cookie oder IndexedDB).
-- **Offen (folgt in Teil D):** Registrieren/Anmelden/Mein Konto, Verwaltungsseite, Test der Rechte als Kunde und Admin.
+- **Konto und Verwaltung (Teil D, 03.12.2026):**
+  - `konto.html` (Entscheidung D-1: eine Seite mit drei Zuständen): Registrieren mit Vorname, Nachname, E-Mail, Passwort (mind. 8 Zeichen); die Namen gehen als Registrierungsangaben (`vorname`, `nachname`) mit, die Zeile in `kunden` legt der Trigger an. Mein Konto zeigt Name und E-Mail, ändert nur die Adresse (Firma optional, Straße, Nr., PLZ, Ort, Land DE/AT/CH) und meldet ab. Kein „Passwort vergessen“ (kein E-Mail-Versand im Kurs). Fehlermeldungen von Supabase werden auf Deutsch übersetzt. `app.js` Abschnitt 9, CSS Abschnitt 20.
+  - `admin.html`: nicht im Menü, `noindex`; fragt `ist_admin()`; Nicht-Admins sehen „Kein Zugriff“, Besucher „Bitte anmelden“. Produkte mit **Nettopreis** (Entscheidung D-5; Brutto rechnet die Sicht) und „im Shop“ (`verfuegbar`) zum Ändern; Kundenkonten mit Name, Ort, Rolle nur lesen. `app.js` Abschnitt 10, CSS Abschnitt 21.
+  - Gemeinsame Datenbankverbindung: `app.js` Abschnitt 8·0 (`dbVerbindung()`), genutzt von Preisen, Konto und Verwaltung.
+  - Nach jedem Speichern wird geprüft, ob **genau eine Zeile** geändert wurde (blockierte Änderungen melden keinen Fehler).
+  - Nach der Anmeldung legt `supabase-js` einen Anmelde-Ausweis im localStorage ab, beim Abmelden wird er gelöscht; die FAQ „Werden Daten von mir gespeichert?“ beschreibt das. Ohne Anmeldung weiterhin kein Speicher.
+  - Versteckt ist nicht geschützt: Geschützt wird über Rechte und Zugriffsregeln. Härtetest (Run as `authenticated`): Kunde sieht 1 Kundenzeile und ändert 0 Produkte, Admin sieht 2 und ändert 1 (datenmodell.md, Kap. 21).
+  - **Testen mit zwei Konten:** Passwortmanager füllen das Anmeldeformular automatisch aus; vor jedem Test unter „Mein Konto“ prüfen, wer angemeldet ist, oder je Konto einen eigenen Browser nutzen.
+  - Testkonten: zwei, erfundene Namen und Domains; Passwörter nur im Passwortmanager der Teilnehmerin.
+- **Offen (Teil E):** Prüfen vor dem Veröffentlichen (Prompt 6), GitHub Pages (Repository ist privat, Entscheidung offen), Site URL und Redirect URLs in Supabase, Online-Test mit beiden Konten.
 
 ## 19. EquiBill Manage – Anwendung (Stand 02.12.2026)
 
@@ -526,3 +537,10 @@ Seit 02.12.2026 entsteht im Ordner `manage/` die Webanwendung **EquiBill Manage 
 - Neu: Kap. 19 „EquiBill Manage – Anwendung“ (Abgrenzung Website, Shop, Shop-Datenmodell, Manage); Ordner `manage/` in Kap. 10 ergänzt. Keine Regel gestrichen.
 - Neu: `manage/` mit eigener `CLAUDE.md`, Dokumentation (`docs/`) und Anwendung (`app/`); Vorschau-Eintrag `equibill-manage` (Port 8745).
 - Sicherung: `_archiv/_archiv_2026-12-02_vor-manage/` (CLAUDE.md, ROADMAP.md, PROJECT_BRIEFING.md, `.claude/launch.json`).
+
+## Änderungsvermerk (03.12.2026, Konto und Verwaltung – Tag 48 Teil D)
+
+- Neu: `website/konto.html` (Anmelden, Registrieren, Mein Konto) und `website/admin.html` (Verwaltung nur für admin); `app.js` Abschnitte 8·0, 9, 10; `style.css` Abschnitte 20, 21; Konto-Link rechts im Kopf aller Seiten.
+- Geändert: Kap. 13 (Ordnerbaum), Kap. 14 (Kopf mit Konto-Link), Kap. 18 (Teil D erledigt, Regeln für Konto und Verwaltung, offen: Teil E). FAQ „Werden Daten von mir gespeichert?“ um Testkonto und Anmelde-Ausweis ergänzt. Keine Regel gestrichen.
+- Getestet: siehe `datenmodell.md`, Kap. 21 (Teil D).
+- Sicherung: `_archiv/_archiv_2026-12-03_vor-konto/CLAUDE.md`.
