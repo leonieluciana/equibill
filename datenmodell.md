@@ -1147,6 +1147,7 @@ Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Date
   - **Website als Kunde:** `admin.html` zeigt „Kein Zugriff“ (`ist_admin()` = falsch). **Als Admin:** 8 Produkte, 2 Kundenkonten; Tournament Planner netto 25,21 € → Sicht brutto 30 € → Shop 30 €; danach zurückgesetzt (24,37 € → 29 €).
   - **Härtetest im SQL Editor** (Run as `authenticated` mit dem jeweiligen Konto; Preis auf den eigenen Wert gesetzt, also ohne echte Änderung): Kunde sieht 1 Zeile in `kunden`, 8 Produkte, **0** Produkte geändert (Änderung von der Zugriffsregel blockiert, ohne Fehlermeldung); Admin sieht 2 Zeilen, 8 Produkte, 1 Produkt geändert.
   - **Beobachtung beim Test:** Ein Passwortmanager füllte das Anmeldeformular automatisch mit dem Admin-Konto aus; dadurch war zunächst unbemerkt der Admin angemeldet. Die Datenbank hat richtig entschieden. Lehre: beim Testen mit zwei Konten prüfen, wer unter „Mein Konto“ angemeldet ist, oder zwei Browser nutzen.
+  - **Online (Teil E, 03.12.2026, GitHub Pages):** alle 12 Seiten laden ohne Konsolenfehler, Preise aus der Sicht `shop_produkte`; Test der Teilnehmerin mit beiden Konten bestanden (Anmelden, Adresse ändern, Kunde „Kein Zugriff“, Admin sieht 8 Produkte und 2 Konten mit geänderter Adresse).
   - **Noch nicht getestet:** Ändern von Preisen als Besucher über die Website (Test wurde aus Sicherheitsgründen nicht gegen die echte Datenbank ausgeführt; Besucher haben laut `schema.sql` kein Änderungsrecht).
 
 ---

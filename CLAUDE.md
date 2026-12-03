@@ -2,7 +2,7 @@
 
 Diese Datei gilt dauerhaft und verbindlich für jede Zusammenarbeit an EquiBill (Claude-Projekt und Claude Code).
 Ausführliche Inhalte: `PROJECT_BRIEFING.md` (Konzept, Entscheidungen) und `ROADMAP.md` (Planung). Bei Widersprüchen gilt diese Datei, danach das Briefing, danach die Roadmap.
-Stand: 03.12.2026 (Konto und Verwaltung, Kap. 18, Tag 48 Teil D); 02.12.2026 (Datenbank und Login bei Supabase, Kap. 18, Tag 48); 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
+Stand: 03.12.2026 (Konto und Verwaltung, Veröffentlichung mit GitHub Pages, Kap. 13 und 18, Tag 48 Teil D und E); 02.12.2026 (Datenbank und Login bei Supabase, Kap. 18, Tag 48); 01.12.2026 (Datenmodell Shop Kap. 17, Tag 47); 30.11.2026 (Bildregeln Kap. 16, Tag 46); 26.11.2026 (Neupositionierung Software-first, Kap. 2, 3, 7; Seitenstruktur Kap. 13, 14); Grundlage 24.11.2026 (Designentscheidung Atelier; siehe Änderungsvermerke am Ende).
 
 ## 1. Rolle
 
@@ -222,7 +222,7 @@ Regeln:
 - **Mobiles Menü:** `<details class="nav-mobile">` funktioniert ohne JavaScript; `app.js` ergänzt Schließen per Link, Escape, Außenklick und Breitenwechsel (ab 1240 px gilt die Desktop-Navigation; darunter würden die Menüpunkte umbrechen).
 - **Kein horizontales Scrollen:** vor jeder Abgabe bei 320, 390, 768 und 1440 px prüfen.
 - **Weiterhin gültig:** nur fiktive Daten, sichtbarer Demo-Hinweis, keine Zahlung, kein eigenes Backend (Datenbank und Login seit 02.12.2026 bei Supabase, Kap. 18); alles in `_archiv/` (alte Startseite, frühere Entwürfe, Designstudien, Atelier-Vorlage, frühere Fassungen der Projektdateien) bleibt unverändert.
-- **Git eingerichtet** (25.11.2026), Hauptzweig `main`, gesichert in einem **privaten** GitHub-Repository. Regelmäßig committen (aussagekräftige Commit-Messages) und hochladen. `.gitignore` schließt `.env`-Dateien, `.DS_Store` und Kursunterlagen (`_archiv/*.pdf`) aus. Commits verwenden die GitHub-Ersatzadresse (noreply), nicht die private E-Mail.
+- **Git eingerichtet** (25.11.2026), Hauptzweig `main`, gesichert im GitHub-Repository `leonieluciana/equibill`, das **öffentlich** ist (festgestellt am 03.12.2026; vorher hier als privat geführt). **Alles im Repository und der gesamte Verlauf sind für jeden sichtbar**: vor jedem Push alle neuen Commits auf Schlüssel, Passwörter und echte persönliche Daten prüfen. **Veröffentlicht mit GitHub Pages** aus `main`, Ordner `/ (root)`: Website unter `https://leonieluciana.github.io/equibill/website/`; `index.html` im Hauptordner leitet dorthin weiter, `.nojekyll` sorgt dafür, dass GitHub die Dateien unverändert ausliefert. Jeder Push auf `main` aktualisiert die Website. Regelmäßig committen (aussagekräftige Commit-Messages) und hochladen. `.gitignore` schließt `.env`-Dateien, `.DS_Store` und Kursunterlagen (`_archiv/*.pdf`) aus. Commits verwenden die GitHub-Ersatzadresse (noreply), nicht die private E-Mail.
 
 ## 14. Mehrere Seiten (Stand 26.11.2026)
 
@@ -321,7 +321,7 @@ Grundlage: Kursaufgabe Tag 48 „Datenbank, Login und Rollen“. Fachliche Besch
   - Versteckt ist nicht geschützt: Geschützt wird über Rechte und Zugriffsregeln. Härtetest (Run as `authenticated`): Kunde sieht 1 Kundenzeile und ändert 0 Produkte, Admin sieht 2 und ändert 1 (datenmodell.md, Kap. 21).
   - **Testen mit zwei Konten:** Passwortmanager füllen das Anmeldeformular automatisch aus; vor jedem Test unter „Mein Konto“ prüfen, wer angemeldet ist, oder je Konto einen eigenen Browser nutzen.
   - Testkonten: zwei, erfundene Namen und Domains; Passwörter nur im Passwortmanager der Teilnehmerin.
-- **Offen (Teil E):** Prüfen vor dem Veröffentlichen (Prompt 6), GitHub Pages (Repository ist privat, Entscheidung offen), Site URL und Redirect URLs in Supabase, Online-Test mit beiden Konten.
+- **Veröffentlichung (Teil E, 03.12.2026):** Prüfung vor dem Veröffentlichen (Prompt 6) über alle Dateien und den gesamten Verlauf: kein Secret Key, keine anderen Schlüssel, keine Passwörter, keine echten persönlichen Daten; alle Verweise relativ und in richtiger Schreibweise (Unterordner von GitHub Pages ist case-sensitiv). Supabase, Authentication, URL Configuration: Site URL `https://leonieluciana.github.io/equibill/website/`, Redirect URLs dieselbe Adresse mit `/**` (lokal zusätzlich `http://localhost:8743/**`). Online getestet mit beiden Konten (datenmodell.md, Kap. 21).
 
 ## 19. EquiBill Manage – Anwendung (Stand 02.12.2026)
 
@@ -544,3 +544,9 @@ Seit 02.12.2026 entsteht im Ordner `manage/` die Webanwendung **EquiBill Manage 
 - Geändert: Kap. 13 (Ordnerbaum), Kap. 14 (Kopf mit Konto-Link), Kap. 18 (Teil D erledigt, Regeln für Konto und Verwaltung, offen: Teil E). FAQ „Werden Daten von mir gespeichert?“ um Testkonto und Anmelde-Ausweis ergänzt. Keine Regel gestrichen.
 - Getestet: siehe `datenmodell.md`, Kap. 21 (Teil D).
 - Sicherung: `_archiv/_archiv_2026-12-03_vor-konto/CLAUDE.md`.
+
+## Änderungsvermerk (03.12.2026, Veröffentlichung – Tag 48 Teil E)
+
+- Geändert: Kap. 13 (Repository ist öffentlich, GitHub Pages, Weiterleitung `index.html` und `.nojekyll` im Hauptordner), Kap. 18 (Teil E erledigt, URL-Konfiguration in Supabase). Keine Regel gestrichen.
+- Neu: `.nojekyll` und `index.html` (Weiterleitung) im Hauptordner.
+- Sicherung: `_archiv/_archiv_2026-12-03_vor-konto/CLAUDE_vor-teil-e.md`.
