@@ -15,19 +15,23 @@ Stand 02.12.2026 · MVP 0.1
 | A7 | **Eigene, einfache Icons** (SVG in `ui/icons.js`) | Keine Fremdbibliothek, keine Lizenzfrage | Lucide (ISC-Lizenz): möglich, bräuchte Lizenzdatei |
 | A8 | **Mandant immer mitgeben** (`organization_id` in jedem Datensatz, `store` setzt sie automatisch) | Bereitet Mandantentrennung/RLS vor (DATA_MODEL.md, Kap. 6) | – |
 | A9 | **Keine Diagramm-Bibliothek in Runde 1** | Umsatzverlauf kommt in Runde 6; dann einfache eigene SVG-Balken oder eine lokal eingebundene Bibliothek mit Freigabe | Recharts setzt React voraus |
+| A10 | **Schicht `services/` für Abläufe** (Runde 2) | Anlegen eines Pferdes = Pferd + zwei Beziehungen speichern; Preisänderung = alte Vereinbarung beenden + neue anlegen. Solche Abläufe stehen an **einer** Stelle statt in den Seiten. `domain/` bleibt rein und testbar. Später werden daraus Datenbankfunktionen (eine Transaktion) | Abläufe in den Seiten: doppelter Code, schwer prüfbar |
+| A11 | **Router mit Unterseiten und Zusatzangaben** (`#/pferde/<id>/preise`, `?kunde=<id>`) | Jeder Reiter hat eine eigene Adresse (Lesezeichen, Zurück-Taste); „Pferd hinzufügen“ von der Kundenseite wählt den Kunden vor. Wechsel des Reiters setzt den Fokus auf den Abschnitt, Seitenwechsel auf die Überschrift | Reiter nur per JavaScript: Zurück-Taste und Lesezeichen gingen verloren |
+| A12 | **Eigener Vorschau-Server `manage/server.py`** mit `Cache-Control: no-store` | `python3 -m http.server` erlaubt dem Browser, Module zwischenzuspeichern – nach Änderungen lief im Test alter Code. Nur Standardbibliothek, nur auf 127.0.0.1 | Harter Neuladen (Cmd+Shift+R): fehleranfällig, man vergisst es |
 
 ## Schichten
 
 ```
-pages/  (Bereiche: Übersicht, Pferde …)      ← zeigen an, nehmen Eingaben an
+pages/    (Übersicht, Pferde, Kunden …)       ← zeigen an, nehmen Eingaben an
   │ nutzt
-ui/     (dom, layout, router, dialog, toast) ← wiederverwendbare Bausteine
-domain/ (pricing, allocation, validation)    ← Geschäftsregeln, rein, ohne DOM
+ui/       (components, form, dialog, router) ← wiederverwendbare Bausteine
+services/ (customers, horses, agreements)    ← Abläufe: Regeln prüfen, dann speichern
+domain/   (pricing, agreements, validation)  ← Geschäftsregeln, rein, ohne DOM und Speicher
 core/   (money, dates, ids)                  ← Rechnen mit Cent, Datum, IDs
 data/   (store → local-adapter, seed)        ← einziger Ort mit Datenzugriff
 ```
 
-Regel: Pfeile nur nach unten. `domain/` und `core/` kennen weder DOM noch Speicher.
+Regel: Pfeile nur nach unten. `domain/` und `core/` kennen weder DOM noch Speicher. Seiten lesen über `data/store.js`, ändern aber nur über `services/`.
 
 ## Ablauf beim Start (`main.js`)
 

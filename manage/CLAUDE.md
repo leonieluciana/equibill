@@ -1,7 +1,7 @@
 # CLAUDE.md – EquiBill Manage
 
 Gilt für alle Arbeiten im Ordner `manage/`. Zusätzlich gilt die zentrale `../CLAUDE.md` (Rolle, Pflichtanforderungen, Sicherheit, Arbeitsweise). Bei Widersprüchen gilt die zentrale Datei; Ergänzungen für Manage stehen hier.
-Stand: 02.12.2026 (MVP 0.1, Runde 1: Fundament)
+Stand: 02.12.2026 (MVP 0.1, Runde 2: Kunden und Pferde)
 
 ## 1. Was ist das?
 
@@ -17,28 +17,33 @@ Stand: 02.12.2026 (MVP 0.1, Runde 1: Fundament)
 manage/
 ├─ README.md            Start, Funktionsstand, Einschränkungen
 ├─ CLAUDE.md            diese Datei
+├─ server.py            lokaler Vorschau-Server ohne Zwischenspeicher (Port 8745)
 ├─ docs/                PRODUCT_VISION, REQUIREMENTS, DATA_MODEL, ARCHITECTURE,
 │                       DESIGN_SYSTEM, ROADMAP, CHANGELOG
 └─ app/                 die Anwendung (wird über localhost geöffnet)
    ├─ index.html        einzige HTML-Seite (App-Rahmen)
    ├─ css/app.css       komplette Gestaltung (Designsystem)
    ├─ fonts/            Kopie der Website-Schriften + LIZENZ.txt
+   ├─ assets/           favicon.svg (Kopie aus der Website)
    └─ js/
       ├─ main.js        Start: Daten laden, Rahmen zeichnen, Router starten
       ├─ config.js      Konstanten (Speicherschlüssel, Version, Navigation)
       ├─ core/          reine Hilfsfunktionen: money.js (Cent), dates.js, ids.js
       ├─ data/          Datenzugriff: store.js (Schnittstelle), local-adapter.js, seed.js (Demodaten)
-      ├─ domain/        Geschäftslogik: pricing.js (Preisfindung), allocation.js, validation.js
-      ├─ ui/            Oberflächen-Bausteine: dom.js, icons.js, layout.js, router.js, dialog.js, toast.js
-      └─ pages/         eine Datei je Bereich (overview.js, settings.js, planned.js …)
+      ├─ domain/        Geschäftsregeln (rein, ohne Speicher): pricing.js, agreements.js, allocation.js, entries.js, validation.js, labels.js, metrics.js
+      ├─ services/      Abläufe mit Speichern: customers.js, horses.js, agreements.js (später Datenbankfunktionen)
+      ├─ ui/            Bausteine: dom.js, components.js, form.js, dialog.js, icons.js, layout.js, router.js, toast.js
+      └─ pages/         Seiten: overview.js, settings.js, planned.js, horses/ und customers/ (index, list, form, detail), shared/ (Preisvereinbarungen, Notizen)
 ```
 
 ## 3. Verbindliche Regeln
 
 - **Technik:** HTML, CSS, JavaScript (ES-Module), ohne Build-Schritt und ohne npm-Pakete (Entscheidung 02.12.2026: Node.js ist nicht installiert; die Website nutzt dieselbe Technik). Neue Bibliotheken nur mit Freigabe, fester Version, Lizenz und Prüfsumme, lokal in `app/js/vendor/`.
-- **Start nur über localhost:** im Projektordner `python3 -m http.server 8745 --bind 127.0.0.1 --directory manage/app` im Terminal starten, dann http://localhost:8745 öffnen (Vorschau-Eintrag `equibill-manage` verbindet sich nur mit dem laufenden Server). Grund: ES-Module werden per Doppelklick (file://) vom Browser blockiert. Die Claude-App selbst darf den Server nicht starten (kein Zugriff auf „Dokumente“).
-- **Schichten trennen:** Seiten (`pages/`) greifen **nur** über `data/store.js` auf Daten zu und rechnen **nie** selbst Geld aus, sondern nutzen `core/money.js` und `domain/`. Keine Logik im HTML, keine Inline-Styles oder -Skripte (Sicherheitsregel CSP in `index.html`).
+- **Start nur über localhost:** im Projektordner `python3 manage/server.py` im Terminal starten, dann http://localhost:8745 öffnen (Vorschau-Eintrag `equibill-manage` verbindet sich nur mit dem laufenden Server). Grund: ES-Module werden per Doppelklick (file://) vom Browser blockiert. `server.py` verbietet dem Browser das Zwischenspeichern, damit nach Änderungen nie alter Code läuft (seit 02.12.2026; `python3 -m http.server` hatte genau das verursacht). Die Claude-App selbst darf den Server nicht starten (kein Zugriff auf „Dokumente“).
+- **Schichten trennen:** Seiten (`pages/`) lesen über `data/store.js`, **ändern** Daten nur über `services/` und rechnen **nie** selbst Geld aus, sondern nutzen `core/money.js` und `domain/`. `domain/` bleibt rein (kein Speicher, kein DOM). Keine Logik im HTML, keine Inline-Styles oder -Skripte (Sicherheitsregel CSP in `index.html`).
 - **Geld:** immer ganze Cent; Steuersatz in Basispunkten (`1900`); Menge in Tausendsteln (`1500` = 1,5). Anzeige mit `Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })`. Eingaben mit Komma über `parseEuroToCents` (ohne Gleitkomma).
+- **Formulare:** Felder nur mit `ui/form.js` (Label, Hinweis, Fehler am Feld mit `aria-invalid`/`aria-describedby`, Fehlerübersicht mit Fokus), Prüfregeln in `domain/validation.js`, `novalidate`, Absenden abfangen (nichts wird gesendet). Neue Bausteine in `ui/components.js`.
+- **Adressen:** `#/bereich/<id>/<reiter>?zusatz=…`; der Router übergibt `segments` und `query` an die Seite. Sprungmarken ohne `#/` (z. B. `#main`) sind keine Seiten.
 - **Texte nur mit `textContent`** einsetzen (Baustein `h()` in `ui/dom.js`), nie mit `innerHTML` aus Daten.
 - **Datenmodell zuerst:** Änderungen an Tabellen/Spalten zuerst in `docs/DATA_MODEL.md` (mit Änderungsprotokoll), dann im Code und in den Demodaten.
 - **Historie schützen:** erfasste Leistungen frieren Preise ein; finalisierte Rechnungen werden nie verändert, nur storniert; Archivieren statt Löschen (DATA_MODEL.md, Kap. 1 und 5).
@@ -53,7 +58,7 @@ manage/
 | Runde | Inhalt | Stand |
 |---|---|---|
 | 1 | Fundament: Doku, Datenmodell, App-Rahmen mit Sidebar, Datenschicht, Demodaten, Zurücksetzen, Übersicht (einfach) | erledigt |
-| 2 | Kunden und Pferde (Liste, Suche, Filter, Anlegen, Bearbeiten, Archivieren, Detailseiten, Preisvereinbarungen) | offen |
+| 2 | Kunden und Pferde (Liste, Suche, Filter, Anlegen, Bearbeiten, Archivieren, Detailseiten, Preisvereinbarungen) | erledigt |
 | 3 | Leistungskatalog und Leistungserfassung (schnell, mehrfach, wiederkehrend, Filter) | offen |
 | 4 | Monatsabschluss-Assistent, Rechnungsentwürfe, Rechnungsvorschau/PDF | offen |
 | 5 | Turniere mit Kostenverteilung, Kalender | offen |

@@ -37,6 +37,12 @@ Stone `#BDB5AB` nie für Text. Alle Werte am 02.12.2026 nach WCAG-Formel berechn
 
 Sidebar (einklappbar, am Handy als Schublade) · Kopfzeile mit Seitentitel und Demo-Abzeichen · Knöpfe (primär Oxblood, sekundär Rahmen, leise) · Kennzahl-Zeile (kompakt, keine großen Kacheln) · Karte · Tabelle · Statusabzeichen · Leerzustand/„Geplant“ · Bestätigungsdialog (`<dialog>`) · Meldung (`role="status"`).
 
+## Komponenten (Runde 2)
+
+Seitenkopf mit Zurück-Link, Monogramm, Status und Aktionen · Reiter (Links mit eigener Adresse, `aria-current="page"`) · Werkzeugleiste mit Suche, Filtern und Trefferzahl (`aria-live`) · Tabelle mit Zweizeilen-Zellen und ausblendbaren Spalten (Container-Abfrage: unter 760 px Tabellenbreite fallen Nebenspalten weg) · Monogramm (`avatar`) statt Foto · Statusabzeichen aktiv (grün) / inaktiv (ocker) / archiviert (grau) / offen (Blush) · Formular: Abschnitte (`fieldset`), zweispaltiges Raster (einspaltig unter 700 px), Label über dem Feld, Pflichtfeld-Stern, Hinweis unter dem Feld, Fehler mit ⚠ am Feld und gesammelt oben · Formular-Dialog · Info-Dialog · Hinweisbox (ocker = Warnung, Blush-Ton = Information) · Leerzustand in Karten.
+
+Schaltflächen: **primär** (Oxblood, eine je Bereich) · **Rahmen** (Bearbeiten, Abbrechen) · **leise** (Archivieren, Beenden, Löschen in Tabellen) · **Gefahr** (nur in Bestätigungsdialogen zum Zurücksetzen/Löschen).
+
 ## Barrierearmut
 
 Tastaturbedienung für alles, sichtbarer Fokus (2 px Oxblood), `aria-current="page"` in der Navigation, Überschrift jeder Seite bekommt beim Seitenwechsel den Fokus, Statusmeldungen über `role="status"`, „Bewegung reduzieren“ wird beachtet.

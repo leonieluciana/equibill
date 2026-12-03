@@ -10,9 +10,9 @@ Stand 02.12.2026 · Quelle: Projektauftrag (Kap. 5, 10, 13). Stufen: **P0** Kern
 | Daten | Demodaten auf Ursprungsstand zurücksetzen | P0 | 1 | umgesetzt |
 | Dashboard | Kennzahlen aktive Pferde/Kunden, Leistungen des Monats, nicht abgerechnet | P0 | 1 | umgesetzt (einfach) |
 | Dashboard | Offene Forderungen, bezahlte Rechnungen, Umsatzentwicklung, Termine, Schnellaktionen | P0 | 6 | offen |
-| Kunden | Liste, Suche, Anlegen, Bearbeiten, Archivieren; Rechnungsanschrift, Zahlungsziel, Pferde, Forderungen, Historie | P0 | 2 | offen |
-| Pferde | Liste mit Suche/Filter/Sortierung; Stammdaten, Eigentümer ≠ Rechnungsempfänger, Status, Detailseite mit 8 Bereichen | P0 | 2 | offen |
-| Preise | Leistungskatalog mit Standardpreisen; Preisvereinbarungen je Pferd/Kunde mit Gültigkeit | P0 | 2–3 | Logik umgesetzt (`pricing.js`), Oberfläche offen |
+| Kunden | Liste, Suche, Anlegen, Bearbeiten, Archivieren; Rechnungsanschrift, Zahlungsziel, Pferde, Forderungen, Historie | P0 | 2 | umgesetzt (Forderungen/Rechnungshistorie mit Runde 4) |
+| Pferde | Liste mit Suche/Filter/Sortierung; Stammdaten, Eigentümer ≠ Rechnungsempfänger, Status, Detailseite mit 8 Bereichen | P0 | 2 | umgesetzt (Profilbild mit Runde 6; Leistungen/Turniere/Abrechnungen zunächst nur Anzeige) |
+| Preise | Leistungskatalog mit Standardpreisen; Preisvereinbarungen je Pferd/Kunde mit Gültigkeit | P0 | 2–3 | Vereinbarungen umgesetzt (anlegen, Preisänderung, beenden, löschen); Katalog bearbeiten mit Runde 6 |
 | Leistungen | Schnelle Erfassung, Mehrfacherfassung, wiederkehrende Leistungen, Filter, Bearbeiten nur wenn offen | P0 | 3 | offen |
 | Abrechnung | Monatsabschluss-Assistent (5 Schritte), Unstimmigkeiten, Sammelrechnung nach Pferd gruppiert, Vorschau/PDF (Druck) | P0 | 4 | offen |
 | Abrechnung | Statusmodell Entwurf … storniert; finalisierte Rechnungen unveränderlich | P0 | 4 | Datenmodell fertig |

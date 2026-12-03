@@ -33,10 +33,8 @@ export const TABLES = [
  */
 export const NAV = [
   { route: 'uebersicht', label: 'Übersicht', icon: 'home', round: null },
-  { route: 'pferde', label: 'Pferde', icon: 'horse', round: 2,
-    plan: ['Übersicht mit Suche, Filter und Sortierung', 'Anlegen, Bearbeiten, Archivieren (Historie bleibt)', 'Detailseite: Stammdaten, Leistungen, Preise, Turniere, Abrechnungen, Dokumente, Notizen', 'Eigentümer und Rechnungsempfänger getrennt'] },
-  { route: 'kunden', label: 'Kunden', icon: 'users', round: 2,
-    plan: ['Kundenliste mit Suche', 'Rechnungsanschrift, Kontakt, Zahlungsziel', 'Zugeordnete Pferde, Preisvereinbarungen, offene Forderungen, Abrechnungshistorie'] },
+  { route: 'pferde', label: 'Pferde', icon: 'horse', round: null },
+  { route: 'kunden', label: 'Kunden', icon: 'users', round: null },
   { route: 'leistungen', label: 'Leistungen & Kosten', icon: 'list', round: 3,
     plan: ['Schnelle Erfassung, auch am Handy im Stall', 'Mehrfacherfassung für mehrere Pferde', 'Preis wird automatisch gefunden (Pferd → Kunde → Katalog) und eingefroren', 'Wiederkehrende Leistungen, Filter nach Monat, Pferd, Kunde, Kategorie'] },
   { route: 'turniere', label: 'Turniere', icon: 'trophy', round: 5,

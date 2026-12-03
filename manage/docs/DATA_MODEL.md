@@ -1,6 +1,6 @@
 # EquiBill Manage – Datenmodell
 
-Version 0.1 · Stand 02.12.2026 · Status: **Entwurf** (MVP 0.1)
+Version 0.1.1 · Stand 02.12.2026 · Status: **Entwurf** (MVP 0.1)
 
 Dieses Dokument beschreibt die fachliche Datenstruktur von **EquiBill Manage** (Pferde, Kunden, Leistungen, Turniere, Abrechnung). Es ist **eigenständig** und vom Shop-Datenmodell (`/datenmodell.md`) getrennt: Der Shop verkauft Produkte an Kundinnen und Kunden von EquiBill; Manage verwaltet den Betrieb einer Berufsreiterin und ihre eigenen Kundinnen und Kunden. Beide Bereiche haben andere Begriffe, andere Regeln und andere Lebenszyklen.
 
@@ -262,6 +262,9 @@ Regeln:
 - Je Pferd und Tag **genau ein** Rechnungsempfänger (`role = 'billing'`); Zeiträume dürfen sich nicht überschneiden (später: Ausschluss-Constraint `EXCLUDE USING gist (horse_id WITH =, daterange(valid_from, valid_to) WITH &&) WHERE role = 'billing'`).
 - Wechselt der Empfänger, wird die alte Zeile beendet (`valid_to`) und eine neue angelegt – nichts wird überschrieben.
 - Miteigentum mit Anteilen (z. B. 50 / 50 abrechnen) ist **P2** (O2).
+- **Korrektur statt Wechsel** (seit 0.1.1): Liegt das Wechseldatum am oder vor dem Beginn der geltenden Zuordnung, wird nur der Kunde ersetzt (es gab noch keinen Tag mit der alten Zuordnung). Schließt die korrigierte Zuordnung nahtlos an eine frühere desselben Kunden an, werden beide zusammengeführt.
+- **Betreuungsbeginn vorverlegt** (seit 0.1.1): Die jeweils erste Zuordnung beginnt dann ebenfalls früher, damit jeder Tag der Betreuung einen Rechnungsempfänger hat.
+- Bereits erfasste Leistungen behalten ihren Rechnungsempfänger (`service_entries.customer_id` ist eine Momentaufnahme).
 
 ### 4.8 `service_categories` – Leistungskategorien
 
@@ -535,3 +538,4 @@ Eingaben mit Komma werden als deutsche Dezimalzahl gelesen (`45,50`); Umrechnung
 | Version | Datum | Änderung |
 |---|---|---|
 | 0.1 | 02.12.2026 | Erster Entwurf (22 Tabellen), Grundentscheidungen M1–M11, ER-Diagramm, Umsetzung im Browser. |
+| 0.1.1 | 02.12.2026 | Präzisierung der Regeln in 4.7 (Korrektur, Zusammenführen, vorverlegter Betreuungsbeginn). Keine Änderung an Tabellen oder Spalten. |
