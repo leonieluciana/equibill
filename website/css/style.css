@@ -1292,8 +1292,8 @@ a{color:inherit;text-decoration:none}
 @media(min-width:600px){
   /* Adresse: Firma über die ganze Breite, Straße und Nr. nebeneinander (schlägt die Regel aus 16b) */
   .konto .checkout__grid .field--wide{grid-column:1/-1}
-  .konto .checkout__grid .field--strasse{grid-column:span 4}
-  .konto .checkout__grid .field--nr{grid-column:span 2}
+  .konto .checkout__grid .field--strasse,.checkout .checkout__grid .field--strasse{grid-column:span 4}   /* auch Demo-Kasse (seit 03.12.2026) */
+  .konto .checkout__grid .field--nr,.checkout .checkout__grid .field--nr{grid-column:span 2}
 }
 
 /* 21) Verwaltung (admin.html, Variante A „Maison“, js/app.js Abschnitt 10, 03.12.2026) ---------------
@@ -1320,6 +1320,8 @@ a{color:inherit;text-decoration:none}
 .verwaltung__tabelle table{width:100%;border-collapse:collapse;font-size:15px}
 .verwaltung__tabelle th{padding:12px 16px 12px 0;text-align:left;font:500 10.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase}
 .verwaltung__tabelle td{padding:12px 16px 12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.verwaltung__tabelle .verwaltung__zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0}
+.verwaltung__tabelle td:first-child{white-space:nowrap}   /* Bestellnummer nicht umbrechen */
 @media(min-width:900px){
   .verwaltung__form{grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto auto}
   .verwaltung__form .btn{justify-self:end}

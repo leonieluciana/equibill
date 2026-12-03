@@ -91,15 +91,29 @@
         </section>
 
         <section class="verwaltung__bereich" aria-labelledby="adm-kunden-titel">
-          <h2 class="checkout__title" id="adm-kunden-titel">Kunden<em>konten</em></h2>
-          <p class="verwaltung__intro">Nur lesen. Die Rolle wird nicht hier vergeben, sondern im SQL Editor von Supabase. Alle Konten sind erfundene Testkonten.</p>
+          <h2 class="checkout__title" id="adm-kunden-titel"><em>Kunden</em></h2>
+          <p class="verwaltung__intro">Nur lesen. Die Rolle wird nicht hier vergeben, sondern im SQL Editor von Supabase. „Gast“ heißt: ohne Login-Konto, angelegt durch eine Gastbestellung. Alle Angaben sind erfunden.</p>
           <div class="verwaltung__tabelle">
             <table>
-              <caption class="sr-only">Alle Kundenkonten mit Name, Ort und Rolle</caption>
+              <caption class="sr-only">Alle Kunden mit Name, Ort und Rolle</caption>
               <thead><tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th></tr></thead>
               <tbody data-admin-kunden></tbody>
             </table>
           </div>
+        </section>
+
+        <!-- Bestellungen (seit 03.12.2026, Bonus Tag 48): nur lesen, neueste zuerst, höchstens 50 -->
+        <section class="verwaltung__bereich" aria-labelledby="adm-bestellungen-titel">
+          <h2 class="checkout__title" id="adm-bestellungen-titel">Bestell<em>ungen</em></h2>
+          <p class="verwaltung__intro">Nur lesen, die neuesten 50. Alle Bestellungen sind Demo-Bestellungen mit erfundenen Angaben; bezahlt wurde nichts.</p>
+          <div class="verwaltung__tabelle">
+            <table>
+              <caption class="sr-only">Bestellungen mit Nummer, Datum, Name, Art, Anzahl der Positionen und Summe</caption>
+              <thead><tr><th scope="col">Nummer</th><th scope="col">Datum</th><th scope="col">Name</th><th scope="col">Art</th><th scope="col">Positionen</th><th scope="col" class="verwaltung__zahl">Summe</th></tr></thead>
+              <tbody data-admin-bestellungen></tbody>
+            </table>
+          </div>
+          <p class="verwaltung__intro" data-admin-bestellungen-leer hidden>Noch keine Bestellungen.</p>
         </section>
       </div>
 
@@ -135,7 +149,7 @@
       <div><h2>Software</h2><ul><li><a href="software.html">EquiBill Manage</a></li><li><a href="software.html#funktionen">Funktionen</a></li><li><a href="software.html#tarife">Tarife</a></li></ul></div>
       <div><h2>Shop</h2><ul><li><a href="shop.html">Alle Produkte</a></li><li><a href="shop.html?kategorie=tools#produkte">Business Tools</a></li><li><a href="shop.html?kategorie=design#produkte">Marketing &amp; Design</a></li></ul></div>
       <div><h2>EquiBill</h2><ul><li><a href="index.html#ueber-uns">Über uns</a></li><li><a href="index.html#faq">FAQ</a></li><li><a href="#">Impressum (Platzhalter)</a></li><li><a href="#">Datenschutz (Platzhalter)</a></li><li><a href="bildnachweis.html">Bildnachweis</a></li></ul></div>
-      <div><h2>Über diese Demo</h2><p class="demo-box">EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.</p></div>
+      <div><h2>Über diese Demo</h2><p class="demo-box">EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.</p></div>
     </div>
     <p class="site-footer__legal">Canva ist eine Marke der jeweiligen Inhaberin. EquiBill steht in keiner Verbindung zu Canva. Fotos: Unsplash (Unsplash-Lizenz) und KI-generierte Bilder (ChatGPT), alle Symbolbilder; <a href="bildnachweis.html">Bildnachweis</a>.</p>
   </footer>

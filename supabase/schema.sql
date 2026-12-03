@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 02.12.2026 (Tag 48) · Grundlage: datenmodell.md, Version 1.1
+-- Stand: 03.12.2026 (Tag 48, Bonus) · Grundlage: datenmodell.md, Version 1.2
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -15,6 +15,9 @@
 --      jemand sieht oder ändert
 --   6. Sicht shop_produkte: rechnet aus dem Nettopreis Steuer und
 --      Bruttopreis für die Anzeige (datenmodell.md, E20, Kap. 22.7)
+--   7. Bestellen als Gast und mit Konto: Funktion bestellung_anlegen,
+--      Bestellnummern, Längengrenzen, Mengenbremse (datenmodell.md,
+--      E21–E25, Kap. 22.9)
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -479,5 +482,306 @@ join public.kategorien k on k.kategorie_id = p.kategorie_id;
 -- WELCHE Zeilen, entscheiden die Zugriffsregeln von produkte und kategorien.
 revoke all    on public.shop_produkte from anon, authenticated;
 grant  select on public.shop_produkte to   anon, authenticated;
+
+
+-- =====================================================================
+-- 7. BESTELLEN ALS GAST UND MIT KONTO (datenmodell.md E21–E25, Kap. 22.9)
+-- =====================================================================
+-- Grundidee: Niemand bekommt Schreibrechte auf kunden, bestellungen oder
+-- bestellpositionen. Bestellt wird nur über die Funktion
+-- bestellung_anlegen – wie an einem Schalter, an dem jemand jede Angabe
+-- prüft. Der Browser schickt nur Produktnamen, Mengen und die
+-- Rechnungsangaben. Preise, Steuer und Summen holt bzw. rechnet die
+-- Funktion selbst. Ein manipulierter Preis aus dem Browser kann also gar
+-- nicht ankommen.
+
+-- 7.1 Neue Längengrenzen für bestehende Tabellen (Ä7, Ä8)
+-- create table if not exists überspringt vorhandene Tabellen, deshalb
+-- werden die Prüfregeln hier einzeln ergänzt – nur, wenn es sie noch
+-- nicht gibt (wiederholbar). Verstößt eine vorhandene Zeile dagegen,
+-- bricht der ganze Lauf ab und nichts wird geändert.
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conname = 'kunden_email_laenge'
+                   and conrelid = 'public.kunden'::regclass) then
+    alter table public.kunden
+      add constraint kunden_email_laenge
+      check (char_length(email) <= 254);
+  end if;
+
+  if not exists (select 1 from pg_constraint
+                 where conname = 'bestellungen_rechnung_laengen'
+                   and conrelid = 'public.bestellungen'::regclass) then
+    alter table public.bestellungen
+      add constraint bestellungen_rechnung_laengen
+      check (
+            char_length(rechnung_vorname)      <= 100
+        and char_length(rechnung_nachname)     <= 100
+        and (rechnung_firma is null or char_length(rechnung_firma) <= 100)
+        and char_length(rechnung_strasse)      <= 100
+        and char_length(rechnung_hausnummer)   <= 10
+        and char_length(rechnung_postleitzahl) <= 10
+        and char_length(rechnung_ort)          <= 100
+      );
+  end if;
+end
+$$;
+
+-- 7.2 Zahlenfolge für Bestellnummern (E22, Ä9)
+-- Liefert 1, 2, 3 … Lücken sind möglich und unschädlich (keine
+-- Rechnungsnummer). Die Website bekommt keinen Zugriff darauf.
+create sequence if not exists public.bestellnummer_folge;
+revoke all on sequence public.bestellnummer_folge from public, anon, authenticated;
+
+-- 7.3 Index für die Mengenbremse (Ä11): Bestellungen der letzten Stunde
+-- schnell zählen
+create index if not exists bestellungen_bestelldatum_idx on public.bestellungen (bestelldatum);
+
+-- 7.4 Die Funktion bestellung_anlegen (E21, E23–E25, Ä10)
+--
+-- Aufruf von der Website (supabase-js):
+--   rpc('bestellung_anlegen', {
+--     positionen: [ { "name": "Tournament Planner", "menge": 1 }, … ],
+--     rechnung:   { "vorname": …, "nachname": …, "firma": …, "email": …,
+--                   "strasse": …, "hausnummer": …, "postleitzahl": …,
+--                   "ort": …, "land": "DE" }
+--   })
+-- Rückgabe: { "bestellnummer": "EB-2026-000001", "bruttobetrag_cent": 2900 }
+--
+-- Ablehnungen (die Website übersetzt sie auf Deutsch):
+--   EB_EINGABE  Angaben fehlen, sind zu lang oder ungültig (detail: welches Feld)
+--   EB_PRODUKT  Produkt unbekannt oder nicht im Shop (detail: Produktname)
+--   EB_GRENZE   Mengenbremse erreicht
+--   EB_KONTO    angemeldet, aber ohne Kundenzeile
+-- Bei jeder Ablehnung wird NICHTS gespeichert (eine Transaktion).
+--
+-- security definer: Die Funktion läuft mit den Rechten der Datenbank,
+-- damit sie schreiben darf, was der Aufrufer selbst nicht darf. Deshalb
+-- prüft sie alles selbst. set search_path = '': feste Suchreihenfolge,
+-- alle Namen sind voll ausgeschrieben (public.…, auth.…).
+create or replace function public.bestellung_anlegen(positionen jsonb, rechnung jsonb)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  -- Mengenbremse (E24, Entscheidung „streng“). Hier ändern, dann Datei neu ausführen.
+  c_max_je_email  constant integer := 3;    -- Bestellungen je E-Mail in 60 Minuten
+  c_max_gesamt    constant integer := 20;   -- Bestellungen insgesamt in 60 Minuten
+  c_max_positionen constant integer := 20;
+
+  v_konto         uuid := (select auth.uid());   -- leer bei Gästen
+  v_kunden_id     integer;
+  v_email         text;
+  v_vorname       text;
+  v_nachname      text;
+  v_firma         text;
+  v_strasse       text;
+  v_hausnummer    text;
+  v_plz           text;
+  v_ort           text;
+  v_land          text;
+
+  v_anzahl        integer;
+  v_pos           record;
+  v_produkt       record;
+  v_menge         integer;
+  v_steuer_pos    integer;
+  v_berechnet     jsonb := '[]'::jsonb;   -- geprüfte Positionen mit Preisen aus der Datenbank
+  v_netto         integer := 0;
+  v_steuer        integer := 0;
+
+  v_bestell_id    integer;
+  v_folge         bigint;
+  v_bestellnummer text;
+begin
+  -- 1. Form der Eingaben ------------------------------------------------
+  if jsonb_typeof(positionen) is distinct from 'array'
+     or jsonb_typeof(rechnung) is distinct from 'object' then
+    raise exception 'EB_EINGABE' using detail = 'format';
+  end if;
+
+  v_anzahl := jsonb_array_length(positionen);
+  if v_anzahl < 1 or v_anzahl > c_max_positionen then
+    raise exception 'EB_EINGABE' using detail = 'positionen';
+  end if;
+
+  -- Jedes Produkt höchstens einmal je Bestellung
+  if (select count(distinct e ->> 'name') from jsonb_array_elements(positionen) e) <> v_anzahl then
+    raise exception 'EB_EINGABE' using detail = 'positionen';
+  end if;
+
+  -- 2. Rechnungsangaben: Leerraum am Rand entfernen, leer = NULL ---------
+  v_vorname    := nullif(regexp_replace(coalesce(rechnung ->> 'vorname',      ''), '^\s+|\s+$', '', 'g'), '');
+  v_nachname   := nullif(regexp_replace(coalesce(rechnung ->> 'nachname',     ''), '^\s+|\s+$', '', 'g'), '');
+  v_firma      := nullif(regexp_replace(coalesce(rechnung ->> 'firma',        ''), '^\s+|\s+$', '', 'g'), '');
+  v_email      := nullif(regexp_replace(coalesce(rechnung ->> 'email',        ''), '^\s+|\s+$', '', 'g'), '');
+  v_strasse    := nullif(regexp_replace(coalesce(rechnung ->> 'strasse',      ''), '^\s+|\s+$', '', 'g'), '');
+  v_hausnummer := nullif(regexp_replace(coalesce(rechnung ->> 'hausnummer',   ''), '^\s+|\s+$', '', 'g'), '');
+  v_plz        := nullif(regexp_replace(coalesce(rechnung ->> 'postleitzahl', ''), '^\s+|\s+$', '', 'g'), '');
+  v_ort        := nullif(regexp_replace(coalesce(rechnung ->> 'ort',          ''), '^\s+|\s+$', '', 'g'), '');
+  v_land       := nullif(regexp_replace(coalesce(rechnung ->> 'land',         ''), '^\s+|\s+$', '', 'g'), '');
+
+  if v_vorname    is null or char_length(v_vorname)    > 100 then raise exception 'EB_EINGABE' using detail = 'vorname';      end if;
+  if v_nachname   is null or char_length(v_nachname)   > 100 then raise exception 'EB_EINGABE' using detail = 'nachname';     end if;
+  if char_length(v_firma) > 100                              then raise exception 'EB_EINGABE' using detail = 'firma';        end if;
+  if v_strasse    is null or char_length(v_strasse)    > 100 then raise exception 'EB_EINGABE' using detail = 'strasse';      end if;
+  if v_hausnummer is null or char_length(v_hausnummer) > 10  then raise exception 'EB_EINGABE' using detail = 'hausnummer';   end if;
+  if v_ort        is null or char_length(v_ort)        > 100 then raise exception 'EB_EINGABE' using detail = 'ort';          end if;
+  if v_land is null or v_land not in ('DE', 'AT', 'CH')      then raise exception 'EB_EINGABE' using detail = 'land';         end if;
+  if v_plz is null
+     or (v_land = 'DE' and v_plz !~ '^[0-9]{5}$')
+     or (v_land in ('AT', 'CH') and v_plz !~ '^[0-9]{4}$')   then raise exception 'EB_EINGABE' using detail = 'postleitzahl'; end if;
+
+  -- 3. Wer bestellt? (E23) ---------------------------------------------
+  if v_konto is not null then
+    -- Angemeldet: eigene Kundenzeile; die E-Mail kommt aus dem Konto
+    select k.kunden_id, k.email into v_kunden_id, v_email
+    from public.kunden k
+    where k.konto_id = v_konto;
+    if v_kunden_id is null then
+      raise exception 'EB_KONTO';
+    end if;
+  else
+    -- Gast: E-Mail aus dem Formular prüfen
+    if v_email is null or char_length(v_email) > 254
+       or v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$' then
+      raise exception 'EB_EINGABE' using detail = 'email';
+    end if;
+  end if;
+
+  -- 4. Mengenbremse (E24) ----------------------------------------------
+  -- Die Sperre lässt gleichzeitige Bestellungen nacheinander laufen,
+  -- damit zwei Aufrufe die Grenze nicht gemeinsam überschreiten. Sie
+  -- endet automatisch mit der Transaktion.
+  perform pg_advisory_xact_lock(hashtext('equibill_bestellung_anlegen'));
+
+  if (select count(*) from public.bestellungen b
+      where b.bestelldatum > now() - interval '60 minutes') >= c_max_gesamt then
+    raise exception 'EB_GRENZE';
+  end if;
+
+  if (select count(*) from public.bestellungen b
+      join public.kunden k on k.kunden_id = b.kunden_id
+      where lower(k.email) = lower(v_email)
+        and b.bestelldatum > now() - interval '60 minutes') >= c_max_je_email then
+    raise exception 'EB_GRENZE';
+  end if;
+
+  -- 5. Positionen prüfen, Preise aus der Datenbank holen (T16) ----------
+  for v_pos in
+    select e.wert
+    from jsonb_array_elements(positionen) with ordinality as e(wert, nr)
+    order by e.nr
+  loop
+    if jsonb_typeof(v_pos.wert) is distinct from 'object'
+       or jsonb_typeof(v_pos.wert -> 'name') is distinct from 'string'
+       or coalesce(v_pos.wert ->> 'menge', '') !~ '^[0-9]{1,2}$' then   -- fehlt die Menge: ebenfalls ablehnen
+      raise exception 'EB_EINGABE' using detail = 'positionen';
+    end if;
+    v_menge := (v_pos.wert ->> 'menge')::integer;
+    if v_menge < 1 or v_menge > 99 then
+      raise exception 'EB_EINGABE' using detail = 'menge';
+    end if;
+
+    -- Nur verfügbare Produkte in sichtbaren Kategorien (T15); Preise aus
+    -- der Sicht shop_produkte, damit Shop und Bestellung gleich rechnen (E20).
+    -- Produktnamen sind in produkte nicht eindeutig (letzter Check, Fund 1):
+    -- Passt der Name auf mehr als ein bestellbares Produkt, wird abgelehnt
+    -- statt still irgendeines mit womöglich anderem Preis zu nehmen.
+    if (select count(*)
+        from public.shop_produkte sp
+        join public.kategorien k on k.slug = sp.kategorie_slug
+        where sp.name = (v_pos.wert ->> 'name')
+          and sp.verfuegbar = true
+          and k.sichtbar = true) <> 1 then
+      raise exception 'EB_PRODUKT' using detail = left(v_pos.wert ->> 'name', 100);
+    end if;
+
+    select sp.produkt_id, sp.name, sp.netto_cent, sp.brutto_cent, sp.mwst_satz,
+           sp.abrechnungsart, sp.abrechnungsintervall
+      into v_produkt
+    from public.shop_produkte sp
+    join public.kategorien k on k.slug = sp.kategorie_slug
+    where sp.name = (v_pos.wert ->> 'name')
+      and sp.verfuegbar = true
+      and k.sichtbar = true;
+    if not found then
+      raise exception 'EB_PRODUKT' using detail = left(v_pos.wert ->> 'name', 100);
+    end if;
+
+    -- Kap. 15: Steuer je Position kaufmännisch gerundet
+    v_steuer_pos := round(v_menge * v_produkt.netto_cent * v_produkt.mwst_satz / 100)::integer;
+    v_netto  := v_netto  + v_menge * v_produkt.netto_cent;
+    v_steuer := v_steuer + v_steuer_pos;
+
+    v_berechnet := v_berechnet || jsonb_build_object(
+      'produkt_id', v_produkt.produkt_id,
+      'name',       v_produkt.name,
+      'menge',      v_menge,
+      'netto',      v_produkt.netto_cent,
+      'brutto',     v_produkt.brutto_cent,
+      'mwst',       v_produkt.mwst_satz,
+      'steuer',     v_steuer_pos,
+      'gesamt',     v_menge * v_produkt.netto_cent + v_steuer_pos,
+      'art',        v_produkt.abrechnungsart,
+      'intervall',  v_produkt.abrechnungsintervall
+    );
+  end loop;
+
+  -- 6. Gast: neue Kundenzeile ohne Konto (E23) --------------------------
+  if v_konto is null then
+    insert into public.kunden (vorname, nachname, email, firma, strasse,
+                               hausnummer, postleitzahl, ort, land)
+    values (v_vorname, v_nachname, v_email, v_firma, v_strasse,
+            v_hausnummer, v_plz, v_ort, v_land)
+    returning kunden_id into v_kunden_id;
+  end if;
+
+  -- 7. Bestellnummer (E22) und Bestellung (Summen = Summe der Positionen, T2)
+  v_folge := nextval('public.bestellnummer_folge');
+  v_bestellnummer := 'EB-' || to_char(now() at time zone 'Europe/Berlin', 'YYYY') || '-'
+                     || lpad(v_folge::text, greatest(6, char_length(v_folge::text)), '0');
+
+  insert into public.bestellungen (
+    bestellnummer, kunden_id, nettobetrag_cent, steuerbetrag_cent, bruttobetrag_cent,
+    rechnung_vorname, rechnung_nachname, rechnung_firma, rechnung_strasse,
+    rechnung_hausnummer, rechnung_postleitzahl, rechnung_ort, rechnung_land)
+  values (
+    v_bestellnummer, v_kunden_id, v_netto, v_steuer, v_netto + v_steuer,
+    v_vorname, v_nachname, v_firma, v_strasse,
+    v_hausnummer, v_plz, v_ort, v_land)
+  returning bestell_id into v_bestell_id;
+
+  -- 8. Positionen (mindestens eine, T1) ----------------------------------
+  insert into public.bestellpositionen (
+    bestell_id, produkt_id, historischer_produktname, menge,
+    netto_einzelpreis_cent, brutto_einzelpreis_cent, mehrwertsteuersatz,
+    steuerbetrag_cent, gesamtpreis_cent,
+    historische_abrechnungsart, historisches_abrechnungsintervall)
+  select v_bestell_id, x.produkt_id, x.name, x.menge,
+         x.netto, x.brutto, x.mwst,
+         x.steuer, x.gesamt,
+         x.art, x.intervall
+  from jsonb_to_recordset(v_berechnet) as x(
+    produkt_id integer, name text, menge integer, netto integer, brutto integer,
+    mwst numeric(5, 2), steuer integer, gesamt integer, art text, intervall text);
+
+  -- 9. Nur Bestellnummer und Summe zurückgeben, keine weiteren Daten ----
+  return jsonb_build_object(
+    'bestellnummer',     v_bestellnummer,
+    'bruttobetrag_cent', v_netto + v_steuer
+  );
+end;
+$$;
+
+-- Rechte: Funktionen sind in PostgreSQL zunächst für alle ausführbar.
+-- Deshalb erst allen entziehen, dann nur Besuchern und Angemeldeten
+-- das Ausführen erlauben. Tabellenrechte (Teil 4) bleiben unverändert.
+revoke all     on function public.bestellung_anlegen(jsonb, jsonb) from public, anon, authenticated;
+grant  execute on function public.bestellung_anlegen(jsonb, jsonb) to   anon, authenticated;
 
 commit;

@@ -338,9 +338,13 @@
     });
 
     /* 3c) Demo-Kasse: Angaben, Zahlungsart, Prüfen, simulierte Zahlung, Bestätigung.
-       Datenschutz: Die Eingaben bleiben nur im geöffneten Fenster (im Formular und in der Variable „order“).
-       Nichts davon wird gespeichert (kein localStorage) oder übertragen (kein Server, das Absenden wird abgefangen).
-       Nach der Bestellung werden Formular und Variable geleert. Karten- oder Kontodaten werden nie abgefragt. */
+       Seit 03.12.2026 (Bonus Tag 48, datenmodell.md Kap. 22.9): „Zahlungspflichtig bestellen (Demo)“ ruft die
+       Datenbankfunktion bestellung_anlegen auf. Geschickt werden NUR Produktnamen, Mengen und die Rechnungsangaben,
+       keine Preise: Preise, Steuer und Summen rechnet die Datenbank. Sie gibt die Bestellnummer und die Summe zurück.
+       Angemeldet: Die Bestellung gehört zum eigenen Konto; sonst ist sie eine Gastbestellung.
+       Datenschutz: nur erfundene Testdaten (Hinweis im Formular). Nichts davon kommt in den localStorage. Die
+       Zahlungsart wird nicht übertragen, die Zahlung bleibt simuliert. Karten- oder Kontodaten werden nie abgefragt.
+       Nach der Bestellung werden Formular, Variable „order“ und Warenkorb geleert. */
     if (formEl && reviewEl) {
       var order = null;                       // geprüfte Angaben, nur im Arbeitsspeicher
       var triedSubmit = false;                // Fehler erst nach dem ersten Absenden live aktualisieren
@@ -351,13 +355,16 @@
       var orderBtn = reviewEl.querySelector('[data-checkout-order]');
       var statusEl = reviewEl.querySelector('[data-review-status]');
       var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      var LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };   // Ländercodes wie in der Datenbank
+      var kontoHinweis = reviewEl.querySelector('[data-review-konto]');
 
       // Pflichtfelder mit verständlicher Fehlermeldung
       var REQUIRED = [
         { name: 'vorname',  msg: 'Bitte gib einen Vornamen ein.' },
         { name: 'nachname', msg: 'Bitte gib einen Nachnamen ein.' },
         { name: 'email',    msg: 'Bitte gib eine E-Mail-Adresse ein.' },
-        { name: 'strasse',  msg: 'Bitte gib Straße und Hausnummer ein.' },
+        { name: 'strasse',  msg: 'Bitte gib die Straße ein.' },
+        { name: 'hausnummer', msg: 'Bitte gib die Hausnummer ein.' },
         { name: 'plz',      msg: 'Bitte gib eine PLZ ein.' },
         { name: 'ort',      msg: 'Bitte gib einen Ort ein.' }
       ];
@@ -371,9 +378,9 @@
         if (rule && !v) { return rule.msg; }
         if (name === 'email' && !EMAIL_RE.test(v)) { return 'Bitte gib eine gültige E-Mail-Adresse ein, z. B. name@example.com.'; }
         if (name === 'plz') {
-          var de = value('land') === 'Deutschland';
+          var de = value('land') === 'DE';
           if (!(de ? /^\d{5}$/ : /^\d{4}$/).test(v)) {
-            return 'Die PLZ für ' + value('land') + ' hat ' + (de ? '5' : '4') + ' Ziffern.';
+            return 'Die PLZ für ' + LAENDER[value('land')] + ' hat ' + (de ? '5' : '4') + ' Ziffern.';
           }
         }
         return '';
@@ -445,8 +452,11 @@
 
       // Erfundene Testdaten einfügen (praktisch für Präsentationen)
       formEl.querySelector('[data-checkout-fill]').addEventListener('click', function () {
+        // Die E-Mail bekommt eine Zufallszahl: Die Datenbank nimmt je E-Mail höchstens 3 Bestellungen pro Stunde an
+        // (Mengenbremse), so lässt sich die Demo bei einer Präsentation mehrmals zeigen.
         var demo = { vorname: 'Mila', nachname: 'Beispiel', firma: 'Reitstall Musterhof (fiktiv)',
-          email: 'mila.beispiel@example.com', strasse: 'Musterweg 12', plz: '12345', ort: 'Musterstadt', land: 'Deutschland' };
+          email: 'mila.beispiel+' + Math.floor(100 + Math.random() * 900) + '@example.com',
+          strasse: 'Musterweg', hausnummer: '12', plz: '12345', ort: 'Musterstadt', land: 'DE' };
         Object.keys(demo).forEach(function (k) { formEl.elements[k].value = demo[k]; });
         formEl.querySelector('[name="zahlung"][value="Rechnung"]').checked = true;
         if (triedSubmit) { showErrorSummary(validate()); }
@@ -463,19 +473,30 @@
 
         order = {
           vorname: value('vorname'), nachname: value('nachname'), firma: value('firma'), email: value('email'),
-          strasse: value('strasse'), plz: value('plz'), ort: value('ort'), land: value('land'),
+          strasse: value('strasse'), hausnummer: value('hausnummer'), plz: value('plz'), ort: value('ort'), land: value('land'),
           zahlung: formEl.elements.zahlung.value
         };
         // Adresse zeilenweise (CSS: white-space:pre-line), sicher per textContent
         reviewEl.querySelector('[data-review-address]').textContent = [
-          order.vorname + ' ' + order.nachname, order.firma, order.strasse,
-          order.plz + ' ' + order.ort, order.land, order.email
+          order.vorname + ' ' + order.nachname, order.firma, order.strasse + ' ' + order.hausnummer,
+          order.plz + ' ' + order.ort, LAENDER[order.land], order.email
         ].filter(Boolean).join('\n');
         reviewEl.querySelector('[data-review-payment]').textContent = order.zahlung + ' (Demo, keine Zahlung)';
         consent.checked = false;
         consent.setAttribute('aria-invalid', 'false');
         consentError.textContent = '';
         statusEl.textContent = '';
+        // Angemeldet? Dann wird die Bestellung dem Konto zugeordnet (die Datenbank erkennt das selbst)
+        kontoHinweis.hidden = true;
+        var kDb = dbVerbindung();
+        if (kDb) {
+          kDb.auth.getSession().then(function (r) {
+            if (r.data && r.data.session) {
+              kontoHinweis.textContent = 'Du bist angemeldet: Die Bestellung wird deinem Konto zugeordnet.';
+              kontoHinweis.hidden = false;
+            }
+          });
+        }
         renderCart();
         showStep('review', reviewEl.querySelector('[data-review-focus]'));
       });
@@ -484,15 +505,30 @@
         if (consent.checked) { consentError.textContent = ''; consent.setAttribute('aria-invalid', 'false'); }
       });
 
-      // Fiktive Bestellnummer, z. B. EB-DEMO-482913
-      function demoOrderNumber() {
-        var n;
-        if (window.crypto && window.crypto.getRandomValues) { n = window.crypto.getRandomValues(new Uint32Array(1))[0]; }
-        else { n = Math.floor(Math.random() * 4294967295); }
-        return 'EB-DEMO-' + String(100000 + (n % 900000));
+      // Ablehnungen der Datenbank (Kennungen aus bestellung_anlegen) auf Deutsch
+      var FELDNAMEN = { vorname: 'Vorname', nachname: 'Nachname', firma: 'Stall oder Firma', email: 'E-Mail',
+        strasse: 'Straße', hausnummer: 'Nr.', postleitzahl: 'PLZ', ort: 'Ort', land: 'Land',
+        menge: 'Menge', positionen: 'Artikel' };
+      function bestellFehlertext(fehler) {
+        var code = (fehler && fehler.message) || '';
+        var detail = (fehler && fehler.details) || '';
+        if (window.console) { console.warn('EquiBill Bestellung:', code, detail); }
+        if (code === 'EB_GRENZE') {
+          return 'Gerade gehen sehr viele Demo-Bestellungen ein (höchstens 3 je E-Mail-Adresse und 20 insgesamt pro Stunde). Bitte versuche es später erneut.';
+        }
+        if (code === 'EB_PRODUKT') {
+          return 'Ein Artikel ist gerade nicht bestellbar' + (detail ? ': ' + detail : '') + '. Bitte entferne ihn aus dem Warenkorb.';
+        }
+        if (code === 'EB_EINGABE') {
+          return 'Die Datenbank hat eine Angabe nicht angenommen' + (FELDNAMEN[detail] ? ' (' + FELDNAMEN[detail] + ')' : '') + '. Bitte prüfe deine Angaben.';
+        }
+        if (code === 'EB_KONTO') {
+          return 'Zu deinem Konto fehlt das Kundenprofil. Bitte melde dich ab und bestelle als Gast.';
+        }
+        return 'Die Bestellung konnte gerade nicht gespeichert werden. Bitte prüfe deine Internetverbindung und versuche es erneut.';
       }
 
-      // Schritt 3 → 4: Zustimmung prüfen, Zahlung simulieren, Bestätigung zeigen, alles leeren
+      // Schritt 3 → 4: Zustimmung prüfen, Bestellung in der Datenbank anlegen, Bestätigung zeigen, alles leeren
       orderBtn.addEventListener('click', function () {
         var items = readCart();
         if (!order || !items.length) { showStep('cart'); renderCart(); return; }
@@ -502,20 +538,42 @@
           consent.focus();
           return;
         }
+        var bDb = dbVerbindung();
+        if (!bDb) {
+          statusEl.textContent = 'Bestellen ist gerade nicht möglich, weil die Verbindung zur Datenbank fehlt.';
+          return;
+        }
         orderBtn.disabled = true;
-        statusEl.textContent = 'Zahlung per ' + order.zahlung + ' wird simuliert …';
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        statusEl.textContent = 'Zahlung per ' + order.zahlung + ' wird simuliert, Bestellung wird gespeichert …';
 
-        setTimeout(function () {
+        // Nur Namen und Mengen – keine Preise. Gleiche Namen (z. B. aus zwei Tabs) werden zusammengefasst.
+        var mengen = {};
+        items.forEach(function (it) { mengen[it.name] = Math.min(99, (mengen[it.name] || 0) + it.qty); });
+        var positionen = Object.keys(mengen).map(function (name) { return { name: name, menge: mengen[name] }; });
+
+        bDb.rpc('bestellung_anlegen', {
+          positionen: positionen,
+          rechnung: {
+            vorname: order.vorname, nachname: order.nachname, firma: order.firma, email: order.email,
+            strasse: order.strasse, hausnummer: order.hausnummer, postleitzahl: order.plz,
+            ort: order.ort, land: order.land
+          }
+        }).then(function (antwort) {
+          orderBtn.disabled = false;
+          var d = antwort.data;
+          if (antwort.error || !d || typeof d.bestellnummer !== 'string' || !Number.isInteger(d.bruttobetrag_cent)) {
+            statusEl.textContent = bestellFehlertext(antwort.error);
+            return;
+          }
+          // Summe von der Datenbank; Abo-Anteil zur Orientierung aus dem Warenkorb
           var t = sumCart(items);
-          var parts = [];
-          if (t.once > 0 || t.monthly === 0) { parts.push(formatCents(t.once) + ' einmalig'); }
-          if (t.monthly > 0) { parts.push(formatCents(t.monthly) + ' / Monat'); }
+          var summe = formatCents(d.bruttobetrag_cent);
+          if (t.monthly > 0) { summe += ' (davon ' + formatCents(t.monthly) + ' monatlich)'; }
 
           doneEl.querySelector('[data-done-title]').textContent = 'Danke, ' + order.vorname + '. Deine Demo-Bestellung ist eingegangen.';
-          doneEl.querySelector('[data-done-number]').textContent = demoOrderNumber();
+          doneEl.querySelector('[data-done-number]').textContent = d.bestellnummer;
           doneEl.querySelector('[data-done-payment]').textContent = order.zahlung + ' (simuliert)';
-          doneEl.querySelector('[data-done-total]').textContent = parts.join(' · ');
+          doneEl.querySelector('[data-done-total]').textContent = summe;
 
           // Aufräumen: Warenkorb, Formular und gemerkte Angaben löschen
           writeCart([]);
@@ -525,10 +583,13 @@
           triedSubmit = false;
           errorBox.hidden = true;
           reviewEl.querySelector('[data-review-address]').textContent = '';
-          orderBtn.disabled = false;
+          kontoHinweis.hidden = true;
           statusEl.textContent = '';
           showStep('done', doneEl);   // Screenreader lesen die Bestätigung vor
-        }, reduce ? 0 : 1400);
+        }, function (fehler) {
+          orderBtn.disabled = false;
+          statusEl.textContent = bestellFehlertext(fehler);
+        });
       });
     }
 
@@ -1668,6 +1729,8 @@
     var aInhalt = adminSeite.querySelector('[data-admin-inhalt]');
     var aListe = adminSeite.querySelector('[data-admin-produkte]');
     var aKunden = adminSeite.querySelector('[data-admin-kunden]');
+    var aBestellungen = adminSeite.querySelector('[data-admin-bestellungen]');
+    var aBestellungenLeer = adminSeite.querySelector('[data-admin-bestellungen-leer]');
     var aVorlage = adminSeite.querySelector('[data-admin-vorlage]');
     var A_PREIS = /^(\d{1,6})(?:[.,](\d{1,2}))?$/;   // z. B. „24,37“, „24.37“ oder „24“
 
@@ -1773,10 +1836,15 @@
       aSetStatus('Die Verwaltung wird geladen …');
       Promise.all([
         aDb.from('produkte').select('produkt_id, name, preis_cent, verfuegbar, kategorien(name)').order('produkt_id'),
-        aDb.from('kunden').select('kunden_id, vorname, nachname, ort, rolle').order('kunden_id')
+        aDb.from('kunden').select('kunden_id, vorname, nachname, ort, rolle, konto_id').order('kunden_id'),
+        // Bestellungen (Bonus): Anzahl der Positionen zählt die Datenbank; Gast = Kunde ohne Login-Konto
+        aDb.from('bestellungen')
+          .select('bestellnummer, bestelldatum, bruttobetrag_cent, rechnung_vorname, rechnung_nachname, kunden(konto_id), bestellpositionen(count)')
+          .order('bestelldatum', { ascending: false })
+          .limit(50)
       ]).then(function (antworten) {
-        var produkte = antworten[0], kunden = antworten[1];
-        if (produkte.error || kunden.error) { aFehler(produkte.error || kunden.error); return; }
+        var produkte = antworten[0], kunden = antworten[1], bestellungen = antworten[2];
+        if (produkte.error || kunden.error || bestellungen.error) { aFehler(produkte.error || kunden.error || bestellungen.error); return; }
 
         aListe.textContent = '';
         produkte.data.forEach(function (p) { aListe.appendChild(aProduktZeile(p)); });
@@ -1787,7 +1855,7 @@
           [
             [k.vorname, k.nachname].filter(Boolean).join(' ') || '–',
             k.ort || '–',
-            k.rolle === 'admin' ? 'Admin' : 'Kunde'
+            k.rolle === 'admin' ? 'Admin' : (k.konto_id ? 'Kunde' : 'Gast')   // Gast = ohne Login-Konto
           ].forEach(function (text) {
             var td = document.createElement('td');
             td.textContent = text;
@@ -1795,6 +1863,28 @@
           });
           aKunden.appendChild(tr);
         });
+
+        var datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+        aBestellungen.textContent = '';
+        bestellungen.data.forEach(function (b) {
+          var tr = document.createElement('tr');
+          var anzahl = (b.bestellpositionen && b.bestellpositionen[0] && b.bestellpositionen[0].count) || 0;
+          [
+            b.bestellnummer,
+            datum.format(new Date(b.bestelldatum)),
+            [b.rechnung_vorname, b.rechnung_nachname].filter(Boolean).join(' '),
+            b.kunden && b.kunden.konto_id ? 'Konto' : 'Gast',
+            String(anzahl),
+            aEuro(b.bruttobetrag_cent)
+          ].forEach(function (text, i) {
+            var td = document.createElement('td');
+            td.textContent = text;
+            if (i === 5) { td.className = 'verwaltung__zahl'; }
+            tr.appendChild(td);
+          });
+          aBestellungen.appendChild(tr);
+        });
+        aBestellungenLeer.hidden = bestellungen.data.length > 0;
 
         aSetStatus('');
         aGesperrt.hidden = true;
@@ -1828,6 +1918,7 @@
         if (ereignis === 'SIGNED_OUT') {
           aListe.textContent = '';
           aKunden.textContent = '';
+          aBestellungen.textContent = '';
           aSperren('Abgemeldet', 'Du bist abgemeldet. Die Verwaltung ist nur für Admins.', 'Zum Anmelden');
         }
       });

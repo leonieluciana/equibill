@@ -1,0 +1,1245 @@
+# EquiBill – Datenmodell Shop
+
+**Version 1.1 · Stand 02.12.2026 (Tag 48) · Status: 5 von 9 Tabellen in Supabase umgesetzt, Rest geplant**
+
+> Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
+
+Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 17.
+
+---
+
+## Inhalt
+
+1. [Titel und Versionsstand](#1-titel-und-versionsstand)
+2. [Projektbeschreibung](#2-projektbeschreibung)
+3. [Ziel und fachlicher Umfang](#3-ziel-und-fachlicher-umfang)
+4. [Abgrenzung zu späteren Funktionen](#4-abgrenzung-zu-späteren-funktionen)
+5. [Übersicht aller Tabellen](#5-übersicht-aller-tabellen)
+6. [Vollständige Tabellendefinitionen](#6-vollständige-tabellendefinitionen)
+7. [Datentypen und Speicherregeln](#7-datentypen-und-speicherregeln)
+8. [Primär- und Fremdschlüssel](#8-primär--und-fremdschlüssel)
+9. [Beziehungen und Kardinalitäten](#9-beziehungen-und-kardinalitäten)
+10. [Vollständiges Mermaid-ER-Diagramm](#10-vollständiges-mermaid-er-diagramm)
+11. [Legende zur Krähenfuß-Notation](#11-legende-zur-krähenfuß-notation)
+12. [Normalisierung und Architekturentscheidungen](#12-normalisierung-und-architekturentscheidungen)
+13. [Pflichtfelder und Validierung](#13-pflichtfelder-und-validierung)
+14. [Statuswerte und Standardwerte](#14-statuswerte-und-standardwerte)
+15. [Finanzielle Berechnungsregeln](#15-finanzielle-berechnungsregeln)
+16. [Lösch- und Änderungsregeln](#16-lösch--und-änderungsregeln)
+17. [Fiktive, konsistente Beispieldaten](#17-fiktive-konsistente-beispieldaten)
+18. [Beispielhafter Bestell- und Zahlungsprozess](#18-beispielhafter-bestell--und-zahlungsprozess)
+19. [Beispielhafter Abonnementprozess](#19-beispielhafter-abonnementprozess)
+20. [Offene Fragen und geplante Erweiterungen](#20-offene-fragen-und-geplante-erweiterungen)
+21. [Änderungsprotokoll](#21-änderungsprotokoll)
+22. [Umsetzung in Supabase](#22-umsetzung-in-supabase)
+
+---
+
+## 1. Titel und Versionsstand
+
+| Angabe | Wert |
+|---|---|
+| Dokument | Datenmodell EquiBill-Shop |
+| Version | 1.1 |
+| Stand | 02.12.2026 |
+| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell) und Tag 48 (Supabase, Login und Rollen) |
+| Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
+| Umfang | 9 Tabellen, 107 Spalten; davon 5 Tabellen in Supabase (E15) |
+| Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
+
+## 2. Projektbeschreibung
+
+EquiBill ist ein **fiktives** Softwareunternehmen für den professionellen Pferdesport (Weiterbildungsprojekt). Herzstück ist **EquiBill Manage**, eine abonnementbasierte Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pferdebetriebe. Ergänzend verkauft ein separater Onlineshop digitale Business-Tools sowie Marketing- und Designvorlagen.
+
+Die Website (`website/`) zeigt heute einen Demo-Shop **ohne** Datenbank: Produktdaten stehen fest im HTML, der Warenkorb liegt nur im Browser (`localStorage`), die Demo-Kasse überträgt und speichert keine Angaben (siehe `CLAUDE.md`, Kap. 14 und 15). Dieses Datenmodell beschreibt, wie die Daten in einer echten Datenbank aufgebaut sind. Seit Tag 48 (Version 1.1) ist ein Teil davon bei Supabase umgesetzt; wie die Website daran angebunden wird, regelt `CLAUDE.md`.
+
+## 3. Ziel und fachlicher Umfang
+
+Ziel ist ein vollständiges, widerspruchsfreies relationales Datenmodell für den Shop, das diese Fälle abbildet:
+
+- digitale Produkte (Downloads) und Softwareangebote (Abonnements)
+- Produktkategorien
+- Privat- und Geschäftskunden
+- Bestellungen mit mehreren Produkten
+- historische Kaufpreise und Produktinformationen
+- historische Rechnungsdaten (Anschrift und Empfänger zum Kaufzeitpunkt)
+- Zahlungen und fehlgeschlagene Zahlungsversuche
+- vollständige und teilweise Rückerstattungen
+- mehrere Dateien pro digitalem Produkt
+- historische Produktversionen
+- Software-Abonnements und wiederkehrende Abrechnungen
+
+Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Shopsortiment (`CLAUDE.md`, Kap. 5): EquiBill Manage in drei Tarifen und fünf ergänzende Shop-Produkte. Alle Preise sind Demo-Preise.
+
+## 4. Abgrenzung zu späteren Funktionen
+
+**Nicht Teil dieses Datenmodells (heute):**
+
+| Bereich | Warum nicht |
+|---|---|
+| Fachanwendung EquiBill Manage (Pferde, Beritt, Turnierkosten, Rechnungen der Nutzer, Stallorganisation) | eigenes Datenmodell, nicht Teil des Shops (ROADMAP: „Datenmodell entwickeln“ für Manage) |
+| Passwörter und Login-Daten in eigenen Tabellen | **seit 1.1:** Registrierung, Anmeldung und Passwörter übernimmt der Login-Dienst von Supabase (`auth.users`, Passwort nur als Hashwert); `kunden` speichert nur die Verbindung `konto_id` und die `rolle`, **keine** Zugangsdaten (Kap. 22) |
+| Tracking und Analytics | ausdrücklich ausgeschlossen |
+| echte Zahlungsabwicklung, Zahlungsanbieter-Anbindung | nur das Speichern von Zahlungsvorgängen wird modelliert |
+| automatische Abo-Verlängerung | nur die Datenstruktur; die Ausführung ist eine spätere Aufgabe |
+| Rabatte, Gutscheine, Rechnungsnummernkreis, Steuer-Sonderfälle | offene Fragen, Kap. 20 |
+| EquiBill Connect, EquiBill Discover | langfristige Vision, nicht umgesetzt |
+
+**Nicht Teil der Aufgabe von Tag 47:** SQL-Dateien, Migrationen, Backend, Änderungen an der Website. **Seit Tag 48:** SQL-Dateien in `supabase/` (Kap. 22).
+
+## 5. Übersicht aller Tabellen
+
+| Nr. | Tabelle | Zweck | Spalten | Primärschlüssel |
+|---:|---|---|---:|---|
+| 1 | `kategorien` | Gliederung und Darstellung des Sortiments | 8 | `kategorie_id` |
+| 2 | `produkte` | allgemeines Angebot: Downloads und Software | 12 | `produkt_id` |
+| 3 | `kunden` | **aktuelle** Kundendaten | 14 | `kunden_id` |
+| 4 | `bestellungen` | ein Einkauf inkl. Rechnungsanschrift zum Kaufzeitpunkt | 17 | `bestell_id` |
+| 5 | `bestellpositionen` | einzelne Produkte einer Bestellung inkl. historischer Preise | 14 | `positions_id` |
+| 6 | `zahlungen` | Zahlungen, Zahlungsversuche und Rückerstattungen | 13 | `zahlungs_id` |
+| 7 | `produktversionen` | veröffentlichte Versionen eines digitalen Produkts | 7 | `produktversion_id` |
+| 8 | `produktdateien` | Dateien innerhalb einer Produktversion | 7 | `datei_id` |
+| 9 | `abonnements` | individuell vereinbarte Software-Verträge | 15 | `abonnement_id` |
+| | **Summe** | | **107** | |
+
+**Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
+
+---
+
+## 6. Vollständige Tabellendefinitionen
+
+**Abkürzungen in der Spalte „Regel“:** *Pflicht* = muss immer gefüllt sein (NOT NULL) · *optional* = darf leer sein (NULL) · *bedingt* = Pflicht nur unter einer Bedingung · DEFAULT = Standardwert · CHECK = Prüfregel · UNIQUE = eindeutig.
+**Abkürzungen in der Spalte „Schlüssel“:** PK = Primärschlüssel, FK = Fremdschlüssel, UK = eindeutiger Schlüssel (Unique Key).
+Alle Fremdschlüssel verwenden `ON DELETE RESTRICT` und `ON UPDATE RESTRICT` (Kap. 16).
+Die Beispielwerte stammen aus den Beispieldaten in Kap. 17.
+
+### 6.1 `kategorien`
+
+Zweck: Organisation und Darstellung des Produktsortiments (z. B. Editorial Category Navigation auf `shop.html`).
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `kategorie_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `2` | interne, automatisch vergebene Nummer |
+| `name` | `TEXT` | – | Pflicht, NOT NULL, CHECK `btrim(name) <> ''` | `Business Tools` | angezeigter Name |
+| `beschreibung` | `TEXT` | – | optional, NULL | `Digitale Vorlagen für Organisation und Kalkulation.` | kurzer Einleitungstext |
+| `kategoriebild` | `TEXT` | – | optional, NULL | `assets/images/fotos/kategorie-tools-ki-sattelkammer.webp` | relativer Pfad zum Bild im Projekt (keine fremden Server) |
+| `slug` | `TEXT` | UK | Pflicht, NOT NULL, UNIQUE, CHECK `slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'` | `tools` | URL-Kennung, klein, ohne Umlaute und Leerzeichen; entspricht dem heutigen Shop-Filter `?kategorie=tools` |
+| `sortierreihenfolge` | `INTEGER` | – | Pflicht, NOT NULL, DEFAULT `0`, CHECK `>= 0` | `2` | Reihenfolge in der Anzeige (kleiner = weiter vorn) |
+| `sichtbar` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` | `true` | neue Kategorien sind zunächst unsichtbar |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-11-24 09:00:00+01` | Zeitpunkt der Anlage, automatisch |
+
+Eine Kategorie darf ohne Produkte existieren.
+
+### 6.2 `produkte`
+
+Zweck: allgemeines Angebot aller digitalen Produkte und Softwareangebote. Dateien und Dateiformate stehen **nicht** hier, sondern in `produktversionen` und `produktdateien`.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `produkt_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `4` | interne Nummer |
+| `name` | `TEXT` | – | Pflicht, NOT NULL, CHECK `btrim(name) <> ''` | `Tournament Planner` | aktueller Produktname (Schreibweise laut `CLAUDE.md`, Kap. 5) |
+| `beschreibung` | `TEXT` | – | optional, NULL | `Turnierplanung und Kostenkalkulation` | Kurzbeschreibung |
+| `preis_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `preis_cent >= 0` | `2437` | **aktueller Netto-Listenpreis** in Cent (24,37 € netto = 29,00 € brutto bei 19 %); 0 erlaubt, negativ nicht |
+| `waehrung` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'EUR'`, CHECK `waehrung = 'EUR'` | `EUR` | Version 1 nur Euro; Spalte bleibt für später |
+| `kategorie_id` | `INTEGER` | FK → `kategorien` | Pflicht, NOT NULL | `2` | jedes Produkt gehört genau einer Kategorie an |
+| `produktart` | `TEXT` | – | Pflicht, NOT NULL, CHECK `IN ('download','software')` | `download` | Art des Produkts |
+| `abrechnungsart` | `TEXT` | – | Pflicht, NOT NULL, CHECK `IN ('one_time','subscription')` | `one_time` | Einmalzahlung oder Abonnement |
+| `abrechnungsintervall` | `TEXT` | – | **bedingt**, NULL; CHECK `IN ('monthly','yearly')`; CHECK: `one_time` ⇒ NULL, `subscription` ⇒ NOT NULL | `NULL` | bei Einmalzahlung echter Datenbankwert NULL (nicht der Text „NULL“) |
+| `verfuegbar` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` | `true` | im Shop kaufbar; neue Produkte sind zunächst deaktiviert |
+| `produktbild` | `TEXT` | – | optional, NULL | `assets/images/fotos/tournament-planner-ki-flatlay.webp` | relativer Bildpfad |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-01 09:00:00+02` | Zeitpunkt der Anlage |
+
+### 6.3 `kunden`
+
+Zweck: **aktuelle** Kundendaten. Keine Passwörter, keine Login-Daten, keine Authentifizierungsinformationen. Das Login-Konto (E-Mail und Passwort-Hash) verwaltet der Login-Dienst von Supabase in seiner eigenen Tabelle `auth.users`; `kunden` verweist nur über `konto_id` darauf (seit Version 1.1, E16).
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `kunden_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | interne Nummer |
+| `vorname` | `TEXT` | – | **optional**, NULL; CHECK: wenn gefüllt, dann `btrim(vorname) <> ''` und höchstens 100 Zeichen | `Anna` | Vorname; leer, wenn bei der Registrierung keiner mitkam, in „Mein Konto“ nachtragbar (E18) |
+| `nachname` | `TEXT` | – | **optional**, NULL; CHECK wie `vorname` | `Musterfrau` | Nachname (wie `vorname`, E18) |
+| `email` | `TEXT` | – | Pflicht, NOT NULL, CHECK `email LIKE '_%@_%'`; **nicht** UNIQUE (Kap. 12, E8) | `anna@example.com` | Kontaktadresse; nur `example.com` in Beispielen |
+| `firma` | `TEXT` | – | **bedingt**, NULL; CHECK: `kundentyp = 'business'` ⇒ `firma` NOT NULL und nicht leer; höchstens 100 Zeichen (seit 1.1) | `Reitsport Musterstall` | bei Privatkunden leer |
+| `strasse` | `TEXT` | – | optional, NULL; höchstens 100 Zeichen (seit 1.1) | `Koppelweg` | aktuelle Anschrift; Pflicht nur in der Bestellung (Snapshot), Kap. 13.3 |
+| `hausnummer` | `TEXT` | – | optional, NULL; höchstens 10 Zeichen (seit 1.1) | `7` | Text, weil „12a“ möglich ist |
+| `postleitzahl` | `TEXT` | – | optional, NULL; höchstens 10 Zeichen (seit 1.1) | `01234` | Text, damit die führende Null erhalten bleibt |
+| `ort` | `TEXT` | – | optional, NULL; höchstens 100 Zeichen (seit 1.1) | `Musterstadt` | Ort |
+| `land` | `TEXT` | – | optional, NULL; CHECK `land ~ '^[A-Z]{2}$'` | `DE` | Ländercode nach ISO 3166-1 Alpha-2; Anzeige „Deutschland“ übernimmt die Anwendung |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-05 10:10:00+02` | Zeitpunkt der Anlage |
+| `kundentyp` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'private'`, CHECK `IN ('private','business')` | `business` | Privat- oder Geschäftskunde |
+| `konto_id` | `UUID` | FK → `auth.users(id)`, UK | **optional**, NULL, UNIQUE; Löschregel **SET NULL** (E16, E19) | `3f2a9c1e-…` | Verbindung zum Login-Konto; leer bei Kunden ohne Konto (Gast, später) und nach Löschen des Kontos |
+| `rolle` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'customer'`, CHECK `IN ('customer','admin')` | `customer` | Rolle im Shop; `admin` wird **nur im SQL Editor** vergeben, nie über die Website (E17) |
+
+Neue Spalten in Version 1.1: `konto_id`, `rolle`; `vorname` und `nachname` sind seit 1.1 optional (vorher Pflicht).
+
+### 6.4 `bestellungen`
+
+Zweck: ein Einkauf. Die Spalten `rechnung_*` sind eine **historische Momentaufnahme** zum Kaufzeitpunkt. Eine spätere Adressänderung in `kunden` ändert sie **nie**.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `bestell_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `2` | interne Nummer |
+| `bestellnummer` | `TEXT` | UK | Pflicht, NOT NULL, UNIQUE, CHECK `btrim(bestellnummer) <> ''` | `EB-2026-000002` | für Kundinnen und Kunden sichtbare Nummer; **keine** Rechnungsnummer (Kap. 20) |
+| `kunden_id` | `INTEGER` | FK → `kunden` | Pflicht, NOT NULL | `1` | wer bestellt hat |
+| `bestelldatum` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-11-02 14:30:00+01` | Zeitpunkt der Bestellung |
+| `bestellstatus` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'created'`, CHECK `IN ('created','processing','completed','cancelled')` | `completed` | Ablauf der Bestellung (unabhängig vom Zahlungsstatus) |
+| `nettobetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0` | `13193` | Summe der Netto-Positionsbeträge |
+| `steuerbetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0` | `2507` | Summe der Positions-Steuerbeträge |
+| `bruttobetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0`, CHECK `bruttobetrag_cent = nettobetrag_cent + steuerbetrag_cent` | `15700` | Endbetrag; 0 bei kostenloser Bestellung |
+| `waehrung` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'EUR'`, CHECK `= 'EUR'` | `EUR` | Währung der Bestellung |
+| `rechnung_vorname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Anna` | Rechnungsempfänger zum Kaufzeitpunkt |
+| `rechnung_nachname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Musterfrau` | Rechnungsempfänger zum Kaufzeitpunkt |
+| `rechnung_firma` | `TEXT` | – | optional, NULL | `Reitsport Musterstall` | Firma zum Kaufzeitpunkt |
+| `rechnung_strasse` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Pferdeweg` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_hausnummer` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `12a` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_postleitzahl` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `01234` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_ort` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Musterstadt` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_land` | `TEXT` | – | Pflicht, NOT NULL, CHECK `~ '^[A-Z]{2}$'` | `DE` | Land zum Kaufzeitpunkt |
+
+Tabellenübergreifend (Kap. 13.2): mindestens eine Bestellposition; Summen = Summe der Positionen.
+
+### 6.5 `bestellpositionen`
+
+Zweck: einzelne Produkte innerhalb einer Bestellung. Löst die n:m-Beziehung zwischen `bestellungen` und `produkte` auf und speichert Name, Preis, Steuersatz und Abrechnungsbedingungen **zum Kaufzeitpunkt**.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `positions_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `2` | interne Nummer |
+| `bestell_id` | `INTEGER` | FK → `bestellungen` | Pflicht, NOT NULL | `2` | zu welcher Bestellung |
+| `produkt_id` | `INTEGER` | FK → `produkte` | Pflicht, NOT NULL | `4` | welches Produkt |
+| `produktversion_id` | `INTEGER` | FK → `produktversionen` (zusammen mit `produkt_id`) | **bedingt**, NULL; Pflicht bei Produkten mit `produktart = 'download'` | `1` | gekaufte Version (bei Software-Abos NULL) |
+| `abonnement_id` | `INTEGER` | FK → `abonnements` (zusammen mit `produkt_id`) | optional, NULL; CHECK: nur erlaubt, wenn `historische_abrechnungsart = 'subscription'` | `NULL` | nur bei **Folgeabrechnungen** eines bestehenden Abos gefüllt |
+| `historischer_produktname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Tournament Planner` | Name zum Kaufzeitpunkt |
+| `menge` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `menge >= 1` | `2` | Anzahl |
+| `netto_einzelpreis_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0` | `2437` | Netto-Stückpreis zum Kaufzeitpunkt (Berechnungsgrundlage) |
+| `brutto_einzelpreis_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `= ROUND(netto_einzelpreis_cent * (100 + mehrwertsteuersatz) / 100)` | `2900` | Brutto-Stückpreis, **nur zur Anzeige** (Kap. 15) |
+| `mehrwertsteuersatz` | `NUMERIC(5,2)` | – | Pflicht, NOT NULL, CHECK `BETWEEN 0 AND 100` | `19.00` | Steuersatz in Prozent zum Kaufzeitpunkt |
+| `steuerbetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `= ROUND(menge * netto_einzelpreis_cent * mehrwertsteuersatz / 100)` | `926` | Steuer der **Position**, kaufmännisch gerundet |
+| `gesamtpreis_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `= menge * netto_einzelpreis_cent + steuerbetrag_cent` | `5800` | **Brutto-Positionsbetrag** (maßgeblich) |
+| `historische_abrechnungsart` | `TEXT` | – | Pflicht, NOT NULL, CHECK `IN ('one_time','subscription')` | `one_time` | Abrechnungsart zum Kaufzeitpunkt |
+| `historisches_abrechnungsintervall` | `TEXT` | – | **bedingt**, NULL; CHECK `IN ('monthly','yearly')`; `one_time` ⇒ NULL, `subscription` ⇒ NOT NULL | `NULL` | Intervall zum Kaufzeitpunkt |
+
+Zusätzlich: `UNIQUE (positions_id, produkt_id)` (technische Hilfsregel, damit `abonnements` die Übereinstimmung des Produkts per Fremdschlüssel prüfen kann, Kap. 8).
+Der **Netto-Positionsbetrag** wird nicht gespeichert, sondern ist immer exakt `menge × netto_einzelpreis_cent` (ganze Zahl, keine Rundung nötig).
+
+### 6.6 `zahlungen`
+
+Zweck: Zahlungen, Zahlungsversuche und Rückerstattungen. Speichert **keine** Kartennummern, Prüfziffern, Banking-Zugangsdaten oder Anbieter-Passwörter.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `zahlungs_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `5` | interne Nummer |
+| `bestell_id` | `INTEGER` | FK → `bestellungen` | Pflicht, NOT NULL | `2` | zu welcher Bestellung |
+| `zahlungsbetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `> 0` | `2900` | immer **positiv**, auch bei Rückerstattungen |
+| `waehrung` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'EUR'`, CHECK `= 'EUR'` | `EUR` | Währung des Vorgangs |
+| `zahlungsart` | `TEXT` | – | Pflicht, NOT NULL, CHECK `IN ('paypal','card','bank_transfer','sepa_debit')` | `paypal` | bei Rückerstattung: Zahlungsart der ursprünglichen Zahlung |
+| `zahlungsstatus` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'pending'`, CHECK `IN ('pending','succeeded','failed','cancelled')` | `succeeded` | Status dieses Vorgangs (unabhängig vom Bestellstatus) |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-11-10 11:00:00+01` | Beginn des Vorgangs |
+| `zahlungsdatum` | `TIMESTAMPTZ` | – | **bedingt**, NULL; CHECK: `succeeded` ⇔ NOT NULL | `2026-11-10 11:00:20+01` | Zeitpunkt des **erfolgreichen** Abschlusses; bei `pending`, `failed`, `cancelled` leer |
+| `transaktions_id` | `TEXT` | UK (mit `zahlungsanbieter`) | optional, NULL; UNIQUE `(zahlungsanbieter, transaktions_id)` | `demo_txn_0005` | Referenz des Anbieters, sobald vergeben; verhindert doppelte Verarbeitung |
+| `zahlungsanbieter` | `TEXT` | UK (mit `transaktions_id`) | **bedingt**, NULL; CHECK: `transaktions_id` NOT NULL ⇒ `zahlungsanbieter` NOT NULL | `demo_anbieter` | technischer Name des Anbieters (Anbieter offen, Kap. 20) |
+| `vorgangsart` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'payment'`, CHECK `IN ('payment','refund')` | `refund` | Zahlung oder Rückerstattung |
+| `urspruengliche_zahlungs_id` | `INTEGER` | FK → `zahlungen` (Selbstreferenz, zusammen mit `bestell_id`, `waehrung`) | **bedingt**, NULL; CHECK: `refund` ⇔ NOT NULL | `3` | bei Rückerstattung die erstattete Zahlung |
+| `fehlergrund` | `TEXT` | – | optional, NULL; CHECK: nur bei `zahlungsstatus = 'failed'` gefüllt | `NULL` | lesbarer Grund eines Fehlschlags (keine sensiblen Daten) |
+
+Zusätzlich: `UNIQUE (zahlungs_id, bestell_id, waehrung)` als technische Hilfsregel für den zusammengesetzten Fremdschlüssel der Rückerstattung (Kap. 8).
+
+### 6.7 `produktversionen`
+
+Zweck: eindeutige Verwaltung veröffentlichter Versionen eines digitalen Produkts.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `produktversion_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `2` | interne Nummer |
+| `produkt_id` | `INTEGER` | FK → `produkte` | Pflicht, NOT NULL | `4` | zu welchem Produkt |
+| `versionsnummer` | `TEXT` | UK (mit `produkt_id`) | Pflicht, NOT NULL, UNIQUE `(produkt_id, versionsnummer)`, CHECK `~ '^[0-9]+(\.[0-9]+)*$'` | `1.1` | Text, damit `1.10` nicht zu `1.1` wird |
+| `aenderungsbeschreibung` | `TEXT` | – | optional, NULL | `Neues Tabellenblatt Startgelder` | was sich geändert hat |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-11-20 09:00:00+01` | Anlage des Entwurfs |
+| `veroeffentlicht_am` | `TIMESTAMPTZ` | – | optional, NULL; CHECK: `aktiv = true` ⇒ NOT NULL; CHECK `>= erstellt_am` | `2026-11-25 09:00:00+01` | ab diesem Zeitpunkt unveränderlich |
+| `aktiv` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false`; höchstens **eine** aktive Version je Produkt (partieller UNIQUE-Index) | `true` | aktuelle **Verkaufs**version; sagt nichts über Downloads alter Käufe |
+
+Zusätzlich:
+- `CREATE UNIQUE INDEX … ON produktversionen (produkt_id) WHERE aktiv` – höchstens eine aktive Version je Produkt.
+- `UNIQUE (produktversion_id, produkt_id)` – technische Hilfsregel für die Prüfung „Version gehört zum Produkt“ (Kap. 8).
+
+### 6.8 `produktdateien`
+
+Zweck: einzelne Dateien innerhalb einer Produktversion.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `datei_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | interne Nummer |
+| `produktversion_id` | `INTEGER` | FK → `produktversionen` | Pflicht, NOT NULL | `3` | zu welcher Version |
+| `dateiname` | `TEXT` | UK (mit `produktversion_id`) | Pflicht, NOT NULL, CHECK nicht leer; UNIQUE `(produktversion_id, dateiname)` | `rechnung.pdf` | Name, den Käufer sehen |
+| `dateiformat` | `TEXT` | – | Pflicht, NOT NULL, CHECK `IN ('pdf','docx','xlsx','zip','png','jpg','svg')` | `pdf` | Format |
+| `dateipfad` | `TEXT` | UK | Pflicht, NOT NULL, UNIQUE, CHECK nicht leer | `intern/produkte/8/1.0/rechnung.pdf` | **interne** Speicherreferenz, keine öffentliche Download-URL |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-10 09:00:00+02` | Zeitpunkt der Anlage |
+| `aktiv` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` | `true` | Datei ist freigegebener Bestandteil ihrer Version |
+
+**Bedeutung von `aktiv` (Präzisierung):** `produktdateien.aktiv` heißt „gehört zum ausgelieferten Umfang dieser Version“. Wird eine **Version** nicht mehr verkauft (`produktversionen.aktiv = false`), bleiben ihre Dateien `aktiv = true`, weil frühere Käufer sie weiter benötigen. Eine Datei wird nur in begründeten Ausnahmefällen deaktiviert (z. B. fehlerhafte Datei); der Umgang mit bestehenden Käufen ist dann eine offene Frage (Kap. 20).
+
+### 6.9 `abonnements`
+
+Zweck: individuell vereinbarter Software-Vertrag (EquiBill Manage). `produkte` enthält das **allgemeine Angebot**, `abonnements` den **konkreten Vertrag** mit eigenem Preis.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `abonnement_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | interne Nummer |
+| `kunden_id` | `INTEGER` | FK → `kunden` | Pflicht, NOT NULL | `1` | Vertragspartner |
+| `produkt_id` | `INTEGER` | FK → `produkte` | Pflicht, NOT NULL | `2` | abonnierter Tarif |
+| `urspruengliche_positions_id` | `INTEGER` | FK → `bestellpositionen` (zusammen mit `produkt_id`), UK | Pflicht, NOT NULL, UNIQUE | `1` | die Bestellposition, die das Abo begründet hat (1:0..1) |
+| `vereinbarter_preis_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0` | `3277` | vertraglicher **Netto**-Preis je Intervall; ändert sich nicht mit `produkte.preis_cent` |
+| `waehrung` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'EUR'`, CHECK `= 'EUR'` | `EUR` | Vertragswährung |
+| `abrechnungsintervall` | `TEXT` | – | Pflicht, NOT NULL, CHECK `IN ('monthly','yearly')` | `monthly` | vertragliches Intervall |
+| `abonnementstatus` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'pending'`, CHECK `IN ('pending','active','past_due','cancelled','expired')` | `active` | Status des Vertrags |
+| `vertragsbeginn` | `DATE` | – | Pflicht, NOT NULL | `2026-10-05` | Kalendertag des Vertragsbeginns |
+| `aktuelle_periode_beginn` | `DATE` | – | **bedingt**, NULL; Pflicht bei `active`, `past_due`, `cancelled` | `2026-11-05` | erster Tag der laufenden Periode |
+| `aktuelle_periode_ende` | `DATE` | – | **bedingt**, NULL; wie oben; CHECK `>= aktuelle_periode_beginn` | `2026-12-04` | **letzter** Tag der laufenden Periode (einschließlich) |
+| `naechste_abrechnung` | `DATE` | – | **bedingt**, NULL; Pflicht bei `active`; NULL bei `cancelled`, `expired`; CHECK `> aktuelle_periode_ende` | `2026-12-05` | geplanter Tag der nächsten Folgeabrechnung |
+| `kuendigung_am` | `TIMESTAMPTZ` | – | **bedingt**, NULL; Pflicht bei `cancelled` | `NULL` | **wann** gekündigt wurde (Ereignis) |
+| `vertragsende` | `DATE` | – | **bedingt**, NULL; Pflicht bei `cancelled` und `expired`; CHECK `>= vertragsbeginn` | `NULL` | **bis wann** genutzt werden darf (letzter Tag) |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-05 10:12:50+02` | Zeitpunkt der Anlage |
+
+Zusätzlich: `UNIQUE (abonnement_id, produkt_id)` als technische Hilfsregel für Folgeabrechnungen (Kap. 8).
+
+---
+
+## 7. Datentypen und Speicherregeln
+
+| Datentyp (PostgreSQL) | Verwendung | Warum |
+|---|---|---|
+| `INTEGER GENERATED ALWAYS AS IDENTITY` | alle Primärschlüssel | Datenbank vergibt die Nummer selbst; niemand kann sie von Hand setzen |
+| `INTEGER` | Fremdschlüssel, Geldbeträge in Cent, Mengen, Sortierreihenfolgen | ganze Zahlen sind exakt; bis 2.147.483.647 (≈ 21,4 Mio. € je Betrag), für den Demo-Shop ausreichend |
+| `TEXT` | Namen, Beschreibungen, Postleitzahlen, Hausnummern, Versionsnummern, Statuswerte, externe Referenzen | flexibel; Prüfung über CHECK statt über Längenbegrenzung |
+| `UUID` | nur `kunden.konto_id` (seit 1.1) | Kennung des Login-Kontos aus `auth.users`; Supabase vergibt sie, deshalb derselbe Typ |
+| `BOOLEAN` | `sichtbar`, `verfuegbar`, `aktiv` | Ja/Nein |
+| `NUMERIC(5,2)` | `mehrwertsteuersatz` | exakte Dezimalzahl (19.00), keine Rundungsfehler wie bei Gleitkommazahlen |
+| `TIMESTAMPTZ` | alle Ereigniszeitpunkte (`erstellt_am`, `bestelldatum`, `zahlungsdatum`, `kuendigung_am`, `veroeffentlicht_am`) | Zeitpunkt mit Zeitzonenbezug; wird intern in UTC gespeichert und bei der Anzeige in deutscher Zeit formatiert |
+| `DATE` | nur Vertragstage im Abo (`vertragsbeginn`, `aktuelle_periode_*`, `naechste_abrechnung`, `vertragsende`) | reine Kalendertage; eine Uhrzeit wäre hier irreführend |
+
+**Speicherregeln:**
+
+1. **Geld nur in ganzen Cent** (`INTEGER`). 29,00 € = `2900`. Nie `REAL`, `FLOAT` oder `DOUBLE PRECISION`.
+2. **Version 1 nur EUR.** Jede Geldtabelle hat trotzdem eine Spalte `waehrung` (DEFAULT `'EUR'`, CHECK `= 'EUR'`). Für weitere Währungen wird später nur der CHECK erweitert.
+3. **Postleitzahlen und Hausnummern als Text**, damit `01234` und `12a` erhalten bleiben.
+4. **Versionsnummern als Text**, damit `1.10` und `1.1` unterscheidbar sind.
+5. **IDs und Erstellungszeitpunkte werden automatisch gesetzt** (IDENTITY bzw. `DEFAULT now()`).
+6. **NULL ist ein fehlender Wert**, kein Text. Gespeichert wird nie die Zeichenfolge `'NULL'`.
+7. **Statuswerte** sind englische technische Werte (Kap. 14) mit CHECK-Liste; die deutsche Anzeige übernimmt die Anwendung.
+8. **Länder** als ISO-Code (`DE`, `AT`, `CH`), wie in der Demo-Kasse auswählbar.
+
+## 8. Primär- und Fremdschlüssel
+
+### 8.1 Primärschlüssel
+
+Jede der neun Tabellen hat genau einen Primärschlüssel: `kategorie_id`, `produkt_id`, `kunden_id`, `bestell_id`, `positions_id`, `zahlungs_id`, `produktversion_id`, `datei_id`, `abonnement_id`.
+
+### 8.2 Fremdschlüssel
+
+| Nr. | Tabelle.Spalte | verweist auf | Pflicht? | Löschregel | Hinweis |
+|---:|---|---|---|---|---|
+| F1 | `produkte.kategorie_id` | `kategorien.kategorie_id` | Pflicht | RESTRICT | Kategorie mit Produkten nicht löschbar |
+| F2 | `produktversionen.produkt_id` | `produkte.produkt_id` | Pflicht | RESTRICT | |
+| F3 | `produktdateien.produktversion_id` | `produktversionen.produktversion_id` | Pflicht | RESTRICT | |
+| F4 | `bestellungen.kunden_id` | `kunden.kunden_id` | Pflicht | RESTRICT | Kundenlöschung löscht keine Bestellungen |
+| F5 | `bestellpositionen.bestell_id` | `bestellungen.bestell_id` | Pflicht | RESTRICT | |
+| F6 | `bestellpositionen.produkt_id` | `produkte.produkt_id` | Pflicht | RESTRICT | verkaufte Produkte nicht löschbar |
+| F7 | `bestellpositionen.(produktversion_id, produkt_id)` | `produktversionen.(produktversion_id, produkt_id)` | optional | RESTRICT | **zusammengesetzt**: Version muss zum Produkt gehören |
+| F8 | `bestellpositionen.(abonnement_id, produkt_id)` | `abonnements.(abonnement_id, produkt_id)` | optional | RESTRICT | **zusammengesetzt**: Folgeabrechnung betrifft dasselbe Produkt |
+| F9 | `zahlungen.bestell_id` | `bestellungen.bestell_id` | Pflicht | RESTRICT | |
+| F10 | `zahlungen.(urspruengliche_zahlungs_id, bestell_id, waehrung)` | `zahlungen.(zahlungs_id, bestell_id, waehrung)` | bedingt (bei `refund`) | RESTRICT | **Selbstreferenz, zusammengesetzt**: gleiche Bestellung, gleiche Währung |
+| F11 | `abonnements.kunden_id` | `kunden.kunden_id` | Pflicht | RESTRICT | |
+| F12 | `abonnements.produkt_id` | `produkte.produkt_id` | Pflicht | RESTRICT | |
+| F13 | `abonnements.(urspruengliche_positions_id, produkt_id)` | `bestellpositionen.(positions_id, produkt_id)` | Pflicht | RESTRICT | **zusammengesetzt**: Abo-Produkt = Produkt der begründenden Position |
+| F14 | `kunden.konto_id` | `auth.users.id` (Login-Dienst von Supabase) | optional | **SET NULL** | seit 1.1; einzige Ausnahme von RESTRICT, weil sie nur die Verbindung zum Login löst und keine Shopdaten löscht (E19) |
+
+**Warum zusammengesetzte Fremdschlüssel?** Ein normaler Fremdschlüssel prüft nur „die Version 3 existiert“. Der zusammengesetzte prüft „die Version 3 existiert **und gehört zu Produkt 8**“. Dafür braucht die Zieltabelle eine eindeutige Kombination; deshalb gibt es die technischen Hilfsregeln `UNIQUE (produktversion_id, produkt_id)`, `UNIQUE (abonnement_id, produkt_id)`, `UNIQUE (positions_id, produkt_id)` und `UNIQUE (zahlungs_id, bestell_id, waehrung)`. Sie ändern fachlich nichts, weil der Primärschlüssel ohnehin schon eindeutig ist. Ist die optionale Spalte leer (NULL), wird der zusammengesetzte Schlüssel in PostgreSQL nicht geprüft (Standardverhalten `MATCH SIMPLE`); genau das ist hier gewollt.
+
+**Zirkuläre Verweise:** `abonnements` verweist auf `bestellpositionen` (F13) und `bestellpositionen` verweist auf `abonnements` (F8). Das ist kein Problem, weil F8 optional ist: Die erste Position wird **ohne** `abonnement_id` angelegt, danach das Abo (Kap. 19). Bei einer späteren Umsetzung wird einer der beiden Fremdschlüssel nachträglich per `ALTER TABLE` ergänzt, weil beim Anlegen der ersten Tabelle die zweite noch nicht existiert.
+
+## 9. Beziehungen und Kardinalitäten
+
+| Nr. | Beziehung | Kardinalität | Leserichtung A → B | Leserichtung B → A |
+|---:|---|---|---|---|
+| B1 | `kategorien` – `produkte` | 1 : 0..n | Eine Kategorie enthält null bis viele Produkte. | Ein Produkt gehört zu genau einer Kategorie. |
+| B2 | `produkte` – `produktversionen` | 1 : 0..n | Ein Produkt hat null bis viele Versionen (Software-Abos keine). | Eine Version gehört zu genau einem Produkt. |
+| B3 | `produktversionen` – `produktdateien` | 1 : 0..n | Eine Version hat null bis viele Dateien (vor der Freigabe ggf. keine; freigegebene Download-Versionen mindestens eine). | Eine Datei gehört zu genau einer Version. |
+| B4 | `kunden` – `bestellungen` | 1 : 0..n | Ein Kunde hat null bis viele Bestellungen. | Eine Bestellung gehört zu genau einem Kunden. |
+| B5 | `bestellungen` – `bestellpositionen` | 1 : 1..n | Eine Bestellung hat **mindestens eine** Position. | Eine Position gehört zu genau einer Bestellung. |
+| B6 | `produkte` – `bestellpositionen` | 1 : 0..n | Ein Produkt kommt in null bis vielen Positionen vor. | Eine Position verweist auf genau ein Produkt. |
+| B7 | `produktversionen` – `bestellpositionen` | 0..1 : 0..n | Eine Version wurde in null bis vielen Positionen gekauft. | Eine Position verweist auf null oder eine Version (Pflicht bei Downloads). |
+| B8 | `bestellungen` – `zahlungen` | 1 : 0..n | Eine Bestellung hat null bis viele Zahlungsvorgänge (0 bei kostenloser Bestellung). | Ein Zahlungsvorgang gehört zu genau einer Bestellung. |
+| B9 | `zahlungen` – `zahlungen` | 0..1 : 0..n | Eine Zahlung kann null bis viele Rückerstattungen haben. | Eine Rückerstattung verweist auf genau eine ursprüngliche Zahlung; eine Zahlung (`payment`) verweist auf keine. |
+| B10 | `kunden` – `abonnements` | 1 : 0..n | Ein Kunde hat null bis viele Abos. | Ein Abo gehört zu genau einem Kunden. |
+| B11 | `produkte` – `abonnements` | 1 : 0..n | Ein Produkt (Tarif) hat null bis viele Abos. | Ein Abo betrifft genau ein Produkt. |
+| B12 | `bestellpositionen` – `abonnements` (Ursprung) | 1 : 0..1 | Eine Position begründet höchstens ein Abo (Downloads keines). | Ein Abo wurde von genau einer Position begründet. |
+| B13 | `abonnements` – `bestellpositionen` (Folgeabrechnung) | 0..1 : 0..n | Ein Abo hat null bis viele Folgeabrechnungs-Positionen. | Eine Position gehört zu null oder einem Abo als Folgeabrechnung. |
+| B14 | `auth.users` – `kunden` (seit 1.1) | 0..1 : 0..1 | Ein Login-Konto gehört zu höchstens einem Kunden. | Ein Kunde hat null oder ein Login-Konto (Gast: keines). |
+| – | `bestellungen` – `produkte` | n : m | Eine Bestellung enthält viele Produkte. | Ein Produkt steckt in vielen Bestellungen. → **aufgelöst über `bestellpositionen`** (B5 + B6). |
+
+**Konsistenzprüfung der vorgegebenen Beziehungen:** Alle 13 Beziehungen aus dem Briefing sind übernommen. Präzisiert wurden: B1–B3 und B6 sind auf der „vielen“-Seite **null** bis viele (eine neue Kategorie, ein neues Produkt, eine Entwurfsversion haben noch keine Kinder); B5 ist **eins** bis viele, weil jede Bestellung mindestens eine Position hat.
+
+## 10. Vollständiges Mermaid-ER-Diagramm
+
+Mermaid kennt nur einfache Typnamen. Im Diagramm stehen daher Kurzformen (`int`, `text`, `boolean`, `numeric`, `timestamptz`, `date`); die exakten PostgreSQL-Typen stehen in Kap. 6. Zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie sind in Kap. 8 und 13 beschrieben. `auth.users` (seit 1.1) gehört dem Login-Dienst von Supabase, nicht dem Shop; das Diagramm zeigt davon nur die zwei Spalten, die für die Verbindung wichtig sind. In Supabase umgesetzt sind `kategorien`, `produkte`, `kunden`, `bestellungen` und `bestellpositionen` (E15).
+
+```mermaid
+erDiagram
+    kategorien ||--o{ produkte : "enthaelt"
+    produkte ||--o{ produktversionen : "hat Versionen"
+    produktversionen ||--o{ produktdateien : "besteht aus"
+    kunden ||--o{ bestellungen : "gibt auf"
+    bestellungen ||--|{ bestellpositionen : "enthaelt"
+    produkte ||--o{ bestellpositionen : "wird gekauft in"
+    produktversionen |o--o{ bestellpositionen : "gekaufte Version"
+    bestellungen ||--o{ zahlungen : "wird bezahlt durch"
+    zahlungen |o--o{ zahlungen : "wird erstattet durch"
+    kunden ||--o{ abonnements : "schliesst ab"
+    produkte ||--o{ abonnements : "wird abonniert als"
+    bestellpositionen ||--o| abonnements : "begruendet"
+    abonnements |o--o{ bestellpositionen : "Folgeabrechnung"
+    auth_users["auth.users"]
+    auth_users |o--o| kunden : "Login-Konto von"
+
+    kategorien {
+        int kategorie_id PK "automatisch"
+        text name "Pflicht"
+        text beschreibung "optional"
+        text kategoriebild "optional"
+        text slug UK "Pflicht, eindeutig"
+        int sortierreihenfolge "Default 0"
+        boolean sichtbar "Default false"
+        timestamptz erstellt_am "Default now"
+    }
+
+    produkte {
+        int produkt_id PK "automatisch"
+        text name "Pflicht"
+        text beschreibung "optional"
+        int preis_cent "netto, mind. 0"
+        text waehrung "Default EUR"
+        int kategorie_id FK "Pflicht"
+        text produktart "download oder software"
+        text abrechnungsart "one_time oder subscription"
+        text abrechnungsintervall "NULL bei one_time"
+        boolean verfuegbar "Default false"
+        text produktbild "optional"
+        timestamptz erstellt_am "Default now"
+    }
+
+    kunden {
+        int kunden_id PK "automatisch"
+        text vorname "optional, max. 100"
+        text nachname "optional, max. 100"
+        text email "Pflicht"
+        text firma "Pflicht bei business"
+        text strasse "optional"
+        text hausnummer "optional"
+        text postleitzahl "optional"
+        text ort "optional"
+        text land "ISO-Code, optional"
+        timestamptz erstellt_am "Default now"
+        text kundentyp "private oder business"
+        uuid konto_id FK, UK "Login-Konto, optional"
+        text rolle "customer oder admin"
+    }
+
+    auth_users {
+        uuid id PK "Supabase Login-Dienst"
+        text email "Login"
+    }
+
+    bestellungen {
+        int bestell_id PK "automatisch"
+        text bestellnummer UK "Pflicht, eindeutig"
+        int kunden_id FK "Pflicht"
+        timestamptz bestelldatum "Default now"
+        text bestellstatus "Default created"
+        int nettobetrag_cent "Summe Positionen"
+        int steuerbetrag_cent "Summe Positionen"
+        int bruttobetrag_cent "netto plus Steuer"
+        text waehrung "Default EUR"
+        text rechnung_vorname "Snapshot"
+        text rechnung_nachname "Snapshot"
+        text rechnung_firma "Snapshot, optional"
+        text rechnung_strasse "Snapshot"
+        text rechnung_hausnummer "Snapshot"
+        text rechnung_postleitzahl "Snapshot"
+        text rechnung_ort "Snapshot"
+        text rechnung_land "Snapshot"
+    }
+
+    bestellpositionen {
+        int positions_id PK "automatisch"
+        int bestell_id FK "Pflicht"
+        int produkt_id FK "Pflicht"
+        int produktversion_id FK "Pflicht bei Download"
+        int abonnement_id FK "nur Folgeabrechnung"
+        text historischer_produktname "Snapshot"
+        int menge "mind. 1"
+        int netto_einzelpreis_cent "Snapshot"
+        int brutto_einzelpreis_cent "nur Anzeige"
+        numeric mehrwertsteuersatz "Snapshot"
+        int steuerbetrag_cent "je Position gerundet"
+        int gesamtpreis_cent "brutto, massgeblich"
+        text historische_abrechnungsart "Snapshot"
+        text historisches_abrechnungsintervall "Snapshot"
+    }
+
+    zahlungen {
+        int zahlungs_id PK "automatisch"
+        int bestell_id FK "Pflicht"
+        int zahlungsbetrag_cent "immer positiv"
+        text waehrung "Default EUR"
+        text zahlungsart "paypal card bank_transfer sepa_debit"
+        text zahlungsstatus "Default pending"
+        timestamptz erstellt_am "Default now"
+        timestamptz zahlungsdatum "nur bei succeeded"
+        text transaktions_id UK "mit Anbieter eindeutig"
+        text zahlungsanbieter "optional"
+        text vorgangsart "payment oder refund"
+        int urspruengliche_zahlungs_id FK "Pflicht bei refund"
+        text fehlergrund "nur bei failed"
+    }
+
+    produktversionen {
+        int produktversion_id PK "automatisch"
+        int produkt_id FK "Pflicht"
+        text versionsnummer "eindeutig je Produkt"
+        text aenderungsbeschreibung "optional"
+        timestamptz erstellt_am "Default now"
+        timestamptz veroeffentlicht_am "optional"
+        boolean aktiv "Default false, max. eine je Produkt"
+    }
+
+    produktdateien {
+        int datei_id PK "automatisch"
+        int produktversion_id FK "Pflicht"
+        text dateiname "eindeutig je Version"
+        text dateiformat "pdf docx xlsx zip png jpg svg"
+        text dateipfad UK "interne Referenz"
+        timestamptz erstellt_am "Default now"
+        boolean aktiv "Default false"
+    }
+
+    abonnements {
+        int abonnement_id PK "automatisch"
+        int kunden_id FK "Pflicht"
+        int produkt_id FK "Pflicht"
+        int urspruengliche_positions_id FK, UK "Pflicht, eindeutig"
+        int vereinbarter_preis_cent "netto, Vertrag"
+        text waehrung "Default EUR"
+        text abrechnungsintervall "Pflicht"
+        text abonnementstatus "Default pending"
+        date vertragsbeginn "Pflicht"
+        date aktuelle_periode_beginn "bedingt"
+        date aktuelle_periode_ende "bedingt"
+        date naechste_abrechnung "bedingt"
+        timestamptz kuendigung_am "Pflicht bei cancelled"
+        date vertragsende "bedingt"
+        timestamptz erstellt_am "Default now"
+    }
+```
+
+**Prüfung der Mermaid-Syntax (Stand 1.0):** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft. **Version 1.1** (zusätzlich `auth.users`, 14 Beziehungslinien): Prüfung siehe Änderungsprotokoll, Kap. 21.
+
+## 11. Legende zur Krähenfuß-Notation
+
+| Symbol (Mermaid) | Zeichen am Linienende | Bedeutung |
+|---|---|---|
+| `\|\|` | zwei senkrechte Striche | **genau eins** (1) |
+| `\|o` bzw. `o\|` | Kreis und Strich | **null oder eins** (0..1) |
+| `o{` bzw. `}o` | Kreis und Krähenfuß | **null bis viele** (0..n) |
+| `\|{` bzw. `}\|` | Strich und Krähenfuß | **eins bis viele** (1..n) |
+| `--` | durchgezogene Linie | Beziehung (in Mermaid „identifizierend“; hier einheitlich verwendet) |
+| **PK** | Primary Key | Primärschlüssel: identifiziert jede Zeile eindeutig |
+| **FK** | Foreign Key | Fremdschlüssel: verweist auf den Primärschlüssel einer anderen (oder derselben) Tabelle |
+| **UK** | Unique Key | eindeutiger Schlüssel: Wert (oder Kombination) darf nur einmal vorkommen |
+
+**Lesebeispiel:** `kategorien ||--o{ produkte` – von links: „Eine Kategorie hat null bis viele Produkte“; von rechts: „Ein Produkt hat genau eine Kategorie“. Das Symbol steht immer an der Seite der Tabelle, deren Anzahl es beschreibt.
+
+---
+
+## 12. Normalisierung und Architekturentscheidungen
+
+### 12.1 Die vier Normalisierungsregeln
+
+| Regel | Umsetzung im Modell |
+|---|---|
+| **1. Atomare Werte** | Straße und Hausnummer getrennt; Name in Vor- und Nachname; Preis und Währung getrennt; keine Listen in einer Spalte (Dateien stehen je Zeile in `produktdateien`, nicht als Liste im Produkt). |
+| **2. Redundanz vermeiden** | Kategoriename nur in `kategorien`; aktuelle Anschrift nur in `kunden`; Netto-Positionsbetrag wird nicht gespeichert, weil er exakt aus Menge × Einzelpreis folgt. |
+| **3. Zugehörigkeit** | Dateiformat gehört zur Datei, nicht zum Produkt; Vertragspreis gehört zum Abo, nicht zum Produkt; Zahlungsstatus gehört zur Zahlung, nicht zur Bestellung. |
+| **4. Anomalien vermeiden** | Löschanomalie: RESTRICT verhindert, dass mit einem Produkt ganze Kaufhistorien verschwinden. Änderungsanomalie: Snapshots verhindern, dass eine Preisänderung alte Rechnungen verändert. Einfügeanomalie: Kategorien und Produkte können ohne Bestellungen angelegt werden. |
+
+### 12.2 Warum historische Angaben keine unnötigen Wiederholungen sind
+
+Auf den ersten Blick stehen Name, Preis und Anschrift doppelt im Modell (z. B. `produkte.name` und `bestellpositionen.historischer_produktname`). Das ist **keine** Redundanz im Sinne der Normalisierung, denn die beiden Spalten beschreiben **unterschiedliche Tatsachen**:
+
+- `produkte.name` = „Wie heißt das Produkt **heute**?“ (darf sich ändern)
+- `historischer_produktname` = „Wie hieß das Produkt **am 02.11.2026, als Anna es kaufte**?“ (darf sich nie ändern)
+
+Redundanz bedeutet, dieselbe Tatsache mehrfach zu speichern, sodass Widersprüche entstehen können. Hier können keine Widersprüche entstehen, weil die historische Angabe absichtlich eingefroren ist. Ohne sie würde jede Preis- oder Namensänderung rückwirkend alle alten Bestellungen, Rechnungen und Rückerstattungsgrenzen verfälschen.
+
+Bewusste Momentaufnahmen in diesem Modell:
+
+| Momentaufnahme | Gespeichert in | Schützt vor |
+|---|---|---|
+| Rechnungsempfänger und -anschrift | `bestellungen.rechnung_*` | Umzug oder Namensänderung des Kunden verändert alte Rechnungen |
+| Produktname | `bestellpositionen.historischer_produktname` | Umbenennung des Produkts |
+| Kaufpreis netto und brutto | `bestellpositionen.netto_einzelpreis_cent`, `brutto_einzelpreis_cent` | Preisänderung |
+| Mehrwertsteuersatz | `bestellpositionen.mehrwertsteuersatz` | Änderung des Steuersatzes |
+| Abrechnungsbedingungen | `bestellpositionen.historische_abrechnungsart`, `historisches_abrechnungsintervall` | Umstellung eines Produkts (z. B. monatlich → jährlich) |
+| Gekaufte Produktversion | `bestellpositionen.produktversion_id` | neue Version ersetzt das, was gekauft wurde |
+| Endgültige Geldbeträge | `bestellungen.*_cent`, `bestellpositionen.steuerbetrag_cent`, `gesamtpreis_cent` | spätere Neuberechnung mit anderer Rundung |
+| Vertragspreis und -intervall | `abonnements.vereinbarter_preis_cent`, `abrechnungsintervall` | Preisänderung des allgemeinen Angebots |
+
+### 12.3 Architekturentscheidungen (getroffen)
+
+| Nr. | Entscheidung | Begründung |
+|---|---|---|
+| E1 | Neun Tabellen und 105 Spalten **genau wie im Briefing**; keine zusätzlichen Spalten | Umfang klein halten; fehlende Angaben (z. B. Rechnungsnummer) als offene Fragen statt stiller Erweiterung. **Seit 1.1 erweitert:** zwei neue Spalten in `kunden` für Login und Rolle (E16, E17), insgesamt 107 Spalten |
+| E2 | `produkte.preis_cent` ist der **Netto**-Listenpreis | Netto ist laut Briefing die Berechnungsgrundlage; der Brutto-Anzeigepreis der Website (z. B. 29 €) ergibt sich daraus (Kap. 15) |
+| E3 | Jeder Tarif von EquiBill Manage ist ein **eigenes Produkt** (Basic, Professional, Business) | ohne eigene Varianten-Tabelle; Name wie im Warenkorb der Website („EquiBill Manage – Basic“) |
+| E4 | Kategorien und Slugs nach dem verbindlichen Sortiment: Software (`software`), Business Tools (`tools`), Marketing & Design (`design`) | identisch mit dem heutigen Shop-Filter `shop.html?kategorie=…` |
+| E5 | Zusammengesetzte Fremdschlüssel für „Version gehört zum Produkt“, „Abo-Produkt = Positionsprodukt“, „Folgeabrechnung = Abo-Produkt“, „Rückerstattung = gleiche Bestellung und Währung“ | Regeln, die sonst Trigger bräuchten, sichert die Datenbank so direkt ab |
+| E6 | Jede **Folgeabrechnung** eines Abos ist eine **eigene Bestellung** mit einer Position (`abonnement_id` gesetzt) | `bestellpositionen` braucht immer eine Bestellung; so hat jede Abrechnung eigene Beträge, Rechnungsanschrift und Zahlungen |
+| E7 | Die **begründende** Position eines Abos behält `abonnement_id = NULL`; die Verbindung läuft über `abonnements.urspruengliche_positions_id` | geschriebene Positionen werden nie nachträglich geändert; alle Positionen eines Abos = Ursprungsposition + Positionen mit `abonnement_id` |
+| E8 | `kunden.email` ist **nicht** eindeutig | ohne Login kann niemand nachweisen, dass ihm eine E-Mail-Adresse gehört; sonst könnte eine fremde Bestellung einen bestehenden Kundendatensatz (und dessen Adresse) übernehmen. Zusammenführen ist eine Frage für Login/Registrierung (Kap. 20) |
+| E9 | In `kunden` sind nur Vorname, Nachname, E-Mail und Kundentyp Pflicht; die Anschrift ist optional | die Pflicht-Anschrift steht als Snapshot in der Bestellung; so lässt sich die aktuelle Anschrift später datenschutzgerecht leeren, ohne Bestellungen zu verändern |
+| E10 | Rückerstattungen = neue Zeilen in `zahlungen` mit positivem Betrag und `vorgangsart = 'refund'` | ursprüngliche Zahlung bleibt unverändert; vereinnahmter Betrag = Zahlungen − Erstattungen |
+| E11 | `zahlungsdatum` ist **genau dann** gefüllt, wenn `zahlungsstatus = 'succeeded'` | Briefing: „darf fehlen“ bei Fehlschlag; präzisiert zu einer eindeutigen Regel, damit kein „Erfolgsdatum“ an einem fehlgeschlagenen Versuch hängt |
+| E12 | `bestellstatus` kennt keinen Wert „erstattet“ | Erstattungsstand ergibt sich aus `zahlungen`; eine Stornierung wird über `cancelled` dokumentiert |
+| E13 | Abo-Zeiträume als `DATE`, Periodenende **einschließlich** | Verträge laufen über Kalendertage; „bis 04.12.“ ist für Menschen verständlicher als ein exklusives Ende |
+| E14 | Länder als ISO-Code | eindeutig, sprachunabhängig, für spätere Steuerregeln nötig |
+| E15 | **In Supabase entstehen zunächst nur 5 Tabellen:** `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (Tag 48). `zahlungen`, `produktversionen`, `produktdateien` und `abonnements` bleiben **geplant**. In `bestellpositionen` bleiben die Spalten `produktversion_id` und `abonnement_id` (leer); ihre Fremdschlüssel F7 und F8 sowie die Regel T3 kommen erst mit den zugehörigen Tabellen | Die Aufgabe braucht nur Produkte, Konten und Bestellungen. Jede weitere Tabelle bräuchte Rechte und Zugriffsregeln, die heute niemand nutzt („Vision groß, erste Umsetzung klein“). Die Spalten bleiben, damit später nichts umgebaut werden muss |
+| E16 | `kunden` erhält eine eigene Verbindungsspalte `konto_id` zum Login-Konto; `kunden_id` bleibt unverändert | Kunden ohne Login (Gastbestellung, Bonus Tag 48) bleiben möglich, wie in E8 vorgesehen. Der Kursweg (Kundennummer = Login-UUID) hätte jeden Kunden an ein Konto gebunden und den Primärschlüssel geändert. Name `konto_id` statt des bei Supabase üblichen `user_id`, damit alle Spaltennamen einheitlich deutsch sind (`kunden_id`, `bestell_id` …); die Werte bleiben englische technische Werte (Kap. 7, Regel 7) |
+| E17 | Die Rolle steht in `kunden.rolle` (`customer` oder `admin`, Standard `customer`). `admin` wird nur von der Betreiberin im SQL Editor vergeben; über die Website darf niemand die Rolle setzen oder ändern, auch nicht beim Registrieren | Angaben aus dem Registrierungsformular (Registrierungsangaben) kann jeder selbst setzen; eine Rolle dort könnte sich jeder selbst geben. Englische technische Werte wie bei allen Statuswerten (Kap. 7, Regel 7) |
+| E18 | `kunden.vorname` und `nachname` sind **optional**; fehlt der Name bei der Registrierung, bleibt das Feld leer und wird in „Mein Konto“ nachgetragen. Der Trigger beim Registrieren entfernt Leerraum am Rand (Leerzeichen, Tabulatoren, Zeilenumbrüche), behandelt reinen Leerraum als leer und kürzt auf 100 Zeichen | Scheitert der Trigger, scheitert die ganze Registrierung. Die Schnittstelle lässt sich auch ohne Formular aufrufen, ein fehlender Name ist also möglich. Pflicht bleibt der Name im Snapshot der Bestellung (`rechnung_*`, E9). Kein Platzhalter wie „Unbekannt“, weil das ein erfundener Wert wäre |
+| E19 | Löschregel von `kunden.konto_id` ist **SET NULL**: Wird ein Login-Konto gelöscht, bleibt der Kunde mit seinen Bestellungen erhalten, nur die Verbindung wird leer | Testkonten lassen sich löschen, die Kaufhistorie bleibt. RESTRICT würde das Löschen von Konten verhindern, CASCADE würde an den Bestellungen (RESTRICT) scheitern und widerspricht der Regel „kein unkontrolliertes CASCADE“. Ersetzt kein Löschkonzept (O2) |
+| E20 | **Die Datenbank rechnet Brutto aus:** Sicht (View) `shop_produkte` mit `netto_cent`, `mwst_satz` (19,00), `steuer_cent`, `brutto_cent`; gespeichert bleibt nur der Nettopreis (`produkte.preis_cent`, E2). Die Sicht läuft mit den Rechten der fragenden Person (`security_invoker = true`) | Die Steuerregel steht an **einer** Stelle (Datenbank) statt in jeder Seite; Website und Verwaltung zeigen nur an. Eine Sicht speichert nichts doppelt (Normalisierungsregel 2), die Tabelle `produkte` bleibt unverändert. Ohne `security_invoker` würde die Sicht mit den Rechten ihres Besitzers laufen und die Zugriffsregeln umgehen. 19 % fest in der Sicht, weil `produkte` keinen Steuersatz hat; Sonderfälle bleiben offen (O4, O5) |
+
+---
+
+## 13. Pflichtfelder und Validierung
+
+### 13.1 Ebene 1: einfache Datenbank-Constraints (direkt in der Tabelle)
+
+Diese Regeln prüft die Datenbank bei **jedem** Speichern selbst; die Anwendung kann sie nicht umgehen.
+
+| Regel | Umsetzung |
+|---|---|
+| Eindeutige Primärschlüssel | `PRIMARY KEY` + IDENTITY in allen neun Tabellen |
+| Eindeutige Bestellnummern | `UNIQUE (bestellnummer)` |
+| Eindeutige Kategorie-Slugs | `UNIQUE (slug)` + Formatprüfung |
+| Gültige Fremdschlüssel | F1–F13 (Kap. 8) |
+| Version gehört zum Produkt | zusammengesetzter FK F7 |
+| Rückerstattung gleiche Bestellung und Währung | zusammengesetzter FK F10 |
+| Abo-Produkt passt zur begründenden Position | zusammengesetzter FK F13 |
+| Nicht negative Produktpreise | `CHECK (preis_cent >= 0)` |
+| Positive Bestellmengen | `CHECK (menge >= 1)` |
+| Nicht negative Kaufbeträge | `CHECK (… >= 0)` auf allen Beträgen in `bestellungen` und `bestellpositionen` |
+| Positive Zahlungen und Rückerstattungen | `CHECK (zahlungsbetrag_cent > 0)` |
+| Intervall NULL bei Einmalzahlung, Pflicht bei Abo | `CHECK ((abrechnungsart = 'one_time' AND abrechnungsintervall IS NULL) OR (abrechnungsart = 'subscription' AND abrechnungsintervall IS NOT NULL))` – ebenso für die historischen Spalten in `bestellpositionen` |
+| Pflichtverweis bei Rückerstattung | `CHECK ((vorgangsart = 'refund') = (urspruengliche_zahlungs_id IS NOT NULL))` |
+| Erfolgsdatum bei Erfolg | `CHECK ((zahlungsstatus = 'succeeded') = (zahlungsdatum IS NOT NULL))` |
+| Fehlergrund nur bei Fehlschlag | `CHECK (fehlergrund IS NULL OR zahlungsstatus = 'failed')` |
+| Keine doppelte Anbietertransaktion | `UNIQUE (zahlungsanbieter, transaktions_id)` |
+| Keine leeren Pflicht-Texte | `CHECK (btrim(spalte) <> '')` auf allen Namens-, Anschrift- und Nummernfeldern |
+| Firma bei Geschäftskunden | `CHECK (kundentyp = 'private' OR (firma IS NOT NULL AND btrim(firma) <> ''))` |
+| Optionaler Name nicht nur aus Leerzeichen, höchstens 100 Zeichen (seit 1.1) | `CHECK (vorname IS NULL OR (btrim(vorname) <> '' AND char_length(vorname) <= 100))`, ebenso `nachname` |
+| Längengrenzen für die selbst änderbaren Kundenfelder (seit 1.1, Schutz vor Missbrauch) | `CHECK (char_length(…) <= 100)` für `firma`, `strasse`, `ort`; `<= 10` für `hausnummer`, `postleitzahl` |
+| Ein Login-Konto gehört zu höchstens einem Kunden (seit 1.1) | `UNIQUE (konto_id)`; mehrere leere Werte (NULL) sind erlaubt |
+| Nur bekannte Rollen (seit 1.1) | `CHECK (rolle IN ('customer','admin'))` |
+| Einheitliche Statuswerte | `CHECK (… IN (…))` auf allen Status- und Artspalten (Kap. 14) |
+| Höchstens eine aktive Version je Produkt | partieller UNIQUE-Index `ON produktversionen (produkt_id) WHERE aktiv` |
+| Aktive Version ist veröffentlicht | `CHECK (NOT aktiv OR veroeffentlicht_am IS NOT NULL)` |
+| Ein Abo je begründender Position | `UNIQUE (urspruengliche_positions_id)` |
+| Abo-Pflichtfelder je Status | `CHECK`s: `active` ⇒ Periode und `naechste_abrechnung` gesetzt; `past_due` ⇒ Periode gesetzt; `cancelled` ⇒ `kuendigung_am`, `vertragsende`, Periode gesetzt, `naechste_abrechnung` NULL; `expired` ⇒ `vertragsende` gesetzt, `naechste_abrechnung` NULL |
+| Folgeabrechnung nur bei Abo-Positionen | `CHECK (abonnement_id IS NULL OR historische_abrechnungsart = 'subscription')` |
+| Positionsbeträge rechnerisch richtig | `CHECK`s auf `brutto_einzelpreis_cent`, `steuerbetrag_cent`, `gesamtpreis_cent` (Kap. 6.5, 15) |
+| Bestellsumme rechnerisch richtig | `CHECK (bruttobetrag_cent = nettobetrag_cent + steuerbetrag_cent)` |
+| Nur EUR | `CHECK (waehrung = 'EUR')` |
+
+### 13.2 Ebene 2: tabellenübergreifende Regeln (später per Transaktion, Trigger oder Anwendungslogik)
+
+Ein `CHECK` sieht nur die eigene Zeile. Regeln, die **andere Zeilen oder Tabellen** betreffen, brauchen eine der folgenden Techniken: **Transaktion** (mehrere Schritte gelingen nur gemeinsam), **Trigger** (Datenbank führt bei Änderungen automatisch eine Prüfung aus) oder **Anwendungslogik** (Programmcode prüft vor dem Speichern). Empfehlung in Klammern.
+
+| Nr. | Regel | Empfohlene Umsetzung |
+|---:|---|---|
+| T1 | Jede Bestellung hat mindestens eine Position | Bestellung und Positionen in **einer Transaktion** anlegen; zusätzlich verzögerter Trigger (`DEFERRABLE INITIALLY DEFERRED`), der beim Abschluss der Transaktion prüft |
+| T2 | Bestellsummen = Summe der Positionen | Trigger nach Änderung der Positionen bzw. beim Abschluss der Transaktion |
+| T3 | Bei Download-Produkten ist `produktversion_id` Pflicht | Trigger (liest `produkte.produktart`) |
+| T4 | Gekaufte Version war zum Kaufzeitpunkt veröffentlicht | Trigger |
+| T5 | Rückerstattung verweist auf eine **erfolgreiche Zahlung** (`vorgangsart = 'payment'`, `zahlungsstatus = 'succeeded'`) | Trigger |
+| T6 | Summe der Rückerstattungen (`succeeded` + `pending`) ≤ ursprünglicher Zahlungsbetrag | Trigger mit Sperre der ursprünglichen Zahlungszeile (`SELECT … FOR UPDATE`), damit zwei gleichzeitige Erstattungen die Grenze nicht gemeinsam überschreiten |
+| T7 | Abo-Kunde = Kunde der begründenden Bestellung | Trigger (liest `bestellungen.kunden_id`) |
+| T8 | Folgeabrechnungs-Bestellung gehört demselben Kunden wie das Abo | Trigger |
+| T9 | Begründende Position hat `historische_abrechnungsart = 'subscription'` und `abonnement_id IS NULL` | Trigger |
+| T10 | Download-Version darf erst aktiv/veröffentlicht werden, wenn sie mindestens **eine aktive Datei** hat | Trigger beim Setzen von `aktiv` bzw. `veroeffentlicht_am` |
+| T11 | Veröffentlichte Versionen und ihre Dateien werden nicht überschrieben (nur `aktiv` darf sich ändern) | Trigger, der `UPDATE` auf geschützte Spalten ablehnt |
+| T12 | Abgeschlossene Bestellungen, Positionen und Beträge bleiben unverändert | Trigger: `UPDATE` nur auf `bestellstatus`; `DELETE` abgelehnt |
+| T13 | Zahlungsvorgänge: nur zulässige Statusübergänge (Kap. 14) | Trigger oder Anwendungslogik |
+| T14 | Bestellung `completed` nur, wenn bezahlt **oder** `bruttobetrag_cent = 0` | Anwendungslogik in der Transaktion des Zahlungsabschlusses |
+| T15 | Produkt `verfuegbar = true` nur mit sichtbarer Kategorie und (bei Downloads) aktiver Version | Anwendungslogik (Shop zeigt nur, was beides erfüllt) |
+| T16 | Positionspreise beim Kauf aus dem aktuellen Produkt übernehmen (bzw. aus dem Abo-Vertragspreis bei Folgeabrechnung) | Anwendungslogik |
+
+### 13.3 Personenbezogene Pflichtfelder beim Bestellabschluss und bei späterer Löschung
+
+| Angabe | Beim Bestellabschluss Pflicht? | Wo Pflicht | Später leerbar (Datenschutz)? |
+|---|---|---|---|
+| Vorname, Nachname | ja | **nur** `bestellungen.rechnung_*` (seit 1.1; in `kunden` optional, E18) | in `kunden`: ja, seit 1.1 optional; in `bestellungen`: nein, solange Aufbewahrungspflichten bestehen können |
+| E-Mail | ja (Bestätigung, Downloads) | `kunden` | nur durch Platzhalter (NOT NULL) – **offene Frage** |
+| Firma | nur bei Geschäftskunden | `kunden` (bedingt), `bestellungen` optional | in `kunden` nur bei Privatkunden leerbar |
+| Straße, Hausnummer, PLZ, Ort, Land | ja | **nur** `bestellungen.rechnung_*` | in `kunden` jederzeit leerbar (optional); in `bestellungen` nein, solange Aufbewahrungspflichten bestehen können |
+| Kundentyp | ja | `kunden` | kein Personenbezug im engeren Sinn |
+
+Hinweis: Ob und wie lange Rechnungsdaten aufbewahrt werden müssen, ist eine rechtliche Frage und **nicht geprüft** (keine Rechtsberatung, Kap. 20).
+
+## 14. Statuswerte und Standardwerte
+
+### 14.1 Erlaubte Werte
+
+| Spalte | Wert | Deutsch | Bemerkung |
+|---|---|---|---|
+| `bestellstatus` | `created` | Eingegangen | **Startwert** (DEFAULT) |
+| | `processing` | In Bearbeitung | Zahlung läuft |
+| | `completed` | Abgeschlossen | bezahlt oder 0 € |
+| | `cancelled` | Storniert | |
+| `zahlungsstatus` | `pending` | Ausstehend | **Startwert** (DEFAULT) |
+| | `succeeded` | Erfolgreich | `zahlungsdatum` Pflicht |
+| | `failed` | Fehlgeschlagen | `fehlergrund` möglich |
+| | `cancelled` | Abgebrochen | |
+| `vorgangsart` | `payment` | Zahlung | DEFAULT |
+| | `refund` | Rückerstattung | Verweis auf ursprüngliche Zahlung Pflicht |
+| `produktart` | `download` | Digitaler Download | Version Pflicht beim Kauf |
+| | `software` | Software | |
+| `abrechnungsart` | `one_time` | Einmalzahlung | Intervall NULL |
+| | `subscription` | Abonnement | Intervall Pflicht |
+| `abrechnungsintervall` | `monthly` | Monatlich | |
+| | `yearly` | Jährlich | |
+| | NULL | Nicht zutreffend | echter Datenbankwert NULL bei Einmalzahlung |
+| `kundentyp` | `private` | Privatkunde | DEFAULT |
+| | `business` | Geschäftskunde | Firma Pflicht |
+| `rolle` (seit 1.1) | `customer` | Kunde | DEFAULT; jede Registrierung |
+| | `admin` | Admin | nur im SQL Editor vergeben (E17) |
+| `zahlungsart` | `paypal` | PayPal | technischer Wert laut Briefing; Anbieter nicht entschieden |
+| | `card` | Karte | **keine** Kartendaten gespeichert |
+| | `bank_transfer` | Überweisung / Vorkasse | |
+| | `sepa_debit` | SEPA-Lastschrift | **keine** Kontodaten gespeichert |
+| `dateiformat` | `pdf`, `docx`, `xlsx`, `zip`, `png`, `jpg`, `svg` | | Kleinschreibung, ohne Punkt |
+| `abonnementstatus` | `pending` | Noch nicht aktiviert | **Startwert** (DEFAULT) |
+| | `active` | Aktiv | |
+| | `past_due` | Zahlung überfällig | Nutzung vorerst weiter möglich (offen, Kap. 20) |
+| | `cancelled` | Gekündigt | Nutzung **bis `vertragsende`** |
+| | `expired` | Beendet | keine Nutzung mehr |
+
+**Hinweis Demo-Kasse:** Die heutige Demo-Kasse (`warenkorb.html`) bietet Kreditkarte, SEPA-Lastschrift, Rechnung und Vorkasse als fiktive Auswahl an. „Rechnung“ (Kauf auf Rechnung) hat im Datenmodell keinen eigenen Wert; ob er nötig ist, steht in Kap. 20.
+
+### 14.2 Standardwerte (DEFAULT)
+
+| Tabelle | Spalte | Standardwert | Bedeutung |
+|---|---|---|---|
+| `kategorien` | `sichtbar` | `false` | neue Kategorie unsichtbar |
+| `kategorien` | `sortierreihenfolge` | `0` | |
+| `produkte` | `verfuegbar` | `false` | neues Produkt deaktiviert |
+| `produktversionen` | `aktiv` | `false` | neue Version nicht im Verkauf |
+| `produktdateien` | `aktiv` | `false` | neue Datei nicht freigegeben |
+| `bestellungen` | `bestellstatus` | `created` | |
+| `zahlungen` | `zahlungsstatus` | `pending` | |
+| `zahlungen` | `vorgangsart` | `payment` | |
+| `abonnements` | `abonnementstatus` | `pending` | |
+| `kunden` | `kundentyp` | `private` | |
+| `kunden` | `rolle` | `customer` | jedes neue Konto ist Kunde (seit 1.1) |
+| alle Geldtabellen | `waehrung` | `EUR` | |
+| alle Tabellen | `erstellt_am` / `bestelldatum` | `now()` | |
+
+### 14.3 Statusübergänge
+
+**Bestellung**
+
+| Von | Nach | Wann |
+|---|---|---|
+| `created` | `processing` | Zahlungsvorgang wird gestartet |
+| `created` | `completed` | kostenlose Bestellung (0 €), ohne Zahlungsvorgang |
+| `processing` | `completed` | eine Zahlung über den vollen Betrag ist `succeeded` |
+| `processing` | `created` | Zahlungsversuch fehlgeschlagen; neuer Versuch möglich |
+| `created`, `processing` | `cancelled` | Abbruch vor Zahlung |
+| `completed` | `cancelled` | Stornierung nach Abschluss; Geld fließt über eine **Rückerstattung** zurück, Beträge bleiben unverändert |
+| `cancelled` | – | Endzustand |
+
+**Zahlungsvorgang (Zahlung und Rückerstattung gleich)**
+
+| Von | Nach | Wann |
+|---|---|---|
+| `pending` | `succeeded` | Anbieter bestätigt; `zahlungsdatum` wird gesetzt |
+| `pending` | `failed` | Anbieter lehnt ab; ggf. `fehlergrund` |
+| `pending` | `cancelled` | Kunde bricht ab |
+| `succeeded`, `failed`, `cancelled` | – | Endzustände; ein neuer Versuch ist ein **neuer** Datensatz |
+
+**Abonnement**
+
+| Von | Nach | Wann |
+|---|---|---|
+| `pending` | `active` | erste Zahlung erfolgreich; Periode und `naechste_abrechnung` werden gesetzt |
+| `pending` | `expired` | erste Zahlung kommt nie zustande |
+| `active` | `past_due` | Zahlung einer Folgeabrechnung fehlgeschlagen |
+| `past_due` | `active` | Folgezahlung nachträglich erfolgreich |
+| `active`, `past_due` | `cancelled` | Kündigung: `kuendigung_am` = Zeitpunkt der Kündigung, `vertragsende` = letzter Tag der bezahlten Periode, `naechste_abrechnung` = NULL |
+| `cancelled` | `expired` | `vertragsende` ist vorbei |
+| `past_due` | `expired` | Zahlung bleibt endgültig aus (Frist offen, Kap. 20) |
+| `expired` | – | Endzustand; Datensatz bleibt als Historie erhalten |
+
+**Kündigung ≠ Vertragsende:** Anna kündigt z. B. am 20.11. (`kuendigung_am`), darf die bezahlte Periode aber bis 04.12. nutzen (`vertragsende`). In dieser Zeit ist der Status `cancelled`, danach `expired`.
+
+---
+
+## 15. Finanzielle Berechnungsregeln
+
+### 15.1 Regeln
+
+1. **Maßgeblich ist der Netto-Positionsbetrag:** `netto_position = menge × netto_einzelpreis_cent` (ganze Zahl, exakt).
+2. **Steuer je Position, kaufmännisch gerundet:** `steuerbetrag_cent = ROUND(netto_position × mehrwertsteuersatz / 100)`. Kaufmännisch heißt: ab ,5 aufrunden. PostgreSQL rundet `NUMERIC` mit `ROUND` genau so (bei positiven Werten).
+3. **Brutto je Position:** `gesamtpreis_cent = netto_position + steuerbetrag_cent`.
+4. **Bestellsummen:** `nettobetrag_cent = Σ netto_position`, `steuerbetrag_cent = Σ steuerbetrag_cent`, `bruttobetrag_cent = Σ gesamtpreis_cent` = netto + Steuer.
+5. **`brutto_einzelpreis_cent` dient nur der Anzeige** (`ROUND(netto_einzelpreis_cent × (100 + Satz) / 100)`). Bei Rundungsdifferenzen gilt der Positionsbetrag, nicht „Menge × Brutto-Einzelpreis“.
+6. **Abgeschlossene Beträge werden nie neu berechnet**, auch wenn sich Preise, Steuersätze oder Rundungsregeln ändern.
+7. **Kostenlose Bestellung:** `bruttobetrag_cent = 0` → Status direkt `created` → `completed`, **ohne** Zahlungsvorgang (Zahlungen müssen `> 0` sein).
+8. **Vereinnahmter Betrag** (wird berechnet, nicht gespeichert):
+   `Σ zahlungsbetrag_cent (payment, succeeded) − Σ zahlungsbetrag_cent (refund, succeeded)`.
+   Die ursprüngliche Bestellsumme bleibt unverändert.
+9. **Erstattungsgrenze je Zahlung:** `Σ refund (succeeded + pending) ≤ zahlungsbetrag_cent der ursprünglichen Zahlung`.
+10. **In der Anwendung** nur mit ganzen Zahlen rechnen (z. B. Steuersatz 19,00 % als `1900` Basispunkte: `Math.round(netto × 1900 / 10000)`), Anzeige mit `Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })` wie im heutigen Warenkorb.
+
+### 15.2 Netto-Listenpreise der Beispieldaten
+
+Die Website zeigt Bruttopreise. Damit 1 Stück genau den angezeigten Preis ergibt, sind die Netto-Listenpreise so gewählt, dass `netto + ROUND(netto × 0,19) = Bruttopreis`:
+
+| Produkt | Website (brutto) | `preis_cent` (netto) | Steuer 19 % | Brutto |
+|---|---:|---:|---:|---:|
+| EquiBill Manage – Basic | 19 €/Monat | 1597 | 303 (303,43) | 1900 |
+| EquiBill Manage – Professional | 39 €/Monat | 3277 | 623 (622,63) | 3900 |
+| EquiBill Manage – Business | 79 €/Monat | 6639 | 1261 (1261,41) | 7900 |
+| Tournament Planner | 29 € | 2437 | 463 (463,03) | 2900 |
+| Rider Portfolio | 49 € | 4118 | 782 (782,42) | 4900 |
+| Horse Portfolio | 39 € | 3277 | 623 (622,63) | 3900 |
+| Social Media Kit | 39 € | 3277 | 623 (622,63) | 3900 |
+| Equestrian Business Kit | 99 € | 8319 | 1581 (1580,61) | 9900 |
+
+### 15.3 Vollständige Beispielbestellung (EB-2026-000002)
+
+Anna Musterfrau kauft am 02.11.2026 zwei Tournament Planner und ein Equestrian Business Kit.
+
+| Pos. | Produkt | Menge | Netto/Stück | Netto Position | Steuer exakt | Steuer gerundet | Brutto Position |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 2 | Tournament Planner | 2 | 2437 | 4874 | 926,06 | **926** | **5800** |
+| 3 | Equestrian Business Kit | 1 | 8319 | 8319 | 1580,61 | **1581** | **9900** |
+| | **Bestellung** | | | **13193** | | **2507** | **15700** |
+
+Rechenweg Position 2: 2 × 2437 = 4874 · 4874 × 19 / 100 = 926,06 → 926 · 4874 + 926 = 5800.
+Prüfung Bestellung: 13193 + 2507 = 15700 ✓ = 5800 + 9900 ✓. Anzeige: 157,00 €.
+
+### 15.4 Beispiel für eine Rundungsdifferenz (hypothetisch, nicht in den Beispieldaten)
+
+Drei Rider Portfolio: Netto Position 3 × 4118 = 12354 · Steuer 12354 × 0,19 = 2347,26 → 2347 · Brutto Position **14701** (147,01 €).
+„Menge × Brutto-Einzelpreis“ wäre 3 × 4900 = 14700 (147,00 €). **Maßgeblich ist 14701**, weil der Netto-Positionsbetrag die Grundlage ist.
+
+**Schwäche im Briefing (verständlich erklärt):** Bei Privatkunden erwartet man den angezeigten Bruttopreis × Menge. Mit Netto als Grundlage kann bei größeren Mengen ein Cent abweichen. Mögliche Lösungen: Bruttopreise als Grundlage für Privatkunden, Mengenbegrenzung oder Netto-Preise mit mehr Nachkommastellen. Die Entscheidung ist offen (Kap. 20); das Modell bleibt bis dahin bei der Briefing-Vorgabe „Netto maßgeblich“.
+
+---
+
+## 16. Lösch- und Änderungsregeln
+
+| Fall | Regel | Technik |
+|---|---|---|
+| Kategorie löschen | nur ohne Produkte; vorher Produkte neu zuordnen | FK F1 mit RESTRICT |
+| Produkt, das verkauft wurde | nicht löschen, sondern `verfuegbar = false` | FK F6 mit RESTRICT |
+| Produktpreis ändern | erlaubt; alte Positionen und Abo-Verträge bleiben unverändert | Snapshots |
+| Produktversion | nach Veröffentlichung nicht überschreiben; neue Inhalte = neue Version | T11 |
+| Produktdatei | nicht löschen, solange eine gekaufte Version sie braucht; neue Version = neue Dateieinträge | FK F3 RESTRICT, T11 |
+| Bestellung, Bestellposition | nicht regulär löschen oder überschreiben; Stornierung über `bestellstatus = 'cancelled'` | T12 |
+| Zahlung | nie löschen oder überschreiben (außer Statusabschluss); Rückerstattung = neuer Datensatz | F10 RESTRICT, T13 |
+| Kunde löschen | löscht **keine** Bestellungen (RESTRICT verhindert das Löschen, solange Bestellungen bestehen); stattdessen später Anonymisierung nach Löschkonzept | F4, F11 RESTRICT |
+| Abonnement | beendete Abos bleiben als `expired` erhalten | F13, F8 RESTRICT |
+| Kundenadresse ändern | nur `kunden`; `bestellungen.rechnung_*` bleiben | Snapshot |
+| Login-Konto löschen (seit 1.1) | Kunde und Bestellungen bleiben, `kunden.konto_id` wird leer; der Kunde ist danach wie ein Gast | F14 mit SET NULL (E19) |
+
+**Kein `CASCADE`** für Bestellungen, Positionen, Zahlungen oder Abos. `CASCADE` würde z. B. beim Löschen eines Kunden automatisch alle seine Bestellungen mitlöschen – genau das soll nie passieren.
+
+**Konflikte zwischen Pflichtfeldern und Datenschutz (offen, Kap. 20):**
+1. `kunden.email` ist NOT NULL. Eine Löschung ist nur durch Überschreiben mit Platzhaltern möglich (z. B. „gelöscht“), oder die Spalte wird später optional und eine Spalte wie `anonymisiert_am` kommt hinzu. (`vorname` und `nachname` sind seit 1.1 optional und damit leerbar, E18.)
+2. `bestellungen.rechnung_*` sind NOT NULL und unveränderlich. Nach Ablauf möglicher Aufbewahrungsfristen müssten sie anonymisiert werden; das widerspricht der Unveränderlichkeit (T12) und braucht eine geregelte Ausnahme.
+3. RESTRICT verhindert das Löschen eines Kunden mit Bestellungen. Das ist gewollt, ersetzt aber kein Löschkonzept.
+
+---
+
+## 17. Fiktive, konsistente Beispieldaten
+
+Alle Daten sind erfunden. E-Mail-Adressen nur mit `example.com`. Beträge in Cent. Zeitpunkte in deutscher Zeit (`+02` Sommerzeit, `+01` Winterzeit).
+
+### 17.1 `kategorien`
+
+| kategorie_id | name | beschreibung | kategoriebild | slug | sortierreihenfolge | sichtbar | erstellt_am |
+|---:|---|---|---|---|---:|---|---|
+| 1 | Software | EquiBill Manage in drei Tarifen. | assets/images/fotos/kategorie-software-ki-smartphone.webp | software | 1 | true | 2026-09-28 09:00:00+02 |
+| 2 | Business Tools | Digitale Vorlagen für Organisation und Kalkulation. | assets/images/fotos/kategorie-tools-ki-sattelkammer.webp | tools | 2 | true | 2026-09-28 09:00:00+02 |
+| 3 | Marketing & Design | Designvorlagen für Auftritt und Verkauf. | assets/images/fotos/kategorie-design-ki-reiterin-pferd.webp | design | 3 | true | 2026-09-28 09:00:00+02 |
+
+### 17.2 `produkte`
+
+| produkt_id | name | preis_cent | waehrung | kategorie_id | produktart | abrechnungsart | abrechnungsintervall | verfuegbar | produktbild | erstellt_am |
+|---:|---|---:|---|---:|---|---|---|---|---|---|
+| 1 | EquiBill Manage – Basic | 1597 | EUR | 1 | software | subscription | monthly | true | assets/images/fotos/manage-laptop-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 2 | EquiBill Manage – Professional | 3277 | EUR | 1 | software | subscription | monthly | true | assets/images/fotos/manage-laptop-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 3 | EquiBill Manage – Business | 6639 | EUR | 1 | software | subscription | monthly | true | assets/images/fotos/manage-laptop-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 4 | Tournament Planner | 2437 | EUR | 2 | download | one_time | NULL | true | assets/images/fotos/tournament-planner-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 5 | Rider Portfolio | 4118 | EUR | 3 | download | one_time | NULL | true | assets/images/fotos/rider-portfolio-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 6 | Horse Portfolio | 3277 | EUR | 3 | download | one_time | NULL | true | assets/images/fotos/horse-portfolio-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 7 | Social Media Kit | 3277 | EUR | 3 | download | one_time | NULL | true | assets/images/fotos/social-media-kit-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+| 8 | Equestrian Business Kit | 8319 | EUR | 2 | download | one_time | NULL | true | assets/images/fotos/business-kit-ki-flatlay.webp | 2026-10-01 09:00:00+02 |
+
+`beschreibung` (aus `CLAUDE.md`, Kap. 5): 1–3 „Abrechnungs- und Verwaltungssoftware“, 4 „Turnierplanung und Kostenkalkulation“, 5 „Digitales Reiter- und Sponsorenportfolio“, 6 „Digitales Pferde- und Verkaufsportfolio“, 7 „Professionelle Designvorlagen für Reiter“, 8 „Digitale Business-Vorlagen“.
+
+### 17.3 `produktversionen`
+
+| produktversion_id | produkt_id | versionsnummer | aenderungsbeschreibung | erstellt_am | veroeffentlicht_am | aktiv |
+|---:|---:|---|---|---|---|---|
+| 1 | 4 | 1.0 | Erstveröffentlichung | 2026-10-10 09:00:00+02 | 2026-10-15 09:00:00+02 | false |
+| 2 | 4 | 1.1 | Neues Tabellenblatt Startgelder | 2026-11-20 09:00:00+01 | 2026-11-25 09:00:00+01 | true |
+| 3 | 8 | 1.0 | Erstveröffentlichung | 2026-10-10 09:00:00+02 | 2026-10-15 09:00:00+02 | true |
+| 4 | 6 | 1.0 | Erstveröffentlichung | 2026-10-10 09:00:00+02 | 2026-10-15 09:00:00+02 | true |
+| 5 | 5 | 1.0 | Erstveröffentlichung | 2026-10-10 09:00:00+02 | 2026-10-15 09:00:00+02 | true |
+| 6 | 7 | 1.0 | Erstveröffentlichung | 2026-10-10 09:00:00+02 | 2026-10-15 09:00:00+02 | true |
+| 7 | 8 | 2.0 | Entwurf: überarbeitete Angebotsvorlage | 2026-11-28 09:00:00+01 | NULL | false |
+
+Software-Tarife (Produkte 1–3) haben keine Versionen. Version 1 (Tournament Planner 1.0) wird nicht mehr verkauft, bleibt aber für Annas Kauf vom 02.11. erhalten. Version 7 ist ein unveröffentlichter Entwurf.
+
+### 17.4 `produktdateien`
+
+| datei_id | produktversion_id | dateiname | dateiformat | dateipfad | erstellt_am | aktiv |
+|---:|---:|---|---|---|---|---|
+| 1 | 3 | rechnung.pdf | pdf | intern/produkte/8/1.0/rechnung.pdf | 2026-10-10 09:00:00+02 | true |
+| 2 | 3 | angebot.docx | docx | intern/produkte/8/1.0/angebot.docx | 2026-10-10 09:00:00+02 | true |
+| 3 | 3 | kostenuebersicht.xlsx | xlsx | intern/produkte/8/1.0/kostenuebersicht.xlsx | 2026-10-10 09:00:00+02 | true |
+| 4 | 3 | anleitung.pdf | pdf | intern/produkte/8/1.0/anleitung.pdf | 2026-10-10 09:00:00+02 | true |
+| 5 | 1 | tournament-planner.xlsx | xlsx | intern/produkte/4/1.0/tournament-planner.xlsx | 2026-10-10 09:00:00+02 | true |
+| 6 | 1 | anleitung.pdf | pdf | intern/produkte/4/1.0/anleitung.pdf | 2026-10-10 09:00:00+02 | true |
+| 7 | 2 | tournament-planner.xlsx | xlsx | intern/produkte/4/1.1/tournament-planner.xlsx | 2026-11-20 09:00:00+01 | true |
+| 8 | 2 | anleitung.pdf | pdf | intern/produkte/4/1.1/anleitung.pdf | 2026-11-20 09:00:00+01 | true |
+| 9 | 4 | horse-portfolio-vorlage.docx | docx | intern/produkte/6/1.0/horse-portfolio-vorlage.docx | 2026-10-10 09:00:00+02 | true |
+| 10 | 5 | rider-portfolio-vorlage.docx | docx | intern/produkte/5/1.0/rider-portfolio-vorlage.docx | 2026-10-10 09:00:00+02 | true |
+| 11 | 6 | social-media-kit.zip | zip | intern/produkte/7/1.0/social-media-kit.zip | 2026-10-10 09:00:00+02 | true |
+| 12 | 7 | angebot.docx | docx | intern/produkte/8/2.0/angebot.docx | 2026-11-28 09:00:00+01 | false |
+
+Version 3 ist das „Business Kit 1.0“ aus dem Briefing mit den vier Dateien. Version 1 (nicht mehr im Verkauf) behält ihre aktiven Dateien, weil Annas Kauf sie braucht. Datei 12 gehört zum Entwurf 2.0 und ist noch nicht freigegeben.
+
+### 17.5 `kunden`
+
+| kunden_id | vorname | nachname | email | firma | strasse | hausnummer | postleitzahl | ort | land | erstellt_am | kundentyp | konto_id | rolle |
+|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Anna | Musterfrau | anna@example.com | Reitsport Musterstall | Koppelweg | 7 | 01234 | Musterstadt | DE | 2026-10-05 10:10:00+02 | business | NULL | customer |
+| 2 | Mila | Beispiel | mila.beispiel@example.com | NULL | Musterweg | 12 | 12345 | Musterstadt | DE | 2026-11-20 16:40:00+01 | private | NULL | customer |
+
+`konto_id` ist in den Beispieldaten leer, weil Login-Konten nur durch echte Test-Registrierungen in Supabase entstehen (seit 1.1). Die Beispielkunden und -bestellungen werden **nicht** in Supabase eingespielt; dort landen nur Kategorien und Produkte (Kap. 22).
+
+**Nummern in Supabase:** Die IDs in den Beispieldaten (z. B. `produkt_id = 4` für Tournament Planner) sind nur Beispiele. In Supabase vergibt die Datenbank die Nummern selbst, in der Reihenfolge des Einfügens, die nicht garantiert ist (am 02.12.2026 z. B. Social Media Kit = 1, EquiBill Manage – Basic = 5). Die Website darf sich deshalb **nie auf feste Nummern** verlassen, sondern findet Produkte über den Namen (bzw. Kategorien über den `slug`).
+
+**Adressänderung:** Anna ist am 15.11.2026 vom Pferdeweg 12a in den Koppelweg 7 umgezogen. `kunden` zeigt die **neue** Anschrift; ihre Bestellungen 1–3 (vor dem Umzug) behalten die alte Anschrift „Pferdeweg 12a“.
+
+### 17.6 `bestellungen`
+
+| bestell_id | bestellnummer | kunden_id | bestelldatum | bestellstatus | netto | steuer | brutto | waehrung | rechnung_vorname | rechnung_nachname | rechnung_firma | rechnung_strasse | rechnung_hausnummer | rechnung_postleitzahl | rechnung_ort | rechnung_land |
+|---:|---|---:|---|---|---:|---:|---:|---|---|---|---|---|---|---|---|---|
+| 1 | EB-2026-000001 | 1 | 2026-10-05 10:12:00+02 | completed | 3277 | 623 | 3900 | EUR | Anna | Musterfrau | Reitsport Musterstall | Pferdeweg | 12a | 01234 | Musterstadt | DE |
+| 2 | EB-2026-000002 | 1 | 2026-11-02 14:30:00+01 | completed | 13193 | 2507 | 15700 | EUR | Anna | Musterfrau | Reitsport Musterstall | Pferdeweg | 12a | 01234 | Musterstadt | DE |
+| 3 | EB-2026-000003 | 1 | 2026-11-05 06:00:00+01 | completed | 3277 | 623 | 3900 | EUR | Anna | Musterfrau | Reitsport Musterstall | Pferdeweg | 12a | 01234 | Musterstadt | DE |
+| 4 | EB-2026-000004 | 2 | 2026-11-20 16:45:00+01 | cancelled | 3277 | 623 | 3900 | EUR | Mila | Beispiel | NULL | Musterweg | 12 | 12345 | Musterstadt | DE |
+
+(netto/steuer/brutto = `nettobetrag_cent`, `steuerbetrag_cent`, `bruttobetrag_cent`.) Bestellung 1 begründet das Abo, Bestellung 3 ist dessen erste Folgeabrechnung, Bestellung 4 wurde storniert und voll erstattet.
+
+### 17.7 `bestellpositionen`
+
+| positions_id | bestell_id | produkt_id | produktversion_id | abonnement_id | historischer_produktname | menge | netto_einzelpreis_cent | brutto_einzelpreis_cent | mehrwertsteuersatz | steuerbetrag_cent | gesamtpreis_cent | historische_abrechnungsart | historisches_abrechnungsintervall |
+|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---|---|
+| 1 | 1 | 2 | NULL | NULL | EquiBill Manage – Professional | 1 | 3277 | 3900 | 19.00 | 623 | 3900 | subscription | monthly |
+| 2 | 2 | 4 | 1 | NULL | Tournament Planner | 2 | 2437 | 2900 | 19.00 | 926 | 5800 | one_time | NULL |
+| 3 | 2 | 8 | 3 | NULL | Equestrian Business Kit | 1 | 8319 | 9900 | 19.00 | 1581 | 9900 | one_time | NULL |
+| 4 | 3 | 2 | NULL | 1 | EquiBill Manage – Professional | 1 | 3277 | 3900 | 19.00 | 623 | 3900 | subscription | monthly |
+| 5 | 4 | 6 | 4 | NULL | Horse Portfolio | 1 | 3277 | 3900 | 19.00 | 623 | 3900 | one_time | NULL |
+
+Position 2 verweist auf Version 1 (Tournament Planner 1.0), weil Version 1.1 erst am 25.11. erschien. Position 1 begründet das Abo (ohne `abonnement_id`), Position 4 ist die Folgeabrechnung (mit `abonnement_id = 1`, Preis aus dem Vertrag).
+
+### 17.8 `zahlungen`
+
+| zahlungs_id | bestell_id | zahlungsbetrag_cent | waehrung | zahlungsart | zahlungsstatus | erstellt_am | zahlungsdatum | transaktions_id | zahlungsanbieter | vorgangsart | urspruengliche_zahlungs_id | fehlergrund |
+|---:|---:|---:|---|---|---|---|---|---|---|---|---:|---|
+| 1 | 1 | 3900 | EUR | card | succeeded | 2026-10-05 10:12:30+02 | 2026-10-05 10:12:41+02 | demo_txn_0001 | demo_anbieter | payment | NULL | NULL |
+| 2 | 2 | 15700 | EUR | card | failed | 2026-11-02 14:31:00+01 | NULL | demo_txn_0002 | demo_anbieter | payment | NULL | Karte abgelehnt (Testfall) |
+| 3 | 2 | 15700 | EUR | paypal | succeeded | 2026-11-02 14:35:00+01 | 2026-11-02 14:35:20+01 | demo_txn_0003 | demo_anbieter | payment | NULL | NULL |
+| 4 | 3 | 3900 | EUR | card | succeeded | 2026-11-05 06:00:05+01 | 2026-11-05 06:00:12+01 | demo_txn_0004 | demo_anbieter | payment | NULL | NULL |
+| 5 | 2 | 2900 | EUR | paypal | succeeded | 2026-11-10 11:00:00+01 | 2026-11-10 11:00:20+01 | demo_txn_0005 | demo_anbieter | refund | 3 | NULL |
+| 6 | 4 | 3900 | EUR | card | succeeded | 2026-11-20 16:46:00+01 | 2026-11-20 16:46:15+01 | demo_txn_0006 | demo_anbieter | payment | NULL | NULL |
+| 7 | 4 | 3900 | EUR | card | succeeded | 2026-11-21 09:15:00+01 | 2026-11-21 09:15:30+01 | demo_txn_0007 | demo_anbieter | refund | 6 | NULL |
+
+`demo_anbieter` und `demo_txn_…` sind Platzhalter; ein Zahlungsanbieter ist nicht entschieden.
+
+### 17.9 `abonnements`
+
+| abonnement_id | kunden_id | produkt_id | urspruengliche_positions_id | vereinbarter_preis_cent | waehrung | abrechnungsintervall | abonnementstatus | vertragsbeginn | aktuelle_periode_beginn | aktuelle_periode_ende | naechste_abrechnung | kuendigung_am | vertragsende | erstellt_am |
+|---:|---:|---:|---:|---:|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 2 | 1 | 3277 | EUR | monthly | active | 2026-10-05 | 2026-11-05 | 2026-12-04 | 2026-12-05 | NULL | NULL | 2026-10-05 10:12:50+02 |
+
+### 17.10 Konsistenzprüfung der Beispieldaten
+
+| Prüfung | Ergebnis |
+|---|---|
+| Jede Bestellung hat ≥ 1 Position | B1: Pos. 1 · B2: Pos. 2, 3 · B3: Pos. 4 · B4: Pos. 5 ✓ |
+| Bestellsummen = Summe der Positionen | B1 3277/623/3900 · B2 13193/2507/15700 · B3 3277/623/3900 · B4 3277/623/3900 ✓ |
+| Version gehört zum Produkt | Pos. 2: V1 → P4 ✓ · Pos. 3: V3 → P8 ✓ · Pos. 5: V4 → P6 ✓ |
+| Downloads haben eine Version, Software keine | Pos. 2, 3, 5 mit Version; Pos. 1, 4 ohne ✓ |
+| Gekaufte Version war veröffentlicht | V1 seit 15.10. (Kauf 02.11.) ✓ · V3 seit 15.10. ✓ · V4 seit 15.10. (Kauf 20.11.) ✓ |
+| Höchstens eine aktive Version je Produkt | P4: nur V2 · P8: nur V3 (V7 Entwurf) ✓ |
+| Aktive Versionen haben ≥ 1 aktive Datei | V2: 7, 8 · V3: 1–4 · V4: 9 · V5: 10 · V6: 11 ✓ |
+| Abo: Kunde und Produkt passen zur Ursprungsposition | Abo 1: Kunde 1 = B1.kunde · Produkt 2 = Pos. 1.produkt ✓ |
+| Folgeabrechnung passt zum Abo | Pos. 4: Abo 1, Produkt 2, B3 von Kunde 1, Preis 3277 = Vertragspreis ✓ |
+| Rückerstattung verweist auf erfolgreiche Zahlung derselben Bestellung | Z5 → Z3 (B2, succeeded) ✓ · Z7 → Z6 (B4, succeeded) ✓ |
+| Erstattungsgrenze | Z3: 2900 ≤ 15700 ✓ · Z6: 3900 ≤ 3900 ✓ |
+| Erfolgsdatum nur bei `succeeded` | Z2 (`failed`) ohne Datum ✓ |
+| Transaktions-IDs eindeutig | demo_txn_0001–0007 ✓ |
+| Vereinnahmt | B1: 3900 · B2: 15700 − 2900 = **12800** · B3: 3900 · B4: 3900 − 3900 = **0** |
+
+---
+
+## 18. Beispielhafter Bestell- und Zahlungsprozess
+
+Beispiel: Bestellung **EB-2026-000002** (Anna, 02.11.2026). Schritte 1–4 laufen in **einer Transaktion**: Entweder wird alles gespeichert oder nichts.
+
+1. **Kunde ermitteln oder anlegen.** Anna existiert bereits (`kunden_id = 1`). Ihre Anschrift wird für diese Bestellung als Snapshot übernommen (Pferdeweg 12a).
+2. **Bestellung anlegen:** `bestellnummer = 'EB-2026-000002'`, `bestellstatus = 'created'` (Standard), `rechnung_*` aus dem Formular.
+3. **Positionen anlegen:** Für jedes Produkt werden Name, Netto-Preis, Steuersatz, Abrechnungsart und die **aktive Version** zum jetzigen Zeitpunkt eingefroren (Pos. 2 → Version 1 des Tournament Planner, Pos. 3 → Version 3 des Business Kit). Steuer und Brutto je Position werden berechnet (Kap. 15.3).
+4. **Summen eintragen:** 13193 / 2507 / 15700. Beim Abschluss der Transaktion prüft der verzögerte Trigger, dass mindestens eine Position existiert und die Summen stimmen.
+5. **Erster Zahlungsversuch:** Zahlung 2 (`card`, `pending`), Bestellung → `processing`. Der Anbieter lehnt ab → Zahlung 2 `failed`, `fehlergrund` gesetzt; Bestellung zurück auf `created`.
+6. **Zweiter Zahlungsversuch:** **neuer** Datensatz Zahlung 3 (`paypal`, `pending`) → `succeeded`, `zahlungsdatum` und `transaktions_id = demo_txn_0003` gesetzt. Käme dieselbe Anbieterbestätigung doppelt an, würde `UNIQUE (zahlungsanbieter, transaktions_id)` die zweite Verarbeitung verhindern.
+7. **Bestellung abschließen:** `completed`. Annas Download-Berechtigung umfasst die Dateien der Versionen 1 und 3 (Zugriffskontrolle später, Kap. 20).
+8. **Teilrückerstattung (10.11.2026):** Ein Tournament Planner wird erstattet (fiktiv). Neuer Datensatz Zahlung 5: `refund`, 2900 Cent, Verweis auf Zahlung 3. Prüfung: bisherige Erstattungen 0 + 2900 ≤ 15700 ✓. Zahlung 3 und die Bestellsumme bleiben unverändert; vereinnahmt sind jetzt 12800 Cent. Bestellung bleibt `completed`.
+
+**Vollständige Stornierung (Bestellung 4, Mila):** bezahlt per Karte (Zahlung 6) → Stornierung auf Kundenwunsch → Zahlung 7 (`refund`, 3900, Verweis auf Zahlung 6) → Bestellung `cancelled`. Beträge der Bestellung bleiben 3900; vereinnahmt 0.
+
+**Kostenlose Bestellung (Ablauf ohne Beispieldatensatz):** Bestellung mit `bruttobetrag_cent = 0` wird angelegt und direkt auf `completed` gesetzt. Es entsteht **kein** Zahlungsdatensatz, weil Zahlungen größer als 0 sein müssen.
+
+## 19. Beispielhafter Abonnementprozess
+
+Beispiel: Anna bucht **EquiBill Manage – Professional** (39 €/Monat brutto).
+
+| Datum | Schritt | Datensätze |
+|---|---|---|
+| 05.10.2026 | Bestellung 1 mit Position 1 anlegen; Position **ohne** `abonnement_id` (bricht den Kreisverweis) | B1 `created`, Pos. 1 `subscription` / `monthly` |
+| 05.10.2026 | Abo anlegen: Kunde 1, Produkt 2, Ursprungsposition 1, Vertragspreis 3277 netto, `pending` | Abo 1 |
+| 05.10.2026 | Erste Zahlung erfolgreich → Bestellung `completed`; Abo `active`, Periode 05.10.–04.11., `naechste_abrechnung` 05.11. | Z1, B1, Abo 1 |
+| 05.11.2026 | **Folgeabrechnung:** neue Bestellung 3 mit Position 4 (`abonnement_id = 1`), Preis aus `vereinbarter_preis_cent`, nicht aus `produkte.preis_cent` | B3, Pos. 4 |
+| 05.11.2026 | Zahlung erfolgreich → B3 `completed`; Abo: Periode 05.11.–04.12., `naechste_abrechnung` 05.12. | Z4, Abo 1 (Stand der Beispieldaten) |
+
+**Weiterer möglicher Verlauf (hypothetisch, nicht in den Beispieldaten):**
+
+- *Preiserhöhung des Tarifs:* `produkte.preis_cent` von Produkt 2 ändert sich. Annas Abo rechnet weiter mit 3277 ab; eine Vertragsänderung wäre ein eigener, dokumentierter Vorgang (offen, Kap. 20).
+- *Fehlgeschlagene Folgezahlung am 05.12.:* Zahlung `failed` → Abo `past_due`; nach erfolgreichem neuem Versuch wieder `active`.
+- *Kündigung am 20.11.:* `kuendigung_am = 2026-11-20 …`, `vertragsende = 2026-12-04`, `naechste_abrechnung = NULL`, Status `cancelled`. Anna kann bis 04.12. weiterarbeiten; ab 05.12. Status `expired`. Der Datensatz bleibt erhalten.
+
+Die tatsächliche automatische Verlängerung (zeitgesteuerter Lauf, Zahlungseinzug) wird **nicht** umgesetzt.
+
+---
+
+## 20. Offene Fragen und geplante Erweiterungen
+
+Getroffene Entscheidungen stehen in Kap. 12.3; hier stehen nur **offene** Punkte.
+
+| Nr. | Thema | Offene Frage | Auswirkung auf das Modell |
+|---:|---|---|---|
+| O1 | Datenbank und Hosting | Welcher Anbieter (Datenbank, Hosting)? Kosten, Standort der Daten, Betrieb | keine; Typen sind PostgreSQL-kompatibel |
+| O2 | Datenschutz- und Löschkonzept | Wie werden Kunden gelöscht/anonymisiert? Wie lange bleiben Bestell- und Rechnungsdaten? (rechtlich nicht geprüft) | ggf. optionale Namensfelder, Spalte `anonymisiert_am`, geregelte Ausnahme von T12 |
+| O3 | Rechnungsstellung | Eigene Rechnungsnummer mit lückenlosem Nummernkreis? Rechnung als eigene Tabelle? Gutschriften bei Erstattungen? | voraussichtlich Tabelle `rechnungen` |
+| O4 | Steuerliche Sonderfälle | Kleinunternehmerregelung, Steuer je Position oder je Steuersatz auf der Rechnung? | Rundungsregel (Kap. 15) ggf. anpassen |
+| O5 | Internationale Besteuerung | Steuersatz des Kundenlandes bei digitalen Leistungen (AT, CH), Reverse-Charge für Geschäftskunden, USt-IdNr. | Spalte für USt-IdNr., Steuerlogik je Land |
+| O6 | Brutto- oder Netto-Grundlage | Bleibt Netto maßgeblich, obwohl Privatkunden Bruttopreise sehen (Cent-Differenz bei Mengen, Kap. 15.4)? | ggf. Bruttopreise als Grundlage für Privatkunden |
+| O7 | Downloads und Zugriffskontrolle | Wie oft, wie lange, über welche zeitlich begrenzten Links? Was passiert bei deaktivierten Dateien? | ggf. Tabelle `downloads` |
+| O8 | Rabatte und Gutscheine | Rabatt je Position oder je Bestellung? Steuerliche Behandlung? | neue Tabellen/Spalten |
+| O9 | Zahlungsanbieter und Integration | Welcher Anbieter? Kauf auf Rechnung (Demo-Kasse bietet „Rechnung“ an)? Webhooks, Teilzahlungen, Rücklastschriften | ggf. weiterer `zahlungsart`-Wert, Statuswerte |
+| O10 | Automatische Abo-Verlängerung | Zeitgesteuerter Lauf, Monatsenden (31.01. + 1 Monat), Mahnfristen bei `past_due` | Ablauflogik |
+| O11 | Vertragsänderungen und Tarifwechsel | Wechsel Basic → Professional: neues Abo oder Änderung mit Historie? Anteilige Abrechnung? Jährliche Tarife? | ggf. Tabelle `abonnement_aenderungen` |
+| O12 | Mehrere Softwarelizenzen in einem Kauf | Was bedeutet `menge = 2` bei einem Abo: ein Vertrag mit zwei Plätzen oder zwei Verträge? (Heute: ein Abo je Position) | ggf. Spalte für Lizenzanzahl oder Regel `menge = 1` bei Abos |
+| O13 | Login und Registrierung | **Teilweise erledigt (1.1):** Kundenkonto über Supabase Auth mit `kunden.konto_id` und `rolle` (E16–E19). Weiter offen: Zusammenführen von Gastbestellungen mit einem späteren Konto, E-Mail eindeutig? | **keine** Passwörter in `kunden` |
+| O14 | Tracking und Analytics | Ob und welche Auswertungen, mit Einwilligung | außerhalb dieses Modells |
+| O15 | Bestellstatus „erstattet“ | Reicht `completed` + Berechnung, oder eigener Status für Teil-/Vollerstattung? | ggf. weiterer Statuswert |
+| O16 | Produktform der Vorlagen | Tournament Planner, Portfolios, Kits sind als Downloads modelliert; Produktform ist laut Briefing noch offen | ggf. andere `produktart` |
+| O17 | Deaktivierte Dateien bereits gekaufter Versionen | Ersatzdatei, Ersatzversion oder Hinweis? | Regel zu T11 |
+| O18 | Größere IDs | `BIGINT` statt `INTEGER` bei echtem Betrieb? | nur Datentyp |
+
+**Geplante Erweiterungen (nicht beschlossen):** Tabelle `rechnungen`, Download-Protokoll, Gutscheine, Kundenkonten, Datenmodell der Fachanwendung EquiBill Manage (eigenes Dokument).
+
+## 21. Änderungsprotokoll
+
+### Version 1.0 (01.12.2026, Tag 47)
+
+**Neu angelegt** auf Grundlage des Briefings „Tag 47: Datenmodell für den Shop“.
+
+**Präzisierungen gegenüber dem Briefing** (ausdrücklich dokumentiert):
+
+| Nr. | Briefing | Präzisierung | Grund |
+|---:|---|---|---|
+| P1 | Beispielprodukte Pferdesteckbrief (900 Cent), Rechnungsvorlage (1900 Cent), EquiBill Manage 2900 Cent/Monat | Beispieldaten nutzen das verbindliche Sortiment und die Tarife aus `CLAUDE.md`, Kap. 5 (Manage 19/39/79 €/Monat) | Briefing-Beispiele widersprechen dem gültigen Sortiment; Preise müssen überall übereinstimmen |
+| P2 | Kategorie-Beispiel „Business-Vorlagen“, Slug `business-vorlagen` | Kategorien Software/Business Tools/Marketing & Design mit Slugs `software`/`tools`/`design` | gültige Kategorien und heutige Filter-URLs der Website |
+| P3 | Beispiel „Business Starter Kit“ | „Equestrian Business Kit“ mit denselben vier Dateien | gültiger Produktname |
+| P4 | `preis_cent` ohne Angabe netto/brutto | `preis_cent` = Netto-Listenpreis | Netto ist laut Briefing Berechnungsgrundlage |
+| P5 | Land „Deutschland“ | ISO-Code `DE` | eindeutig; Anzeige übernimmt die Anwendung |
+| P6 | `zahlungsdatum` „darf bei Fehlschlag fehlen“ | gefüllt **genau dann**, wenn `succeeded` | eindeutige Regel |
+| P7 | Folgeabrechnungen ohne Angabe der Bestellung | jede Folgeabrechnung = eigene Bestellung | Position braucht immer eine Bestellung |
+| P8 | Ursprungsposition „zunächst“ ohne `abonnement_id` | Ursprungsposition bleibt dauerhaft ohne `abonnement_id` | keine nachträgliche Änderung gespeicherter Positionen |
+| P9 | Kunden-Pflichtfelder nicht festgelegt | Anschrift in `kunden` optional, in `bestellungen` Pflicht; E-Mail nicht eindeutig | Datenschutz und fehlender Login (E8, E9) |
+| P10 | Beziehungen 1:n | B1–B3, B6 als 1:0..n; B5 als 1:1..n | neue Datensätze haben noch keine Kinder; Bestellung hat mindestens eine Position |
+| P11 | Bedeutung von `produktdateien.aktiv` offen | „freigegebener Bestandteil der Version“, unabhängig vom Verkaufsstatus der Version | historische Downloads dürfen nicht verloren gehen |
+| P12 | Datentyp der Abo-Zeiträume offen | `DATE`, Periodenende einschließlich | reine Kalendertage |
+| P13 | Prüfregeln „Version gehört zum Produkt“, „Abo passt zur Position“, „Erstattung gleiche Bestellung/Währung“ | als zusammengesetzte Fremdschlüssel | Datenbank prüft direkt, ohne Trigger |
+
+**Hinweise auf Schwächen im Briefing:** Cent-Differenz bei Netto-Grundlage und Bruttoanzeige (Kap. 15.4, O6); Konflikt NOT NULL vs. Löschung (Kap. 16, O2); keine Rechnungsnummer trotz „historischer Rechnungsdaten“ (O3); Bedeutung von `menge` bei Abos (O12); „Rechnung“ in der Demo-Kasse ohne Gegenstück in `zahlungsart` (O9).
+
+**Technische Prüfungen:**
+
+- **Beispieldaten (ausgeführt am 01.12.2026):** Alle Beispieldaten aus Kap. 17 wurden in eine temporäre SQLite-Testdatenbank (nur im Arbeitsspeicher, außerhalb des Projekts, nicht Teil der Abgabe) mit den Fremdschlüsseln (inkl. zusammengesetzter), UNIQUE-Regeln, dem partiellen Index und den CHECK-Regeln dieses Dokuments eingespielt. Ergebnis: alle Datensätze angenommen, Fremdschlüsselprüfung ohne Fehler. Die tabellenübergreifenden Regeln T1–T10 und T14 wurden per Abfrage geprüft: keine Verstöße. 21 absichtlich falsche Datensätze (z. B. Version eines anderen Produkts, Menge 0, falsche Steuer, Erstattung einer fremden Bestellung, doppelte Transaktion, zweite aktive Version, Löschen eines Kunden mit Bestellungen) wurden alle abgelehnt. Vereinnahmte Beträge: 3900 / 12800 / 3900 / 0 Cent. Bildpfade der Beispieldaten existieren in `website/assets/images/fotos/`.
+  **Grenzen der Prüfung:** SQLite ist **nicht** PostgreSQL. Nicht ausgeführt wurden: IDENTITY, `TIMESTAMPTZ`/`DATE`-Typen, Regex-CHECKs (`~`), `NUMERIC`-Rundung von PostgreSQL und Trigger. Die Rundung wurde in den Beispielen nachgerechnet; keiner der Werte endet genau auf ,5.
+- **Mermaid-Prüfung:** Die Syntax wurde **manuell** gegen die Mermaid-Regeln für `erDiagram` geprüft (gültige Kardinalitätszeichen `||`, `|o`, `o|`, `o{`, `|{`; Schlüssel `PK`, `FK`, `UK`, kombiniert als `FK, UK`; Kommentare in Anführungszeichen; Selbstreferenz bei `zahlungen`; Bezeichner ohne Umlaute). Ein **Rendering wurde nicht durchgeführt**: Im Projekt ist kein Mermaid-Werkzeug installiert (kein Node.js, kein `mmdc`), und ein Test im Browser war in dieser Sitzung nicht möglich. Es wird also **nicht** behauptet, dass das Diagramm fehlerfrei dargestellt wird. Prüfen lässt es sich z. B. in der GitHub-Ansicht der Datei (privates Repository) oder in der Markdown-Vorschau eines Editors mit Mermaid-Unterstützung.
+
+**Nicht verändert:** Website (`website/`), Corporate Design, Assets, bestehende Funktionen.
+
+### Version 1.0.1 (01.12.2026, Tag 47, Bonus)
+
+- **Keine strukturelle Änderung** (Tabellen, Spalten, Datentypen und Beziehungen unverändert).
+- **Neu:** HTML-Ansicht `dokumentation/datenmodell/index.html` für Onboarding, externe Entwickler und Partner (ER-Diagramm, kurze Erklärung je Tabelle, Legende der Linienenden). Sie übernimmt den Mermaid-Text aus Kap. 10 wörtlich; bei Änderungen zuerst dieses Dokument anpassen, dann die Seite.
+- **Mermaid-Rendering ausgeführt (01.12.2026):** Diagramm im Browser mit Mermaid 11.4.1 gezeichnet, ohne Fehlermeldung; 9 Tabellen, 13 Beziehungslinien, Marker für genau eins, null oder eins, null bis viele und eins bis viele vorhanden; Konsole ohne Fehler. Damit ist die Einschränkung „Rendering nicht durchgeführt“ aus Version 1.0 erledigt. Nicht geprüft: Darstellung in der GitHub-Ansicht.
+
+### Version 1.1 (02.12.2026, Tag 48: Supabase, Login und Rollen)
+
+**Strukturelle Änderungen** (vorher dokumentiert, dann umgesetzt; Sicherung der Fassung 1.0.1: `_archiv/_archiv_2026-12-02_vor-supabase/datenmodell.md`):
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä1 | `kunden.konto_id` (UUID, optional, eindeutig, FK → `auth.users.id`, SET NULL) | neue Spalte, neuer Fremdschlüssel F14, neue Beziehung B14 | E16, E19 |
+| Ä2 | `kunden.rolle` (`customer`/`admin`, Standard `customer`) | neue Spalte | E17 |
+| Ä3 | `kunden.vorname`, `nachname` von Pflicht auf **optional**; wenn gefüllt, nicht leer und höchstens 100 Zeichen | Regel gelockert, Längengrenze neu | E18 |
+| Ä4 | Umsetzung von 5 Tabellen in Supabase; F7, F8 und T3 dort erst mit den zugehörigen Tabellen | Umfang der Umsetzung | E15 |
+| Ä5 | Längengrenzen für `firma`, `strasse`, `ort` (100) und `hausnummer`, `postleitzahl` (10) | neue Prüfregel (Fund 1 aus dem letzten Check vor Supabase) | Schutz vor Missbrauch, weil Kunden diese Felder selbst ändern |
+| Ä6 | Sicht `shop_produkte` (Brutto aus Netto, nur lesen) | neue Sicht, keine Tabellenänderung | E20 |
+
+Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Datentyp wird verengt, keine Beziehung wird gelöst. Ä3 lockert eine Regel (mehr erlaubt als vorher); die Längengrenze betrifft nur neue Spalteninhalte, in Supabase gibt es noch keine Kundendaten.
+
+**Angepasst:** Kopf, Kap. 1, 2, 4, 5 (107 Spalten), 6.3, 7 (`UUID`), 8.2 (F14), 9 (B14), 10 (ER-Diagramm mit `auth.users`), 12.3 (E1 ergänzt, E15–E19 neu), 13.1, 13.3, 14.1, 14.2, 16, 17.5, 20 (O13 teilweise erledigt), neues Kap. 22.
+
+**Technische Prüfungen:**
+
+- **Mermaid-Rendering (ausgeführt am 02.12.2026):** Fassung 1.1 auf `dokumentation/datenmodell/index.html` im Browser mit Mermaid 11.4.1 gezeichnet, Ansicht „Übersicht“ und „Alle Spalten“: 10 Tabellenkästen (9 Shop-Tabellen + `auth.users`), 14 Beziehungslinien, keine Fehlermeldung, Konsole ohne Fehler; kein horizontales Scrollen bei 320/390/768/1440 px. Ein erster Entwurf schrieb den Anzeigenamen direkt in die Beziehungszeile (`auth_users["auth.users"] |o--o| …`); das lehnt Mermaid 11.4.1 als Syntaxfehler ab. Korrigiert: Anzeigename in einer eigenen Zeile. Nicht geprüft: Darstellung in der GitHub-Ansicht.
+- **SQL in Supabase (ausgeführt am 02.12.2026 von der Teilnehmerin im SQL Editor):**
+  - `schema.sql` zweimal ausgeführt, beide Male „Success. No rows returned“ (wiederholbar bestätigt). `seed.sql` einmal ausgeführt, „Success“.
+  - Table Editor: 5 Tabellen, `kategorien` 3 und `produkte` 8 Zeilen, Namen mit Umlauten und Gedankenstrich korrekt; `kunden`, `bestellungen`, `bestellpositionen` leer. 13 Zugriffsregeln.
+  - Schema Visualizer: Tabellen und Fremdschlüssel wie im ER-Diagramm (B1, B4, B5, B6, B14 mit `auth.users.id`); `vorname`, `nachname`, `konto_id` optional, `konto_id` eindeutig; `produktversion_id` und `abonnement_id` ohne Verknüpfung (E15).
+  - Test als Besucher (Run as `anon`, Rolle im Menü bestätigt): `produkte` liefert 8 verfügbare Produkte; `kunden` und `bestellungen` liefern `ERROR 42501: permission denied` (gewünscht). Den Hinweis von Supabase „GRANT SELECT … TO anon“ bewusst **nicht** befolgt.
+  - **Zwischenfall beim Kopieren:** Der erste Lauf von `schema.sql` wurde mit falscher Zeichenkodierung in die Zwischenablage kopiert (Mac Roman statt UTF-8); dadurch hatten 3 Regelnamen mit Umlaut verunstaltete Zeichen (`√`). Tabellen, Spalten und Prüfregeln waren nicht betroffen (keine Umlaute in Namen). Die 3 Regeln wurden gezielt entfernt und beim zweiten Lauf mit richtigem Namen neu angelegt; `seed.sql` lief erst nach der Korrektur. Die Dateien im Projekt waren immer korrekt (UTF-8).
+  - **Sicht `shop_produkte` (E20, dritter Lauf von `schema.sql`, „Success“):** als Besucher (`current_user = anon`) 8 Zeilen; `brutto_cent` 1900, 3900, 7900, 2900, 4900, 3900, 3900, 9900 = Website-Preise; `netto_cent + steuer_cent = brutto_cent`.
+  - **Website (Teil C):** liest `shop_produkte` mit dem Publishable Key; über die Website als Besucher `kunden` und `bestellungen` → `42501 permission denied`. Beweis-Test der Teilnehmerin: Tournament Planner netto 2521 → Sicht brutto 3000 → Website 30 €; `verfuegbar = false` → im Shop ausgeblendet, Produktseite „derzeit nicht verfügbar“; danach zurückgesetzt (2437, true) und per Abfrage bestätigt.
+  - **Konto und Admin (Teil D, ausgeführt am 03.12.2026 von der Teilnehmerin):** zwei Testkonten über `konto.html` registriert (erfundene Namen und Adressen); der Trigger legte je eine Zeile in `kunden` an (`rolle = customer`, `konto_id` gesetzt, `kunden.email` = Login-E-Mail). Adresse über „Mein Konto“ gespeichert und nach Neuladen aus der Datenbank gelesen. Rolle `admin` im SQL Editor über `auth.users` vergeben: genau 1 Zeile.
+  - **Website als Kunde:** `admin.html` zeigt „Kein Zugriff“ (`ist_admin()` = falsch). **Als Admin:** 8 Produkte, 2 Kundenkonten; Tournament Planner netto 25,21 € → Sicht brutto 30 € → Shop 30 €; danach zurückgesetzt (24,37 € → 29 €).
+  - **Härtetest im SQL Editor** (Run as `authenticated` mit dem jeweiligen Konto; Preis auf den eigenen Wert gesetzt, also ohne echte Änderung): Kunde sieht 1 Zeile in `kunden`, 8 Produkte, **0** Produkte geändert (Änderung von der Zugriffsregel blockiert, ohne Fehlermeldung); Admin sieht 2 Zeilen, 8 Produkte, 1 Produkt geändert.
+  - **Beobachtung beim Test:** Ein Passwortmanager füllte das Anmeldeformular automatisch mit dem Admin-Konto aus; dadurch war zunächst unbemerkt der Admin angemeldet. Die Datenbank hat richtig entschieden. Lehre: beim Testen mit zwei Konten prüfen, wer unter „Mein Konto“ angemeldet ist, oder zwei Browser nutzen.
+  - **Online (Teil E, 03.12.2026, GitHub Pages):** alle 12 Seiten laden ohne Konsolenfehler, Preise aus der Sicht `shop_produkte`; Test der Teilnehmerin mit beiden Konten bestanden (Anmelden, Adresse ändern, Kunde „Kein Zugriff“, Admin sieht 8 Produkte und 2 Konten mit geänderter Adresse).
+  - **Noch nicht getestet:** Ändern von Preisen als Besucher über die Website (Test wurde aus Sicherheitsgründen nicht gegen die echte Datenbank ausgeführt; Besucher haben laut `schema.sql` kein Änderungsrecht).
+
+---
+
+## 22. Umsetzung in Supabase
+
+Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgesetzt ist und **wer was darf**. Das SQL dazu steht in `supabase/schema.sql` (Tabellen, Trigger, Admin-Prüfung, Rechte, Zugriffsregeln) und `supabase/seed.sql` (Kategorien und Produkte). Reihenfolge bei Änderungen: erst dieses Dokument, dann das SQL, dann die Datenbank.
+
+### 22.1 Umfang
+
+| Angabe | Wert |
+|---|---|
+| Projekt | `equibill`, Region Central EU (Frankfurt), kostenloser Tarif |
+| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15) |
+| Nur geplant | `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` |
+| Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen mit erfundenen Namen |
+| Login | Supabase Auth (E-Mail und Passwort, mind. 8 Zeichen; E-Mail-Bestätigung im Kurs ausgeschaltet) |
+| Schlüssel | In die Website darf nur der **Publishable Key**. Secret Key und Datenbank-Passwort nie (Website, Repository, Chat) |
+
+### 22.2 Wer fragt die Datenbank?
+
+| Rolle | Wer | Woran erkannt |
+|---|---|---|
+| Besucher (`anon`) | jeder, der nicht angemeldet ist | Anfrage ohne Zugangsschein |
+| Kunde (`authenticated`) | jeder, der angemeldet ist | Zugangsschein; die Datenbank liest daraus die UUID (`auth.uid()`) |
+| Admin | angemeldet **und** `kunden.rolle = 'admin'` | Prüffunktion `ist_admin()` (22.6) |
+
+### 22.3 Rollen-Matrix (wer darf was)
+
+| Tabelle | Besucher | Kunde | Admin |
+|---|---|---|---|
+| `kategorien` | sichtbare lesen (`sichtbar = true`) | sichtbare lesen | alle lesen |
+| `produkte` | verfügbare lesen (`verfuegbar = true`) | verfügbare lesen | alle lesen, anlegen, ändern; **nicht löschen** (stattdessen `verfuegbar = false`, Kap. 16) |
+| `kunden` | nichts | **nur die eigene** Zeile lesen; ändern nur `vorname`, `nachname`, `firma`, `kundentyp`, `strasse`, `hausnummer`, `postleitzahl`, `ort`, `land` | alle lesen |
+| `bestellungen` | nichts | eigene lesen (über `kunden.konto_id`) | alle lesen |
+| `bestellpositionen` | nichts | die der eigenen Bestellungen lesen | alle lesen |
+
+**Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen anlegen, ändern oder löschen (Anlegen kommt erst mit dem Bonus „Bestellen als Gast“, mit eigenen Regeln und Missbrauchsschutz); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
+
+### 22.4 Zwei Schlösser
+
+1. **Rechte (`grant`):** welche Rolle eine Tabelle überhaupt lesen oder ändern darf, beim Ändern auch nur bestimmte Spalten. Fehlt das Recht, meldet die Datenbank `permission denied`. Besucher (`anon`) bekommen nur Leserechte auf `kategorien` und `produkte`.
+2. **Zugriffsregeln (Row Level Security, RLS):** welche **Zeilen** eine Anfrage sieht oder ändert. RLS ist auf allen fünf Tabellen an. Passt keine Regel, gibt es keine Zeile und **keinen** Fehler (bei Änderungen: 0 Zeilen geändert).
+
+Beide gehören zusammen: Neue Supabase-Projekte geben keine Tabelle automatisch frei (Projekteinstellung „Grant API access“ aus, „RLS automatisch“ an).
+
+### 22.5 Trigger beim Registrieren
+
+Nach jeder neuen Registrierung (neue Zeile in `auth.users`) legt ein Trigger automatisch die passende Zeile in `kunden` an:
+
+| Spalte | Wert |
+|---|---|
+| `konto_id` | UUID des neuen Login-Kontos |
+| `email` | E-Mail-Adresse des Login-Kontos |
+| `vorname`, `nachname` | aus den Registrierungsangaben (Schlüssel `vorname` und `nachname`); Leerraum am Rand entfernt (Leerzeichen, Tabulatoren, Zeilenumbrüche), nur Leerraum = leer (NULL), auf 100 Zeichen gekürzt (E18) |
+| `rolle` | immer `customer`, egal was mitgeschickt wird (E17) |
+| `kundentyp` | `private` (Standard) |
+| übrige Spalten | leer, in „Mein Konto“ nachtragbar |
+
+Der Trigger darf nie scheitern, weil sonst die ganze Registrierung scheitert. Er läuft mit den Rechten der Datenbank (`security definer`) und festem Suchpfad, damit niemand ihn über eigene Funktionen umlenken kann.
+
+**Bekannte Grenze:** Ändert jemand später seine E-Mail beim Login-Dienst, wird `kunden.email` nicht automatisch angepasst (offen, O13).
+
+### 22.6 Admin-Prüfung und Vergabe der Rolle
+
+- **Prüffunktion `ist_admin()`:** gibt wahr zurück, wenn es zur angemeldeten Person (`auth.uid()`) eine Zeile in `kunden` mit `rolle = 'admin'` gibt. Die Zugriffsregeln für den Admin nutzen sie. Sie läuft mit den Rechten der Datenbank, damit die Regel auf `kunden` sich nicht selbst aufruft.
+- **Vergabe:** nur die Betreiberin, mit einem Befehl im SQL Editor für ein bestimmtes Test-Konto. Der Befehl sucht das Konto über das **Login-Konto** (`konto_id` aus `auth.users`), nicht über `kunden.email`: Die E-Mail ist in `kunden` nicht eindeutig (E8), ein Befehl über die E-Mail könnte also mehrere Zeilen treffen. Über die Website gibt es dafür kein Recht (22.3).
+- **Verwaltungsseite (seit 03.12.2026):** `website/admin.html` fragt `ist_admin()` und zeigt Nicht-Admins „Kein Zugriff“. Das ist Komfort, kein Schutz: Geschützt wird über Rechte und Zugriffsregeln (Härtetest in Kap. 21). Der Admin trägt den **Nettopreis** (`preis_cent`) ein; den Bruttopreis rechnet die Sicht `shop_produkte` (22.7).
+
+### 22.7 Sicht `shop_produkte`: Preise für die Anzeige (seit 1.1, E20)
+
+Die Website liest Produkte **nicht** direkt aus `produkte`, sondern aus der Sicht `shop_produkte`. Eine Sicht ist eine gespeicherte Abfrage: Sie speichert keine eigenen Daten, sondern rechnet bei jeder Anfrage frisch aus `produkte` und `kategorien`.
+
+| Spalte | Herkunft |
+|---|---|
+| `produkt_id`, `name`, `beschreibung`, `produktart`, `abrechnungsart`, `abrechnungsintervall`, `verfuegbar` | aus `produkte` |
+| `kategorie_slug` | aus `kategorien.slug` (z. B. `tools`) |
+| `netto_cent` | `produkte.preis_cent` |
+| `mwst_satz` | fest `19.00` |
+| `brutto_cent` | `round(netto_cent × (100 + mwst_satz) / 100)`, kaufmännisch gerundet wie `bestellpositionen.brutto_einzelpreis_cent` (Kap. 15) |
+| `steuer_cent` | `brutto_cent − netto_cent` |
+
+Beispiel: Tournament Planner, netto 2437 → brutto round(2437 × 1,19) = round(2900,03) = **2900** (29,00 €), Steuer 463.
+
+**Rechte:** Besucher und Angemeldete dürfen die Sicht lesen. Weil sie mit den Rechten der fragenden Person läuft (`security_invoker = true`), gelten die Zugriffsregeln von `produkte` und `kategorien`: Besucher sehen nur verfügbare Produkte in sichtbaren Kategorien (passt zu T15), der Admin alle.
+
+### 22.8 Grundsätze für das SQL
+
+- **Wiederholbar:** `schema.sql` und `seed.sql` dürfen mehrfach laufen, ohne Fehler und ohne vorhandene Daten zu löschen oder zu überschreiben (`create table if not exists`, Regeln werden ersetzt, `seed.sql` legt nur fehlende Kategorien und Produkte an).
+- **Grenze von `create table if not exists`:** Gibt es eine Tabelle schon, überspringt `schema.sql` sie ganz, auch wenn sich ihre Definition geändert hat. Spätere Änderungen an bestehenden Tabellen brauchen einen eigenen, geprüften Änderungsbefehl (`alter table …`), erst dokumentiert, dann ausgeführt.
+- **Rechte nur aus `schema.sql`:** Jeder Lauf entzieht zuerst alle Rechte (`revoke all`) und vergibt dann genau die aus 22.3. Von Hand im Dashboard vergebene Rechte verschwinden dabei; das ist gewollt, die Datei ist die einzige Quelle für Rechte.
+- **`seed.sql` nur beim Einrichten:** Der Seed erkennt Produkte am Namen. Hat der Admin ein Produkt umbenannt, würde ein neuer Lauf es unter dem alten Namen noch einmal anlegen. Deshalb nur in einem neuen Projekt ausführen, nicht nach Änderungen durch den Admin.
+- **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`.
+- **Geldbeträge** in ganzen Cent, `produkte.preis_cent` ist netto (E2); den Bruttopreis für die Anzeige berechnet die Website (Kap. 15).
+- **Nicht umgesetzt** (weil heute niemand Bestellungen schreibt): die tabellenübergreifenden Regeln T1, T2, T12 und T14 bis T16 (Kap. 13.2). Sie werden mit dem Bonus „Bestellen als Gast“ wieder wichtig.

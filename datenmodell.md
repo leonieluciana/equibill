@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.1 · Stand 02.12.2026 (Tag 48) · Status: 5 von 9 Tabellen in Supabase umgesetzt, Rest geplant**
+**Version 1.2 · Stand 03.12.2026 (Tag 48, Bonus) · Status: 5 von 9 Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -158,7 +158,7 @@ Zweck: **aktuelle** Kundendaten. Keine Passwörter, keine Login-Daten, keine Aut
 | `kunden_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | interne Nummer |
 | `vorname` | `TEXT` | – | **optional**, NULL; CHECK: wenn gefüllt, dann `btrim(vorname) <> ''` und höchstens 100 Zeichen | `Anna` | Vorname; leer, wenn bei der Registrierung keiner mitkam, in „Mein Konto“ nachtragbar (E18) |
 | `nachname` | `TEXT` | – | **optional**, NULL; CHECK wie `vorname` | `Musterfrau` | Nachname (wie `vorname`, E18) |
-| `email` | `TEXT` | – | Pflicht, NOT NULL, CHECK `email LIKE '_%@_%'`; **nicht** UNIQUE (Kap. 12, E8) | `anna@example.com` | Kontaktadresse; nur `example.com` in Beispielen |
+| `email` | `TEXT` | – | Pflicht, NOT NULL, CHECK `email LIKE '_%@_%'`, höchstens 254 Zeichen (seit 1.2); **nicht** UNIQUE (Kap. 12, E8) | `anna@example.com` | Kontaktadresse; nur `example.com` in Beispielen |
 | `firma` | `TEXT` | – | **bedingt**, NULL; CHECK: `kundentyp = 'business'` ⇒ `firma` NOT NULL und nicht leer; höchstens 100 Zeichen (seit 1.1) | `Reitsport Musterstall` | bei Privatkunden leer |
 | `strasse` | `TEXT` | – | optional, NULL; höchstens 100 Zeichen (seit 1.1) | `Koppelweg` | aktuelle Anschrift; Pflicht nur in der Bestellung (Snapshot), Kap. 13.3 |
 | `hausnummer` | `TEXT` | – | optional, NULL; höchstens 10 Zeichen (seit 1.1) | `7` | Text, weil „12a“ möglich ist |
@@ -167,7 +167,7 @@ Zweck: **aktuelle** Kundendaten. Keine Passwörter, keine Login-Daten, keine Aut
 | `land` | `TEXT` | – | optional, NULL; CHECK `land ~ '^[A-Z]{2}$'` | `DE` | Ländercode nach ISO 3166-1 Alpha-2; Anzeige „Deutschland“ übernimmt die Anwendung |
 | `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-05 10:10:00+02` | Zeitpunkt der Anlage |
 | `kundentyp` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'private'`, CHECK `IN ('private','business')` | `business` | Privat- oder Geschäftskunde |
-| `konto_id` | `UUID` | FK → `auth.users(id)`, UK | **optional**, NULL, UNIQUE; Löschregel **SET NULL** (E16, E19) | `3f2a9c1e-…` | Verbindung zum Login-Konto; leer bei Kunden ohne Konto (Gast, später) und nach Löschen des Kontos |
+| `konto_id` | `UUID` | FK → `auth.users(id)`, UK | **optional**, NULL, UNIQUE; Löschregel **SET NULL** (E16, E19) | `3f2a9c1e-…` | Verbindung zum Login-Konto; leer bei Kunden ohne Konto (Gast, seit 1.2) und nach Löschen des Kontos |
 | `rolle` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'customer'`, CHECK `IN ('customer','admin')` | `customer` | Rolle im Shop; `admin` wird **nur im SQL Editor** vergeben, nie über die Website (E17) |
 
 Neue Spalten in Version 1.1: `konto_id`, `rolle`; `vorname` und `nachname` sind seit 1.1 optional (vorher Pflicht).
@@ -179,7 +179,7 @@ Zweck: ein Einkauf. Die Spalten `rechnung_*` sind eine **historische Momentaufna
 | Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
 |---|---|---|---|---|---|
 | `bestell_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `2` | interne Nummer |
-| `bestellnummer` | `TEXT` | UK | Pflicht, NOT NULL, UNIQUE, CHECK `btrim(bestellnummer) <> ''` | `EB-2026-000002` | für Kundinnen und Kunden sichtbare Nummer; **keine** Rechnungsnummer (Kap. 20) |
+| `bestellnummer` | `TEXT` | UK | Pflicht, NOT NULL, UNIQUE, CHECK `btrim(bestellnummer) <> ''` | `EB-2026-000002` | für Kundinnen und Kunden sichtbare Nummer; vergibt die Datenbank (E22); **keine** Rechnungsnummer (Kap. 20) |
 | `kunden_id` | `INTEGER` | FK → `kunden` | Pflicht, NOT NULL | `1` | wer bestellt hat |
 | `bestelldatum` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-11-02 14:30:00+01` | Zeitpunkt der Bestellung |
 | `bestellstatus` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'created'`, CHECK `IN ('created','processing','completed','cancelled')` | `completed` | Ablauf der Bestellung (unabhängig vom Zahlungsstatus) |
@@ -187,13 +187,13 @@ Zweck: ein Einkauf. Die Spalten `rechnung_*` sind eine **historische Momentaufna
 | `steuerbetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0` | `2507` | Summe der Positions-Steuerbeträge |
 | `bruttobetrag_cent` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `>= 0`, CHECK `bruttobetrag_cent = nettobetrag_cent + steuerbetrag_cent` | `15700` | Endbetrag; 0 bei kostenloser Bestellung |
 | `waehrung` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `'EUR'`, CHECK `= 'EUR'` | `EUR` | Währung der Bestellung |
-| `rechnung_vorname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Anna` | Rechnungsempfänger zum Kaufzeitpunkt |
-| `rechnung_nachname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Musterfrau` | Rechnungsempfänger zum Kaufzeitpunkt |
-| `rechnung_firma` | `TEXT` | – | optional, NULL | `Reitsport Musterstall` | Firma zum Kaufzeitpunkt |
-| `rechnung_strasse` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Pferdeweg` | Anschrift zum Kaufzeitpunkt |
-| `rechnung_hausnummer` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `12a` | Anschrift zum Kaufzeitpunkt |
-| `rechnung_postleitzahl` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `01234` | Anschrift zum Kaufzeitpunkt |
-| `rechnung_ort` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer | `Musterstadt` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_vorname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer, höchstens 100 Zeichen (seit 1.2) | `Anna` | Rechnungsempfänger zum Kaufzeitpunkt |
+| `rechnung_nachname` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer, höchstens 100 Zeichen (seit 1.2) | `Musterfrau` | Rechnungsempfänger zum Kaufzeitpunkt |
+| `rechnung_firma` | `TEXT` | – | optional, NULL; höchstens 100 Zeichen (seit 1.2) | `Reitsport Musterstall` | Firma zum Kaufzeitpunkt |
+| `rechnung_strasse` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer, höchstens 100 Zeichen (seit 1.2) | `Pferdeweg` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_hausnummer` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer, höchstens 10 Zeichen (seit 1.2) | `12a` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_postleitzahl` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer, höchstens 10 Zeichen (seit 1.2) | `01234` | Anschrift zum Kaufzeitpunkt |
+| `rechnung_ort` | `TEXT` | – | Pflicht, NOT NULL, CHECK nicht leer, höchstens 100 Zeichen (seit 1.2) | `Musterstadt` | Anschrift zum Kaufzeitpunkt |
 | `rechnung_land` | `TEXT` | – | Pflicht, NOT NULL, CHECK `~ '^[A-Z]{2}$'` | `DE` | Land zum Kaufzeitpunkt |
 
 Tabellenübergreifend (Kap. 13.2): mindestens eine Bestellposition; Summen = Summe der Positionen.
@@ -617,6 +617,11 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E18 | `kunden.vorname` und `nachname` sind **optional**; fehlt der Name bei der Registrierung, bleibt das Feld leer und wird in „Mein Konto“ nachgetragen. Der Trigger beim Registrieren entfernt Leerraum am Rand (Leerzeichen, Tabulatoren, Zeilenumbrüche), behandelt reinen Leerraum als leer und kürzt auf 100 Zeichen | Scheitert der Trigger, scheitert die ganze Registrierung. Die Schnittstelle lässt sich auch ohne Formular aufrufen, ein fehlender Name ist also möglich. Pflicht bleibt der Name im Snapshot der Bestellung (`rechnung_*`, E9). Kein Platzhalter wie „Unbekannt“, weil das ein erfundener Wert wäre |
 | E19 | Löschregel von `kunden.konto_id` ist **SET NULL**: Wird ein Login-Konto gelöscht, bleibt der Kunde mit seinen Bestellungen erhalten, nur die Verbindung wird leer | Testkonten lassen sich löschen, die Kaufhistorie bleibt. RESTRICT würde das Löschen von Konten verhindern, CASCADE würde an den Bestellungen (RESTRICT) scheitern und widerspricht der Regel „kein unkontrolliertes CASCADE“. Ersetzt kein Löschkonzept (O2) |
 | E20 | **Die Datenbank rechnet Brutto aus:** Sicht (View) `shop_produkte` mit `netto_cent`, `mwst_satz` (19,00), `steuer_cent`, `brutto_cent`; gespeichert bleibt nur der Nettopreis (`produkte.preis_cent`, E2). Die Sicht läuft mit den Rechten der fragenden Person (`security_invoker = true`) | Die Steuerregel steht an **einer** Stelle (Datenbank) statt in jeder Seite; Website und Verwaltung zeigen nur an. Eine Sicht speichert nichts doppelt (Normalisierungsregel 2), die Tabelle `produkte` bleibt unverändert. Ohne `security_invoker` würde die Sicht mit den Rechten ihres Besitzers laufen und die Zugriffsregeln umgehen. 19 % fest in der Sicht, weil `produkte` keinen Steuersatz hat; Sonderfälle bleiben offen (O4, O5) |
+| E21 | **Bestellungen entstehen nur über die Datenbankfunktion `bestellung_anlegen`** (Bonus Tag 48). Besucher und Angemeldete dürfen nur die Funktion aufrufen, nicht selbst in `kunden`, `bestellungen` oder `bestellpositionen` schreiben. Der Browser schickt nur Produktnamen, Mengen und Rechnungsangaben; Preise, Steuer und Summen ermittelt die Funktion selbst aus der Sicht `shop_produkte` | Mit Schreibrechten auf die Tabellen könnte jeder Besucher eigene Preise und Summen eintragen. Die Funktion setzt T1, T2 und T16 in einer Transaktion durch. Grundsatz aus E20: Die Datenbank rechnet, die Website zeigt an |
+| E22 | Die **Bestellnummer** vergibt die Datenbank aus einer eigenen Zahlenfolge (`bestellnummer_folge`): `EB-<Jahr>-<sechsstellig>`, z. B. `EB-2026-000001`. Lücken sind möglich (z. B. nach einer abgelehnten Bestellung) | Die Bestellnummer ist keine Rechnungsnummer (O3), Lücken sind also unschädlich. Eigene Folge statt `bestell_id`, weil die Nummer schon beim Anlegen feststehen muss |
+| E23 | **Angemeldete** bestellen über ihre **eigene** Kundenzeile (`konto_id = auth.uid()`); **Gäste** bekommen je Bestellung eine **neue** Zeile ohne `konto_id` mit Name, E-Mail und Anschrift aus dem Formular. Die Rechnungsangaben stehen immer als Momentaufnahme in der Bestellung; die Anschrift in „Mein Konto“ bleibt unverändert | Die Regel „Eigene Bestellungen lesen“ greift sofort, und Konten tauchen nicht mehrfach in `kunden` auf. Gäste werden nicht über die E-Mail zusammengeführt (E8) |
+| E24 | **Mengenbremse und Grenzen:** höchstens **3** Bestellungen je E-Mail-Adresse und höchstens **20** insgesamt in den letzten 60 Minuten; 1 bis 20 Positionen, Menge 1 bis 99, jedes Produkt höchstens einmal je Bestellung, nur verfügbare Produkte, Feldlängen wie in 6.3 und 6.4, Land `DE`, `AT` oder `CH`, PLZ 5 Ziffern (DE) bzw. 4 (AT, CH) | Die Funktion ist für jeden aufrufbar; die Grenzen schützen den kostenlosen Tarif vor einer Flut. Kein vollständiger Schutz (kein CAPTCHA, keine Sperre je Absender), für eine Demo mit erfundenen Daten angemessen. Werte „streng“ nach Entscheidung der Teilnehmerin |
+| E25 | Die **Zahlungsart** der Demo-Kasse wird **nicht** gespeichert; jede Bestellung bleibt `created` | `zahlungen` ist nur geplant (E15); keine Zahlungsintegration (O9) |
 
 ---
 
@@ -1152,6 +1157,30 @@ Keine destruktive Änderung: Keine Tabelle und keine Spalte entfällt, kein Date
 
 ---
 
+### Version 1.2 (03.12.2026, Tag 48, Bonus: Bestellen als Gast)
+
+**Strukturelle Änderungen** (vorher dokumentiert, dann umgesetzt; Sicherung der Fassung 1.1: `_archiv/_archiv_2026-12-03_vor-gastbestellung/datenmodell.md`):
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä7 | `kunden.email` höchstens 254 Zeichen | neue Prüfregel | E24 |
+| Ä8 | Längengrenzen für `rechnung_vorname`, `rechnung_nachname`, `rechnung_firma`, `rechnung_strasse`, `rechnung_ort` (100) sowie `rechnung_hausnummer`, `rechnung_postleitzahl` (10) | neue Prüfregeln | E24 |
+| Ä9 | Zahlenfolge `bestellnummer_folge` | neues Datenbankobjekt, keine Tabellenänderung | E22 |
+| Ä10 | Funktion `bestellung_anlegen` mit Ausführungsrecht für Besucher und Angemeldete | neue Funktion, neues Recht; Tabellenrechte unverändert | E21, E23–E25 |
+| Ä11 | Index auf `bestellungen.bestelldatum` | schnelleres Zählen für die Mengenbremse | E24 |
+
+Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kein Datentyp ändert sich. Ä7 und Ä8 verengen die erlaubten Werte; das SQL prüft vor dem Anlegen, ob vorhandene Zeilen die Grenzen einhalten (heute: keine Bestellungen, zwei Testkunden mit kurzen Adressen).
+
+**Technische Prüfungen (ausgeführt am 03.12.2026 von der Teilnehmerin):**
+
+- **SQL:** Teil 7 von `schema.sql` im SQL Editor ausgeführt, „Success“. Vorher letzter Check „wie ein Angreifer“ (Kap. 22.9), Fund 1 behoben.
+- **Test A (Run as `anon`):** drei Bestellungen mit derselben erfundenen Gast-Adresse und absichtlich falschem Preis im Aufruf; jede Bestellung brutto 7700 Cent (Preise aus der Sicht, der falsche Preis wurde ignoriert). Die vierte Bestellung innerhalb von 60 Minuten → `EB_GRENZE`. Kontrollabfrage: 3 Bestellungen, Kunde mit `konto_id` leer (Gast), netto 6471 + Steuer 1229 = brutto 7700, Positionen 5800 und 1900 Cent.
+- **Test B (Run as `anon`):** unbekannter Produktname → `EB_PRODUKT`, keine Bestellung angelegt.
+- **Test C (Run as `anon`):** direktes Eintragen in `bestellungen` → `ERROR 42501: permission denied` (gewünscht; nur die Funktion darf schreiben).
+- **Website (localhost):** Demo-Bestellung als Gast mit „Testdaten einfügen“ → Bestellnummer aus der Datenbank (`EB-2026-…`) auf der Bestätigung, Warenkorb danach leer. Angemeldet als Kunde: Prüfschritt zeigt „Du bist angemeldet: Die Bestellung wird deinem Konto zugeordnet.“, Bestellung angelegt. `admin.html` (als Admin) zeigt unter „Bestellungen“ beide Arten richtig als „Gast“ bzw. „Konto“.
+- **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
+- **Noch nicht getestet:** Bestellung über die veröffentlichte Website (GitHub Pages); folgt nach dem Hochladen.
+
 ## 22. Umsetzung in Supabase
 
 Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgesetzt ist und **wer was darf**. Das SQL dazu steht in `supabase/schema.sql` (Tabellen, Trigger, Admin-Prüfung, Rechte, Zugriffsregeln) und `supabase/seed.sql` (Kategorien und Produkte). Reihenfolge bei Änderungen: erst dieses Dokument, dann das SQL, dann die Datenbank.
@@ -1163,7 +1192,7 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | Projekt | `equibill`, Region Central EU (Frankfurt), kostenloser Tarif |
 | Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15) |
 | Nur geplant | `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` |
-| Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen mit erfundenen Namen |
+| Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen und (seit 1.2) Test-Bestellungen mit erfundenen Angaben |
 | Login | Supabase Auth (E-Mail und Passwort, mind. 8 Zeichen; E-Mail-Bestätigung im Kurs ausgeschaltet) |
 | Schlüssel | In die Website darf nur der **Publishable Key**. Secret Key und Datenbank-Passwort nie (Website, Repository, Chat) |
 
@@ -1184,8 +1213,9 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | `kunden` | nichts | **nur die eigene** Zeile lesen; ändern nur `vorname`, `nachname`, `firma`, `kundentyp`, `strasse`, `hausnummer`, `postleitzahl`, `ort`, `land` | alle lesen |
 | `bestellungen` | nichts | eigene lesen (über `kunden.konto_id`) | alle lesen |
 | `bestellpositionen` | nichts | die der eigenen Bestellungen lesen | alle lesen |
+| Funktion `bestellung_anlegen` (seit 1.2) | aufrufen (Gastbestellung) | aufrufen (Bestellung über das eigene Konto) | aufrufen |
 
-**Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen anlegen, ändern oder löschen (Anlegen kommt erst mit dem Bonus „Bestellen als Gast“, mit eigenen Regeln und Missbrauchsschutz); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
+**Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen direkt in die Tabellen schreiben, ändern oder löschen (angelegt werden sie seit 1.2 nur über die Funktion, 22.9); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
 
 ### 22.4 Zwei Schlösser
 
@@ -1241,5 +1271,33 @@ Beispiel: Tournament Planner, netto 2437 → brutto round(2437 × 1,19) = round(
 - **Rechte nur aus `schema.sql`:** Jeder Lauf entzieht zuerst alle Rechte (`revoke all`) und vergibt dann genau die aus 22.3. Von Hand im Dashboard vergebene Rechte verschwinden dabei; das ist gewollt, die Datei ist die einzige Quelle für Rechte.
 - **`seed.sql` nur beim Einrichten:** Der Seed erkennt Produkte am Namen. Hat der Admin ein Produkt umbenannt, würde ein neuer Lauf es unter dem alten Namen noch einmal anlegen. Deshalb nur in einem neuen Projekt ausführen, nicht nach Änderungen durch den Admin.
 - **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`.
-- **Geldbeträge** in ganzen Cent, `produkte.preis_cent` ist netto (E2); den Bruttopreis für die Anzeige berechnet die Website (Kap. 15).
-- **Nicht umgesetzt** (weil heute niemand Bestellungen schreibt): die tabellenübergreifenden Regeln T1, T2, T12 und T14 bis T16 (Kap. 13.2). Sie werden mit dem Bonus „Bestellen als Gast“ wieder wichtig.
+- **Geldbeträge** in ganzen Cent, `produkte.preis_cent` ist netto (E2); den Bruttopreis rechnet die Datenbank (Sicht `shop_produkte`, E20; bei Bestellungen die Funktion, E21).
+- **Tabellenübergreifende Regeln (Kap. 13.2):** T1, T2 und T16 setzt seit 1.2 die Funktion `bestellung_anlegen` durch (22.9); T15 über die Zugriffsregeln. Nicht umgesetzt: T12 als Trigger (über die Website hat niemand Änderungsrechte auf Bestellungen, ändern ginge nur im SQL Editor) und T14 (keine Zahlungen).
+
+### 22.9 Bestellen als Gast und mit Konto (seit 1.2, Bonus Tag 48)
+
+Die Demo-Kasse legt Bestellungen über die Funktion **`bestellung_anlegen(positionen, rechnung)`** an (E21). Ablauf:
+
+1. **Mengenbremse** prüfen (E24). Damit zwei gleichzeitige Aufrufe die Grenze nicht gemeinsam überschreiten, laufen Bestellungen nacheinander (Sperre für die Dauer der Transaktion).
+2. **Eingaben prüfen** (E24); Leerraum am Rand wird entfernt, leere Firma = keine Firma.
+3. Jedes Produkt in `shop_produkte` am **Namen** suchen, wie die Website (CLAUDE.md Kap. 14). Nicht gefunden oder nicht verfügbar: Ablehnung.
+4. **Kunde** bestimmen: angemeldet → eigene Zeile; sonst neue Gast-Zeile (E23).
+5. **Bestellnummer** ziehen (E22), dann Bestellung und Positionen anlegen. Beträge nach Kap. 15: je Position Steuer = round(Menge × Netto × 19 / 100), Gesamtpreis = Menge × Netto + Steuer; Bestellsummen = Summen der Positionen.
+6. **Rückgabe** nur `bestellnummer` und `bruttobetrag_cent`.
+
+Scheitert ein Schritt, wird **nichts** gespeichert (eine Transaktion). Ablehnungen kommen als kurze Kennung, die die Website auf Deutsch übersetzt: `EB_GRENZE` (Mengenbremse), `EB_EINGABE` (Angaben ungültig), `EB_PRODUKT` (Produkt nicht bestellbar), `EB_KONTO` (angemeldet, aber ohne Kundenzeile).
+
+| Thema | Regel |
+|---|---|
+| Rechte | Besucher und Angemeldete dürfen nur die Funktion **ausführen**. Die Funktion läuft mit den Rechten der Datenbank (`security definer`, fester Suchpfad); Tabellenrechte und Zugriffsregeln bleiben unverändert. Auf die Zahlenfolge hat die Website keinen Zugriff |
+| Lesen danach | Gäste können ihre Bestellung **nicht** abrufen, sie sehen nur die Bestätigung mit der Nummer (gewollt). Angemeldete lesen die eigenen Bestellungen, der Admin alle (Verwaltung, nur lesen) |
+| Abos | EquiBill-Manage-Tarife werden als Position mit `historische_abrechnungsart = 'subscription'` und Intervall `monthly` gespeichert; ein Abo-Vertrag entsteht nicht (`abonnements` ist nur geplant, E15) |
+| Datenschutz | Gäste hinterlassen Name, E-Mail und Anschrift in der Datenbank. In der Demo nur erfundene Daten (Hinweis in der Kasse). Ein echter Shop bräuchte ein Lösch- und Aufbewahrungskonzept (O2) |
+| Offen | Gastbestellungen später einem Konto zuordnen (O13); vollständiger Schutz vor automatisierten Bestellungen (z. B. CAPTCHA) |
+
+**Letzter Check vor dem Ausführen (03.12.2026):** Preise unterschieben, ausgeblendete Produkte bestellen, unzulässige Mengen, übergroße Eingaben, fremde Daten lesen, die Funktion umlenken, halbe Bestellungen erzeugen: abgewehrt. Behoben: **Fund 1** – Produktnamen sind in `produkte` nicht eindeutig; passt ein Name auf mehr als ein bestellbares Produkt, lehnt die Funktion ab (`EB_PRODUKT`), statt still eines mit womöglich anderem Preis zu nehmen. Bewusst nicht geändert (bekannte Grenzen der Demo):
+
+- **Fund 2:** Wer die Gesamtgrenze (20 pro Stunde) ausschöpft, sperrt das Bestellen für alle bis zu einer Stunde. Preis der Entscheidung „streng“ (E24); dafür kann niemand die Datenbank fluten.
+- **Fund 3:** Die Grenze je E-Mail verrät, ob mit einer Adresse in der letzten Stunde schon dreimal bestellt wurde. Bei erfundenen Daten unkritisch.
+- **Fund 4:** Bestellnummern sind fortlaufend und verraten die Anzahl der Bestellungen zwischen zwei Käufen. Ein echter Shop würde zufällige Nummern nutzen.
+- **Fund 5:** Gäste können eine fremde E-Mail-Adresse eintragen. Es wird keine E-Mail verschickt; ein echter Shop bräuchte eine Bestätigung per E-Mail (Double-Opt-in). In der Demo: Hinweis „nur erfundene Testdaten“.
