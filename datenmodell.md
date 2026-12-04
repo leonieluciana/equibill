@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.2 · Stand 03.12.2026 (Tag 48, Bonus) · Status: 5 von 9 Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9)**
+**Version 1.3 · Stand 04.12.2026 (Tag 50, Statistik im Shop) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); neu geplant: Tabelle `ereignisse` für die Statistik (Kap. 6.10, 22.10), noch nicht in Supabase**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -40,11 +40,11 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.1 |
-| Stand | 02.12.2026 |
-| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell) und Tag 48 (Supabase, Login und Rollen) |
+| Version | 1.3 |
+| Stand | 04.12.2026 |
+| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen) und Tag 50 (Statistik im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Tabellen, 107 Spalten; davon 5 Tabellen in Supabase (E15) |
+| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -79,7 +79,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 |---|---|
 | Fachanwendung EquiBill Manage (Pferde, Beritt, Turnierkosten, Rechnungen der Nutzer, Stallorganisation) | eigenes Datenmodell, nicht Teil des Shops (ROADMAP: „Datenmodell entwickeln“ für Manage) |
 | Passwörter und Login-Daten in eigenen Tabellen | **seit 1.1:** Registrierung, Anmeldung und Passwörter übernimmt der Login-Dienst von Supabase (`auth.users`, Passwort nur als Hashwert); `kunden` speichert nur die Verbindung `konto_id` und die `rolle`, **keine** Zugangsdaten (Kap. 22) |
-| Tracking und Analytics | ausdrücklich ausgeschlossen |
+| Tracking und Analytics | **seit 1.3:** nur die eigenständige Tabelle `ereignisse` für die Shop-Statistik mit Einwilligung (Kap. 6.10, 22.10, E26–E32); **ohne** Verbindung zu Kunden, Konten oder Bestellungen. Fremde Analysedienste bleiben ausgeschlossen |
 | echte Zahlungsabwicklung, Zahlungsanbieter-Anbindung | nur das Speichern von Zahlungsvorgängen wird modelliert |
 | automatische Abo-Verlängerung | nur die Datenstruktur; die Ausführung ist eine spätere Aufgabe |
 | Rabatte, Gutscheine, Rechnungsnummernkreis, Steuer-Sonderfälle | offene Fragen, Kap. 20 |
@@ -100,7 +100,8 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 7 | `produktversionen` | veröffentlichte Versionen eines digitalen Produkts | 7 | `produktversion_id` |
 | 8 | `produktdateien` | Dateien innerhalb einer Produktversion | 7 | `datei_id` |
 | 9 | `abonnements` | individuell vereinbarte Software-Verträge | 15 | `abonnement_id` |
-| | **Summe** | | **107** | |
+| | **Summe Shop** | | **107** | |
+| 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
 
@@ -302,6 +303,37 @@ Zweck: individuell vereinbarter Software-Vertrag (EquiBill Manage). `produkte` e
 
 Zusätzlich: `UNIQUE (abonnement_id, produkt_id)` als technische Hilfsregel für Folgeabrechnungen (Kap. 8).
 
+### 6.10 `ereignisse` (seit 1.3, Tag 50)
+
+Zweck: Statistik zur Nutzung des Shops (`implementierungsplan.md`). Eine Zeile = ein Ereignis, das der Browser **nach dem Ja im Einwilligungsbanner** meldet. Die Tabelle steht **für sich**: kein Fremdschlüssel zu Kunden, Konten, Bestellungen oder Produkten (E27). Zeilen werden nach **30 Tagen** gelöscht (E30).
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `ereignis_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1042` | laufende Nummer; `BIGINT`, weil Ereignisse viel häufiger entstehen als Bestellungen (O18) |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()`; **die Website darf sie nicht setzen** (E29) | `2026-12-04 10:15:03+01` | Zeitpunkt, von der Datenbank vergeben |
+| `ereignis` | `TEXT` | – | Pflicht, NOT NULL, CHECK in (`page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`) | `add_to_cart` | Name wie bei Google Analytics (E26) |
+| `sitzung` | `UUID` | – | Pflicht, NOT NULL | `0b6c…` (zufällig) | zufällige Sitzungsnummer, erst nach dem Ja im Browser erzeugt, nur bis 30 Minuten ohne Aktivität oder Schließen des Tabs gültig (E28) |
+| `pfad` | `TEXT` | – | Pflicht, NOT NULL, höchstens 200 Zeichen, CHECK `pfad ~ '^/[A-Za-z0-9._/-]*$'` | `/equibill/website/produkte/tournament-planner.html` | nur der Pfad der Seite; **kein** `?…` oder `#…`, kein Rechnername (E31) |
+| `produkt` | `TEXT` | – | **bedingt** (Tabelle unten), 1 bis 100 Zeichen | `Tournament Planner` | Produktname wie auf der Website; bei Tarifen `EquiBill Manage – Basic` usw., auf `software.html` `EquiBill Manage` (Entscheidung A) |
+| `menge` | `INTEGER` | – | **bedingt**, CHECK `1 … 99` | `1` | hineingelegte bzw. entfernte Stückzahl |
+| `einmalig_cent` | `INTEGER` | – | **bedingt**, CHECK `0 … 10000000` | `2900` | Wert der Einmalpreise in Cent (brutto, wie angezeigt) |
+| `monatlich_cent` | `INTEGER` | – | **bedingt**, CHECK `0 … 10000000` | `0` | Wert der Abo-Preise in Cent pro Monat (brutto) – getrennt von einmalig (Entscheidung B) |
+| `artikel_anzahl` | `INTEGER` | – | **bedingt**, CHECK `0 … 1980` | `2` | Anzahl der Artikel im Warenkorb (Summe der Mengen, höchstens 20 × 99) |
+| `artikel` | `JSONB` | – | **bedingt**, Liste mit 1 bis 20 Einträgen `{"produkt": Text 1–100, "menge": 1–99, "cent": 0–10000000, "monatlich": true/false}`, keine weiteren Felder | `[{"produkt":"Tournament Planner","menge":1,"cent":2900,"monatlich":false}]` | bestellte Artikel; **ohne** Bestellnummer, Name oder Adresse (Entscheidung C) |
+
+**Welche Spalte bei welchem Ereignis** (CHECK je Ereignis; „–“ = muss leer sein):
+
+| Ereignis | `produkt` | `menge` | `einmalig_cent` / `monatlich_cent` | `artikel_anzahl` | `artikel` |
+|---|---|---|---|---|---|
+| `page_view` | – | – | – | – | – |
+| `view_item` | Pflicht | – | – | – | – |
+| `add_to_cart` | Pflicht | Pflicht | Pflicht (genau einer > 0 oder beide 0) | – | – |
+| `remove_from_cart` | Pflicht | Pflicht | – | – | – |
+| `view_cart` | – | – | Pflicht | Pflicht | – |
+| `purchase` | – | – | Pflicht (Summen der Artikel) | – | Pflicht |
+
+**Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsart, Formulareingaben, Gerätemerkmale (E27). Bei `view_item` kein Preis, weil keine Frage ihn braucht (Datensparsamkeit; Abweichung von Folie 10 der Präsentation Tag 49).
+
 ---
 
 ## 7. Datentypen und Speicherregeln
@@ -400,6 +432,7 @@ erDiagram
     abonnements |o--o{ bestellpositionen : "Folgeabrechnung"
     auth_users["auth.users"]
     auth_users |o--o| kunden : "Login-Konto von"
+    %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -447,6 +480,20 @@ erDiagram
     auth_users {
         uuid id PK "Supabase Login-Dienst"
         text email "Login"
+    }
+
+    ereignisse {
+        bigint ereignis_id PK "automatisch"
+        timestamptz erstellt_am "Default now"
+        text ereignis "sechs erlaubte Namen"
+        uuid sitzung "zufaellig, nach Ja"
+        text pfad "nur Pfad"
+        text produkt "bedingt"
+        int menge "bedingt"
+        int einmalig_cent "bedingt"
+        int monatlich_cent "bedingt"
+        int artikel_anzahl "bedingt"
+        jsonb artikel "nur purchase"
     }
 
     bestellungen {
@@ -541,7 +588,7 @@ erDiagram
     }
 ```
 
-**Prüfung der Mermaid-Syntax (Stand 1.0):** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft. **Version 1.1** (zusätzlich `auth.users`, 14 Beziehungslinien): Prüfung siehe Änderungsprotokoll, Kap. 21.
+**Prüfung der Mermaid-Syntax (Stand 1.0):** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft. **Version 1.1** (zusätzlich `auth.users`, 14 Beziehungslinien): Prüfung siehe Änderungsprotokoll, Kap. 21. **Version 1.3** (zusätzlich `ereignisse` als einzelner Kasten ohne Linie, 11 Tabellenkästen): Rendering noch nicht geprüft, wird mit der Doku-Seite nachgezogen.
 
 ## 11. Legende zur Krähenfuß-Notation
 
@@ -622,6 +669,13 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E23 | **Angemeldete** bestellen über ihre **eigene** Kundenzeile (`konto_id = auth.uid()`); **Gäste** bekommen je Bestellung eine **neue** Zeile ohne `konto_id` mit Name, E-Mail und Anschrift aus dem Formular. Die Rechnungsangaben stehen immer als Momentaufnahme in der Bestellung; die Anschrift in „Mein Konto“ bleibt unverändert | Die Regel „Eigene Bestellungen lesen“ greift sofort, und Konten tauchen nicht mehrfach in `kunden` auf. Gäste werden nicht über die E-Mail zusammengeführt (E8) |
 | E24 | **Mengenbremse und Grenzen:** höchstens **3** Bestellungen je E-Mail-Adresse und höchstens **20** insgesamt in den letzten 60 Minuten; 1 bis 20 Positionen, Menge 1 bis 99, jedes Produkt höchstens einmal je Bestellung, nur verfügbare Produkte, Feldlängen wie in 6.3 und 6.4, Land `DE`, `AT` oder `CH`, PLZ 5 Ziffern (DE) bzw. 4 (AT, CH) | Die Funktion ist für jeden aufrufbar; die Grenzen schützen den kostenlosen Tarif vor einer Flut. Kein vollständiger Schutz (kein CAPTCHA, keine Sperre je Absender), für eine Demo mit erfundenen Daten angemessen. Werte „streng“ nach Entscheidung der Teilnehmerin |
 | E25 | Die **Zahlungsart** der Demo-Kasse wird **nicht** gespeichert; jede Bestellung bleibt `created` | `zahlungen` ist nur geplant (E15); keine Zahlungsintegration (O9) |
+| E26 | **Statistik als Eigenbau in der eigenen Datenbank** (Tag 50): eine Tabelle `ereignisse` mit genau sechs Ereignisnamen wie bei Google Analytics (`page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`) | Kursentscheidung (Präsentation Tag 49, Folien 17–18): Daten bleiben in Frankfurt, keine Weitergabe an Dritte, keine Kosten. Standardnamen halten einen späteren Werkzeugwechsel offen |
+| E27 | `ereignisse` hat **keine Fremdschlüssel** und keine Spalte, die auf eine Person oder Bestellung verweist; Produkte stehen als **Name** (Text) darin | Eine Verbindung zu `kunden` oder `bestellungen` würde aus der Statistik ein Nutzerprofil machen (Entscheidung C, keine Bestellnummer). Ein Fremdschlüssel auf `produkte` würde mit RESTRICT das Ändern des Sortiments an Statistikdaten binden; außerdem zählt `software.html` als „EquiBill Manage“, das als Produkt nur in drei Tarifen existiert (E3) |
+| E28 | **Sitzung statt Besucher:** zufällige UUID im `sessionStorage`, erst nach dem Ja; neue Nummer nach 30 Minuten ohne Aktivität oder beim Schließen des Tabs. Kein Wiedererkennen über Besuche hinweg | Alle Pflicht-Kennzahlen rechnen je Sitzung (Folie 11). Eine dauerhafte Besucherkennung bräuchte mehr Speicher auf dem Gerät und wäre für keine Frage nötig |
+| E29 | **Eintragen darf jeder, lesen und löschen nur der Admin.** Besucher und Angemeldete dürfen nur die Spalten `ereignis` bis `artikel` eintragen (Spaltenrecht), **nicht** `ereignis_id` und `erstellt_am`; kein Lesen, Ändern oder Löschen. Die Auswertung liefert die Funktion `statistik_auswerten(tage)`, die selbst `ist_admin()` prüft und nur fertige Zahlen zurückgibt | Aufgabe Tag 50: „eintragen darf jeder, lesen und löschen nur der Admin“, „die Zahlen rechnet die Datenbank aus“. Ohne Recht auf `erstellt_am` kann niemand Ereignisse in die Vergangenheit datieren |
+| E30 | **Löschen nach 30 Tagen** per täglichem Auftrag in der Datenbank (Erweiterung `pg_cron`); Ausnahme von der Regel „keine Löschbefehle“ (22.8), gilt **nur** für `ereignisse` | Speicherdauer laut Aufgabe und Folie 27. Ereignisse sind keine Kaufdaten; die Bestellungen selbst bleiben unverändert in `bestellungen` |
+| E31 | Nur der **Pfad** der Seite wird gespeichert, geprüft per Muster (nur Buchstaben, Ziffern, `.`, `_`, `-`, `/`). Wird die Website per Doppelklick geöffnet (`file://`), sendet sie nichts | Suchparameter und Anker könnten Eingaben enthalten; ein `file://`-Pfad enthielte den Benutzernamen des Rechners |
+| E32 | **Der Admin wird nicht gezählt**, indem der Browser nichts sendet, solange ein Admin angemeldet ist; Testdaten werden vor dem Start gelöscht | Die Datenbank kann den Admin nicht erkennen, weil bewusst keine Konto-ID mitgeht (E27) |
 
 ---
 
@@ -867,6 +921,7 @@ Drei Rider Portfolio: Netto Position 3 × 4118 = 12354 · Steuer 12354 × 0,19 =
 | Abonnement | beendete Abos bleiben als `expired` erhalten | F13, F8 RESTRICT |
 | Kundenadresse ändern | nur `kunden`; `bestellungen.rechnung_*` bleiben | Snapshot |
 | Login-Konto löschen (seit 1.1) | Kunde und Bestellungen bleiben, `kunden.konto_id` wird leer; der Kunde ist danach wie ein Gast | F14 mit SET NULL (E19) |
+| Statistik-Ereignis (seit 1.3) | wird nach 30 Tagen automatisch gelöscht; der Admin darf Testdaten löschen; ändern darf niemand | täglicher Auftrag (E30), Zugriffsregel (E29) |
 
 **Kein `CASCADE`** für Bestellungen, Positionen, Zahlungen oder Abos. `CASCADE` würde z. B. beim Löschen eines Kunden automatisch alle seine Bestellungen mitlöschen – genau das soll nie passieren.
 
@@ -1072,7 +1127,7 @@ Getroffene Entscheidungen stehen in Kap. 12.3; hier stehen nur **offene** Punkte
 | O11 | Vertragsänderungen und Tarifwechsel | Wechsel Basic → Professional: neues Abo oder Änderung mit Historie? Anteilige Abrechnung? Jährliche Tarife? | ggf. Tabelle `abonnement_aenderungen` |
 | O12 | Mehrere Softwarelizenzen in einem Kauf | Was bedeutet `menge = 2` bei einem Abo: ein Vertrag mit zwei Plätzen oder zwei Verträge? (Heute: ein Abo je Position) | ggf. Spalte für Lizenzanzahl oder Regel `menge = 1` bei Abos |
 | O13 | Login und Registrierung | **Teilweise erledigt (1.1):** Kundenkonto über Supabase Auth mit `kunden.konto_id` und `rolle` (E16–E19). Weiter offen: Zusammenführen von Gastbestellungen mit einem späteren Konto, E-Mail eindeutig? | **keine** Passwörter in `kunden` |
-| O14 | Tracking und Analytics | Ob und welche Auswertungen, mit Einwilligung | außerhalb dieses Modells |
+| O14 | Tracking und Analytics | **Teilweise erledigt (1.3):** Statistik mit Einwilligung in `ereignisse` (E26–E32). Weiter offen: Schutz vor gefälschten Ereignissen und Bots, Auswertung über 30 Tage hinaus (nur mit zusammengefassten Zahlen ohne Sitzungsnummer) | keine Verbindung zu `kunden` |
 | O15 | Bestellstatus „erstattet“ | Reicht `completed` + Berechnung, oder eigener Status für Teil-/Vollerstattung? | ggf. weiterer Statuswert |
 | O16 | Produktform der Vorlagen | Tournament Planner, Portfolios, Kits sind als Downloads modelliert; Produktform ist laut Briefing noch offen | ggf. andere `produktart` |
 | O17 | Deaktivierte Dateien bereits gekaufter Versionen | Ersatzdatei, Ersatzversion oder Hinweis? | Regel zu T11 |
@@ -1181,6 +1236,22 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 - **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
 - **Online (GitHub Pages, nach Push von a36fcfd):** Gastbestellung über die veröffentlichte Website im privaten Fenster → Bestellnummer `EB-2026-…`, in der Abfrage im SQL Editor als „Gast“ sichtbar. Ein erster Versuch lief noch mit der alten Fassung aus dem Browser-Zwischenspeicher (Nummer `EB-DEMO-…`, nichts übertragen); Lehre: nach einem Update im privaten Fenster oder mit Cmd + Shift + R testen.
 
+### Version 1.3 (04.12.2026, Tag 50: Statistik im Shop)
+
+**Strukturelle Änderungen** (zuerst dokumentiert, Umsetzung folgt in `schema.sql` Teil 8; Sicherung der Fassung 1.2: `_archiv/_archiv_2026-12-04_vor-statistik/datenmodell.md`). Grundlage: `implementierungsplan.md` v0.1, freigegeben am 04.12.2026.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä12 | Tabelle `ereignisse` mit 11 Spalten und Prüfregeln je Ereignis (Kap. 6.10) | neue Tabelle, ohne Beziehung | E26–E28, E31 |
+| Ä13 | Rechte: Eintragen (nur bestimmte Spalten) für Besucher und Angemeldete; Lesen und Löschen nur über Zugriffsregeln für den Admin | neue Rechte und Zugriffsregeln | E29 |
+| Ä14 | Funktion `statistik_auswerten(tage)` | neue Funktion, nur für Angemeldete ausführbar, prüft `ist_admin()` | E29 |
+| Ä15 | Täglicher Löschauftrag (30 Tage) und Index auf `erstellt_am` | Datenbankauftrag, Index | E30 |
+| Ä16 | Kap. 4, 5, 10, 12.3, 20, 22 an die neue Tabelle angepasst | Dokumentation | – |
+
+Keine destruktive Änderung an bestehenden Tabellen: Die neun Shop-Tabellen, ihre Spalten, Rechte und Beziehungen bleiben unverändert.
+
+**Technische Prüfungen:** folgen nach dem Ausführen von Teil 8 (Tests 1–7 aus `implementierungsplan.md`, Kap. 8).
+
 ## 22. Umsetzung in Supabase
 
 Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgesetzt ist und **wer was darf**. Das SQL dazu steht in `supabase/schema.sql` (Tabellen, Trigger, Admin-Prüfung, Rechte, Zugriffsregeln) und `supabase/seed.sql` (Kategorien und Produkte). Reihenfolge bei Änderungen: erst dieses Dokument, dann das SQL, dann die Datenbank.
@@ -1190,7 +1261,7 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | Angabe | Wert |
 |---|---|
 | Projekt | `equibill`, Region Central EU (Frankfurt), kostenloser Tarif |
-| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15) |
+| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15); geplant seit 1.3: `ereignisse` (22.10) |
 | Nur geplant | `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` |
 | Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen und (seit 1.2) Test-Bestellungen mit erfundenen Angaben |
 | Login | Supabase Auth (E-Mail und Passwort, mind. 8 Zeichen; E-Mail-Bestätigung im Kurs ausgeschaltet) |
@@ -1214,6 +1285,8 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | `bestellungen` | nichts | eigene lesen (über `kunden.konto_id`) | alle lesen |
 | `bestellpositionen` | nichts | die der eigenen Bestellungen lesen | alle lesen |
 | Funktion `bestellung_anlegen` (seit 1.2) | aufrufen (Gastbestellung) | aufrufen (Bestellung über das eigene Konto) | aufrufen |
+| `ereignisse` (seit 1.3) | eintragen (nur Spalten `ereignis` bis `artikel`) | eintragen (wie Besucher) | lesen und löschen; die Website des Admins sendet nichts (E32) |
+| Funktion `statistik_auswerten` (seit 1.3) | nichts | aufrufen, erhält aber nur „kein Zugriff“ | aufrufen, erhält die Kennzahlen |
 
 **Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen direkt in die Tabellen schreiben, ändern oder löschen (angelegt werden sie seit 1.2 nur über die Funktion, 22.9); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
 
@@ -1270,7 +1343,7 @@ Beispiel: Tournament Planner, netto 2437 → brutto round(2437 × 1,19) = round(
 - **Grenze von `create table if not exists`:** Gibt es eine Tabelle schon, überspringt `schema.sql` sie ganz, auch wenn sich ihre Definition geändert hat. Spätere Änderungen an bestehenden Tabellen brauchen einen eigenen, geprüften Änderungsbefehl (`alter table …`), erst dokumentiert, dann ausgeführt.
 - **Rechte nur aus `schema.sql`:** Jeder Lauf entzieht zuerst alle Rechte (`revoke all`) und vergibt dann genau die aus 22.3. Von Hand im Dashboard vergebene Rechte verschwinden dabei; das ist gewollt, die Datei ist die einzige Quelle für Rechte.
 - **`seed.sql` nur beim Einrichten:** Der Seed erkennt Produkte am Namen. Hat der Admin ein Produkt umbenannt, würde ein neuer Lauf es unter dem alten Namen noch einmal anlegen. Deshalb nur in einem neuen Projekt ausführen, nicht nach Änderungen durch den Admin.
-- **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`.
+- **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`. **Einzige Ausnahme (seit 1.3):** der tägliche Löschauftrag für `ereignisse` älter als 30 Tage (E30); er läuft in der Datenbank, nicht beim Ausführen von `schema.sql`.
 - **Geldbeträge** in ganzen Cent, `produkte.preis_cent` ist netto (E2); den Bruttopreis rechnet die Datenbank (Sicht `shop_produkte`, E20; bei Bestellungen die Funktion, E21).
 - **Tabellenübergreifende Regeln (Kap. 13.2):** T1, T2 und T16 setzt seit 1.2 die Funktion `bestellung_anlegen` durch (22.9); T15 über die Zugriffsregeln. Nicht umgesetzt: T12 als Trigger (über die Website hat niemand Änderungsrechte auf Bestellungen, ändern ginge nur im SQL Editor) und T14 (keine Zahlungen).
 
@@ -1301,3 +1374,16 @@ Scheitert ein Schritt, wird **nichts** gespeichert (eine Transaktion). Ablehnung
 - **Fund 3:** Die Grenze je E-Mail verrät, ob mit einer Adresse in der letzten Stunde schon dreimal bestellt wurde. Bei erfundenen Daten unkritisch.
 - **Fund 4:** Bestellnummern sind fortlaufend und verraten die Anzahl der Bestellungen zwischen zwei Käufen. Ein echter Shop würde zufällige Nummern nutzen.
 - **Fund 5:** Gäste können eine fremde E-Mail-Adresse eintragen. Es wird keine E-Mail verschickt; ein echter Shop bräuchte eine Bestätigung per E-Mail (Double-Opt-in). In der Demo: Hinweis „nur erfundene Testdaten“.
+
+### 22.10 Statistik: Tabelle `ereignisse` (seit 1.3, Tag 50)
+
+Grundlage: `implementierungsplan.md`. Die Website meldet nach dem Ja im Banner sechs Ereignisse (Kap. 6.10); die Verwaltung zeigt im Tab „Statistik“ nur fertige Zahlen.
+
+| Thema | Regel |
+|---|---|
+| Eintragen | Besucher (`anon`) und Angemeldete (`authenticated`) dürfen Zeilen eintragen, aber nur die Spalten `ereignis`, `sitzung`, `pfad`, `produkt`, `menge`, `einmalig_cent`, `monatlich_cent`, `artikel_anzahl`, `artikel`. Nummer und Zeitpunkt setzt die Datenbank. Die Website liest nach dem Eintragen nichts zurück |
+| Lesen, Löschen | nur der Admin (Zugriffsregeln mit `ist_admin()`); Ändern darf niemand |
+| Auswertung | Funktion `statistik_auswerten(tage)` mit `tage` = 7 oder 30. Läuft mit den Rechten der fragenden Person (`security invoker`), prüft zuerst `ist_admin()` und lehnt sonst mit `EB_ZUGRIFF` ab. Rückgabe: Kennzahlen K1–K11, Trichter, Zahlen je Produkt, die 10 häufigsten Seiten, Verlauf je Tag (Tag nach deutscher Zeit, `Europe/Berlin`). Die drei Tarife werden je Produkt unter „EquiBill Manage“ zusammengefasst, damit Ansichten und Warenkorb zusammenpassen; im Umsatz bleiben sie getrennt nach monatlich |
+| Quoten | Grundlage immer Sitzungen (Kap. 2 des Plans); bei Grundlage 0 liefert die Funktion leer statt einer Division durch null |
+| Speicherdauer | täglicher Auftrag löscht Zeilen älter als 30 Tage (E30) |
+| Grenzen | Jeder kann Ereignisse eintragen; die Prüfregeln begrenzen Art und Größe, verhindern aber keine absichtlich gefälschten Zahlen. Keine Mengenbremse, weil ohne Kennung nicht nach Absendern unterschieden werden kann (O14). Bots werden nicht herausgefiltert |
