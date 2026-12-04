@@ -1179,7 +1179,7 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 - **Test C (Run as `anon`):** direktes Eintragen in `bestellungen` → `ERROR 42501: permission denied` (gewünscht; nur die Funktion darf schreiben).
 - **Website (localhost):** Demo-Bestellung als Gast mit „Testdaten einfügen“ → Bestellnummer aus der Datenbank (`EB-2026-…`) auf der Bestätigung, Warenkorb danach leer. Angemeldet als Kunde: Prüfschritt zeigt „Du bist angemeldet: Die Bestellung wird deinem Konto zugeordnet.“, Bestellung angelegt. `admin.html` (als Admin) zeigt unter „Bestellungen“ beide Arten richtig als „Gast“ bzw. „Konto“.
 - **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
-- **Noch nicht getestet:** Bestellung über die veröffentlichte Website (GitHub Pages); folgt nach dem Hochladen.
+- **Online (GitHub Pages, nach Push von a36fcfd):** Gastbestellung über die veröffentlichte Website im privaten Fenster → Bestellnummer `EB-2026-…`, in der Abfrage im SQL Editor als „Gast“ sichtbar. Ein erster Versuch lief noch mit der alten Fassung aus dem Browser-Zwischenspeicher (Nummer `EB-DEMO-…`, nichts übertragen); Lehre: nach einem Update im privaten Fenster oder mit Cmd + Shift + R testen.
 
 ## 22. Umsetzung in Supabase
 
