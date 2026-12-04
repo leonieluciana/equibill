@@ -4,7 +4,7 @@
    7) Produktseiten: Galerie „Papierstapel“   8) Preise und Verfügbarkeit aus der Datenbank (Supabase)
    9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth)   10) Verwaltung (admin.html, nur Rolle admin)
    11) Einwilligung Statistik: Hinweis, Entscheidung speichern, Widerruf über „Datenschutz-Einstellungen“
-   12) Statistik: sechs Ereignisse an die Tabelle ereignisse senden – nur nach dem Ja
+   12) Statistik: sechs Ereignisse (mit Bonus begin_checkout sieben) an die Tabelle ereignisse senden – nur nach dem Ja
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -453,8 +453,17 @@
 
       // Schritt 1 → 2
       cartPage.querySelector('[data-checkout-start]').addEventListener('click', function () {
-        if (!readCart().length) { renderCart(); return; }
+        var kasseItems = readCart();
+        if (!kasseItems.length) { renderCart(); return; }
         showStep('form', formEl.querySelector('[data-checkout-focus]'));
+        // Statistik (Abschnitt 12, Bonus E34): Kasse begonnen – erst, wenn Schritt 02 wirklich offen ist.
+        // Gleiche Angaben wie „Warenkorb angesehen“; keine Formulareingaben (das Formular ist noch leer).
+        var kasseWerte = warenkorbWerte(kasseItems);
+        statistikMelden('begin_checkout', {
+          artikel_anzahl: Math.min(1980, countItems(kasseItems)),
+          einmalig_cent: kasseWerte.einmalig_cent,
+          monatlich_cent: kasseWerte.monatlich_cent
+        });
       });
 
       // Zurück-Schaltflächen (zum Warenkorb oder zu den Angaben)
@@ -1959,7 +1968,10 @@
         ['Demo-Umsatz einmalig', aEuro(k.umsatz_einmalig_cent || 0), 'Summe der Einmalpreise, brutto'],
         ['Demo-Umsatz monatlich', aEuro(k.umsatz_monatlich_cent || 0), 'Summe der Abo-Preise pro Monat, brutto'],
         ['Warenkorb-Aufrufe', sAlsZahl(k.warenkorb_aufrufe), 'Aufrufe der Seite Warenkorb'],
-        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), '„In den Warenkorb“ je Produktansicht']
+        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), '„In den Warenkorb“ je Produktansicht'],
+        // Bonus (E34): Kasse begonnen und Abbruch in der Kasse
+        ['Kasse begonnen', sAlsProzent(k.kasse_quote), 'Anteil der Sitzungen mit „Demo-Bestellung absenden“ (' + sAlsZahl(k.kasse_anzahl) + ')'],
+        ['Abbruch in der Kasse', sAlsProzent(k.abbruch_kasse), sAlsZahl(k.abbruch_kasse_anzahl) + ' von ' + sAlsZahl(k.kasse_anzahl) + ' Sitzungen mit Kasse ohne Bestellung']
       ];
       var kListe = sBereich.querySelector('[data-statistik-kennzahlen]');
       kListe.textContent = '';
@@ -1974,7 +1986,7 @@
       });
 
       // Trichter: Balkenbreite = Anteil an allen Sitzungen (CSS-Variable, kein Inline-Style im HTML)
-      var stufenText = { sitzungen: 'Sitzungen', gelegt: 'In den Warenkorb gelegt', angesehen: 'Warenkorb angesehen', bestellt: 'Demo-Bestellung' };
+      var stufenText = { sitzungen: 'Sitzungen', gelegt: 'In den Warenkorb gelegt', angesehen: 'Warenkorb angesehen', kasse: 'Kasse begonnen', bestellt: 'Demo-Bestellung' };
       var tListe = sBereich.querySelector('[data-statistik-trichter]');
       tListe.textContent = '';
       (d.trichter || []).forEach(function (st) {
