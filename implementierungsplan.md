@@ -1,6 +1,6 @@
 # Implementierungsplan Statistik im Shop – EquiBill (Demo)
 
-Stand: 04.12.2026 · Version 0.2 (Pflichtteil umgesetzt und online; Bonus `begin_checkout` geplant, zur Prüfung)
+Stand: 04.12.2026 · Version 0.3 (Pflichtteil und Bonus `begin_checkout` umgesetzt, getestet und online)
 Grundlage: Aufgabe Tag 50 „Statistik für deinen Shop“, Präsentation Tag 49 „Webanalyse im Shop“ (Folien 5–34).
 Alles ist erfunden: fiktives Unternehmen, Demo-Shop, keine echten Kundendaten. Keine Rechtsberatung.
 

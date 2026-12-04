@@ -1250,7 +1250,14 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 
 Nicht destruktiv: Die Prüfregeln werden weiter, nicht enger; vorhandene Zeilen erfüllen sie weiterhin.
 
-**Technische Prüfungen:** folgen nach dem Ausführen von Teil 9.
+**Technische Prüfungen (04.12.2026; Skripte in `supabase/tests_statistik.sql`, jeweils rückgängig gemacht):**
+
+- **SQL:** Teil 9 im SQL Editor ausgeführt, „Success“.
+- **Test 1 (Run as `anon`):** sieben Ereignisse eintragbar (neu E7 `begin_checkout`); neu abgewehrt mit `23514`: Kasse mit leerem Warenkorb (V14), Kasse mit Produktname (V15); alle Abwehren aus 1.3 unverändert; Mengenbremse nach 7 + 293 = 300.
+- **Nebenbefund:** Test 1 versehentlich als Admin ausgeführt: Lesen, Löschen und Auswertung sind für den Admin erlaubt (richtig), Zeitpunkt setzen, Ändern und alle Prüfregeln gelten auch für ihn.
+- **Test 3 (Run as `authenticated`, Admin):** 7 Zeilen in 2 Sitzungen; `kasse_quote` 100 (2 von 2), `abbruch_kasse` 50 (1 von 2), Bestellquote 50, Trichter 2 → 1 → 1 → 2 → 1, von Hand nachgerechnet.
+- **Website:** Tab „Statistik“ lokal mit 13 Karten und 5 Trichterstufen (leere Tabelle: überall „–“). Online als Besucher: in den Warenkorb, Warenkorb, „Demo-Bestellung absenden“ → 4 Ereignisse mit Status 201; Tab „Statistik“ (Teilnehmerin, Admin): Kasse begonnen 100 %, Abbruch in der Kasse 100 % (1 von 1), wie erwartet. Danach 4 Testereignisse gelöscht.
+- **Hinweis:** Die Doku-Seite `dokumentation/datenmodell/` zeigt den Stand 1.3; der Bonus (1.4) ist dort noch nicht eingetragen.
 
 ### Version 1.3 (04.12.2026, Tag 50: Statistik im Shop)
 
