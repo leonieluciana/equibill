@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Tests für die Statistik (schema.sql Teil 8)
--- Stand: 04.12.2026 · zuerst ausgeführt am 04.12.2026, alle bestanden
+-- Stand: 04.12.2026 (mit Bonus begin_checkout, Teil 9) · zuerst ausgeführt am 04.12.2026
 -- (Ergebnisse: datenmodell.md, Kap. 21, Version 1.3)
 --
 -- Jeder Test meldet sein Ergebnis absichtlich als rote Fehlermeldung.
@@ -59,6 +59,13 @@ begin
         {"produkt":"EquiBill Manage – Basic","menge":1,"cent":1900,"monatlich":true}]');
     r := r || E'E6 purchase eingetragen: ok\n';
   exception when others then r := r || 'E6 FEHLER: ' || sqlerrm || E'\n'; end;
+
+  -- seit Teil 9 (Bonus): Kasse begonnen
+  begin
+    insert into public.ereignisse (ereignis, sitzung, pfad, einmalig_cent, monatlich_cent, artikel_anzahl)
+    values ('begin_checkout', sid, '/equibill/website/warenkorb.html', 2900, 1900, 2);
+    r := r || E'E7 begin_checkout eingetragen: ok\n';
+  exception when others then r := r || 'E7 FEHLER: ' || sqlerrm || E'\n'; end;
 
   -- VERBOTEN: jede Zeile muss "abgewehrt" melden
   begin
@@ -125,6 +132,18 @@ begin
     r := r || E'V12 Auswertung aufrufen: NICHT ABGEWEHRT!\n';
   exception when others then r := r || 'V12 Auswertung aufrufen: abgewehrt (' || sqlstate || E')\n'; end;
 
+  begin
+    insert into public.ereignisse (ereignis, sitzung, pfad, einmalig_cent, monatlich_cent, artikel_anzahl)
+    values ('begin_checkout', sid, '/x.html', 0, 0, 0);
+    r := r || E'V14 Kasse mit leerem Warenkorb: NICHT ABGEWEHRT!\n';
+  exception when others then r := r || 'V14 Kasse mit leerem Warenkorb: abgewehrt (' || sqlstate || E')\n'; end;
+
+  begin
+    insert into public.ereignisse (ereignis, sitzung, pfad, produkt, einmalig_cent, monatlich_cent, artikel_anzahl)
+    values ('begin_checkout', sid, '/x.html', 'Tournament Planner', 2900, 0, 1);
+    r := r || E'V15 Kasse mit Produktname: NICHT ABGEWEHRT!\n';
+  exception when others then r := r || 'V15 Kasse mit Produktname: abgewehrt (' || sqlstate || E')\n'; end;
+
   -- MENGENBREMSE: so lange eintragen, bis die Datenbank ablehnt
   begin
     loop
@@ -168,10 +187,15 @@ begin
       ('add_to_cart', sid, '/equibill/website/software.html', 'EquiBill Manage – Basic', 1, 0, 1900);
     insert into public.ereignisse (ereignis, sitzung, pfad, einmalig_cent, monatlich_cent, artikel_anzahl) values
       ('view_cart', sid, '/equibill/website/warenkorb.html', 0, 1900, 1);
+    insert into public.ereignisse (ereignis, sitzung, pfad, einmalig_cent, monatlich_cent, artikel_anzahl) values
+      ('begin_checkout', sid, '/equibill/website/warenkorb.html', 0, 1900, 1);
     insert into public.ereignisse (ereignis, sitzung, pfad, einmalig_cent, monatlich_cent, artikel) values
       ('purchase', sid, '/equibill/website/warenkorb.html', 0, 1900,
        '[{"produkt":"EquiBill Manage – Basic","menge":1,"cent":1900,"monatlich":true}]');
-    r := r || E'K1 fünf Ereignisse eingetragen: ok\n';
+    -- zweite Sitzung: Kasse begonnen, aber nicht bestellt (für K13)
+    insert into public.ereignisse (ereignis, sitzung, pfad, einmalig_cent, monatlich_cent, artikel_anzahl) values
+      ('begin_checkout', gen_random_uuid(), '/equibill/website/warenkorb.html', 2900, 0, 1);
+    r := r || E'K1 sieben Ereignisse in zwei Sitzungen eingetragen: ok\n';
   exception when others then r := r || 'K1 FEHLER: ' || sqlerrm || E'\n'; end;
 
   -- K2: lesen – wie viele Zeilen sieht dieses Konto?
