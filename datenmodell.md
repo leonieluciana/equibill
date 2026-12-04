@@ -313,8 +313,8 @@ Zweck: Statistik zur Nutzung des Shops (`implementierungsplan.md`). Eine Zeile =
 | `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()`; **die Website darf sie nicht setzen** (E29) | `2026-12-04 10:15:03+01` | Zeitpunkt, von der Datenbank vergeben |
 | `ereignis` | `TEXT` | – | Pflicht, NOT NULL, CHECK in (`page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`) | `add_to_cart` | Name wie bei Google Analytics (E26) |
 | `sitzung` | `UUID` | – | Pflicht, NOT NULL | `0b6c…` (zufällig) | zufällige Sitzungsnummer, erst nach dem Ja im Browser erzeugt, nur bis 30 Minuten ohne Aktivität oder Schließen des Tabs gültig (E28) |
-| `pfad` | `TEXT` | – | Pflicht, NOT NULL, höchstens 200 Zeichen, CHECK `pfad ~ '^/[A-Za-z0-9._/-]*$'` | `/equibill/website/produkte/tournament-planner.html` | nur der Pfad der Seite; **kein** `?…` oder `#…`, kein Rechnername (E31) |
-| `produkt` | `TEXT` | – | **bedingt** (Tabelle unten), 1 bis 100 Zeichen | `Tournament Planner` | Produktname wie auf der Website; bei Tarifen `EquiBill Manage – Basic` usw., auf `software.html` `EquiBill Manage` (Entscheidung A) |
+| `pfad` | `TEXT` | – | Pflicht, NOT NULL, höchstens 200 Zeichen, CHECK `pfad ~ '^/[a-z0-9._/-]*$'` (nur kleine Buchstaben, wie alle Dateinamen der Website) | `/equibill/website/produkte/tournament-planner.html` | nur der Pfad der Seite; **kein** `?…` oder `#…`, kein Rechnername (E31) |
+| `produkt` | `TEXT` | – | **bedingt** (Tabelle unten), 1 bis 100 Zeichen, nur Buchstaben (auch Umlaute), Ziffern, Leerzeichen, `&`, `-` und `–` | `Tournament Planner` | Produktname wie auf der Website; bei Tarifen `EquiBill Manage – Basic` usw., auf `software.html` `EquiBill Manage` (Entscheidung A) |
 | `menge` | `INTEGER` | – | **bedingt**, CHECK `1 … 99` | `1` | hineingelegte bzw. entfernte Stückzahl |
 | `einmalig_cent` | `INTEGER` | – | **bedingt**, CHECK `0 … 10000000` | `2900` | Wert der Einmalpreise in Cent (brutto, wie angezeigt) |
 | `monatlich_cent` | `INTEGER` | – | **bedingt**, CHECK `0 … 10000000` | `0` | Wert der Abo-Preise in Cent pro Monat (brutto) – getrennt von einmalig (Entscheidung B) |
@@ -676,6 +676,7 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E30 | **Löschen nach 30 Tagen** per täglichem Auftrag in der Datenbank (Erweiterung `pg_cron`); Ausnahme von der Regel „keine Löschbefehle“ (22.8), gilt **nur** für `ereignisse` | Speicherdauer laut Aufgabe und Folie 27. Ereignisse sind keine Kaufdaten; die Bestellungen selbst bleiben unverändert in `bestellungen` |
 | E31 | Nur der **Pfad** der Seite wird gespeichert, geprüft per Muster (nur Buchstaben, Ziffern, `.`, `_`, `-`, `/`). Wird die Website per Doppelklick geöffnet (`file://`), sendet sie nichts | Suchparameter und Anker könnten Eingaben enthalten; ein `file://`-Pfad enthielte den Benutzernamen des Rechners |
 | E32 | **Der Admin wird nicht gezählt**, indem der Browser nichts sendet, solange ein Admin angemeldet ist; Testdaten werden vor dem Start gelöscht | Die Datenbank kann den Admin nicht erkennen, weil bewusst keine Konto-ID mitgeht (E27) |
+| E33 | **Mengenbremse:** höchstens **300** Ereignisse pro Minute, alle Besucher zusammen (Trigger vor dem Eintragen); darüber Ablehnung `EB_GRENZE` | Schutz des kostenlosen Tarifs vor einer Flut (Entscheidung der Teilnehmerin, 04.12.2026). Ohne Kennung lässt sich nicht je Absender bremsen; wer die Grenze absichtlich ausschöpft, stoppt kurz die Statistik, nicht den Shop |
 
 ---
 
@@ -1246,6 +1247,8 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 | Ä13 | Rechte: Eintragen (nur bestimmte Spalten) für Besucher und Angemeldete; Lesen und Löschen nur über Zugriffsregeln für den Admin | neue Rechte und Zugriffsregeln | E29 |
 | Ä14 | Funktion `statistik_auswerten(tage)` | neue Funktion, nur für Angemeldete ausführbar, prüft `ist_admin()` | E29 |
 | Ä15 | Täglicher Löschauftrag (30 Tage) und Index auf `erstellt_am` | Datenbankauftrag, Index | E30 |
+| Ä17 | Mengenbremse: Trigger `ereignisse_mengenbremse` (300 pro Minute) | neuer Trigger | E33 |
+| Ä18 | Produktnamen und Pfad nur mit erlaubten Zeichen (Fund 1 des letzten Checks, 22.10) | Prüfregeln in 6.10 enger | E31 |
 | Ä16 | Kap. 4, 5, 10, 12.3, 20, 22 an die neue Tabelle angepasst | Dokumentation | – |
 
 Keine destruktive Änderung an bestehenden Tabellen: Die neun Shop-Tabellen, ihre Spalten, Rechte und Beziehungen bleiben unverändert.
@@ -1386,4 +1389,12 @@ Grundlage: `implementierungsplan.md`. Die Website meldet nach dem Ja im Banner s
 | Auswertung | Funktion `statistik_auswerten(tage)` mit `tage` = 7 oder 30. Läuft mit den Rechten der fragenden Person (`security invoker`), prüft zuerst `ist_admin()` und lehnt sonst mit `EB_ZUGRIFF` ab. Rückgabe: Kennzahlen K1–K11, Trichter, Zahlen je Produkt, die 10 häufigsten Seiten, Verlauf je Tag (Tag nach deutscher Zeit, `Europe/Berlin`). Die drei Tarife werden je Produkt unter „EquiBill Manage“ zusammengefasst, damit Ansichten und Warenkorb zusammenpassen; im Umsatz bleiben sie getrennt nach monatlich |
 | Quoten | Grundlage immer Sitzungen (Kap. 2 des Plans); bei Grundlage 0 liefert die Funktion leer statt einer Division durch null |
 | Speicherdauer | täglicher Auftrag löscht Zeilen älter als 30 Tage (E30) |
-| Grenzen | Jeder kann Ereignisse eintragen; die Prüfregeln begrenzen Art und Größe, verhindern aber keine absichtlich gefälschten Zahlen. Keine Mengenbremse, weil ohne Kennung nicht nach Absendern unterschieden werden kann (O14). Bots werden nicht herausgefiltert |
+| Mengenbremse | höchstens 300 Ereignisse pro Minute insgesamt (E33), sonst `EB_GRENZE`; die Website zeigt dabei nichts an, der Shop läuft weiter |
+| Grenzen | Jeder kann Ereignisse eintragen; die Prüfregeln begrenzen Art und Größe, verhindern aber keine absichtlich gefälschten Zahlen. Die Bremse wirkt für alle zusammen, nicht je Absender, weil es keine Kennung gibt (O14). Bots werden nicht herausgefiltert |
+
+**Letzter Check vor dem Ausführen (04.12.2026, durch Lesen; eine Test-Datenbank war lokal nicht vorhanden):** Zeitpunkt oder Nummer selbst setzen, als Besucher oder Kunde lesen, ändern oder löschen, die Auswertung ohne Admin aufrufen, falsche Ereignisnamen, unpassende Felder je Ereignis, übergroße oder falsch aufgebaute Artikellisten, Summen, die nicht zur Liste passen, Suchparameter im Pfad, die Funktionen über eigene Tabellen umlenken (fester Suchpfad): abgewehrt. Behoben: **Fund 1** – Produktname und Pfad waren freier Text; jetzt nur erlaubte Zeichen, sodass z. B. keine E-Mail-Adresse hineinpasst. **Fund 2** – keine Obergrenze; jetzt Mengenbremse (E33). Bewusst nicht geändert (bekannte Grenzen der Demo):
+
+- **Fund 3:** Jeder kann erfundene Ereignisse eintragen, auch `purchase`, und so Quoten und Demo-Umsatz verfälschen. Ein `purchase` direkt aus `bestellung_anlegen` würde das verhindern, bräuchte aber die Sitzungsnummer in der Bestellung, also genau die Verbindung zur Person, die Entscheidung C ausschließt.
+- **Fund 4:** Sitzungsnummern wählt der Browser; viele erfundene Nummern blähen die Zahl der Sitzungen auf (begrenzt durch die Bremse).
+- **Fund 5:** Wer die Bremse ausschöpft, stoppt bis zu einer Minute die Statistik für alle (Preis von E33).
+- **Fund 6:** Ob die Prüfregeln nur Lücken lassen, die hier beschrieben sind, wird erst der Test in Supabase zeigen (Tests A–F beim Ausführen).

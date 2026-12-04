@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 03.12.2026 (Tag 48, Bonus) · Grundlage: datenmodell.md, Version 1.2
+-- Stand: 04.12.2026 (Tag 50, Statistik) · Grundlage: datenmodell.md, Version 1.3
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -18,6 +18,9 @@
 --   7. Bestellen als Gast und mit Konto: Funktion bestellung_anlegen,
 --      Bestellnummern, Längengrenzen, Mengenbremse (datenmodell.md,
 --      E21–E25, Kap. 22.9)
+--   8. Statistik: Tabelle ereignisse, Rechte, Zugriffsregeln, Funktion
+--      statistik_auswerten, täglicher Löschauftrag nach 30 Tagen
+--      (datenmodell.md, E26–E32, Kap. 6.10 und 22.10)
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -30,6 +33,9 @@
 --   einer „destructive operation“ (drop trigger / drop policy if exists):
 --   Das ist hier in Ordnung, es werden keine Daten gelöscht.
 --   Diese Datei enthält KEIN drop table, KEIN delete und KEIN truncate.
+--   Einzige Ausnahme (Teil 8.6): Sie RICHTET einen täglichen Auftrag EIN,
+--   der Statistik-Ereignisse älter als 30 Tage löscht (E30). Beim
+--   Ausführen dieser Datei selbst wird nichts gelöscht.
 --
 -- AUSFÜHREN
 --   Supabase > SQL Editor > New query > Inhalt einfügen > Run.
@@ -783,5 +789,451 @@ $$;
 -- das Ausführen erlauben. Tabellenrechte (Teil 4) bleiben unverändert.
 revoke all     on function public.bestellung_anlegen(jsonb, jsonb) from public, anon, authenticated;
 grant  execute on function public.bestellung_anlegen(jsonb, jsonb) to   anon, authenticated;
+
+
+-- =====================================================================
+-- 8. STATISTIK (datenmodell.md E26–E32, Kap. 6.10 und 22.10)
+-- =====================================================================
+-- Grundidee: Nach dem Ja im Banner meldet der Browser sechs Ereignisse
+-- (page_view, view_item, add_to_cart, remove_from_cart, view_cart,
+-- purchase). Jeder darf EINTRAGEN, aber nichts lesen, ändern oder
+-- löschen. Lesen und löschen darf nur der Admin. Die Zahlen für den Tab
+-- „Statistik“ rechnet die Datenbank (Funktion statistik_auswerten).
+-- Die Tabelle hat bewusst KEINE Verbindung zu kunden, bestellungen oder
+-- produkte und keine Spalte für Namen, E-Mail, IP-Adresse, Konto-ID oder
+-- Bestellnummer (E27).
+
+-- 8.1 Prüffunktion für die Artikelliste bei purchase (Kap. 6.10)
+-- Erwartet: Liste mit 1 bis 20 Einträgen, jeder Eintrag GENAU
+--   { "produkt": Text 1–100, "menge": ganze Zahl 1–99,
+--     "cent": ganze Zahl 0–10000000 (Einzelpreis brutto),
+--     "monatlich": true/false }
+-- und: Summe cent × menge der Einmalpreise = einmalig_cent,
+--      Summe cent × menge der Abo-Preise   = monatlich_cent.
+-- immutable: gleiche Eingabe, gleiches Ergebnis; nur so darf eine
+-- Funktion in einer Prüfregel (check) stehen. Sie liest keine Tabelle.
+-- Ausführen darf sie jeder (Standard), weil die Prüfregel sie beim
+-- Eintragen mit den Rechten der eintragenden Person aufruft. Sie verrät
+-- nichts, sie prüft nur die übergebene Liste.
+create or replace function public.ereignis_artikel_gueltig(
+  p_artikel   jsonb,
+  p_einmalig  integer,
+  p_monatlich integer)
+returns boolean
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_eintrag   jsonb;
+  v_menge     numeric;
+  v_cent      numeric;
+  v_einmalig  numeric := 0;
+  v_monatlich numeric := 0;
+begin
+  if p_artikel is null or jsonb_typeof(p_artikel) is distinct from 'array' then
+    return false;
+  end if;
+  if jsonb_array_length(p_artikel) not between 1 and 20 then
+    return false;
+  end if;
+
+  for v_eintrag in select value from jsonb_array_elements(p_artikel) loop
+    -- jeder Eintrag ist ein Objekt mit genau vier Feldern der richtigen Art
+    if jsonb_typeof(v_eintrag) is distinct from 'object' then
+      return false;
+    end if;
+    if (select count(*) from jsonb_object_keys(v_eintrag)) <> 4
+       or jsonb_typeof(v_eintrag -> 'produkt')   is distinct from 'string'
+       or jsonb_typeof(v_eintrag -> 'menge')     is distinct from 'number'
+       or jsonb_typeof(v_eintrag -> 'cent')      is distinct from 'number'
+       or jsonb_typeof(v_eintrag -> 'monatlich') is distinct from 'boolean' then
+      return false;
+    end if;
+
+    -- Produktname: 1 bis 100 Zeichen, nur Zeichen, die in Produktnamen
+    -- vorkommen (wie Spalte produkt, 8.2), nicht nur Leerraum
+    if (v_eintrag ->> 'produkt') !~ '^[A-Za-zÄÖÜäöüß0-9 &–-]{1,100}$'
+       or btrim(v_eintrag ->> 'produkt') = '' then
+      return false;
+    end if;
+
+    -- Menge und Preis: ganze Zahlen in festen Grenzen
+    v_menge := (v_eintrag ->> 'menge')::numeric;
+    v_cent  := (v_eintrag ->> 'cent')::numeric;
+    if v_menge <> trunc(v_menge) or v_menge not between 1 and 99
+       or v_cent <> trunc(v_cent) or v_cent not between 0 and 10000000 then
+      return false;
+    end if;
+
+    if (v_eintrag ->> 'monatlich')::boolean then
+      v_monatlich := v_monatlich + v_menge * v_cent;
+    else
+      v_einmalig  := v_einmalig  + v_menge * v_cent;
+    end if;
+  end loop;
+
+  -- Summen müssen zur Liste passen (Entscheidung B: getrennt)
+  return v_einmalig = p_einmalig and v_monatlich = p_monatlich;
+end;
+$$;
+
+-- 8.2 Tabelle ereignisse (Kap. 6.10, Ä12)
+create table if not exists public.ereignisse (
+  ereignis_id    bigint      generated always as identity primary key,
+  erstellt_am    timestamptz not null default now(),
+  ereignis       text        not null,
+  sitzung        uuid        not null,
+  pfad           text        not null,
+  produkt        text,
+  menge          integer,
+  einmalig_cent  integer,
+  monatlich_cent integer,
+  artikel_anzahl integer,
+  artikel        jsonb,
+
+  -- nur die sechs Ereignisse aus dem Messplan (E26)
+  constraint ereignisse_name check (ereignis in (
+    'page_view', 'view_item', 'add_to_cart',
+    'remove_from_cart', 'view_cart', 'purchase')),
+
+  -- nur der Pfad: beginnt mit /, höchstens 200 Zeichen, nur kleine
+  -- Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich und / (so sind
+  -- alle Dateinamen der Website gebaut, CLAUDE.md Kap. 14) – also kein
+  -- ?…, kein #…, kein @, keine Leerzeichen (E31)
+  constraint ereignisse_pfad check (
+    char_length(pfad) <= 200 and pfad ~ '^/[a-z0-9._/-]*$'),
+
+  -- Grenzen der einzelnen Werte. Produktnamen nur aus Buchstaben (auch
+  -- Umlaute), Ziffern, Leerzeichen, &, Bindestrich und Gedankenstrich
+  -- („EquiBill Manage – Basic“): So passt z. B. keine E-Mail-Adresse hinein.
+  constraint ereignisse_produkt check (
+    produkt is null or (produkt ~ '^[A-Za-zÄÖÜäöüß0-9 &–-]{1,100}$' and btrim(produkt) <> '')),
+  constraint ereignisse_menge          check (menge          is null or menge          between 1 and 99),
+  constraint ereignisse_einmalig_cent  check (einmalig_cent  is null or einmalig_cent  between 0 and 10000000),
+  constraint ereignisse_monatlich_cent check (monatlich_cent is null or monatlich_cent between 0 and 10000000),
+  constraint ereignisse_artikel_anzahl check (artikel_anzahl is null or artikel_anzahl between 0 and 1980),
+
+  -- welche Spalte bei welchem Ereignis gefüllt sein MUSS und welche leer
+  -- bleiben MUSS (Tabelle in Kap. 6.10)
+  constraint ereignisse_felder_je_ereignis check (
+    case ereignis
+      when 'page_view' then
+            produkt is null and menge is null
+        and einmalig_cent is null and monatlich_cent is null
+        and artikel_anzahl is null and artikel is null
+      when 'view_item' then
+            produkt is not null and menge is null
+        and einmalig_cent is null and monatlich_cent is null
+        and artikel_anzahl is null and artikel is null
+      when 'add_to_cart' then
+            produkt is not null and menge is not null
+        and einmalig_cent is not null and monatlich_cent is not null
+        and (einmalig_cent = 0 or monatlich_cent = 0)
+        and artikel_anzahl is null and artikel is null
+      when 'remove_from_cart' then
+            produkt is not null and menge is not null
+        and einmalig_cent is null and monatlich_cent is null
+        and artikel_anzahl is null and artikel is null
+      when 'view_cart' then
+            produkt is null and menge is null
+        and einmalig_cent is not null and monatlich_cent is not null
+        and artikel_anzahl is not null and artikel is null
+      when 'purchase' then
+            produkt is null and menge is null
+        and einmalig_cent is not null and monatlich_cent is not null
+        and artikel_anzahl is null
+        and public.ereignis_artikel_gueltig(artikel, einmalig_cent, monatlich_cent)
+      else false
+    end)
+);
+
+-- schnelles Filtern nach Zeitraum (Auswertung und Löschauftrag, Ä15)
+create index if not exists ereignisse_erstellt_am_idx on public.ereignisse (erstellt_am);
+
+-- 8.3 Schloss 1 – Rechte (Ä13, E29)
+-- Erst alles entziehen, dann genau das Nötige vergeben.
+revoke all on table public.ereignisse from anon, authenticated;
+
+-- Eintragen: Besucher und Angemeldete, aber NUR diese Spalten.
+-- ereignis_id und erstellt_am setzt die Datenbank; niemand kann ein
+-- Ereignis in die Vergangenheit datieren.
+grant insert (ereignis, sitzung, pfad, produkt, menge,
+              einmalig_cent, monatlich_cent, artikel_anzahl, artikel)
+  on public.ereignisse to anon, authenticated;
+
+-- Lesen und Löschen: nur Angemeldete – und von denen lässt die
+-- Zugriffsregel unten nur den Admin durch. Ändern (update) darf niemand.
+grant select, delete on public.ereignisse to authenticated;
+
+-- 8.4 Schloss 2 – Zugriffsregeln (Row Level Security)
+alter table public.ereignisse enable row level security;
+
+drop policy if exists "Ereignisse eintragen"         on public.ereignisse;
+drop policy if exists "Admin liest Ereignisse"        on public.ereignisse;
+drop policy if exists "Admin löscht Ereignisse"       on public.ereignisse;
+
+-- Eintragen darf jeder. Was erlaubt ist, prüfen die Prüfregeln der
+-- Tabelle (8.2): Name, Pfad, Grenzen, Felder je Ereignis, Artikelliste.
+-- Supabase weist bei „with check (true)“ auf eine offene Regel hin: Das
+-- ist hier gewollt (Aufgabe Tag 50: „eintragen darf jeder“).
+create policy "Ereignisse eintragen"
+  on public.ereignisse for insert
+  to anon, authenticated
+  with check (true);
+
+create policy "Admin liest Ereignisse"
+  on public.ereignisse for select
+  to authenticated
+  using ((select public.ist_admin()));
+
+create policy "Admin löscht Ereignisse"
+  on public.ereignisse for delete
+  to authenticated
+  using ((select public.ist_admin()));
+
+-- 8.4b Mengenbremse (E33, Ä17)
+-- Höchstens 300 Ereignisse pro Minute, alle Besucher zusammen. Bei
+-- normaler Nutzung (auch wenn die Kursgruppe gleichzeitig testet) wird
+-- das nie erreicht; es schützt den kostenlosen Tarif vor einer Flut.
+-- security definer: Besucher dürfen die Tabelle nicht lesen, die Bremse
+-- muss aber zählen können. Sie gibt nur „weiter“ oder EB_GRENZE zurück.
+-- Gleichzeitige Einträge können die Grenze knapp überschreiten (keine
+-- Sperre, damit sich Besucher nicht gegenseitig ausbremsen).
+create or replace function public.ereignisse_mengenbremse()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*)
+      from public.ereignisse
+      where erstellt_am > now() - interval '1 minute') >= 300 then
+    raise exception 'EB_GRENZE' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+-- Niemand ruft die Funktion direkt auf; nur der Trigger nutzt sie.
+revoke all on function public.ereignisse_mengenbremse() from public, anon, authenticated;
+
+drop trigger if exists ereignisse_mengenbremse on public.ereignisse;
+create trigger ereignisse_mengenbremse
+  before insert on public.ereignisse
+  for each row execute function public.ereignisse_mengenbremse();
+
+-- 8.5 Funktion statistik_auswerten (Ä14, E29, Kap. 22.10)
+--
+-- Aufruf von der Verwaltung (supabase-js):
+--   rpc('statistik_auswerten', { tage: 30 })      erlaubt: 7 oder 30
+-- Rückgabe (jsonb):
+--   kennzahlen  K1–K11 aus implementierungsplan.md, Kap. 2
+--               (Quoten in Prozent mit einer Nachkommastelle;
+--                null, wenn die Grundlage 0 ist)
+--   trichter    Sitzungen → in den Warenkorb gelegt → Warenkorb (mit
+--               Artikeln) angesehen → Demo-Bestellung, je Stufe Anzahl
+--               Sitzungen und Anteil an allen Sitzungen
+--   produkte    je Produkt: Ansichten, in den Warenkorb (Anzahl), entfernt
+--               (Anzahl), bestellt (Menge), Ansicht → Warenkorb in %;
+--               die drei Tarife zusammengefasst als „EquiBill Manage“
+--   seiten      die 10 meistaufgerufenen Pfade
+--   verlauf     je Tag (deutsche Zeit): Sitzungen und Bestellungen
+-- Ablehnungen:
+--   EB_ZUGRIFF  nicht der Admin
+--   EB_EINGABE  tage ist nicht 7 oder 30
+--
+-- security invoker: Die Funktion läuft mit den Rechten der fragenden
+-- Person. Sie bekommt also keine zusätzlichen Rechte; die Zugriffsregel
+-- „Admin liest Ereignisse“ gilt auch hier. Die eigene Prüfung am Anfang
+-- sorgt für eine klare Meldung statt stiller Nullen.
+--
+-- Hinweis zum Lesen der Zahlen: Der Warenkorb bleibt im Browser über
+-- Besuche hinweg erhalten. Eine Sitzung kann also bestellen oder den
+-- Warenkorb ansehen, ohne in DIESER Sitzung etwas hineingelegt zu haben.
+-- Deshalb kann eine spätere Trichterstufe größer sein als eine frühere.
+create or replace function public.statistik_auswerten(tage integer)
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+as $$
+declare
+  v_ab         timestamptz;
+  v_kennzahlen jsonb;
+  v_trichter   jsonb;
+  v_produkte   jsonb;
+  v_seiten     jsonb;
+  v_verlauf    jsonb;
+begin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'EB_ZUGRIFF' using errcode = 'P0001';
+  end if;
+  if tage is null or tage not in (7, 30) then
+    raise exception 'EB_EINGABE' using errcode = 'P0001', detail = 'tage';
+  end if;
+
+  -- Zeitraum: ab Mitternacht (deutsche Zeit) vor tage − 1 Tagen, damit
+  -- der Verlauf ganze Tage zeigt
+  v_ab := ((now() at time zone 'Europe/Berlin')::date - (tage - 1))
+          ::timestamp at time zone 'Europe/Berlin';
+
+  -- Kennzahlen K1–K11 und Trichter ------------------------------------
+  with e as (
+    select * from public.ereignisse where erstellt_am >= v_ab
+  ),
+  s as (   -- eine Zeile je Sitzung: was ist in diesem Besuch passiert?
+    select sitzung,
+           bool_or(ereignis = 'add_to_cart')                          as gelegt,
+           bool_or(ereignis = 'view_cart' and artikel_anzahl > 0)     as angesehen,
+           bool_or(ereignis = 'purchase')                             as bestellt
+    from e
+    group by sitzung
+  ),
+  z as (
+    select
+      (select count(*) from s)                                         as sitzungen,
+      (select count(*) from e where ereignis = 'page_view')            as seitenaufrufe,
+      (select count(*) from e where ereignis = 'view_item')            as produktansichten,
+      (select count(*) from e where ereignis = 'view_cart')            as warenkorb_aufrufe,
+      (select count(*) from e where ereignis = 'add_to_cart')          as hineingelegt,
+      (select count(*) from e where ereignis = 'purchase')             as bestellungen,
+      (select count(*) from s where gelegt)                            as s_gelegt,
+      (select count(*) from s where angesehen)                         as s_angesehen,
+      (select count(*) from s where bestellt)                          as s_bestellt,
+      (select count(*) from s where gelegt and not bestellt)           as s_abbruch,
+      (select coalesce(sum(einmalig_cent), 0)  from e where ereignis = 'purchase') as umsatz_einmalig,
+      (select coalesce(sum(monatlich_cent), 0) from e where ereignis = 'purchase') as umsatz_monatlich
+  )
+  select
+    jsonb_build_object(
+      'sitzungen',              sitzungen,
+      'seitenaufrufe',          seitenaufrufe,
+      'produktansichten',       produktansichten,
+      'warenkorb_aufrufe',      warenkorb_aufrufe,
+      'warenkorb_quote',        round(100.0 * s_gelegt   / nullif(sitzungen, 0), 1),
+      'bestellquote',           round(100.0 * s_bestellt / nullif(sitzungen, 0), 1),
+      'abbruch_warenkorb',      round(100.0 * s_abbruch  / nullif(s_gelegt, 0), 1),
+      'abbruch_anzahl',         s_abbruch,
+      'sitzungen_mit_warenkorb', s_gelegt,
+      'demo_bestellungen',      bestellungen,
+      'ansicht_zu_warenkorb',   round(100.0 * hineingelegt / nullif(produktansichten, 0), 1),
+      'umsatz_einmalig_cent',   umsatz_einmalig,
+      'umsatz_monatlich_cent',  umsatz_monatlich
+    ),
+    jsonb_build_array(
+      jsonb_build_object('stufe', 'sitzungen',  'anzahl', sitzungen,
+                         'anteil', case when sitzungen > 0 then 100.0 end),
+      jsonb_build_object('stufe', 'gelegt',     'anzahl', s_gelegt,
+                         'anteil', round(100.0 * s_gelegt    / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'angesehen',  'anzahl', s_angesehen,
+                         'anteil', round(100.0 * s_angesehen / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'bestellt',   'anzahl', s_bestellt,
+                         'anteil', round(100.0 * s_bestellt  / nullif(sitzungen, 0), 1))
+    )
+  into v_kennzahlen, v_trichter
+  from z;
+
+  -- Je Produkt ---------------------------------------------------------
+  -- Tarife („EquiBill Manage – Basic“ …) zählen unter „EquiBill Manage“,
+  -- damit Ansichten (software.html) und Warenkorb zusammenpassen.
+  with e as (
+    select * from public.ereignisse where erstellt_am >= v_ab
+  ),
+  einzeln as (
+    select produkt, ereignis, menge
+    from e
+    where ereignis in ('view_item', 'add_to_cart', 'remove_from_cart')
+    union all
+    select a ->> 'produkt', 'purchase', (a ->> 'menge')::integer
+    from e, jsonb_array_elements(e.artikel) as a
+    where e.ereignis = 'purchase'
+  ),
+  gruppiert as (
+    select
+      case when produkt like 'EquiBill Manage%' then 'EquiBill Manage' else produkt end as produkt,
+      count(*) filter (where ereignis = 'view_item')                      as ansichten,
+      count(*) filter (where ereignis = 'add_to_cart')                    as in_warenkorb,
+      count(*) filter (where ereignis = 'remove_from_cart')               as entfernt,
+      coalesce(sum(menge) filter (where ereignis = 'purchase'), 0)        as bestellt
+    from einzeln
+    group by 1
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'produkt',              produkt,
+           'ansichten',            ansichten,
+           'in_warenkorb',         in_warenkorb,
+           'entfernt',             entfernt,
+           'bestellt',             bestellt,
+           'ansicht_zu_warenkorb', round(100.0 * in_warenkorb / nullif(ansichten, 0), 1)
+         ) order by ansichten desc, produkt), '[]'::jsonb)
+  into v_produkte
+  from gruppiert;
+
+  -- Die 10 meistaufgerufenen Seiten -----------------------------------
+  select coalesce(jsonb_agg(jsonb_build_object('pfad', pfad, 'aufrufe', aufrufe)
+                            order by aufrufe desc, pfad), '[]'::jsonb)
+  into v_seiten
+  from (
+    select pfad, count(*) as aufrufe
+    from public.ereignisse
+    where erstellt_am >= v_ab and ereignis = 'page_view'
+    group by pfad
+    order by aufrufe desc, pfad
+    limit 10
+  ) as t;
+
+  -- Verlauf je Tag (deutsche Zeit), auch Tage ohne Besuche ------------
+  select jsonb_agg(jsonb_build_object(
+           'tag',          to_char(t.tag, 'YYYY-MM-DD'),
+           'sitzungen',    coalesce(d.sitzungen, 0),
+           'bestellungen', coalesce(d.bestellungen, 0)
+         ) order by t.tag)
+  into v_verlauf
+  from generate_series(
+         (v_ab at time zone 'Europe/Berlin')::date,
+         (now() at time zone 'Europe/Berlin')::date,
+         interval '1 day') as t(tag)
+  left join (
+    select (erstellt_am at time zone 'Europe/Berlin')::date    as tag,
+           count(distinct sitzung)                             as sitzungen,
+           count(*) filter (where ereignis = 'purchase')        as bestellungen
+    from public.ereignisse
+    where erstellt_am >= v_ab
+    group by 1
+  ) as d on d.tag = t.tag::date;
+
+  return jsonb_build_object(
+    'zeitraum_tage', tage,
+    'stand',         now(),
+    'kennzahlen',    v_kennzahlen,
+    'trichter',      v_trichter,
+    'produkte',      v_produkte,
+    'seiten',        v_seiten,
+    'verlauf',       v_verlauf
+  );
+end;
+$$;
+
+-- Nur Angemeldete dürfen die Funktion aufrufen; Nicht-Admins bekommen
+-- EB_ZUGRIFF. Besucher dürfen sie gar nicht aufrufen.
+revoke all     on function public.statistik_auswerten(integer) from public, anon, authenticated;
+grant  execute on function public.statistik_auswerten(integer) to   authenticated;
+
+-- 8.6 Täglicher Löschauftrag: Ereignisse älter als 30 Tage (E30, Ä15)
+-- pg_cron ist eine Erweiterung, die Supabase mitbringt (Dashboard:
+-- Integrations > Cron). Dieser Befehl schaltet sie ein, falls sie noch
+-- aus ist. Der Auftrag läuft jeden Tag um 03:15 Uhr (Zeit des Servers,
+-- UTC) und löscht NUR alte Zeilen aus ereignisse. Gibt es den Auftrag
+-- schon, wird er mit gleichem Namen ersetzt (wiederholbar).
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'ereignisse-nach-30-tagen-loeschen',
+  '15 3 * * *',
+  $job$delete from public.ereignisse where erstellt_am < now() - interval '30 days'$job$
+);
 
 commit;
