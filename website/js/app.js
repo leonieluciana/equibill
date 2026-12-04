@@ -4,6 +4,7 @@
    7) Produktseiten: Galerie „Papierstapel“   8) Preise und Verfügbarkeit aus der Datenbank (Supabase)
    9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth)   10) Verwaltung (admin.html, nur Rolle admin)
    11) Einwilligung Statistik: Hinweis, Entscheidung speichern, Widerruf über „Datenschutz-Einstellungen“
+   12) Statistik: sechs Ereignisse an die Tabelle ereignisse senden – nur nach dem Ja
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -165,6 +166,11 @@
       }
       updateCounters(items);
       showToast('„' + item.name + '“ liegt im Warenkorb. Insgesamt ' + articleWord(countItems(items)) + '.');
+      // Statistik (Abschnitt 12): erst zählen, wenn der Artikel wirklich im Warenkorb liegt
+      statistikMelden('add_to_cart', {
+        produkt: item.name, menge: 1,
+        einmalig_cent: item.monthly ? 0 : item.cents, monatlich_cent: item.monthly ? item.cents : 0
+      });
     });
   });
 
@@ -326,6 +332,15 @@
       if (!writeCart(items)) { showToast('Der Warenkorb kann in diesem Browser nicht gespeichert werden.'); return; }
       renderCart();
       showToast(message);
+      // Statistik (Abschnitt 12): „+“ zählt als hineingelegt, „−“ und „Entfernen“ als herausgenommen (mit Stückzahl)
+      if (action === 'inc') {
+        statistikMelden('add_to_cart', {
+          produkt: item.name, menge: 1,
+          einmalig_cent: item.monthly ? 0 : item.cents, monatlich_cent: item.monthly ? item.cents : 0
+        });
+      } else {
+        statistikMelden('remove_from_cart', { produkt: item.name, menge: action === 'dec' ? 1 : item.qty });
+      }
       // Tastaturfokus sinnvoll zurücksetzen, weil die Zeilen neu aufgebaut wurden
       var target = null;
       if (action === 'remove') {
@@ -575,6 +590,17 @@
           doneEl.querySelector('[data-done-number]').textContent = d.bestellnummer;
           doneEl.querySelector('[data-done-payment]').textContent = order.zahlung + ' (simuliert)';
           doneEl.querySelector('[data-done-total]').textContent = summe;
+
+          // Statistik (Abschnitt 12): erst nach der gespeicherten Bestellung. Nur Artikel, Mengen und Preise,
+          // OHNE Bestellnummer, Name oder Adresse (Entscheidung C). Mehr als 20 Zeilen lässt die Datenbank nicht zu.
+          if (items.length <= 20) {
+            var statistikWerte = { einmalig_cent: 0, monatlich_cent: 0 };
+            var artikel = items.map(function (it) {
+              if (it.monthly) { statistikWerte.monatlich_cent += it.cents * it.qty; } else { statistikWerte.einmalig_cent += it.cents * it.qty; }
+              return { produkt: it.name, menge: it.qty, cent: it.cents, monatlich: it.monthly };
+            });
+            statistikMelden('purchase', { artikel: artikel, einmalig_cent: statistikWerte.einmalig_cent, monatlich_cent: statistikWerte.monatlich_cent });
+          }
 
           // Aufräumen: Warenkorb, Formular und gemerkte Angaben löschen
           writeCart([]);
@@ -1955,10 +1981,10 @@
     document.dispatchEvent(new CustomEvent('equibill:einwilligung', { detail: wert }));
   }
 
-  var consent = document.querySelector('[data-consent]');
-  if (consent) {
-    var consentTitel = consent.querySelector('.consent__title');
-    var consentStatus = consent.querySelector('[data-consent-status]');
+  var einwilligungHinweis = document.querySelector('[data-consent]');
+  if (einwilligungHinweis) {
+    var consentTitel = einwilligungHinweis.querySelector('.consent__title');
+    var consentStatus = einwilligungHinweis.querySelector('[data-consent-status]');
     var consentOeffner = null;   // Element, das den Hinweis geöffnet hat (Fokus kehrt dorthin zurück)
 
     function consentZeigen(vonEinstellungen) {
@@ -1972,17 +1998,17 @@
       } else {
         consentStatus.hidden = true;
       }
-      consent.hidden = false;
+      einwilligungHinweis.hidden = false;
       // Fokus nur setzen, wenn jemand den Hinweis bewusst geöffnet hat; beim ersten Besuch nicht von der Seite wegspringen
       if (vonEinstellungen) { consentTitel.focus(); }
     }
 
     function consentSchliessen() {
-      consent.hidden = true;
+      einwilligungHinweis.hidden = true;
       if (consentOeffner) { consentOeffner.focus(); consentOeffner = null; }
     }
 
-    consent.querySelectorAll('[data-consent-wahl]').forEach(function (btn) {
+    einwilligungHinweis.querySelectorAll('[data-consent-wahl]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var wert = btn.getAttribute('data-consent-wahl') === 'ja' ? 'ja' : 'nein';
         einwilligungSetzen(wert);
@@ -2005,7 +2031,7 @@
     // Escape schließt einen bewusst geöffneten Hinweis wieder, ohne die Entscheidung zu ändern.
     // Beim ersten Besuch bleibt er stehen: Wegdrücken ist keine Entscheidung (kein „Trick-Kreuz“).
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !consent.hidden && einwilligungLesen()) { consentSchliessen(); }
+      if (e.key === 'Escape' && !einwilligungHinweis.hidden && einwilligungLesen()) { consentSchliessen(); }
     });
 
     // Entscheidung in einem anderen Tab geändert: hier übernehmen
@@ -2013,7 +2039,7 @@
       if (e.key !== EINWILLIGUNG_KEY) { return; }
       if (e.newValue === 'ja' || e.newValue === 'nein') {
         einwilligungImSpeicher = e.newValue;
-        consent.hidden = true;
+        einwilligungHinweis.hidden = true;
         document.dispatchEvent(new CustomEvent('equibill:einwilligung', { detail: e.newValue }));
       }
     });
@@ -2021,5 +2047,123 @@
     // Erster Besuch (noch keine Entscheidung): Hinweis zeigen
     if (!einwilligungLesen()) { consentZeigen(false); }
   }
+
+  /* ---------- 12) Statistik: Ereignisse senden (Tag 50, implementierungsplan.md Kap. 3) ----------
+     Gesendet wird NUR, wenn alles zutrifft:
+       - Einwilligung „ja“ (Abschnitt 11, statistikErlaubt())
+       - Seite über http(s) geöffnet: Bei Doppelklick (file://) enthielte der Pfad den Benutzernamen des Rechners (E31)
+       - kein Admin angemeldet (E32): Die Datenbank kann den Admin nicht erkennen, weil keine Konto-ID mitgeht.
+         Deshalb fragt die Website einmal je Seite ist_admin() – nur, wenn überhaupt jemand angemeldet ist.
+     Inhalt jedes Ereignisses (datenmodell.md Kap. 6.10): Name, Besuchsnummer, Pfad und je nach Ereignis Produkt,
+     Menge, Preise. Nie Namen, E-Mail, Adresse, Konto-ID, Bestellnummer oder Formulareingaben.
+     Besuchsnummer: zufällig (crypto.randomUUID), im sessionStorage „equibill-sitzung“ mit dem Zeitpunkt der letzten
+     Aktivität; nach 30 Minuten ohne Aktivität oder beim Schließen des Tabs beginnt ein neuer Besuch (E28).
+     Fehler beim Senden (z. B. Mengenbremse EB_GRENZE, keine Verbindung) bleiben still: Der Shop läuft immer weiter. */
+  var SITZUNG_DAUER_MS = 30 * 60 * 1000;
+  var PFAD_MUSTER = /^\/[a-z0-9._\/-]{0,199}$/;                 // wie die Prüfregel ereignisse_pfad
+  var PRODUKT_MUSTER = /^[A-Za-zÄÖÜäöüß0-9 &–-]{1,100}$/;       // wie die Prüfregel ereignisse_produkt
+  var sitzungImSpeicher = null;     // Rückfall, falls sessionStorage blockiert ist
+  var statistikZustand = null;      // null = noch nicht geprüft, 'pruefen', 'senden', 'aus'
+  var statistikWarteschlange = [];  // Ereignisse, die auf die Admin-Prüfung warten
+  var seiteGemeldet = false;        // page_view, view_item und view_cart höchstens einmal je Seitenaufruf
+
+  function sitzungsnummer() {
+    var jetzt = Date.now();
+    var sitzung = null;
+    try { sitzung = JSON.parse(window.sessionStorage.getItem(SITZUNG_KEY) || 'null'); } catch (e) { sitzung = sitzungImSpeicher; }
+    var gueltig = sitzung && typeof sitzung.id === 'string' && /^[0-9a-f-]{36}$/.test(sitzung.id) &&
+      typeof sitzung.zuletzt === 'number' && jetzt - sitzung.zuletzt < SITZUNG_DAUER_MS;
+    if (!gueltig) { sitzung = { id: window.crypto.randomUUID() }; }
+    sitzung.zuletzt = jetzt;
+    sitzungImSpeicher = sitzung;
+    try { window.sessionStorage.setItem(SITZUNG_KEY, JSON.stringify(sitzung)); } catch (e) { /* nur im Speicher */ }
+    return sitzung.id;
+  }
+
+  // Einmal je Seite klären, ob gesendet werden darf (Admin?), dann die Warteschlange abarbeiten
+  function statistikPruefen() {
+    statistikZustand = 'pruefen';
+    var db = dbVerbindung();
+    if (!db) { statistikZustand = 'aus'; statistikWarteschlange = []; return; }
+    function fertig(zustand) {
+      statistikZustand = zustand;
+      var liste = statistikWarteschlange;
+      statistikWarteschlange = [];
+      if (zustand === 'senden') { liste.forEach(ereignisSenden); }
+    }
+    db.auth.getSession().then(function (antwort) {
+      if (!(antwort.data && antwort.data.session)) { fertig('senden'); return; }   // niemand angemeldet
+      db.rpc('ist_admin').then(function (r) {
+        fertig(r.error ? 'aus' : (r.data === true ? 'aus' : 'senden'));           // im Zweifel nicht senden
+      }, function () { fertig('aus'); });
+    }, function () { fertig('aus'); });
+  }
+
+  function ereignisSenden(zeile) {
+    if (!statistikErlaubt()) { return; }   // inzwischen widerrufen
+    var db = dbVerbindung();
+    if (!db) { return; }
+    // insert ohne .select(): Die Website liest nichts zurück (darf sie auch nicht, E29)
+    db.from('ereignisse').insert(zeile).then(function () {}, function () {});
+  }
+
+  // Öffentlicher Einstieg für alle Auslöser (Abschnitt 3 und unten)
+  function statistikMelden(ereignis, daten) {
+    if (!statistikErlaubt()) { return; }
+    if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') { return; }
+    var pfad = window.location.pathname;
+    if (!PFAD_MUSTER.test(pfad)) { return; }
+    if (daten && daten.produkt !== undefined && !PRODUKT_MUSTER.test(daten.produkt)) { return; }
+    if (!window.crypto || typeof window.crypto.randomUUID !== 'function') { return; }
+
+    var zeile = { ereignis: ereignis, sitzung: sitzungsnummer(), pfad: pfad };
+    Object.keys(daten || {}).forEach(function (k) { zeile[k] = daten[k]; });
+
+    if (statistikZustand === 'aus') { return; }
+    if (statistikZustand === 'senden') { ereignisSenden(zeile); return; }
+    statistikWarteschlange.push(zeile);
+    if (statistikZustand === null) { statistikPruefen(); }
+  }
+
+  // Warenkorb-Summen getrennt nach einmalig und monatlich (wie im Warenkorb, Entscheidung B)
+  function warenkorbWerte(items) {
+    var w = { einmalig_cent: 0, monatlich_cent: 0 };
+    items.forEach(function (i) { if (i.monthly) { w.monatlich_cent += i.cents * i.qty; } else { w.einmalig_cent += i.cents * i.qty; } });
+    return w;
+  }
+
+  // Seite gesehen: page_view, auf Produktseiten view_item, im Warenkorb view_cart
+  function seiteMelden() {
+    if (seiteGemeldet || !statistikErlaubt()) { return; }
+    seiteGemeldet = true;
+    statistikMelden('page_view');
+    var produkt = document.body.getAttribute('data-statistik-produkt');
+    if (produkt) { statistikMelden('view_item', { produkt: produkt }); }
+    if (document.querySelector('[data-cart]')) {
+      var items = readCart();
+      var w = warenkorbWerte(items);
+      statistikMelden('view_cart', {
+        artikel_anzahl: Math.min(1980, countItems(items)),
+        einmalig_cent: w.einmalig_cent,
+        monatlich_cent: w.monatlich_cent
+      });
+    }
+  }
+
+  // Nach dem Ja (auch mitten auf der Seite) die aktuelle Seite zählen; nach dem Nein nichts mehr senden
+  document.addEventListener('equibill:einwilligung', function (e) {
+    if (e.detail === 'ja') { seiteMelden(); }
+    else { statistikWarteschlange = []; }
+  });
+
+  // An- oder Abmelden auf dieser Seite: Admin-Prüfung beim nächsten Ereignis neu
+  var statistikDb = dbVerbindung();
+  if (statistikDb) {
+    statistikDb.auth.onAuthStateChange(function (art) {
+      if (art === 'SIGNED_IN' || art === 'SIGNED_OUT') { statistikZustand = null; }
+    });
+  }
+
+  seiteMelden();
 
 })();
