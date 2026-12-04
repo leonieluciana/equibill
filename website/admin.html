@@ -96,15 +96,23 @@
         <p class="cart__links"><a class="textlink" href="konto.html" data-admin-gesperrt-link>Zum Konto</a><a class="textlink" href="index.html">Zur Startseite</a></p>
       </div>
 
-      <!-- Nur für Admins -->
-      <div class="verwaltung__inhalt" data-admin-inhalt hidden>
-        <section class="verwaltung__bereich" aria-labelledby="adm-produkte-titel">
+      <!-- Nur für Admins. Seit Tag 50 als Tabs (Entscheidung E, 04.12.2026): gleiche Tab-Logik wie auf der
+           Software-Seite (js/app.js Abschnitt 6a, [data-tabs], WAI-ARIA: Pfeiltasten, Pos1, Ende). -->
+      <div class="verwaltung__inhalt" data-admin-inhalt data-tabs hidden>
+        <div class="swp-tabs__list verwaltung__tabs" role="tablist" aria-label="Bereiche der Verwaltung" data-tablist hidden>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-produkte" aria-controls="adm-produkte" aria-selected="true">Produkte</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-kunden" aria-controls="adm-kunden" aria-selected="false" tabindex="-1">Kunden</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-bestellungen" aria-controls="adm-bestellungen" aria-selected="false" tabindex="-1">Bestellungen</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-statistik" aria-controls="adm-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+        </div>
+
+        <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
           <h2 class="checkout__title" id="adm-produkte-titel">Produkte</h2>
           <p class="verwaltung__intro">Preis <strong>netto</strong> in Euro eintragen. Den Bruttopreis mit 19&nbsp;% MwSt. rechnet die Datenbank. „Im Shop“ blendet das Produkt auf der Website ein oder aus. Alle Preise sind Demo-Preise.</p>
           <ul class="verwaltung__produkte" data-admin-produkte aria-label="Produkte"></ul>
         </section>
 
-        <section class="verwaltung__bereich" aria-labelledby="adm-kunden-titel">
+        <section class="verwaltung__bereich" id="adm-kunden" role="tabpanel" aria-labelledby="tab-adm-kunden">
           <h2 class="checkout__title" id="adm-kunden-titel"><em>Kunden</em></h2>
           <p class="verwaltung__intro">Nur lesen. Die Rolle wird nicht hier vergeben, sondern im SQL Editor von Supabase. „Gast“ heißt: ohne Login-Konto, angelegt durch eine Gastbestellung. Alle Angaben sind erfunden.</p>
           <div class="verwaltung__tabelle">
@@ -117,7 +125,7 @@
         </section>
 
         <!-- Bestellungen (seit 03.12.2026, Bonus Tag 48): nur lesen, neueste zuerst, höchstens 50 -->
-        <section class="verwaltung__bereich" aria-labelledby="adm-bestellungen-titel">
+        <section class="verwaltung__bereich" id="adm-bestellungen" role="tabpanel" aria-labelledby="tab-adm-bestellungen">
           <h2 class="checkout__title" id="adm-bestellungen-titel">Bestell<em>ungen</em></h2>
           <p class="verwaltung__intro">Nur lesen, die neuesten 50. Alle Bestellungen sind Demo-Bestellungen mit erfundenen Angaben; bezahlt wurde nichts.</p>
           <div class="verwaltung__tabelle">
@@ -128,6 +136,63 @@
             </table>
           </div>
           <p class="verwaltung__intro" data-admin-bestellungen-leer hidden>Noch keine Bestellungen.</p>
+        </section>
+
+        <!-- Statistik (Tag 50, implementierungsplan.md Kap. 2): Alle Zahlen rechnet die Datenbank (Funktion
+             statistik_auswerten, prüft selbst ist_admin()). Die Seite zeigt sie nur an. Texte mit textContent. -->
+        <section class="verwaltung__bereich statistik" id="adm-statistik" role="tabpanel" aria-labelledby="tab-adm-statistik">
+          <h2 class="checkout__title" id="adm-statistik-titel">Statis<em>tik</em></h2>
+          <p class="verwaltung__intro">Gezählt werden nur Besuche mit Einwilligung, ohne Namen und Adressen. Deine eigenen Besuche als Admin zählen nicht mit. Eine Sitzung ist ein Besuch, nach 30&nbsp;Minuten ohne Aktivität beginnt ein neuer. Die Zahlen zeigen Trends und Verhältnisse, keine exakte Zahl von Menschen; nach 30&nbsp;Tagen werden die Daten gelöscht.</p>
+          <div class="statistik__leiste">
+            <div class="statistik__zeitraum" role="group" aria-label="Zeitraum">
+              <button type="button" data-statistik-tage="7" aria-pressed="false">7 Tage</button>
+              <button type="button" data-statistik-tage="30" aria-pressed="true">30 Tage</button>
+            </div>
+            <button type="button" class="textlink statistik__neu" data-statistik-neu>Aktualisieren</button>
+          </div>
+          <p class="konto__status" data-statistik-status role="status" aria-live="polite"></p>
+
+          <div class="statistik__inhalt" data-statistik-inhalt hidden>
+            <h3 class="statistik__titel">Kennzahlen</h3>
+            <dl class="statistik__karten" data-statistik-kennzahlen></dl>
+
+            <h3 class="statistik__titel">Trichter</h3>
+            <p class="verwaltung__intro">Anteil an allen Sitzungen. Der Warenkorb bleibt über Besuche hinweg erhalten; eine spätere Stufe kann deshalb größer sein als eine frühere.</p>
+            <ol class="statistik__trichter" data-statistik-trichter></ol>
+
+            <h3 class="statistik__titel">Je Produkt</h3>
+            <p class="verwaltung__intro">Die drei Tarife sind unter „EquiBill Manage“ zusammengefasst. „Bestellt“ ist die bestellte Stückzahl.</p>
+            <div class="verwaltung__tabelle">
+              <table>
+                <caption class="sr-only">Zahlen je Produkt: Ansichten, in den Warenkorb, entfernt, bestellt und Anteil Ansicht zu Warenkorb</caption>
+                <thead><tr><th scope="col">Produkt</th><th scope="col" class="verwaltung__zahl">Ansichten</th><th scope="col" class="verwaltung__zahl">In den Warenkorb</th><th scope="col" class="verwaltung__zahl">Entfernt</th><th scope="col" class="verwaltung__zahl">Bestellt</th><th scope="col" class="verwaltung__zahl">Ansicht → Warenkorb</th></tr></thead>
+                <tbody data-statistik-produkte></tbody>
+              </table>
+            </div>
+
+            <div class="statistik__zwei">
+              <div>
+                <h3 class="statistik__titel">Meistbesuchte Seiten</h3>
+                <div class="verwaltung__tabelle">
+                  <table>
+                    <caption class="sr-only">Die zehn meistaufgerufenen Seiten</caption>
+                    <thead><tr><th scope="col">Seite</th><th scope="col" class="verwaltung__zahl">Aufrufe</th></tr></thead>
+                    <tbody data-statistik-seiten></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 class="statistik__titel">Verlauf je Tag</h3>
+                <div class="verwaltung__tabelle">
+                  <table>
+                    <caption class="sr-only">Sitzungen und Demo-Bestellungen je Tag, neuester Tag zuerst</caption>
+                    <thead><tr><th scope="col">Tag</th><th scope="col">Sitzungen</th><th scope="col" class="verwaltung__zahl">Bestellungen</th></tr></thead>
+                    <tbody data-statistik-verlauf></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
 

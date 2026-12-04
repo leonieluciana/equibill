@@ -1916,8 +1916,161 @@
         aSetStatus('');
         aGesperrt.hidden = true;
         aInhalt.hidden = false;
+        aStatistikLaden();   // Tab „Statistik“ (10b) im Hintergrund füllen
       }, aFehler);
     };
+
+    /* 10b) Tab „Statistik“ (Tag 50, implementierungsplan.md Kap. 2, datenmodell.md Kap. 22.10)
+       Die Datenbank liefert über statistik_auswerten(tage) fertige Zahlen (sie prüft selbst ist_admin()).
+       Diese Seite rechnet nichts nach, sie formatiert nur: Zahlen deutsch, Prozent mit einer Stelle,
+       „–“, wenn eine Quote keine Grundlage hat (z. B. 0 Sitzungen). Alle Texte mit textContent. */
+    var sBereich = adminSeite.querySelector('#adm-statistik');
+    var sTage = 30;
+    var sZahl = new Intl.NumberFormat('de-DE');
+    var sProzent = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    var sTag = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+
+    var sAlsProzent = function (wert) { return typeof wert === 'number' ? sProzent.format(wert) + ' %' : '–'; };
+    var sAlsZahl = function (wert) { return typeof wert === 'number' ? sZahl.format(wert) : '–'; };
+    // Pfad lesbar: „/equibill/website/produkte/x.html“ → „produkte/x.html“, Ordner → „…/index.html“
+    var sSeite = function (pfad) {
+      var t = String(pfad).replace(/^\/(equibill\/)?(website\/)?/, '');
+      return t === '' || /\/$/.test(t) ? t + 'index.html' : t;
+    };
+    var sZelle = function (tr, text, zahl) {
+      var td = document.createElement('td');
+      td.textContent = text;
+      if (zahl) { td.className = 'verwaltung__zahl'; }
+      tr.appendChild(td);
+      return td;
+    };
+
+    var sAnzeigen = function (d) {
+      var k = d.kennzahlen || {};
+      // Kennzahlen K1–K11 (Reihenfolge wie im Zielbild, Folie 33), jeweils mit ihrer Grundlage
+      var karten = [
+        ['Sitzungen', sAlsZahl(k.sitzungen), 'Besuche; nach 30 Minuten Pause beginnt ein neuer'],
+        ['Seitenaufrufe', sAlsZahl(k.seitenaufrufe), 'alle aufgerufenen Seiten'],
+        ['Produktansichten', sAlsZahl(k.produktansichten), 'Aufrufe von Produktseiten und der Software-Seite'],
+        ['Warenkorb-Quote', sAlsProzent(k.warenkorb_quote), 'Anteil der Sitzungen mit „In den Warenkorb“'],
+        ['Bestellquote', sAlsProzent(k.bestellquote), 'Anteil der Sitzungen mit Demo-Bestellung'],
+        ['Abbruch im Warenkorb', sAlsProzent(k.abbruch_warenkorb), sAlsZahl(k.abbruch_anzahl) + ' von ' + sAlsZahl(k.sitzungen_mit_warenkorb) + ' Sitzungen mit Warenkorb ohne Bestellung'],
+        ['Demo-Bestellungen', sAlsZahl(k.demo_bestellungen), 'abgeschickte Demo-Bestellungen'],
+        ['Demo-Umsatz einmalig', aEuro(k.umsatz_einmalig_cent || 0), 'Summe der Einmalpreise, brutto'],
+        ['Demo-Umsatz monatlich', aEuro(k.umsatz_monatlich_cent || 0), 'Summe der Abo-Preise pro Monat, brutto'],
+        ['Warenkorb-Aufrufe', sAlsZahl(k.warenkorb_aufrufe), 'Aufrufe der Seite Warenkorb'],
+        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), '„In den Warenkorb“ je Produktansicht']
+      ];
+      var kListe = sBereich.querySelector('[data-statistik-kennzahlen]');
+      kListe.textContent = '';
+      karten.forEach(function (karte) {
+        var div = document.createElement('div');
+        div.className = 'statistik__karte';
+        var dt = document.createElement('dt'); dt.textContent = karte[0];
+        var dd1 = document.createElement('dd'); dd1.className = 'statistik__wert'; dd1.textContent = karte[1];
+        var dd2 = document.createElement('dd'); dd2.className = 'statistik__erklaerung'; dd2.textContent = karte[2];
+        div.appendChild(dt); div.appendChild(dd1); div.appendChild(dd2);
+        kListe.appendChild(div);
+      });
+
+      // Trichter: Balkenbreite = Anteil an allen Sitzungen (CSS-Variable, kein Inline-Style im HTML)
+      var stufenText = { sitzungen: 'Sitzungen', gelegt: 'In den Warenkorb gelegt', angesehen: 'Warenkorb angesehen', bestellt: 'Demo-Bestellung' };
+      var tListe = sBereich.querySelector('[data-statistik-trichter]');
+      tListe.textContent = '';
+      (d.trichter || []).forEach(function (st) {
+        var li = document.createElement('li');
+        li.className = 'statistik__stufe';
+        var name = document.createElement('span'); name.textContent = stufenText[st.stufe] || st.stufe;
+        var wert = document.createElement('b'); wert.textContent = sAlsZahl(st.anzahl) + ' (' + sAlsProzent(st.anteil) + ')';
+        var balken = document.createElement('span');
+        balken.className = 'statistik__balken';
+        balken.setAttribute('aria-hidden', 'true');
+        balken.style.setProperty('--anteil', String(Math.max(0, Math.min(100, Number(st.anteil) || 0))));
+        li.appendChild(name); li.appendChild(wert); li.appendChild(balken);
+        tListe.appendChild(li);
+      });
+
+      // Je Produkt
+      var pBody = sBereich.querySelector('[data-statistik-produkte]');
+      pBody.textContent = '';
+      (d.produkte || []).forEach(function (pr) {
+        var tr = document.createElement('tr');
+        sZelle(tr, pr.produkt);
+        sZelle(tr, sAlsZahl(pr.ansichten), true);
+        sZelle(tr, sAlsZahl(pr.in_warenkorb), true);
+        sZelle(tr, sAlsZahl(pr.entfernt), true);
+        sZelle(tr, sAlsZahl(pr.bestellt), true);
+        sZelle(tr, sAlsProzent(pr.ansicht_zu_warenkorb), true);
+        pBody.appendChild(tr);
+      });
+      if (!pBody.children.length) { var leer = document.createElement('tr'); sZelle(leer, 'Noch keine Produktdaten im Zeitraum.'); pBody.appendChild(leer); }
+
+      // Meistbesuchte Seiten
+      var seBody = sBereich.querySelector('[data-statistik-seiten]');
+      seBody.textContent = '';
+      (d.seiten || []).forEach(function (se) {
+        var tr = document.createElement('tr');
+        sZelle(tr, sSeite(se.pfad));
+        sZelle(tr, sAlsZahl(se.aufrufe), true);
+        seBody.appendChild(tr);
+      });
+      if (!seBody.children.length) { var leer2 = document.createElement('tr'); sZelle(leer2, 'Noch keine Seitenaufrufe im Zeitraum.'); seBody.appendChild(leer2); }
+
+      // Verlauf je Tag, neuester zuerst; kleiner Balken relativ zum stärksten Tag
+      var vBody = sBereich.querySelector('[data-statistik-verlauf]');
+      vBody.textContent = '';
+      var tage = (d.verlauf || []).slice().reverse();
+      var maxS = tage.reduce(function (m, t) { return Math.max(m, t.sitzungen || 0); }, 0);
+      tage.forEach(function (t) {
+        var tr = document.createElement('tr');
+        var teile = String(t.tag).split('-');   // „2026-12-04“ als Kalendertag (ohne Zeitzonen-Verschiebung)
+        sZelle(tr, sTag.format(new Date(Number(teile[0]), Number(teile[1]) - 1, Number(teile[2]))));
+        var td = sZelle(tr, '');
+        var wrap = document.createElement('span'); wrap.className = 'statistik__tagbalken';
+        var bar = document.createElement('i'); bar.setAttribute('aria-hidden', 'true');
+        bar.style.setProperty('--anteil', String(maxS ? Math.round(100 * (t.sitzungen || 0) / maxS) : 0));
+        var zahl = document.createElement('span'); zahl.textContent = sAlsZahl(t.sitzungen);
+        wrap.appendChild(bar); wrap.appendChild(zahl); td.appendChild(wrap);
+        sZelle(tr, sAlsZahl(t.bestellungen), true);
+        vBody.appendChild(tr);
+      });
+    };
+
+    var aStatistikLaden = function () {
+      if (!sBereich || !aDb) { return; }
+      var sStatus = sBereich.querySelector('[data-statistik-status]');
+      var sInhalt = sBereich.querySelector('[data-statistik-inhalt]');
+      sStatus.textContent = 'Statistik wird geladen …';
+      aDb.rpc('statistik_auswerten', { tage: sTage }).then(function (r) {
+        if (r.error || !r.data || !r.data.kennzahlen) {
+          var code = r.error && r.error.message;
+          sStatus.textContent = code === 'EB_ZUGRIFF'
+            ? 'Kein Zugriff: Die Statistik sieht nur der Admin.'
+            : 'Die Statistik konnte nicht geladen werden. Bitte später erneut versuchen.';
+          sInhalt.hidden = true;
+          return;
+        }
+        sAnzeigen(r.data);
+        var stand = new Intl.DateTimeFormat('de-DE', { timeStyle: 'short' }).format(new Date(r.data.stand));
+        sStatus.textContent = 'Letzte ' + sTage + ' Tage, Stand ' + stand + ' Uhr.';
+        sInhalt.hidden = false;
+      }, function () {
+        sStatus.textContent = 'Die Statistik konnte nicht geladen werden. Bitte später erneut versuchen.';
+      });
+    };
+
+    if (sBereich) {
+      sBereich.querySelectorAll('[data-statistik-tage]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          sTage = btn.getAttribute('data-statistik-tage') === '7' ? 7 : 30;
+          sBereich.querySelectorAll('[data-statistik-tage]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          aStatistikLaden();
+        });
+      });
+      sBereich.querySelector('[data-statistik-neu]').addEventListener('click', aStatistikLaden);
+    }
 
     if (!aDb) {
       aSetStatus('Die Verwaltung ist gerade nicht erreichbar, weil die Verbindung zur Datenbank fehlt.');
