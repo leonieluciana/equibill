@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Datenmodell Shop – EquiBill (Demo)</title>
-  <meta name="description" content="Übersicht des Datenmodells des fiktiven EquiBill-Shops: ER-Diagramm, Tabellen, Beziehungen, Rollen und Legende der Krähenfuß-Notation. 5 von 9 Tabellen in Supabase umgesetzt, nur erfundene Daten.">
+  <meta name="description" content="Übersicht des Datenmodells des fiktiven EquiBill-Shops: ER-Diagramm, Tabellen, Beziehungen, Rollen und Legende der Krähenfuß-Notation. 5 von 9 Shop-Tabellen in Supabase umgesetzt, dazu die Statistik-Tabelle ereignisse; nur erfundene Daten.">
   <!-- Diese Seite wird aus ../../datenmodell.md abgeleitet. Änderungen immer zuerst dort, dann hier nachziehen. -->
   <link rel="stylesheet" href="style.css?v=8"><!-- ?v=… bei jeder CSS-Änderung erhöhen, damit der Browser keine alte Fassung zeigt -->
 </head>
@@ -21,20 +21,21 @@
 
   <!-- ========== Einstieg ========== -->
   <section class="hero">
-    <p class="label">N° 00 · Datenmodell Shop · Version 1.1 · Stand 02.12.2026</p>
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.3 · Stand 04.12.2026</p>
     <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
     <p class="lead">Diese Seite erklärt das Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
-    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen; Tracking ist nicht Teil des Modells.</p>
+    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage. Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
 
     <dl class="zahlen">
-      <div><dt>Tabellen</dt><dd>9</dd></div>
+      <div><dt>Shop-Tabellen</dt><dd>9</dd></div>
       <div><dt>Spalten</dt><dd>107</dd></div>
       <div><dt>Beziehungen</dt><dd>14</dd></div>
-      <div><dt>Datenbank</dt><dd class="klein">PostgreSQL bei Supabase (5 Tabellen)</dd></div>
+      <div><dt>Statistik</dt><dd class="klein">1 Tabelle, 11 Spalten, ohne Beziehung</dd></div>
+      <div><dt>Datenbank</dt><dd class="klein">PostgreSQL bei Supabase (5 Shop-Tabellen + Statistik)</dd></div>
     </dl>
 
     <p class="merksatz"><span class="label">In einem Satz</span>
-      Eine <b>Kategorie</b> enthält <b>Produkte</b>; ein Download-Produkt hat <b>Versionen</b> mit <b>Dateien</b>; ein <b>Kunde</b> gibt <b>Bestellungen</b> auf, die aus <b>Bestellpositionen</b> bestehen und über <b>Zahlungen</b> bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein <b>Abonnement</b>, dessen Folgeabrechnungen wieder als Bestellpositionen erscheinen.</p>
+      Eine <b>Kategorie</b> enthält <b>Produkte</b>; ein Download-Produkt hat <b>Versionen</b> mit <b>Dateien</b>; ein <b>Kunde</b> gibt <b>Bestellungen</b> auf, die aus <b>Bestellpositionen</b> bestehen und über <b>Zahlungen</b> bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein <b>Abonnement</b>, dessen Folgeabrechnungen wieder als Bestellpositionen erscheinen. Getrennt davon hält <b>ereignisse</b> fest, wie der Shop genutzt wird, ohne Verbindung zu Kunden oder Bestellungen.</p>
   </section>
 
   <nav class="toc" aria-label="Inhalt dieser Seite">
@@ -66,7 +67,7 @@
       <div class="diagramm__flaeche" id="diagramm-flaeche" tabindex="0" aria-label="ER-Diagramm des Shop-Datenmodells, horizontal scrollbar">
         <p class="diagramm__status" id="diagramm-status">Diagramm wird gezeichnet …</p>
       </div>
-      <figcaption>Exakte Datentypen, zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie stehen unten bei den Tabellen und in <code>datenmodell.md</code>, Kap. 6, 8 und 13. <code>auth.users</code> gehört dem Login-Dienst von Supabase, nicht dem Shop.</figcaption>
+      <figcaption>Exakte Datentypen, zusammengesetzte Fremdschlüssel und bedingte Regeln kann Mermaid nicht darstellen; sie stehen unten bei den Tabellen und in <code>datenmodell.md</code>, Kap. 6, 8 und 13. <code>auth.users</code> gehört dem Login-Dienst von Supabase, nicht dem Shop. <code>ereignisse</code> (Statistik, seit 1.3) steht bewusst als einzelner Kasten ohne Linie: keine Verbindung zu Personen, Bestellungen oder Produkten.</figcaption>
     </figure>
 
     <details class="quelltext" id="quelltext">
@@ -89,6 +90,7 @@ erDiagram
     abonnements |o--o{ bestellpositionen : "Folgeabrechnung"
     auth_users["auth.users"]
     auth_users |o--o| kunden : "Login-Konto von"
+    %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -136,6 +138,20 @@ erDiagram
     auth_users {
         uuid id PK "Supabase Login-Dienst"
         text email "Login"
+    }
+
+    ereignisse {
+        bigint ereignis_id PK "automatisch"
+        timestamptz erstellt_am "Default now"
+        text ereignis "sechs erlaubte Namen"
+        uuid sitzung "zufaellig, nach Ja"
+        text pfad "nur Pfad"
+        text produkt "bedingt"
+        int menge "bedingt"
+        int einmalig_cent "bedingt"
+        int monatlich_cent "bedingt"
+        int artikel_anzahl "bedingt"
+        jsonb artikel "nur purchase"
     }
 
     bestellungen {
@@ -284,8 +300,8 @@ erDiagram
   <!-- ========== 3 Tabellen ========== -->
   <section id="tabellen" class="abschnitt">
     <p class="label">N° 03</p>
-    <h2>Die neun Tabellen</h2>
-    <p>Gruppiert nach Aufgabe. Je Tabelle: Zweck, Schlüssel und das Wichtigste, was man beim Arbeiten damit wissen muss. In Supabase umgesetzt: 01 bis 05; 06 bis 09 sind geplant.</p>
+    <h2>Die neun Shop-Tabellen und die Statistik</h2>
+    <p>Gruppiert nach Aufgabe. Je Tabelle: Zweck, Schlüssel und das Wichtigste, was man beim Arbeiten damit wissen muss. In Supabase umgesetzt: 01 bis 05 und 10; 06 bis 09 sind geplant.</p>
 
     <h3 class="gruppe">Sortiment (01, 02 umgesetzt; 07, 08 geplant)</h3>
     <div class="karten">
@@ -341,6 +357,7 @@ erDiagram
           <li><b>PK</b> <code>kunden_id</code> · <b>FK, UK</b> <code>konto_id</code> → <code>auth.users</code></li>
           <li><code>konto_id</code> verbindet mit dem Login-Konto; leer bei Gästen und nach Löschen des Kontos (SET NULL).</li>
           <li><code>rolle</code>: <code>customer</code> oder <code>admin</code>; <code>admin</code> wird nur im SQL Editor vergeben.</li>
+          <li>Gäste bekommen je Bestellung eine eigene Zeile ohne <code>konto_id</code>; Angemeldete bestellen über ihre eigene Zeile (seit 1.2).</li>
           <li>Vor- und Nachname optional (in „Mein Konto“ nachtragbar). Keine Passwörter, keine Login-Daten.</li>
           <li>Postleitzahl als Text (führende Null bleibt erhalten), Land als ISO-Code (<code>DE</code>).</li>
         </ul>
@@ -351,6 +368,8 @@ erDiagram
         <p>Ein Einkauf mit Summen und Rechnungsanschrift.</p>
         <ul>
           <li><b>PK</b> <code>bestell_id</code> · <b>UK</b> <code>bestellnummer</code> · <b>FK</b> <code>kunden_id</code></li>
+          <li>Entsteht nur über die Datenbankfunktion <code>bestellung_anlegen</code>; Preise und Summen rechnet die Datenbank (seit 1.2).</li>
+          <li><code>bestellnummer</code> vergibt die Datenbank, z. B. <code>EB-2026-000001</code>; Lücken sind möglich, sie ist keine Rechnungsnummer.</li>
           <li><code>rechnung_*</code> ist eine <b>Momentaufnahme</b> zum Kaufzeitpunkt; ein Umzug ändert alte Bestellungen nicht.</li>
           <li>Brutto = Netto + Steuer, alles in Cent.</li>
         </ul>
@@ -390,6 +409,22 @@ erDiagram
         </ul>
       </article>
     </div>
+
+    <h3 class="gruppe">Statistik (umgesetzt, seit 1.3)</h3>
+    <div class="karten">
+      <article class="karte">
+        <p class="karte__nr">10 · 11 Spalten</p>
+        <h4><code>ereignisse</code></h4>
+        <p>Wie der Shop genutzt wird: eine Zeile je Ereignis, das der Browser <b>erst nach dem Ja</b> im Einwilligungshinweis meldet.</p>
+        <ul>
+          <li><b>PK</b> <code>ereignis_id</code> (<code>BIGINT</code>) · <b>kein FK</b>: steht bewusst für sich, Produkte nur als Name.</li>
+          <li>Sechs Ereignisse wie bei Google Analytics: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>, <code>remove_from_cart</code>, <code>view_cart</code>, <code>purchase</code>; je Ereignis legen Prüfregeln fest, welche Spalten gefüllt sein müssen.</li>
+          <li><code>sitzung</code> ist eine zufällige Besuchsnummer, nach 30 Minuten ohne Aktivität neu; <code>pfad</code> nur der Pfad der Seite, ohne <code>?…</code> und <code>#…</code>.</li>
+          <li>Nie darin: Name, E-Mail, Anschrift, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsart.</li>
+          <li>Zeitpunkt und Nummer setzt die Datenbank; Zeilen werden nach <b>30 Tagen</b> automatisch gelöscht.</li>
+        </ul>
+      </article>
+    </div>
   </section>
 
   <!-- ========== 4 Beziehungen ========== -->
@@ -422,6 +457,7 @@ erDiagram
         </tbody>
       </table>
     </div>
+    <p><b>Ohne Beziehung:</b> <code>ereignisse</code> hat bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
   </section>
 
   <!-- ========== 5 Rollen ========== -->
@@ -441,10 +477,15 @@ erDiagram
           <tr><td><code>kunden</code></td><td>nichts</td><td>nur das eigene Profil lesen; Name, Firma, Kundentyp und Adresse ändern</td><td>alle lesen</td></tr>
           <tr><td><code>bestellungen</code></td><td>nichts</td><td>eigene lesen</td><td>alle lesen</td></tr>
           <tr><td><code>bestellpositionen</code></td><td>nichts</td><td>die der eigenen Bestellungen lesen</td><td>alle lesen</td></tr>
+          <tr><td>Funktion <code>bestellung_anlegen</code> (seit 1.2)</td><td>aufrufen (Gastbestellung)</td><td>aufrufen (Bestellung über das eigene Konto)</td><td>aufrufen</td></tr>
+          <tr><td><code>ereignisse</code> (seit 1.3)</td><td>eintragen (nur Spalten <code>ereignis</code> bis <code>artikel</code>)</td><td>eintragen (wie Besucher)</td><td>lesen und löschen; die Website des Admins sendet nichts</td></tr>
+          <tr><td>Funktion <code>statistik_auswerten</code> (seit 1.3)</td><td>nichts</td><td>aufrufen, erhält aber nur „kein Zugriff“</td><td>aufrufen, erhält die Kennzahlen</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Niemand kann über die Website seine <code>rolle</code> ändern, ein Profil auf ein anderes Konto umhängen oder Bestellungen anlegen.</p>
+    <p>Niemand kann über die Website seine <code>rolle</code> ändern, ein Profil auf ein anderes Konto umhängen, Bestellungen direkt in die Tabellen schreiben oder Statistikdaten ändern.</p>
+    <p><b>Bestellen als Gast und mit Konto (seit 1.2):</b> Die Demo-Kasse ruft die Funktion <code>bestellung_anlegen</code> auf. Der Browser schickt nur Produktnamen, Mengen und Rechnungsangaben; Preise, Steuer und Summen holt die Funktion selbst aus der Sicht <code>shop_produkte</code>. Sie vergibt die Bestellnummer, bremst bei mehr als 3 Bestellungen je E-Mail oder 20 insgesamt pro Stunde und speichert alles in einem Schritt oder gar nichts. Die Zahlungsart wird nicht gespeichert. Ausführlich in <code>datenmodell.md</code>, E21–E25 und Kap. 22.9.</p>
+    <p><b>Statistik (seit 1.3):</b> Eintragen darf jeder, lesen und löschen nur der Admin, ändern niemand. Die Zahlen rechnet die Datenbank in <code>statistik_auswerten(7 oder 30)</code>; die Verwaltung zeigt sie nur an. Höchstens 300 Ereignisse pro Minute insgesamt. Ausführlich in <code>datenmodell.md</code>, E26–E33 und Kap. 22.10.</p>
     <p><b>Preise für die Website:</b> Die Website liest Produkte aus der Sicht <code>shop_produkte</code>. Gespeichert ist nur der Nettopreis; Steuer (19&nbsp;%) und Bruttopreis rechnet die Datenbank bei jeder Abfrage aus. Die Sicht läuft mit den Rechten der fragenden Person (<code>security_invoker</code>), deshalb sehen Besucher nur verfügbare Produkte. Ausführlich in <code>datenmodell.md</code>, E20 und Kap. 22.7.</p>
   </section>
 
@@ -458,7 +499,9 @@ erDiagram
       <li><b>Postleitzahl, Hausnummer, Versionsnummer als Text.</b> Damit bleiben <code>01234</code>, <code>12a</code> und <code>1.10</code> erhalten.</li>
       <li><b>Atomare Werte.</b> Vor- und Nachname, Straße und Hausnummer, Betrag und Währung stehen in getrennten Spalten; keine Listen in einer Spalte.</li>
       <li><b>Momentaufnahmen beim Kauf.</b> Name, Preis, Steuersatz und Rechnungsanschrift werden eingefroren. Das ist keine Redundanz: „wie heißt das Produkt heute?“ und „wie hieß es beim Kauf?“ sind verschiedene Tatsachen.</li>
-      <li><b>Nichts Verkauftes löschen.</b> Alle Fremdschlüssel im Shop mit <code>ON DELETE RESTRICT</code> (einzige Ausnahme: <code>konto_id</code> mit SET NULL, löst nur die Verbindung zum Login): Ein Kunde mit Bestellungen oder ein verkauftes Produkt lässt sich nicht löschen. Rückerstattungen sind neue Zahlungsvorgänge.</li>
+      <li><b>Nichts Verkauftes löschen.</b> Alle Fremdschlüssel im Shop mit <code>ON DELETE RESTRICT</code> (einzige Ausnahme: <code>konto_id</code> mit SET NULL, löst nur die Verbindung zum Login): Ein Kunde mit Bestellungen oder ein verkauftes Produkt lässt sich nicht löschen. Rückerstattungen sind neue Zahlungsvorgänge. Einzige geplante Löschung: Statistikdaten nach 30 Tagen (sie sind keine Kaufdaten).</li>
+      <li><b>Die Datenbank rechnet.</b> Bruttopreise (Sicht <code>shop_produkte</code>), Bestellsummen (<code>bestellung_anlegen</code>) und Kennzahlen (<code>statistik_auswerten</code>) entstehen in der Datenbank; Website und Verwaltung zeigen nur an.</li>
+      <li><b>Erst fragen, dann zählen.</b> Statistik nur nach dem Ja im Einwilligungshinweis, ohne Personenbezug, ohne Verbindung zu anderen Tabellen, für 30 Tage. Ein angemeldeter Admin wird nicht gezählt.</li>
       <li><b>Keine Zugangsdaten.</b> Keine Passwörter, Login-Daten, Kartennummern oder Banking-Zugänge im Modell. Passwörter verwaltet nur der Login-Dienst von Supabase, als Hashwert.</li>
     </ul>
   </section>
@@ -478,7 +521,7 @@ erDiagram
       <li><b>O9</b> Zahlungsanbieter und Kauf auf Rechnung</li>
       <li><b>O10–O12</b> Abo-Verlängerung, Tarifwechsel, mehrere Lizenzen</li>
       <li><b>O13</b> Login teilweise erledigt (Supabase); offen: Gastbestellungen einem Konto zuordnen, E-Mail eindeutig?</li>
-      <li><b>O14</b> Tracking (folgt als eigenes Thema)</li>
+      <li><b>O14</b> Statistik teilweise erledigt (Tabelle <code>ereignisse</code>, seit 1.3); offen: Schutz vor gefälschten Ereignissen und Bots, Auswertung über 30 Tage hinaus (nur mit zusammengefassten Zahlen ohne Besuchsnummer)</li>
       <li><b>O15–O18</b> Status „erstattet“, Produktform der Vorlagen, deaktivierte Dateien, größere IDs</li>
     </ul>
   </section>
@@ -486,11 +529,11 @@ erDiagram
 </main>
 
 <footer class="fuss">
-  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.1 (02.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
-  <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.3 (04.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung und keine Zahlung. Diese Seite selbst zählt nichts und setzt keine Statistik ein. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
-<script src="diagramm.js?v=7"></script>
+<script src="diagramm.js?v=8"></script>
 </body>
 </html>

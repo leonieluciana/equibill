@@ -45,8 +45,9 @@
 
   var volltext = quelle.textContent.trim();
 
-  // Übersicht: alle Blöcke „tabelle { … }“ entfernen, nur Beziehungen bleiben.
-  var kompakt = volltext.replace(/^\s*\w+\s*\{[\s\S]*?^\s*\}\s*$/gm, '').replace(/\n{3,}/g, '\n\n');
+  // Übersicht: in allen Blöcken „tabelle { … }“ die Spalten entfernen, nur der Tabellenname bleibt.
+  // So erscheint auch eine Tabelle ohne Beziehung (ereignisse, seit 1.3) als Kasten.
+  var kompakt = volltext.replace(/^(\s*)(\w+)\s*\{[\s\S]*?^\s*\}\s*$/gm, '$1$2').replace(/\n{3,}/g, '\n\n');
 
   var zaehler = 0;
 
@@ -67,8 +68,8 @@
         svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
         svg.setAttribute('role', 'img');
         svg.setAttribute('aria-label', ansicht === 'voll'
-          ? 'ER-Diagramm mit allen neun Tabellen und ihren Spalten'
-          : 'ER-Diagramm: neun Tabellen und dreizehn Beziehungen in Krähenfuß-Notation');
+          ? 'ER-Diagramm mit allen elf Tabellen (neun Shop-Tabellen, auth.users, ereignisse) und ihren Spalten'
+          : 'ER-Diagramm: elf Tabellen und vierzehn Beziehungen in Krähenfuß-Notation; ereignisse steht ohne Beziehung');
       }
     }).catch(function (fehler) {
       flaeche.textContent = 'Mermaid meldet einen Fehler im Diagramm-Text: ' + (fehler && fehler.message ? fehler.message : fehler);

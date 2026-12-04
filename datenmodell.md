@@ -588,7 +588,7 @@ erDiagram
     }
 ```
 
-**Prüfung der Mermaid-Syntax (Stand 1.0):** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft. **Version 1.1** (zusätzlich `auth.users`, 14 Beziehungslinien): Prüfung siehe Änderungsprotokoll, Kap. 21. **Version 1.3** (zusätzlich `ereignisse` als einzelner Kasten ohne Linie, 11 Tabellenkästen): Rendering noch nicht geprüft, wird mit der Doku-Seite nachgezogen.
+**Prüfung der Mermaid-Syntax (Stand 1.0):** manuell geprüft und am 01.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert** (9 Tabellen, 13 Beziehungslinien mit Krähenfüßen; Details im Änderungsprotokoll, Kap. 21). Die gerenderte Fassung zeigt die Onboarding-Seite `dokumentation/datenmodell/index.html`. Die Darstellung in der GitHub-Ansicht wurde nicht eigens geprüft. **Version 1.1** (zusätzlich `auth.users`, 14 Beziehungslinien): Prüfung siehe Änderungsprotokoll, Kap. 21. **Version 1.3** (zusätzlich `ereignisse` als einzelner Kasten ohne Linie, 11 Tabellenkästen, 14 Beziehungslinien): am 04.12.2026 im Browser mit Mermaid 11.4.1 **fehlerfrei gerendert**, siehe Änderungsprotokoll, Kap. 21.
 
 ## 11. Legende zur Krähenfuß-Notation
 
@@ -1264,6 +1264,7 @@ Keine destruktive Änderung an bestehenden Tabellen: Die neun Shop-Tabellen, ihr
 - **Testdaten gelöscht:** 16 Ereignisse (12 Testklicks, 4 Besucheraufrufe der Vorschau), danach veröffentlicht (`ca732e2`).
 - **Online (GitHub Pages, 04.12.2026):** erster Besuch ohne Statistik-Anfrage, nur eigene Seite und Supabase geladen; Annehmen: 7 Ereignisse mit Status 201; Widerruf wirkt; 320 px ohne seitliches Scrollen (Datenschutz-, Verwaltungs-, Software-Seite, Hinweis auch in Noir). Tab „Statistik“ als Admin (Teilnehmerin, eigener Browser): 1 Sitzung, 3 Seitenaufrufe, 1 Produktansicht, Warenkorb-Quote 100 %, Bestellquote 0 %, Abbruch 100 % (1 von 1), wie erwartet; eigene Klicks als Admin nicht gezählt; als Kunde „Kein Zugriff“; Webbkoll ohne Befund (nach Angabe der Teilnehmerin bestanden).
 - **Online-Testdaten gelöscht:** 7 Ereignisse (genau die Online-Testreise); die Statistik startet für die Kursgruppe bei null.
+- **Mermaid-Rendering (ausgeführt am 04.12.2026):** Fassung 1.3 auf `dokumentation/datenmodell/index.html` (Seite auf Stand 1.3 nachgezogen, inkl. der Inhalte von 1.2) im Browser mit Mermaid 11.4.1 gezeichnet, Ansicht „Übersicht“ und „Alle Spalten“: 11 Tabellenkästen (9 Shop-Tabellen, `auth.users`, `ereignisse` als einzelner Kasten ohne Linie, mit allen 11 Spalten), 14 Beziehungslinien, keine Fehlermeldung, Konsole ohne Fehler; kein horizontales Scrollen bei 320/390/768/1440 px. Die „Übersicht“ entfernte bisher die ganzen Tabellenblöcke und hätte `ereignisse` (ohne Beziehung) weggelassen; jetzt bleibt je Block der Tabellenname stehen (`diagramm.js`). Nicht geprüft: Darstellung in der GitHub-Ansicht.
 - **Noch offen:** Löschauftrag läuft erstmals in der Nacht (Prüfung später unter Integrations > Cron).
 
 ## 22. Umsetzung in Supabase
