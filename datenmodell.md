@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.3 · Stand 04.12.2026 (Tag 50, Statistik im Shop) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); neu geplant: Tabelle `ereignisse` für die Statistik (Kap. 6.10, 22.10), noch nicht in Supabase**
+**Version 1.3 · Stand 04.12.2026 (Tag 50, Statistik im Shop) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Tabelle `ereignisse` für die Statistik in Supabase umgesetzt und getestet (Kap. 6.10, 22.10), Website-Anbindung folgt**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -1253,7 +1253,13 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 
 Keine destruktive Änderung an bestehenden Tabellen: Die neun Shop-Tabellen, ihre Spalten, Rechte und Beziehungen bleiben unverändert.
 
-**Technische Prüfungen:** folgen nach dem Ausführen von Teil 8 (Tests 1–7 aus `implementierungsplan.md`, Kap. 8).
+**Technische Prüfungen (ausgeführt am 04.12.2026 von der Teilnehmerin; Skripte in `supabase/tests_statistik.sql`, jeder Test macht am Ende alles rückgängig, es blieben keine Testdaten):**
+
+- **SQL:** Teil 8 von `schema.sql` im SQL Editor ausgeführt, „Success“; Löschauftrag `ereignisse-nach-30-tagen-loeschen` mit Nummer 1 eingerichtet (`pg_cron` war verfügbar).
+- **Test 1 (Run as `anon`):** alle sechs Ereignisse eintragbar. Abgewehrt mit `42501` (Rechte): Zeitpunkt selbst setzen, lesen, ändern, löschen, Auswertung aufrufen. Abgewehrt mit `23514` (Prüfregeln): unbekanntes Ereignis, `page_view` mit Produkt, Suchparameter im Pfad, E-Mail-Adresse als Produktname, Summe passt nicht zur Artikelliste, Zusatzfeld in der Artikelliste, einmalig und monatlich zugleich. Mengenbremse: nach 6 + 294 = 300 Einträgen `EB_GRENZE`.
+- **Test 2 (Run as `authenticated`, Kunden-Konto, `ist_admin = false`):** eintragen ok; lesen **0** Zeilen (eigene 5 nicht sichtbar, kein Fehler); ändern und Zeitpunkt setzen `42501`; Auswertung `EB_ZUGRIFF`; löschen **0** Zeilen.
+- **Test 3 (Run as `authenticated`, Admin-Konto, `ist_admin = true`):** lesen 5 Zeilen; ändern und Zeitpunkt setzen `42501` (auch der Admin nicht); Zeitraum 14 Tage `EB_EINGABE`; löschen 5 Zeilen. Auswertung für eine Testsitzung (Software-Seite → EquiBill Manage – Basic → Warenkorb → Bestellung), von Hand nachgerechnet: 1 Sitzung, 1 Seitenaufruf, 1 Produktansicht, Warenkorb-Quote 100 %, Bestellquote 100 %, Abbruch 0 %, Umsatz einmalig 0 und monatlich 1900 Cent, Trichter 1/1/1/1, je Produkt eine Zeile „EquiBill Manage“ (Tarif zusammengefasst), Verlauf 2026-12-04.
+- **Noch offen:** Website (Banner, Senden der Ereignisse, Tab „Statistik“) und Online-Test (Tests 1–7 aus `implementierungsplan.md`, Kap. 8); Löschauftrag läuft erstmals in der Nacht (Prüfung später unter Integrations > Cron).
 
 ## 22. Umsetzung in Supabase
 
@@ -1264,7 +1270,7 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | Angabe | Wert |
 |---|---|
 | Projekt | `equibill`, Region Central EU (Frankfurt), kostenloser Tarif |
-| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15); geplant seit 1.3: `ereignisse` (22.10) |
+| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15); seit 1.3 zusätzlich `ereignisse` (22.10) |
 | Nur geplant | `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` |
 | Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen und (seit 1.2) Test-Bestellungen mit erfundenen Angaben |
 | Login | Supabase Auth (E-Mail und Passwort, mind. 8 Zeichen; E-Mail-Bestätigung im Kurs ausgeschaltet) |
