@@ -6,9 +6,10 @@
   <!-- Sicherheitsregel: Die Seite lädt nur eigene Dateien und spricht nur mit der eigenen Supabase-Datenbank (CLAUDE.md Kap. 18) -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://flrxxapwydywftlfgrjz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Datenschutz – EquiBill (Demo)</title>
-  <meta name="description" content="Datenschutz im EquiBill Demo-Shop: ausführliche Angaben zur Statistik mit Einwilligung, übrige Teile als Platzhalter. Fiktives Unternehmen aus einem Weiterbildungsprojekt.">
-  <!-- Datenschutz (Variante A „Maison“). Platzhalter; ausgearbeitet ist nur der Teil Statistik, der zur Technik passen muss
-       (implementierungsplan.md Kap. 4, datenmodell.md Kap. 6.10 und 22.10). Banner, diese Seite und Technik sagen dasselbe. -->
+  <meta name="description" content="Datenschutz im EquiBill Demo-Shop: Beispiel-Datenschutzerklärung, die beschreibt, was die Demo tatsächlich verarbeitet – Statistik mit Einwilligung, Warenkorb, Testkonto, Demo-Bestellung. Fiktives Unternehmen, nicht rechtlich geprüft.">
+  <!-- Datenschutz (Variante A „Maison“). Beispiel-Datenschutzerklärung (Runde 2, 04.12.2026): beschreibt, was die Demo tatsächlich tut,
+       ist aber nicht rechtlich geprüft. Teil Statistik passt zur Technik (implementierungsplan.md Kap. 4, datenmodell.md Kap. 6.10 und 22.10):
+       Banner, diese Seite und Technik sagen dasselbe. Jede Änderung an Speicher, Datenbank oder Statistik hier nachziehen. -->
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -77,17 +78,37 @@
     <header class="page-head">
       <span class="label label--accent">Datenschutz</span>
       <h1 class="page-head__title">Daten<em>schutz</em></h1>
-      <p class="page-head__lead">EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Diese Seite ist deshalb ein Platzhalter und keine geprüfte Datenschutzerklärung. Ausgearbeitet ist nur der Teil zur Statistik, weil er genau beschreiben muss, was die Website tatsächlich tut.</p>
+      <p class="page-head__lead">Beispiel-Datenschutzerklärung eines fiktiven Unternehmens aus einem Weiterbildungsprojekt. Sie beschreibt genau, was diese Demo mit Daten tut, ist aber nicht rechtlich geprüft und keine Rechtsberatung.</p>
     </header>
 
-    <!-- 1) Statistik: ausgearbeitet (Art. 13 DSGVO: wer, wozu, Rechtsgrundlage, welche Daten, wo, wie lange, Empfänger, Rechte) -->
-    <section class="section legal" id="statistik" aria-labelledby="ds-statistik">
-      <div class="section-head"><span class="label">N° 01</span><h2 id="ds-statistik">Statistik mit deiner <em>Einwilligung</em></h2><p>Wenn du im Hinweis „Annehmen“ wählst, zählen wir, wie der Shop genutzt wird: welche Seiten und Produkte angesehen werden, was in den Warenkorb kommt und ob eine Demo-Bestellung abgeschickt wird. Ohne Namen, ohne Adresse. Wählst du „Ablehnen“, zählen wir nichts, und der Shop funktioniert genauso.</p></div>
-
+    <!-- 1) Auf einen Blick: Verantwortliche Stelle, Grundsätze, alles, was im Browser gespeichert wird -->
+    <section class="section legal" id="ueberblick" aria-labelledby="ds-ueberblick">
+      <div class="section-head"><span class="label">N° 01</span><h2 id="ds-ueberblick">Auf einen <em>Blick</em></h2><p>Die Website kommt ohne Cookies, ohne Werbung und ohne Analysedienste anderer Anbieter aus. Schriften und Bilder liegen auf unserem eigenen Webspace. Mitgezählt wird nur, wenn du im Hinweis „Annehmen“ wählst.</p></div>
       <div class="legal__body">
         <h3>Wer verantwortlich ist</h3>
-        <p>EquiBill (fiktives Unternehmen), Anschrift und Kontakt (erfundene Musterdaten) siehe <a href="impressum.html">Impressum</a>.</p>
+        <p>EquiBill (fiktives Unternehmen), Erika Mustermann (fiktiv), Musterstraße&nbsp;1, 12345 Musterstadt, <code>kontakt@example.com</code>. Alle Angaben sind erfundene Musterdaten, siehe <a href="impressum.html">Impressum</a>.</p>
+        <h3>Was in deinem Browser gespeichert wird</h3>
+        <div class="legal__tabelle">
+          <table>
+            <caption class="sr-only">Einträge im Browser-Speicher</caption>
+            <thead><tr><th scope="col">Eintrag</th><th scope="col">wann</th><th scope="col">Inhalt und Dauer</th></tr></thead>
+            <tbody>
+              <tr><td><code>equibill-warenkorb</code></td><td>erst beim Hineinlegen</td><td>Artikel mit Name, Preis, Menge; gelöscht, wenn der Warenkorb leer ist</td></tr>
+              <tr><td><code>equibill-einwilligung</code></td><td>nach deiner Wahl im Hinweis</td><td>nur „ja“ oder „nein“; bleibt, bis du sie änderst</td></tr>
+              <tr><td><code>equibill-sitzung</code></td><td>nur nach „Annehmen“</td><td>zufällige Besuchsnummer; gelöscht beim Schließen des Tabs oder beim Widerruf</td></tr>
+              <tr><td><code>sb-…-auth-token</code></td><td>nur nach dem Anmelden</td><td>Anmelde-Ausweis des Login-Dienstes; gelöscht beim Abmelden</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Diese Einträge liegen nur auf deinem Gerät. Den Warenkorb und den Anmelde-Ausweis legen wir ohne Einwilligung ab, weil du diese Funktionen ausdrücklich nutzt und sie ohne den Eintrag nicht funktionieren (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+      </div>
+    </section>
 
+    <!-- 2) Statistik: ausgearbeitet (Art. 13 DSGVO: wer, wozu, Rechtsgrundlage, welche Daten, wo, wie lange, Empfänger, Rechte) -->
+    <section class="section legal" id="statistik" aria-labelledby="ds-statistik">
+      <div class="section-head"><span class="label">N° 02</span><h2 id="ds-statistik">Statistik mit deiner <em>Einwilligung</em></h2><p>Wenn du im Hinweis „Annehmen“ wählst, zählen wir, wie der Shop genutzt wird: welche Seiten und Produkte angesehen werden, was in den Warenkorb kommt ob die Kasse geöffnet und ob eine Demo-Bestellung abgeschickt wird. Ohne Namen, ohne Adresse. Wählst du „Ablehnen“, zählen wir nichts, und der Shop funktioniert genauso.</p></div>
+
+      <div class="legal__body">
         <h3>Wozu wir zählen</h3>
         <p>Wir wollen verstehen, wie Besucherinnen und Besucher Website und Shop nutzen und an welcher Stelle sie zwischen Interesse und Bestellung aussteigen, um die Seiten zu verbessern. Wir bilden keine Profile, zeigen keine Werbung und geben nichts an Werbe- oder Analysedienste weiter.</p>
 
@@ -105,6 +126,7 @@
               <tr><td>In den Warenkorb</td><td>wenn ein Artikel im Warenkorb liegt</td><td>Produktname, Menge, Preis</td></tr>
               <tr><td>Aus dem Warenkorb</td><td>beim Entfernen oder Verringern</td><td>Produktname, Menge</td></tr>
               <tr><td>Warenkorb angesehen</td><td>beim Öffnen des Warenkorbs</td><td>Anzahl der Artikel, Summen</td></tr>
+              <tr><td>Kasse begonnen</td><td>beim Öffnen der Kasse mit gefülltem Warenkorb</td><td>Anzahl der Artikel, Summen (keine Eingaben aus dem Formular)</td></tr>
               <tr><td>Demo-Bestellung</td><td>nachdem die Bestellung gespeichert ist</td><td>Artikel mit Menge und Preis, Summen</td></tr>
             </tbody>
           </table>
@@ -135,22 +157,49 @@
         <h3>Widerruf</h3>
         <p>Du kannst deine Entscheidung jederzeit ändern, so einfach wie du sie getroffen hast: unten auf jeder Seite unter „Datenschutz-Einstellungen“. Nach einem Widerruf zählen wir nichts mehr, und die Besuchsnummer wird gelöscht. Bereits gezählte Ereignisse lassen sich keiner Person zuordnen und werden nach 30 Tagen gelöscht.</p>
 
-        <h3>Deine Rechte</h3>
+        <h3>Deine Rechte bei der Statistik</h3>
         <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Weil die Statistik keine Angaben zu deiner Person enthält, können wir einzelne Ereignisse allerdings niemandem zuordnen.</p>
       </div>
     </section>
 
-    <!-- 2) Übrige Verarbeitungen: nur Kurzfassung als Platzhalter -->
-    <section class="section legal legal--rest" aria-labelledby="ds-weitere">
-      <div class="section-head"><span class="label">N° 02</span><h2 id="ds-weitere">Weitere Angaben <em>(Platzhalter)</em></h2><p>Eine vollständige Datenschutzerklärung folgt nicht, weil EquiBill kein echtes Unternehmen ist. Was die Demo sonst verarbeitet, steht in Kurzform in den <a href="index.html#faq">FAQ</a> unter „Werden Daten von mir gespeichert?“.</p></div>
+    <!-- 3) Weitere Verarbeitungen: je Funktion Daten, Zweck, Rechtsgrundlage, Dauer (Art. 13 DSGVO) -->
+    <section class="section legal" id="weitere" aria-labelledby="ds-weitere">
+      <div class="section-head"><span class="label">N° 03</span><h2 id="ds-weitere">Was die Demo sonst <em>verarbeitet</em></h2><p>Bitte gib überall nur erfundene Testdaten ein. Die Demo ist dafür gebaut, nicht für echte Namen, Adressen oder Bestellungen.</p></div>
       <div class="legal__body">
+        <h3>Aufruf der Website</h3>
+        <p>Die Website liegt bei GitHub Pages (GitHub, Inc.). Beim Aufruf verarbeitet der Dienst technisch deine IP-Adresse und die angefragte Adresse, um die Seite auszuliefern, und speichert die IP-Adresse nach eigenen Angaben zur Sicherheit. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren, erreichbaren Website (Art. 6 Abs. 1 lit. f DSGVO).</p>
+        <h3>Demo-Preise und Verfügbarkeit</h3>
+        <p>Shop-, Produkt- und Software-Seiten laden Preise und Verfügbarkeit aus unserer Datenbank bei Supabase (Rechenzentrum Frankfurt am Main). Dabei werden keine Angaben von dir übertragen; technisch bedingt erreicht die Anfrage den Dienst mit deiner IP-Adresse. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (aktuelle Preise anzeigen).</p>
+        <h3>Warenkorb</h3>
+        <p>Der Warenkorb liegt nur in deinem Browser (siehe <a href="#ueberblick">Auf einen Blick</a>) und wird nicht übertragen. Er entsteht erst, wenn du etwas hineinlegst.</p>
+        <h3>Testkonto</h3>
+        <p>Legst du ein Testkonto an, speichert der Login-Dienst von Supabase deine E-Mail-Adresse und dein Passwort, das Passwort nur als Hashwert, nie im Klartext. Vorname, Nachname und die Adresse aus „Mein Konto“ stehen in unserer Datenbank. Solange du angemeldet bist, fragt die Website die Datenbank außerdem, ob du zur Verwaltung gehörst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Konto auf deinen Wunsch). Eine Funktion zum Selbstlöschen hat die Demo nicht; Testkonten löscht die Betreiberin bei Bedarf in der Datenbank.</p>
+        <h3>Demo-Bestellung</h3>
+        <p>Schickst du die Demo-Bestellung ab, speichert unsere Datenbank Vorname, Nachname, Stall oder Firma (falls angegeben), E-Mail, Rechnungsadresse und die Artikel mit Mengen; Preise und Bestellnummer vergibt die Datenbank. Die gewählte Zahlungsart wird nicht gespeichert, Karten- oder Kontodaten werden nie abgefragt, bezahlt wird nichts. Als Gast bekommst du einen eigenen Eintrag ohne Konto, angemeldet wird die Bestellung deinem Konto zugeordnet. Zum Schutz vor Missbrauch nimmt die Datenbank je E-Mail-Adresse höchstens drei Bestellungen pro Stunde an. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Bestellungen bleiben in der Demo-Datenbank erhalten, so wie ein echter Shop sie wegen gesetzlicher Aufbewahrungspflichten aufbewahren müsste.</p>
+      </div>
+    </section>
+
+    <!-- 4) Empfänger und Rechte -->
+    <section class="section legal" id="rechte" aria-labelledby="ds-rechte">
+      <div class="section-head"><span class="label">N° 04</span><h2 id="ds-rechte">Empfänger und deine <em>Rechte</em></h2></div>
+      <div class="legal__body">
+        <h3>Wer Daten erhält</h3>
         <ul class="legal__liste">
-          <li><b>Warenkorb:</b> nur in deinem Browser, ohne Einwilligung, weil du ihn ausdrücklich nutzt; wird erst beim Hineinlegen angelegt.</li>
-          <li><b>Demo-Preise:</b> werden beim Öffnen von Shop-, Produkt- und Software-Seiten aus unserer Datenbank bei Supabase geladen; dabei werden keine Angaben von dir übertragen.</li>
-          <li><b>Testkonto und Demo-Bestellung:</b> was du einträgst, liegt in unserer Demo-Datenbank. Bitte nur erfundene Daten verwenden.</li>
-          <li><b>Veröffentlichung:</b> Die Website liegt bei GitHub Pages; der Dienst verarbeitet beim Aufruf technisch deine IP-Adresse.</li>
+          <li><b>Supabase</b> (Datenbank und Login, Rechenzentrum Frankfurt am Main) verarbeitet die Daten in unserem Auftrag.</li>
+          <li><b>GitHub</b> (Veröffentlichung der Website) verarbeitet beim Aufruf technisch deine IP-Adresse.</li>
         </ul>
-        <p class="legal__stand label">Stand: 04.12.2026 · keine Rechtsberatung</p>
+        <p>Beide Anbieter haben ihren Sitz in den USA. Ob und wie ein Zugriff von dort möglich ist, regeln die Verträge mit den Anbietern; für diese Demo ist das nicht rechtlich geprüft. Wir verkaufen keine Daten und geben nichts an Werbe- oder Analysedienste weiter.</p>
+        <h3>Deine Rechte</h3>
+        <ul class="legal__liste">
+          <li>Auskunft über deine Daten (Art. 15 DSGVO)</li>
+          <li>Berichtigung (Art. 16) und Löschung (Art. 17)</li>
+          <li>Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20)</li>
+          <li>Widerspruch gegen Verarbeitungen aus berechtigtem Interesse (Art. 21)</li>
+          <li>Widerruf einer Einwilligung jederzeit für die Zukunft, für die Statistik unten auf jeder Seite unter „Datenschutz-Einstellungen“ (Art. 7 Abs. 3)</li>
+          <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77)</li>
+        </ul>
+        <p>Für ein echtes Unternehmen stünde hier die Kontaktadresse für solche Anfragen. Die Angaben von EquiBill sind erfunden, unter ihnen ist niemand erreichbar.</p>
+        <p class="legal__stand label">Stand: 04.12.2026 · Beispiel-Datenschutzerklärung · keine Rechtsberatung</p>
       </div>
     </section>
   </main>
