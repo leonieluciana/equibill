@@ -1,6 +1,6 @@
 # Implementierungsplan Statistik im Shop – EquiBill (Demo)
 
-Stand: 04.12.2026 · Version 0.1 (Entwurf zur Prüfung)
+Stand: 04.12.2026 · Version 0.2 (Pflichtteil umgesetzt und online; Bonus `begin_checkout` geplant, zur Prüfung)
 Grundlage: Aufgabe Tag 50 „Statistik für deinen Shop“, Präsentation Tag 49 „Webanalyse im Shop“ (Folien 5–34).
 Alles ist erfunden: fiktives Unternehmen, Demo-Shop, keine echten Kundendaten. Keine Rechtsberatung.
 
@@ -28,6 +28,7 @@ Der Plan lebt (Folie 29): Jede Änderung an Shop oder Messung wird hier nachgetr
 | 10 | Welche Auffälligkeiten gibt es im Shopping-Funnel? | Trichter, K7 Abbruch im Warenkorb |
 | 11 | Welche Produkte erzeugen Interesse, aber wenige Bestellungen? | Tabelle „Produkte“, Ansichten neben Bestellt |
 | 12 | Wie entwickelt sich die Nutzung im Zeitverlauf? | Verlauf je Tag (nur letzte 30 Tage, siehe Kap. 5) |
+| 13 | **Bonus:** Steigen Besucher vor der Kasse aus oder erst im Formular der Kasse? | K12, K13, Trichterstufe „Kasse begonnen“ |
 
 ---
 
@@ -48,8 +49,10 @@ Jede Quote nennt ihre Grundlage (Folie 11: „Anteil wovon?“). Grundlage ist i
 | K9 | Ansicht → Warenkorb | Anzahl `add_to_cart` ÷ Anzahl `view_item` | Frage 8 |
 | K10 | Demo-Umsatz einmalig | Summe der Einmalpreise aus `purchase` | Entscheidung B |
 | K11 | Demo-Umsatz monatlich | Summe der Abo-Preise aus `purchase` (pro Monat) | Entscheidung B |
+| K12 | Kasse begonnen (Bonus) | Sitzungen mit `begin_checkout` ÷ alle Sitzungen | Frage 13 |
+| K13 | Abbruch in der Kasse (Bonus) | Sitzungen mit `begin_checkout` ohne `purchase` ÷ Sitzungen mit `begin_checkout` | Frage 13 |
 
-**Trichter** (wie Zielbild Folie 33): Sitzungen → in den Warenkorb gelegt → Warenkorb angesehen → Demo-Bestellung, je Stufe Anzahl Sitzungen und Anteil an allen Sitzungen.
+**Trichter** (wie Zielbild Folie 33): Sitzungen → in den Warenkorb gelegt → Warenkorb angesehen → **Kasse begonnen (Bonus)** → Demo-Bestellung, je Stufe Anzahl Sitzungen und Anteil an allen Sitzungen.
 
 **Je Produkt** (Fragen 3, 4, 5, 8, 11): Ansichten · in den Warenkorb · entfernt · bestellt (Menge) · Ansicht → Warenkorb in %.
 
@@ -72,6 +75,7 @@ Ereignisnamen wie die empfohlenen Ereignisse von Google Analytics (Folie 10). Ge
 | `add_to_cart` | Abschnitt 3, nachdem der Artikel gespeichert ist (Shop, Produktseite, Software-Tarife) | Produktname (bei Tarifen „EquiBill Manage – Basic“ usw.), Menge, Wert in Cent, einmalig/monatlich | 4, 8 |
 | `remove_from_cart` | Abschnitt 3, beim Entfernen oder Verringern der Menge | Produktname, Menge (entfernte Stückzahl) | 5 |
 | `view_cart` | Aufruf von `warenkorb.html` (nur Schritt 01, nicht bei jedem Kassen-Schritt) | Anzahl Artikel, Summe einmalig/monatlich in Cent | 6, 10 |
+| `begin_checkout` (Bonus) | Abschnitt 3c, Klick auf „Demo-Bestellung absenden“, wenn der Warenkorb nicht leer ist und die Kasse (Schritt 02) wirklich geöffnet wurde; jeder Klick zählt, Kennzahlen rechnen je Sitzung | wie `view_cart`: Anzahl Artikel, Summe einmalig, Summe monatlich; **keine** Formulareingaben (das Formular ist zu diesem Zeitpunkt noch leer) | 13 |
 | `purchase` | Abschnitt 3c, **erst nachdem** `bestellung_anlegen` erfolgreich war | Artikel (Name, Menge, Cent, einmalig/monatlich), Summe einmalig, Summe monatlich – **ohne Bestellnummer** (Entscheidung C) | 7, 9, 11 |
 
 **Jedes Ereignis bekommt zusätzlich:** Zeitpunkt (von der Datenbank gesetzt, mit Zeitzone) und Sitzungsnummer.
@@ -84,7 +88,7 @@ Ereignisnamen wie die empfohlenen Ereignisse von Google Analytics (Folie 10). Ge
 
 **Admin wird nicht gezählt (Entscheidung D):** Ist im Browser ein Konto mit der Rolle `admin` angemeldet (Prüfung über `ist_admin()`), sendet die Website keine Ereignisse. Die Datenbank kann das selbst nicht erkennen, weil keine Konto-ID mitgeht. Testdaten werden vor dem Start zusätzlich gelöscht (Kap. 8).
 
-**Bonus (offen, erst am Ende):** Kandidaten: Klick auf einen Tarif in `software.html`, Nutzung der interaktiven Demo „Probier es aus“. Erst hier eintragen, dann Tabelle und Code.
+**Bonus (Entscheidung F, 04.12.2026): `begin_checkout`**, Standardname von Google Analytics für „Kasse begonnen“. Damit hat der Messplan sieben Ereignisse. Andere geprüfte Kandidaten (nicht umgesetzt): Nutzung der Demo „Probier es aus“, Tarifvergleich geöffnet, Shop-Kategorie gewählt.
 
 ---
 
@@ -161,7 +165,7 @@ Vor jedem Push: Suche nach `sb_secret_`, keine Passwörter, keine echten persön
 |---|---|---|
 | 1 | Erster Besuch | Banner da; in der Tabelle kein neues Ereignis (Table Editor); im Browser-Speicher nichts außer ggf. Warenkorb |
 | 2 | Ablehnen | Shop funktioniert vollständig; keine Anfrage an die Tabelle; nur `equibill-einwilligung = nein` |
-| 3 | Annehmen | jedes der sechs Ereignisse einmal auslösen; jedes steht genau einmal in der Tabelle und im Dashboard; Inhalte ohne Personendaten |
+| 3 | Annehmen | jedes der sechs Ereignisse (mit Bonus: sieben) einmal auslösen; jedes steht genau einmal in der Tabelle und im Dashboard; Inhalte ohne Personendaten |
 | 4 | Widerruf | „Datenschutz-Einstellungen“ im Fuß jeder Seite; nach Ablehnen keine weiteren Ereignisse, Sitzungsnummer gelöscht |
 | 5 | Nachzählen | Kennzahlen K1–K11 von Hand aus der Tabelle nachrechnen (SQL Editor) |
 | 6 | Rechte | ohne Login und als Kunde: kein Statistik-Tab, keine Daten, auch nicht direkt über die Adresse oder die Datenbank (Run as `anon`/`authenticated`); als Admin: Tab sichtbar, eigene Besuche nicht gezählt |
@@ -180,7 +184,7 @@ Zusätzlich wie bei jeder Abgabe: kein horizontales Scrollen bei 320/390/768/144
 | C | Keine Bestellnummer in `purchase` | Sonst ließe sich eine Sitzung über die Bestellung einer Person zuordnen |
 | D | Admin-Browser sendet keine Ereignisse | Ohne Konto-ID kann die Datenbank den Admin nicht erkennen |
 | E | Verwaltung bekommt echte Tabs: Produkte · Kunden · Bestellungen · Statistik | Übersicht; Tab-Muster wie auf der Software-Seite (WAI-ARIA) |
-| F | Bonus-Ereignis | offen, wird am Ende entschieden |
+| F | Bonus-Ereignis `begin_checkout` („Kasse begonnen“) mit eigener Trichterstufe und den Kennzahlen K12, K13 | Standardname (Werkzeugwechsel bleibt möglich); beantwortet Frage 13, ob Besucher vor oder in der Kasse aussteigen. Umsetzung: erst `datenmodell.md` (v1.4), dann `schema.sql` (Prüfregeln um einen Namen erweitern, Auswertung ergänzen; nicht destruktiv), dann Code und Tab „Statistik“ |
 
 ## 10. Grenzen (ehrlich benannt)
 
