@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.3 · Stand 04.12.2026 (Tag 50, Statistik im Shop) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.4 · Stand 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -40,7 +40,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.3 |
+| Version | 1.4 |
 | Stand | 04.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen) und Tag 50 (Statistik im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
@@ -311,7 +311,7 @@ Zweck: Statistik zur Nutzung des Shops (`implementierungsplan.md`). Eine Zeile =
 |---|---|---|---|---|---|
 | `ereignis_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1042` | laufende Nummer; `BIGINT`, weil Ereignisse viel häufiger entstehen als Bestellungen (O18) |
 | `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()`; **die Website darf sie nicht setzen** (E29) | `2026-12-04 10:15:03+01` | Zeitpunkt, von der Datenbank vergeben |
-| `ereignis` | `TEXT` | – | Pflicht, NOT NULL, CHECK in (`page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`) | `add_to_cart` | Name wie bei Google Analytics (E26) |
+| `ereignis` | `TEXT` | – | Pflicht, NOT NULL, CHECK in (`page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `purchase`); `begin_checkout` seit 1.4 (E34) | `add_to_cart` | Name wie bei Google Analytics (E26) |
 | `sitzung` | `UUID` | – | Pflicht, NOT NULL | `0b6c…` (zufällig) | zufällige Sitzungsnummer, erst nach dem Ja im Browser erzeugt, nur bis 30 Minuten ohne Aktivität oder Schließen des Tabs gültig (E28) |
 | `pfad` | `TEXT` | – | Pflicht, NOT NULL, höchstens 200 Zeichen, CHECK `pfad ~ '^/[a-z0-9._/-]*$'` (nur kleine Buchstaben, wie alle Dateinamen der Website) | `/equibill/website/produkte/tournament-planner.html` | nur der Pfad der Seite; **kein** `?…` oder `#…`, kein Rechnername (E31) |
 | `produkt` | `TEXT` | – | **bedingt** (Tabelle unten), 1 bis 100 Zeichen, nur Buchstaben (auch Umlaute), Ziffern, Leerzeichen, `&`, `-` und `–` | `Tournament Planner` | Produktname wie auf der Website; bei Tarifen `EquiBill Manage – Basic` usw., auf `software.html` `EquiBill Manage` (Entscheidung A) |
@@ -330,6 +330,7 @@ Zweck: Statistik zur Nutzung des Shops (`implementierungsplan.md`). Eine Zeile =
 | `add_to_cart` | Pflicht | Pflicht | Pflicht (genau einer > 0 oder beide 0) | – | – |
 | `remove_from_cart` | Pflicht | Pflicht | – | – | – |
 | `view_cart` | – | – | Pflicht | Pflicht | – |
+| `begin_checkout` (seit 1.4) | – | – | Pflicht | Pflicht | – |
 | `purchase` | – | – | Pflicht (Summen der Artikel) | – | Pflicht |
 
 **Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsart, Formulareingaben, Gerätemerkmale (E27). Bei `view_item` kein Preis, weil keine Frage ihn braucht (Datensparsamkeit; Abweichung von Folie 10 der Präsentation Tag 49).
@@ -676,6 +677,7 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E30 | **Löschen nach 30 Tagen** per täglichem Auftrag in der Datenbank (Erweiterung `pg_cron`); Ausnahme von der Regel „keine Löschbefehle“ (22.8), gilt **nur** für `ereignisse` | Speicherdauer laut Aufgabe und Folie 27. Ereignisse sind keine Kaufdaten; die Bestellungen selbst bleiben unverändert in `bestellungen` |
 | E31 | Nur der **Pfad** der Seite wird gespeichert, geprüft per Muster (nur Buchstaben, Ziffern, `.`, `_`, `-`, `/`). Wird die Website per Doppelklick geöffnet (`file://`), sendet sie nichts | Suchparameter und Anker könnten Eingaben enthalten; ein `file://`-Pfad enthielte den Benutzernamen des Rechners |
 | E32 | **Der Admin wird nicht gezählt**, indem der Browser nichts sendet, solange ein Admin angemeldet ist; Testdaten werden vor dem Start gelöscht | Die Datenbank kann den Admin nicht erkennen, weil bewusst keine Konto-ID mitgeht (E27) |
+| E34 | **Bonus (1.4): `begin_checkout` („Kasse begonnen“)** als siebtes Ereignis, ausgelöst beim Klick auf „Demo-Bestellung absenden“ mit vollem Warenkorb; Felder wie `view_cart` (Anzahl, Summe einmalig, Summe monatlich), keine Formulareingaben. Auswertung: Kennzahlen K12 „Kasse begonnen“ (Sitzungen mit `begin_checkout` ÷ alle Sitzungen) und K13 „Abbruch in der Kasse“ (Sitzungen mit `begin_checkout` ohne `purchase` ÷ Sitzungen mit `begin_checkout`), Trichterstufe zwischen „Warenkorb angesehen“ und „Demo-Bestellung“ | Aufgabe Tag 50, Bonus (Entscheidung F im Plan). Standardname von Google Analytics; beantwortet, ob Besucher vor oder in der Kasse aussteigen. Nur erweiternd: Prüfregeln lassen einen Namen mehr zu, keine Daten werden geändert |
 | E33 | **Mengenbremse:** höchstens **300** Ereignisse pro Minute, alle Besucher zusammen (Trigger vor dem Eintragen); darüber Ablehnung `EB_GRENZE` | Schutz des kostenlosen Tarifs vor einer Flut (Entscheidung der Teilnehmerin, 04.12.2026). Ohne Kennung lässt sich nicht je Absender bremsen; wer die Grenze absichtlich ausschöpft, stoppt kurz die Statistik, nicht den Shop |
 
 ---
@@ -1237,6 +1239,19 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 - **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
 - **Online (GitHub Pages, nach Push von a36fcfd):** Gastbestellung über die veröffentlichte Website im privaten Fenster → Bestellnummer `EB-2026-…`, in der Abfrage im SQL Editor als „Gast“ sichtbar. Ein erster Versuch lief noch mit der alten Fassung aus dem Browser-Zwischenspeicher (Nummer `EB-DEMO-…`, nichts übertragen); Lehre: nach einem Update im privaten Fenster oder mit Cmd + Shift + R testen.
 
+### Version 1.4 (04.12.2026, Tag 50, Bonus: Kasse begonnen)
+
+**Strukturelle Änderungen** (zuerst dokumentiert, Umsetzung in `schema.sql` Teil 9; Sicherung der Fassung 1.3: `_archiv/_archiv_2026-12-04_vor-statistik/datenmodell_v1.3.md`). Grundlage: `implementierungsplan.md` v0.2.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä19 | Prüfregeln `ereignisse_name` und `ereignisse_felder_je_ereignis` erlauben zusätzlich `begin_checkout` (Felder wie `view_cart`) | erweiterte Prüfregeln, keine Spalte und keine Daten geändert | E34 |
+| Ä20 | `statistik_auswerten` liefert zusätzlich K12, K13 und die Trichterstufe „Kasse begonnen“ | Funktion ersetzt | E34 |
+
+Nicht destruktiv: Die Prüfregeln werden weiter, nicht enger; vorhandene Zeilen erfüllen sie weiterhin.
+
+**Technische Prüfungen:** folgen nach dem Ausführen von Teil 9.
+
 ### Version 1.3 (04.12.2026, Tag 50: Statistik im Shop)
 
 **Strukturelle Änderungen** (zuerst dokumentiert, Umsetzung folgt in `schema.sql` Teil 8; Sicherung der Fassung 1.2: `_archiv/_archiv_2026-12-04_vor-statistik/datenmodell.md`). Grundlage: `implementierungsplan.md` v0.1, freigegeben am 04.12.2026.
@@ -1392,13 +1407,13 @@ Scheitert ein Schritt, wird **nichts** gespeichert (eine Transaktion). Ablehnung
 
 ### 22.10 Statistik: Tabelle `ereignisse` (seit 1.3, Tag 50)
 
-Grundlage: `implementierungsplan.md`. Die Website meldet nach dem Ja im Banner sechs Ereignisse (Kap. 6.10); die Verwaltung zeigt im Tab „Statistik“ nur fertige Zahlen.
+Grundlage: `implementierungsplan.md`. Die Website meldet nach dem Ja im Banner sechs Ereignisse, seit 1.4 sieben mit `begin_checkout` (Kap. 6.10, E34); die Verwaltung zeigt im Tab „Statistik“ nur fertige Zahlen.
 
 | Thema | Regel |
 |---|---|
 | Eintragen | Besucher (`anon`) und Angemeldete (`authenticated`) dürfen Zeilen eintragen, aber nur die Spalten `ereignis`, `sitzung`, `pfad`, `produkt`, `menge`, `einmalig_cent`, `monatlich_cent`, `artikel_anzahl`, `artikel`. Nummer und Zeitpunkt setzt die Datenbank. Die Website liest nach dem Eintragen nichts zurück |
 | Lesen, Löschen | nur der Admin (Zugriffsregeln mit `ist_admin()`); Ändern darf niemand |
-| Auswertung | Funktion `statistik_auswerten(tage)` mit `tage` = 7 oder 30. Läuft mit den Rechten der fragenden Person (`security invoker`), prüft zuerst `ist_admin()` und lehnt sonst mit `EB_ZUGRIFF` ab. Rückgabe: Kennzahlen K1–K11, Trichter, Zahlen je Produkt, die 10 häufigsten Seiten, Verlauf je Tag (Tag nach deutscher Zeit, `Europe/Berlin`). Die drei Tarife werden je Produkt unter „EquiBill Manage“ zusammengefasst, damit Ansichten und Warenkorb zusammenpassen; im Umsatz bleiben sie getrennt nach monatlich |
+| Auswertung | Funktion `statistik_auswerten(tage)` mit `tage` = 7 oder 30. Läuft mit den Rechten der fragenden Person (`security invoker`), prüft zuerst `ist_admin()` und lehnt sonst mit `EB_ZUGRIFF` ab. Rückgabe: Kennzahlen K1–K11 (seit 1.4 zusätzlich K12, K13), Trichter (seit 1.4 mit Stufe „Kasse begonnen“), Zahlen je Produkt, die 10 häufigsten Seiten, Verlauf je Tag (Tag nach deutscher Zeit, `Europe/Berlin`). Die drei Tarife werden je Produkt unter „EquiBill Manage“ zusammengefasst, damit Ansichten und Warenkorb zusammenpassen; im Umsatz bleiben sie getrennt nach monatlich |
 | Quoten | Grundlage immer Sitzungen (Kap. 2 des Plans); bei Grundlage 0 liefert die Funktion leer statt einer Division durch null |
 | Speicherdauer | täglicher Auftrag löscht Zeilen älter als 30 Tage (E30) |
 | Mengenbremse | höchstens 300 Ereignisse pro Minute insgesamt (E33), sonst `EB_GRENZE`; die Website zeigt dabei nichts an, der Shop läuft weiter |
