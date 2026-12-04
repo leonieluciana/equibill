@@ -16,6 +16,20 @@
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
+  <!-- EINWILLIGUNG STATISTIK: identisch auf allen Seiten (Pfad je Ebene). Ohne JavaScript bleibt der Hinweis verborgen und es wird
+       nichts gezählt. js/app.js Abschnitt 11 zeigt ihn, solange keine Entscheidung gespeichert ist, und speichert nur „ja“ oder „nein“.
+       Beide Schaltflächen gleich groß und gleich gestaltet, nichts vorausgewählt, kein Schließen-Kreuz (Folie 23, Tag 49). -->
+  <section class="consent" id="consent" aria-labelledby="consent-titel" hidden data-consent>
+    <h2 class="consent__title" id="consent-titel" tabindex="-1">Darf EquiBill mitzählen, wie der Shop genutzt wird?</h2>
+    <p class="consent__text">Mit deiner Einwilligung zählen wir, welche Seiten und Produkte angesehen werden, was in den Warenkorb kommt und ob eine Demo-Bestellung abgeschickt wird. Ohne Namen, ohne Adresse. Die Daten liegen in unserer Datenbank bei Supabase in Frankfurt, nur wir sehen sie, und nach 30&nbsp;Tagen werden sie gelöscht.</p>
+    <p class="consent__status" data-consent-status hidden></p>
+    <div class="consent__actions">
+      <button type="button" class="btn consent__btn" data-consent-wahl="nein">Ablehnen</button>
+      <button type="button" class="btn consent__btn" data-consent-wahl="ja">Annehmen</button>
+    </div>
+    <p class="consent__more">Ändern kannst du deine Entscheidung jederzeit unten auf jeder Seite unter „Datenschutz-Einstellungen“. <a href="datenschutz.html#statistik">Mehr in der Datenschutzerklärung</a></p>
+  </section>
+
   <!-- KOPF: identisch auf allen Seiten (Pfade je Ebene anpassen, siehe CLAUDE.md Kap. 14) -->
   <header class="site-header">
     <nav class="nav-desktop label" aria-label="Hauptnavigation">
@@ -148,7 +162,7 @@
     <div class="site-footer__cols label">
       <div><h2>Software</h2><ul><li><a href="software.html">EquiBill Manage</a></li><li><a href="software.html#funktionen">Funktionen</a></li><li><a href="software.html#tarife">Tarife</a></li></ul></div>
       <div><h2>Shop</h2><ul><li><a href="shop.html">Alle Produkte</a></li><li><a href="shop.html?kategorie=tools#produkte">Business Tools</a></li><li><a href="shop.html?kategorie=design#produkte">Marketing &amp; Design</a></li></ul></div>
-      <div><h2>EquiBill</h2><ul><li><a href="index.html#ueber-uns">Über uns</a></li><li><a href="index.html#faq">FAQ</a></li><li><a href="#">Impressum (Platzhalter)</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="bildnachweis.html">Bildnachweis</a></li></ul></div>
+      <div><h2>EquiBill</h2><ul><li><a href="index.html#ueber-uns">Über uns</a></li><li><a href="index.html#faq">FAQ</a></li><li><a href="#">Impressum (Platzhalter)</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button type="button" class="footer-button" data-consent-oeffnen hidden>Datenschutz-Einstellungen</button></li><li><a href="bildnachweis.html">Bildnachweis</a></li></ul></div>
       <div><h2>Über diese Demo</h2><p class="demo-box">EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.</p></div>
     </div>
     <p class="site-footer__legal">Canva ist eine Marke der jeweiligen Inhaberin. EquiBill steht in keiner Verbindung zu Canva. Fotos: Unsplash (Unsplash-Lizenz) und KI-generierte Bilder (ChatGPT), alle Symbolbilder; <a href="bildnachweis.html">Bildnachweis</a>.</p>

@@ -3,6 +3,7 @@
    5) Sortiment-Navigation (Shop)   6) Software-Seite: Tabs, abspielende Mockups, interaktive Demo
    7) Produktseiten: Galerie „Papierstapel“   8) Preise und Verfügbarkeit aus der Datenbank (Supabase)
    9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth)   10) Verwaltung (admin.html, nur Rolle admin)
+   11) Einwilligung Statistik: Hinweis, Entscheidung speichern, Widerruf über „Datenschutz-Einstellungen“
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -1923,6 +1924,102 @@
         }
       });
     }
+  }
+
+  /* ---------- 11) Einwilligung Statistik (Tag 50, implementierungsplan.md Kap. 4) ----------
+     Regel: Vor dem Ja wird nichts gezählt, nichts gesendet und keine Besuchsnummer angelegt.
+     Gespeichert wird NUR die Entscheidung, ohne Kennung: localStorage „equibill-einwilligung“ = "ja" oder "nein".
+     Die Besuchsnummer („equibill-sitzung“, sessionStorage) legt erst Abschnitt 12 an, und nur nach dem Ja.
+     Beim Ablehnen (auch beim Widerruf) wird sie sofort gelöscht.
+     Andere Teile fragen statistikErlaubt() und hören auf das Ereignis „equibill:einwilligung“. */
+  var EINWILLIGUNG_KEY = 'equibill-einwilligung';
+  var SITZUNG_KEY = 'equibill-sitzung';
+  var einwilligungImSpeicher = null;   // Rückfall, falls der Browser-Speicher blockiert ist (gilt dann nur für diese Seite)
+
+  function einwilligungLesen() {
+    try {
+      var wert = window.localStorage.getItem(EINWILLIGUNG_KEY);
+      if (wert === 'ja' || wert === 'nein') { return wert; }
+    } catch (e) { /* Speicher blockiert: Rückfall unten */ }
+    return einwilligungImSpeicher;
+  }
+
+  function statistikErlaubt() { return einwilligungLesen() === 'ja'; }
+
+  function einwilligungSetzen(wert) {
+    einwilligungImSpeicher = wert;
+    try { window.localStorage.setItem(EINWILLIGUNG_KEY, wert); } catch (e) { /* nur für diese Seite gemerkt */ }
+    if (wert !== 'ja') {
+      try { window.sessionStorage.removeItem(SITZUNG_KEY); } catch (e) { /* nichts zu löschen */ }
+    }
+    document.dispatchEvent(new CustomEvent('equibill:einwilligung', { detail: wert }));
+  }
+
+  var consent = document.querySelector('[data-consent]');
+  if (consent) {
+    var consentTitel = consent.querySelector('.consent__title');
+    var consentStatus = consent.querySelector('[data-consent-status]');
+    var consentOeffner = null;   // Element, das den Hinweis geöffnet hat (Fokus kehrt dorthin zurück)
+
+    function consentZeigen(vonEinstellungen) {
+      var aktuell = einwilligungLesen();
+      // Beim erneuten Öffnen sagen, was gerade gilt; beim ersten Besuch gibt es noch nichts zu sagen
+      if (aktuell) {
+        consentStatus.textContent = aktuell === 'ja'
+          ? 'Aktuell: angenommen, die Statistik zählt mit.'
+          : 'Aktuell: abgelehnt, es wird nichts gezählt.';
+        consentStatus.hidden = false;
+      } else {
+        consentStatus.hidden = true;
+      }
+      consent.hidden = false;
+      // Fokus nur setzen, wenn jemand den Hinweis bewusst geöffnet hat; beim ersten Besuch nicht von der Seite wegspringen
+      if (vonEinstellungen) { consentTitel.focus(); }
+    }
+
+    function consentSchliessen() {
+      consent.hidden = true;
+      if (consentOeffner) { consentOeffner.focus(); consentOeffner = null; }
+    }
+
+    consent.querySelectorAll('[data-consent-wahl]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var wert = btn.getAttribute('data-consent-wahl') === 'ja' ? 'ja' : 'nein';
+        einwilligungSetzen(wert);
+        consentSchliessen();
+        showToast(wert === 'ja'
+          ? 'Danke. Die Statistik zählt ab jetzt mit, ohne Namen und Adresse.'
+          : 'Abgelehnt. Es wird nichts gezählt.');
+      });
+    });
+
+    // „Datenschutz-Einstellungen“ im Fuß: erst mit JavaScript sichtbar (ohne JavaScript wird ohnehin nichts gezählt)
+    document.querySelectorAll('[data-consent-oeffnen]').forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        consentOeffner = btn;
+        consentZeigen(true);
+      });
+    });
+
+    // Escape schließt einen bewusst geöffneten Hinweis wieder, ohne die Entscheidung zu ändern.
+    // Beim ersten Besuch bleibt er stehen: Wegdrücken ist keine Entscheidung (kein „Trick-Kreuz“).
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !consent.hidden && einwilligungLesen()) { consentSchliessen(); }
+    });
+
+    // Entscheidung in einem anderen Tab geändert: hier übernehmen
+    window.addEventListener('storage', function (e) {
+      if (e.key !== EINWILLIGUNG_KEY) { return; }
+      if (e.newValue === 'ja' || e.newValue === 'nein') {
+        einwilligungImSpeicher = e.newValue;
+        consent.hidden = true;
+        document.dispatchEvent(new CustomEvent('equibill:einwilligung', { detail: e.newValue }));
+      }
+    });
+
+    // Erster Besuch (noch keine Entscheidung): Hinweis zeigen
+    if (!einwilligungLesen()) { consentZeigen(false); }
   }
 
 })();
