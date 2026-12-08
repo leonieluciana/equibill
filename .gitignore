@@ -17,3 +17,6 @@ _archiv/*.pdf
 # Original-Downloads der Fotos (volle Auflösung, mit Metadaten): nur lokal.
 # Auf die Website kommen nur die aufbereiteten WebP-Dateien aus website/assets/images/fotos/
 bilder-original/
+
+# Sicherungen persönlicher Claude-Code-Einstellungen
+_archiv/**/settings.local.json
