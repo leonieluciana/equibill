@@ -246,6 +246,24 @@
             <span>Mir ist klar, dass dies eine Demo ist: EquiBill ist ein fiktives Unternehmen, es gibt keine echte Bestellung und keine Zahlung.</span>
           </label>
           <p class="field__error" id="rv-zustimmung-fehler"></p>
+          <!-- Vorzeitiges Erlöschen des Widerrufsrechts (Beispiel, siehe widerruf.html#erloeschen).
+               js/app.js Abschnitt 3c blendet jedes Häkchen nur ein, wenn passende Artikel im Warenkorb liegen;
+               sichtbare Häkchen sind Pflicht. Die Zustimmung wird in der Demo nicht gespeichert. -->
+          <div class="review__waiver" data-waiver="vorlagen" hidden>
+            <label class="check">
+              <input type="checkbox" data-waiver-box aria-describedby="rv-vorlagen-fehler">
+              <span>Ich stimme ausdrücklich zu, dass EquiBill vor Ablauf der Widerrufsfrist mit der Bereitstellung der digitalen Vorlagen beginnt. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere.</span>
+            </label>
+            <p class="field__error" id="rv-vorlagen-fehler" data-waiver-error></p>
+          </div>
+          <div class="review__waiver" data-waiver="abo" hidden>
+            <label class="check">
+              <input type="checkbox" data-waiver-box aria-describedby="rv-abo-fehler">
+              <span>Ich verlange ausdrücklich, dass EquiBill vor Ablauf der Widerrufsfrist mit der Leistung von EquiBill Manage beginnt. Mir ist bekannt, dass ich mein Widerrufsrecht bei vollständiger Erbringung verliere und bei einem früheren Widerruf einen anteiligen Betrag zahle.</span>
+            </label>
+            <p class="field__error" id="rv-abo-fehler" data-waiver-error></p>
+          </div>
+          <p class="review__legal">Es gelten unsere <a href="agb.html" target="_blank" rel="noopener">AGB<span class="sr-only"> (öffnet in neuem Tab)</span></a> (Beispiel). Informationen zu deinem Widerrufsrecht findest du in der <a href="widerruf.html" target="_blank" rel="noopener">Widerrufsbelehrung<span class="sr-only"> (öffnet in neuem Tab)</span></a>, zum Umgang mit deinen Angaben in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung<span class="sr-only"> (öffnet in neuem Tab)</span></a>.</p>
           <button class="btn" type="button" data-checkout-order>Zahlungspflichtig bestellen (Demo)</button>
           <!-- Status der simulierten Zahlung, wird von Screenreadern angesagt -->
           <p class="review__status" data-review-status role="status" aria-live="polite"></p>
@@ -261,6 +279,7 @@
           <div><dt class="label">Summe</dt><dd data-done-total></dd></div>
         </dl>
         <p>Das war eine Demonstration: Deine Demo-Bestellung ist mit den erfundenen Angaben in unserer Demo-Datenbank gespeichert. Es wurde nichts bezahlt und keine E-Mail verschickt. Formular und Warenkorb sind jetzt leer.</p>
+        <p>Ein echter Shop würde dir jetzt eine Bestätigung per E-Mail senden, mit AGB, Widerrufsbelehrung und deiner Zustimmung zum vorzeitigen Beginn.</p>
         <p class="cart__links"><a class="textlink" href="index.html">Zur Startseite</a><a class="textlink" href="shop.html">Zum Shop</a></p>
       </div>
     </section>

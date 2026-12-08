@@ -241,3 +241,10 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geändert: Einwilligungshinweis auf allen 16 Seiten und FAQ „Werden Daten von mir gespeichert?“ nennen jetzt auch das Öffnen der Kasse („Kasse begonnen“), wie Datenschutzseite und Technik (Kap. 20); fehlendes Komma auf `datenschutz.html` ergänzt.
 - Beobachtet: Seit der Regel für `_archiv/` blockiert Claude Code auch das Kopieren von Sicherungen dorthin per `cp`. Sicherung dieser Fassung deshalb über Git (Commit 4576eb8 auf `main`); wie künftige Sicherungen in `_archiv/` entstehen, ist offen.
 - Getestet: erster Besuch (Hinweis mit neuem Text, nichts im Speicher, keine Konsolenfehler) auf Startseite und Tournament Planner, 320 px ohne horizontales Scrollen.
+
+## Änderungsvermerk (09.12.2026, Rechtliches in der Demo-Kasse)
+
+- Neu: Kasse Schritt 03 (`warenkorb.html`, `app.js` Abschnitt 3c, CSS 16b) fragt je nach Warenkorb die Zustimmung zum vorzeitigen Erlöschen des Widerrufsrechts ab: ein Häkchen für digitale Vorlagen, eines für das Abo EquiBill Manage; sichtbare Häkchen sind Pflicht (Entscheidung A). Darunter Hinweis mit Links auf AGB, Widerrufsbelehrung und Datenschutzerklärung (neuer Tab). Schritt 04 nennt, dass ein echter Shop eine Bestätigung per E-Mail senden würde. Die Zustimmung wird nicht gespeichert und nicht übertragen.
+- Geändert: `widerruf.html` Abschnitt N° 03 (Kasse fragt jetzt ab, nicht gespeichert, Abo-Start nach Fristende wäre in einem echten Shop auch möglich); CLAUDE.md Kap. 15.
+- Erledigt: offener Punkt vom 04.12.2026 „Häkchen zum vorzeitigen Erlöschen und Hinweis auf AGB/Widerruf in Schritt 03“.
+- Getestet (lokal): Häkchen erscheinen nur bei passenden Artikeln (nur Vorlage, nur Abo, beides); ohne Häkchen Fehlermeldung am Feld, Fokus auf das erste fehlende, keine Bestellung; mit Häkchen Gastbestellung EB-2026-000014 (Testdaten, vor der Abgabe löschen), Warenkorb danach leer; Bestätigung mit neuem Satz; 320 px ohne horizontales Scrollen.

@@ -1196,6 +1196,11 @@ a{color:inherit;text-decoration:none}
 .review__box--wide .checkout__back{justify-self:start}
 .review__text{margin:0;font-style:normal;white-space:pre-line;overflow-wrap:anywhere}
 .review__confirm{display:grid;gap:14px;justify-items:start;max-width:60ch}
+/* Zustimmung zum vorzeitigen Erlöschen des Widerrufsrechts und Hinweis auf AGB/Widerruf/Datenschutz (Schritt 03) */
+.review__waiver{display:grid;gap:6px}
+.review__waiver[hidden]{display:none}
+.review__legal{margin:0;font-size:14px}
+.review__legal a{color:var(--ox);text-decoration:underline}
 .check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
 .check input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ox);cursor:pointer}
 .check input[aria-invalid="true"]{outline:2px solid var(--ox);outline-offset:2px}

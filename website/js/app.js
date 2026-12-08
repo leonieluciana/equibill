@@ -374,6 +374,44 @@
       var LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };   // Ländercodes wie in der Datenbank
       var kontoHinweis = reviewEl.querySelector('[data-review-konto]');
 
+      // Zustimmung zum vorzeitigen Erlöschen des Widerrufsrechts (Beispiel, widerruf.html#erloeschen).
+      // "vorlagen" erscheint bei einmaligen Artikeln, "abo" bei Tarifen von EquiBill Manage; sichtbar = Pflicht.
+      // Die Zustimmung wird nirgends gespeichert und nicht an die Datenbank übertragen.
+      var verzichtBereiche = Array.prototype.slice.call(reviewEl.querySelectorAll('[data-waiver]'));
+      var VERZICHT_FEHLER = {
+        vorlagen: 'Bitte stimme zu, damit wir die digitalen Vorlagen sofort bereitstellen können.',
+        abo: 'Bitte bestätige, dass EquiBill Manage sofort beginnen soll.'
+      };
+      function verzichtVorbereiten(artikel) {
+        verzichtBereiche.forEach(function (bereich) {
+          var art = bereich.getAttribute('data-waiver');
+          var noetig = artikel.some(function (it) { return art === 'abo' ? it.monthly : !it.monthly; });
+          var box = bereich.querySelector('[data-waiver-box]');
+          bereich.hidden = !noetig;
+          box.checked = false;
+          box.setAttribute('aria-invalid', 'false');
+          bereich.querySelector('[data-waiver-error]').textContent = '';
+        });
+      }
+      // Gibt das erste sichtbare, nicht angehakte Häkchen zurück (mit Fehlermeldung) oder null
+      function verzichtPruefen() {
+        var ersterFehler = null;
+        verzichtBereiche.forEach(function (bereich) {
+          var box = bereich.querySelector('[data-waiver-box]');
+          if (bereich.hidden || box.checked) { return; }
+          bereich.querySelector('[data-waiver-error]').textContent = VERZICHT_FEHLER[bereich.getAttribute('data-waiver')];
+          box.setAttribute('aria-invalid', 'true');
+          if (!ersterFehler) { ersterFehler = box; }
+        });
+        return ersterFehler;
+      }
+      verzichtBereiche.forEach(function (bereich) {
+        var box = bereich.querySelector('[data-waiver-box]');
+        box.addEventListener('change', function () {
+          if (box.checked) { bereich.querySelector('[data-waiver-error]').textContent = ''; box.setAttribute('aria-invalid', 'false'); }
+        });
+      });
+
       // Pflichtfelder mit verständlicher Fehlermeldung
       var REQUIRED = [
         { name: 'vorname',  msg: 'Bitte gib einen Vornamen ein.' },
@@ -510,6 +548,7 @@
         consent.checked = false;
         consent.setAttribute('aria-invalid', 'false');
         consentError.textContent = '';
+        verzichtVorbereiten(readCart());
         statusEl.textContent = '';
         // Angemeldet? Dann wird die Bestellung dem Konto zugeordnet (die Datenbank erkennt das selbst)
         kontoHinweis.hidden = true;
@@ -563,6 +602,8 @@
           consent.focus();
           return;
         }
+        var verzichtFehlt = verzichtPruefen();
+        if (verzichtFehlt) { verzichtFehlt.focus(); return; }
         var bDb = dbVerbindung();
         if (!bDb) {
           statusEl.textContent = 'Bestellen ist gerade nicht möglich, weil die Verbindung zur Datenbank fehlt.';
