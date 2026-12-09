@@ -1447,6 +1447,11 @@ body:has(.consent:not([hidden])) .chat{display:none}
 .chat__msg--bot{align-self:flex-start;background:var(--blush);color:var(--ink)}
 .chat__msg--user{align-self:flex-end;background:var(--ink);color:var(--ivory)}
 .chat__msg--fehler{align-self:flex-start;background:transparent;color:inherit;border:1px solid var(--ox)}
+.chat__links{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px 14px;margin:-4px 0 0;padding:0 4px;font-size:14px}
+.chat__links a{color:var(--ox);text-decoration:underline;text-underline-offset:3px}
+.chat__links a:hover{color:var(--ink)}
+.theme-noir .chat__links a{color:var(--blush)}
+.theme-noir .chat__links a:hover{color:var(--ivory)}
 .chat__msg--wait{align-self:flex-start;background:var(--blush);color:var(--ink);letter-spacing:.02em}
 @media(prefers-reduced-motion:no-preference){.chat__msg--wait{animation:chat-wartet 1.2s ease-in-out infinite}}
 @keyframes chat-wartet{50%{opacity:.45}}

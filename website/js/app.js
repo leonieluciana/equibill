@@ -1968,6 +1968,7 @@
         aGesperrt.hidden = true;
         aInhalt.hidden = false;
         aStatistikLaden();   // Tab „Statistik“ (10b) im Hintergrund füllen
+        aChatLaden();        // Tab „Chatbot“ (10c) im Hintergrund füllen
       }, aFehler);
     };
 
@@ -2125,6 +2126,111 @@
         });
       });
       sBereich.querySelector('[data-statistik-neu]').addEventListener('click', aStatistikLaden);
+    }
+
+    /* 10c) Tab „Chatbot“ (Tag 53, datenmodell.md Kap. 22.11, E45/E46)
+       Die Datenbank liefert über chat_auswerten(tage) nur Summen (sie prüft selbst ist_admin()); es kommen nie
+       Fragen oder Antworten hierher. Diese Seite formatiert nur. Kosten kommen in Millionstel US-Dollar an.
+       Alle Texte mit textContent. */
+    var cBereich = adminSeite.querySelector('#adm-chat');
+    var cTage = 30;
+    var cDollar = function (mikro, stellen) {
+      return typeof mikro === 'number'
+        ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD', minimumFractionDigits: stellen, maximumFractionDigits: stellen }).format(mikro / 1000000)
+        : '–';
+    };
+    var cMs = function (ms) { return typeof ms === 'number' ? sZahl.format(ms) + ' ms' : '–'; };
+    var cStatusText = {
+      ok: 'Beantwortet', zu_lang: 'Zu lang abgelehnt', zu_viele_anfragen: 'Mengenbremse', ungueltig: 'Ungültige Anfrage',
+      claude_fehler: 'Fehler bei der KI', intern_fehler: 'Interner Fehler'
+    };
+
+    var cAnzeigen = function (d) {
+      var k = d.kennzahlen || {};
+      var karten = [
+        ['Anfragen', sAlsZahl(k.anfragen), 'alle protokollierten Anfragen an den Chat'],
+        ['Antworten', sAlsZahl(k.antworten), 'beantwortete Fragen in ' + sAlsZahl(k.gespraeche) + ' Gesprächen'],
+        ['Abgelehnt', sAlsZahl(k.abgelehnt), 'zu lang, Mengenbremse oder ungültig (Mindestwert)'],
+        ['Fehler', sAlsZahl(k.fehler), 'Fehlerquote ' + sAlsProzent(k.fehlerquote) + ' aller Anfragen'],
+        ['Kosten gesamt', cDollar(k.kosten_mikro_usd, 4), 'geschätzt, nur beantwortete Fragen'],
+        ['Kosten je Antwort', cDollar(k.kosten_je_antwort_mikro_usd, 5), 'Durchschnitt der beantworteten Fragen'],
+        ['Tokens', sAlsZahl((k.tokens_ein || 0) + (k.tokens_aus || 0)), sAlsZahl(k.tokens_ein) + ' Eingabe, ' + sAlsZahl(k.tokens_aus) + ' Ausgabe'],
+        ['Antwortzeit', cMs(k.antwortzeit_mittel_ms), 'Mittelwert; 95 % der Antworten kamen in ' + cMs(k.antwortzeit_p95_ms)]
+      ];
+      var kListe = cBereich.querySelector('[data-chat-kennzahlen]');
+      kListe.textContent = '';
+      karten.forEach(function (karte) {
+        var div = document.createElement('div');
+        div.className = 'statistik__karte';
+        var dt = document.createElement('dt'); dt.textContent = karte[0];
+        var dd1 = document.createElement('dd'); dd1.className = 'statistik__wert'; dd1.textContent = karte[1];
+        var dd2 = document.createElement('dd'); dd2.className = 'statistik__erklaerung'; dd2.textContent = karte[2];
+        div.appendChild(dt); div.appendChild(dd1); div.appendChild(dd2);
+        kListe.appendChild(div);
+      });
+
+      var stBody = cBereich.querySelector('[data-chat-status-tabelle]');
+      stBody.textContent = '';
+      (d.status || []).forEach(function (st) {
+        var tr = document.createElement('tr');
+        sZelle(tr, cStatusText[st.status] || String(st.status));
+        sZelle(tr, sAlsZahl(st.anzahl), true);
+        stBody.appendChild(tr);
+      });
+
+      var vBody = cBereich.querySelector('[data-chat-verlauf]');
+      vBody.textContent = '';
+      var tage = (d.verlauf || []).slice().reverse();
+      var maxA = tage.reduce(function (m, t) { return Math.max(m, t.antworten || 0); }, 0);
+      tage.forEach(function (t) {
+        var tr = document.createElement('tr');
+        var teile = String(t.tag).split('-');
+        sZelle(tr, sTag.format(new Date(Number(teile[0]), Number(teile[1]) - 1, Number(teile[2]))));
+        var td = sZelle(tr, '');
+        var wrap = document.createElement('span'); wrap.className = 'statistik__tagbalken';
+        var bar = document.createElement('i'); bar.setAttribute('aria-hidden', 'true');
+        bar.style.setProperty('--anteil', String(maxA ? Math.round(100 * (t.antworten || 0) / maxA) : 0));
+        var zahl = document.createElement('span'); zahl.textContent = sAlsZahl(t.antworten);
+        wrap.appendChild(bar); wrap.appendChild(zahl); td.appendChild(wrap);
+        sZelle(tr, cDollar(t.kosten_mikro_usd, 4), true);
+        vBody.appendChild(tr);
+      });
+    };
+
+    var aChatLaden = function () {
+      if (!cBereich || !aDb) { return; }
+      var cStatus = cBereich.querySelector('[data-chat-status]');
+      var cInhalt = cBereich.querySelector('[data-chat-inhalt]');
+      cStatus.textContent = 'Chat-Zahlen werden geladen …';
+      aDb.rpc('chat_auswerten', { tage: cTage }).then(function (r) {
+        if (r.error || !r.data || !r.data.kennzahlen) {
+          var code = r.error && r.error.message;
+          cStatus.textContent = code === 'EB_ZUGRIFF'
+            ? 'Kein Zugriff: Die Chat-Zahlen sieht nur der Admin.'
+            : 'Die Chat-Zahlen konnten nicht geladen werden. Ist die Funktion in der Datenbank angelegt (schema.sql Teil 12)?';
+          cInhalt.hidden = true;
+          return;
+        }
+        cAnzeigen(r.data);
+        var stand = new Intl.DateTimeFormat('de-DE', { timeStyle: 'short' }).format(new Date(r.data.stand));
+        cStatus.textContent = 'Letzte ' + cTage + ' Tage, Stand ' + stand + ' Uhr.';
+        cInhalt.hidden = false;
+      }, function () {
+        cStatus.textContent = 'Die Chat-Zahlen konnten nicht geladen werden. Bitte später erneut versuchen.';
+      });
+    };
+
+    if (cBereich) {
+      cBereich.querySelectorAll('[data-chat-tage]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cTage = btn.getAttribute('data-chat-tage') === '7' ? 7 : 30;
+          cBereich.querySelectorAll('[data-chat-tage]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          aChatLaden();
+        });
+      });
+      cBereich.querySelector('[data-chat-neu]').addEventListener('click', aChatLaden);
     }
 
     if (!aDb) {
@@ -2436,6 +2542,28 @@
       return p;
     }
 
+    // Links zu Produktseiten unter einer Antwort. Die Funktion liefert nur feste, relative Pfade; hier wird jeder
+    // Pfad noch einmal gegen ein enges Muster geprüft, bevor ein Link entsteht (nie ein fremder Link, nie innerHTML).
+    var CHAT_PFAD = /^(software\.html|produkte\/[a-z-]+\.html)$/;
+    function chatLinksZeigen(links) {
+      if (!Array.isArray(links)) { return; }
+      var vorne = window.location.pathname.indexOf('/produkte/') !== -1 ? '../' : '';
+      var zeile = null;
+      links.slice(0, 3).forEach(function (l) {
+        if (!l || typeof l.name !== 'string' || typeof l.pfad !== 'string' || !CHAT_PFAD.test(l.pfad)) { return; }
+        if (!zeile) {
+          zeile = document.createElement('p');
+          zeile.className = 'chat__links';
+          chatLog.appendChild(zeile);
+        }
+        var a = document.createElement('a');
+        a.href = vorne + l.pfad;
+        a.textContent = l.name.slice(0, 60) + ' ansehen';
+        zeile.appendChild(a);
+      });
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
     function chatZaehlerAktualisieren() {
       chatZaehler.textContent = Array.from(chatEingabe.value).length + ' / ' + CHAT_MAX_ZEICHEN;
     }
@@ -2503,6 +2631,7 @@
         if (r.ok && r.daten && typeof r.daten.antwort === 'string' && r.daten.antwort !== '') {
           chatVerlauf = nachrichten.concat([{ role: 'assistant', content: r.daten.antwort }]).slice(-CHAT_MAX_VERLAUF);
           chatNachricht('bot', r.daten.antwort);
+          chatLinksZeigen(r.daten.links);
         } else {
           var meldung = r.daten && typeof r.daten.fehler === 'string' && r.daten.fehler !== '' ? r.daten.fehler.slice(0, 300) : CHAT_FEHLER;
           chatNachricht('fehler', meldung);

@@ -56,6 +56,21 @@ const MIKRO_USD_JE_AUSGABE_TOKEN = 0.5;
 // Kontakt für Weiterleitungen (erfundene Beispieladresse, einzige Stelle im Code).
 const KONTAKT = "kontakt@example.de";
 
+// Links zu Produktseiten: fest im Code, nie von der KI erzeugt (sonst könnte eine Prompt-Injection beliebige
+// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt.
+// Die Pfade sind relativ zur Website; das Chatfenster setzt sie zusammen und prüft sie noch einmal.
+const PRODUKT_LINKS: { name: string; muster: RegExp; pfad: string }[] = [
+  { name: "EquiBill Manage", muster: /equibill\s*manage|\bmanage\b|software|abrechnungs|tarif|professional|\bbasic\b/i, pfad: "software.html" },
+  { name: "Tournament Planner", muster: /tournament\s*planner|turnierplaner/i, pfad: "produkte/tournament-planner.html" },
+  { name: "Rider Portfolio", muster: /rider\s*portfolio|reiter\s*-?\s*portfolio|sponsorenportfolio/i, pfad: "produkte/rider-portfolio.html" },
+  { name: "Horse Portfolio", muster: /horse\s*portfolio|pferde\s*-?\s*portfolio|verkaufsportfolio/i, pfad: "produkte/horse-portfolio.html" },
+  { name: "Social Media Kit", muster: /social\s*media\s*kit|designvorlagen/i, pfad: "produkte/social-media-kit.html" },
+  { name: "Equestrian Business Kit", muster: /equestrian\s*business\s*kit|business\s*kit|business-vorlagen/i, pfad: "produkte/equestrian-business-kit.html" },
+];
+function produktLinks(frage: string): { name: string; pfad: string }[] {
+  return PRODUKT_LINKS.filter((p) => p.muster.test(frage)).slice(0, 3).map((p) => ({ name: p.name, pfad: p.pfad }));
+}
+
 // Systemanweisung aus chatbot-regeln.md, Abschnitt 2. Nichts Geheimes darin.
 // {{PRODUKTLISTE}} und {{KONTAKT}} werden zur Laufzeit eingesetzt.
 const SYSTEMANWEISUNG = `Rolle:
@@ -439,5 +454,5 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
     await protokollieren({ gespraech_id: gespraechId, status: "intern_fehler", antwortzeit_ms: Date.now() - start });
   }
 
-  return jsonAntwort({ antwort: antwortText }, 200, cors);
+  return jsonAntwort({ antwort: antwortText, links: produktLinks(frageBereinigt) }, 200, cors);
 });

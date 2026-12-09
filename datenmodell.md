@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.6 · Stand 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.7 · Stand 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, noch nicht in Supabase); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -40,7 +40,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.6 |
+| Version | 1.7 |
 | Stand | 09.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
@@ -723,6 +723,8 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E42 | **Gesprächs-ID:** zufällig (`crypto.randomUUID`), im Browser nur im `sessionStorage` und erst, nachdem jemand im Chat „Verstanden“ gewählt hat; sie gilt bis zum Schließen des Tabs. Keine Verbindung zu einem Konto, kein Wiedererkennen über Besuche hinweg. Die Funktion prüft nur das Format (UUID) | Gleiche Linie wie E28 (Sitzungsnummer der Statistik) |
 | E43 | **Mengenbremse in der Funktion** (Vorschlag, bis zur Bestätigung durch die Teilnehmerin): höchstens **10 Fragen je Gespräch in 10 Minuten** und höchstens **60 Anfragen pro Minute insgesamt**, gezählt aus `chat_protokoll`; darüber Antwort mit Status `zu_viele_anfragen` ohne Aufruf von Claude. Dazu im Anthropic-Konto ein kleines Ausgabenlimit | Die Aufgabe schaltet die JWT-Prüfung der Funktion aus (Besucher haben keinen Zugangsschein); die Funktion ist damit für jeden mit der Adresse erreichbar. CORS schützt nur vor fremden Websites im Browser, nicht vor direkten Aufrufen. **Restrisiko:** Wer neue Gesprächs-IDs erfindet, umgeht die Grenze je Gespräch; die Gesamtgrenze und das Ausgabenlimit begrenzen den Schaden, verhindern ihn nicht. Auch abgelehnte Anfragen erzeugen eine Zeile; die Funktion schreibt Ablehnungen (`zu_lang`, `zu_viele_anfragen`, `ungueltig`) deshalb nur, wenn die Gesprächs-ID ein gültiges Format hat, und höchstens 10 Zeilen pro Minute insgesamt, damit niemand die Tabelle mit Ablehnungen füllt |
 | E44 | **Statuswerte:** `ok` (beantwortet), `zu_lang` (Frage über 500 Zeichen), `zu_viele_anfragen` (Mengenbremse), `ungueltig` (falsches Format, leere Frage, keine UUID, falscher Verlauf), `claude_fehler` (Anfrage an Claude schlug fehl oder Zeitüberschreitung), `intern_fehler` (alles andere, z. B. Produktliste nicht lesbar). Roh-Fehlermeldungen von Claude werden **nicht** gespeichert und nicht an die Website gegeben | Fehlerarten unterscheiden, ohne Interna preiszugeben |
+| E45 | **Chat-Kennzahlen in der Verwaltung, nur Zahlen, keine Texte** (1.7): `admin.html` bekommt den Tab „Chatbot“. Er zeigt Anfragen, Antworten, Gespräche, Ablehnungen, Fehler, Fehlerquote, Tokens, Kosten, Antwortzeit, Anzahl je Status und den Verlauf je Tag. **Fragen und Antworten bleiben nur im Dashboard lesbar** (Entscheidung der Teilnehmerin 09.12.2026: keine Texte). E39 gilt für die Tabelle unverändert: weiterhin kein Recht und keine Zugriffsregel für `anon`, `authenticated` und Admin | Kosten und Qualität des Chatbots sollen ohne Dashboard-Besuch sichtbar sein; Texte können trotz Ersetzen noch Namen oder Anschriften enthalten und bleiben deshalb draußen |
+| E46 | **Der Weg zu den Zahlen ist die Funktion `chat_auswerten(tage)`** (`security definer`, `search_path` leer, `tage` nur 7 oder 30): Sie prüft zuerst selbst `ist_admin()` (sonst `EB_ZUGRIFF`), liefert nur Summen als `jsonb` und keine Tabellenzeile; Ausführungsrecht nur für `authenticated`, nicht für `anon`. Die Tabelle bekommt kein neues Recht | Ohne Leserecht auf die Tabelle geht es nur über eine Funktion mit Eigentümerrechten (`security definer`); deshalb die eigene Prüfung, die feste Suchreihenfolge und die Beschränkung auf Summen. Abgelehnte Anfragen sind Mindestwerte (E43: nur mit gültiger Gesprächsnummer, höchstens 10 je Minute) |
 
 ---
 
@@ -1283,6 +1285,20 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 - **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
 - **Online (GitHub Pages, nach Push von a36fcfd):** Gastbestellung über die veröffentlichte Website im privaten Fenster → Bestellnummer `EB-2026-…`, in der Abfrage im SQL Editor als „Gast“ sichtbar. Ein erster Versuch lief noch mit der alten Fassung aus dem Browser-Zwischenspeicher (Nummer `EB-DEMO-…`, nichts übertragen); Lehre: nach einem Update im privaten Fenster oder mit Cmd + Shift + R testen.
 
+### Version 1.7 (09.12.2026, Chat-Kennzahlen in der Verwaltung)
+
+**Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 12, danach Tab „Chatbot“ in `admin.html`). Grundlage: Wunsch der Teilnehmerin, die Chatbot-Daten sinnvoll im Admin-Dashboard zu zeigen; Entscheidung: nur Kennzahlen, keine Texte (E45).
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä28 | Neue Funktion `chat_auswerten(tage)` (`security definer`, prüft `ist_admin()`, liefert nur Summen: Kennzahlen, Anzahl je Status, Verlauf je Tag) | neue Funktion, Tabelle unverändert | E45, E46 |
+| Ä29 | Ausführungsrecht der Funktion nur für `authenticated` (`revoke … from public, anon, authenticated`, dann `grant execute … to authenticated`) | neues Recht, nur auf die Funktion | E46 |
+| Ä30 | Verwaltung (`admin.html`): neuer Tab „Chatbot“ mit Kennzahlen, Status-Tabelle und Verlauf; zeigt keine Fragen oder Antworten | Website | E45 |
+
+Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protokoll` und keine Zeile geändert. Die Aussage „Lesen nur im Dashboard“ (E39) gilt für **Texte** und für die **Tabelle** weiter; neu ist nur die Auswertung als Summen.
+
+**Tests:** `supabase/tests_chat.sql`, Tests 5A (anon: Aufruf verboten), 5B (authenticated, nicht Admin: `EB_ZUGRIFF`), 5C (Admin-Konto: JSON mit Zahlen, die zum Table Editor passen, `tage` = 14 meldet `EB_EINGABE`). **Noch nicht ausgeführt.**
+
 ### Version 1.6 (09.12.2026, Tag 53: Chatbot im Shop, Protokoll)
 
 **Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 11 lief am 09.12.2026 im SQL Editor, Tests siehe unten). Grundlage: Aufgabe Tag 53 (`_archiv/Tag53_Aufgabe_Chatbot_im_Shop.pdf`) und `chatbot-regeln.md`. Sicherung der Fassung 1.5: Git-Commit 2135459.
@@ -1402,7 +1418,8 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | `bestellpositionen` | nichts | die der eigenen Bestellungen lesen | alle lesen |
 | Funktion `bestellung_anlegen` (seit 1.2) | aufrufen (Gastbestellung) | aufrufen (Bestellung über das eigene Konto) | aufrufen |
 | `ereignisse` (seit 1.3) | eintragen (nur Spalten `ereignis` bis `artikel`) | eintragen (wie Besucher) | lesen und löschen; die Website des Admins sendet nichts (E32) |
-| `chat_protokoll` (seit 1.6, geplant) | nichts | nichts | nichts über die Website; schreibt nur die Funktion `chat`, liest nur das Dashboard (E39) |
+| `chat_protokoll` (seit 1.6) | nichts | nichts | nichts über die Website; schreibt nur die Funktion `chat`, liest nur das Dashboard (E39) |
+| Funktion `chat_auswerten` (seit 1.7, E46) | nicht aufrufbar | aufrufen; ohne Admin-Rolle Ablehnung `EB_ZUGRIFF`, als Admin nur Summen (keine Texte) | aufrufen |
 | Funktion `statistik_auswerten` (seit 1.3) | nichts | aufrufen, erhält aber nur „kein Zugriff“ | aufrufen, erhält die Kennzahlen |
 
 **Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen direkt in die Tabellen schreiben, ändern oder löschen (angelegt werden sie seit 1.2 nur über die Funktion, 22.9); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
@@ -1524,7 +1541,7 @@ Grundlage: Aufgabe Tag 53, `chatbot-regeln.md`. Die Website schickt Fragen an di
 | Kostenbremse | höchstens 500 Zeichen je Frage, nur die letzten 10 Nachrichten des Gesprächs, kurze Antworten (`max_tokens` klein), Modell Haiku 5.5; alles **in der Funktion** erzwungen, nicht nur im Browser |
 | Wissen | Systemanweisung aus `chatbot-regeln.md`; Produktliste (Name, Bruttopreis, Verfügbarkeit) liest die Funktion aus der Sicht `shop_produkte`, keine zweite Preisliste im Code |
 | Protokoll schreiben | nur die Funktion, mit der Rolle `service_role` (Schlüssel als automatisch bereitgestelltes Secret der Funktion, nie in der Website) |
-| Protokoll lesen | nur im Dashboard (Table Editor); `anon`, `authenticated` und Admin der Website haben kein Recht (E39) |
+| Protokoll lesen | Texte nur im Dashboard (Table Editor); `anon`, `authenticated` und Admin der Website haben kein Recht auf die Tabelle (E39). Seit 1.7: Admin sieht in `admin.html` nur Summen über die Funktion `chat_auswerten` (E45, E46) |
 | Personenbezug | E-Mail und Telefon werden vor Speichern **und** vor dem Senden an Claude ersetzt (E38); Hinweis im Chat vor der ersten Frage: KI, keine persönlichen Daten eingeben, 30 Tage Speicherdauer |
 | Speicherdauer | täglicher Löschauftrag nach 30 Tagen (E40) |
 | Datenschutzseite | `datenschutz.html` bekommt einen Abschnitt Chatbot (Empfänger Anthropic, Zweck, Speicherdauer; „Beispiel, nicht rechtlich geprüft“) |

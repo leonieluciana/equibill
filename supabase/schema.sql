@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 09.12.2026 (Teil 11: Chat-Protokoll) · Grundlage: datenmodell.md, Version 1.6
+-- Stand: 09.12.2026 (Teil 12: Chat-Kennzahlen) · Grundlage: datenmodell.md, Version 1.7
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -1820,5 +1820,129 @@ select cron.schedule(
   '25 3 * * *',
   $job$delete from public.chat_protokoll where erstellt_am < now() - interval '30 days'$job$
 );
+
+commit;
+
+
+-- =====================================================================
+-- 12. CHATBOT: KENNZAHLEN FÜR DIE VERWALTUNG (datenmodell.md v1.7, E45–E46)
+-- =====================================================================
+-- Die Verwaltung (admin.html, Tab „Chatbot“) zeigt nur ZAHLEN aus dem
+-- Chat-Protokoll, nie Fragen oder Antworten (E45). Die Tabelle selbst
+-- bleibt für Besucher, Angemeldete UND Admin über die Website gesperrt
+-- (Teil 11.4 gilt weiter). Der einzige Weg ist diese Funktion.
+--
+-- Aufruf (supabase-js): rpc('chat_auswerten', { tage: 30 })   erlaubt: 7 oder 30
+-- Rückgabe (jsonb):
+--   kennzahlen  Anfragen, Antworten (status ok), Gespräche, abgelehnt,
+--               Fehler, Fehlerquote in %, Tokens, Kosten in Millionstel
+--               Dollar (gesamt und je Antwort), Antwortzeit (Mittel, 95 %)
+--   status      Anzahl je Status (alle sechs, auch mit 0)
+--   verlauf     je Tag (deutsche Zeit): Antworten und Kosten
+-- Ablehnungen:
+--   EB_ZUGRIFF  nicht der Admin
+--   EB_EINGABE  tage ist nicht 7 oder 30
+--
+-- security definer: Die Funktion läuft mit den Rechten ihres Eigentümers,
+-- weil niemand sonst die Tabelle lesen darf. Deshalb prüft sie als Erstes
+-- selbst ist_admin(), liefert ausschließlich Summen (keine Zeile der
+-- Tabelle, keine Texte) und hat eine feste Suchreihenfolge (search_path
+-- leer), damit niemand sie mit eigenen gleichnamigen Tabellen umlenken kann.
+-- Hinweis: Abgelehnte Anfragen werden nur mit gültiger Gesprächsnummer und
+-- höchstens 10 je Minute protokolliert (E43); ihre Zahlen sind Mindestwerte.
+begin;
+
+create or replace function public.chat_auswerten(tage integer)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_ab         timestamptz;
+  v_kennzahlen jsonb;
+  v_status     jsonb;
+  v_verlauf    jsonb;
+begin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'EB_ZUGRIFF' using errcode = 'P0001';
+  end if;
+  if tage is null or tage not in (7, 30) then
+    raise exception 'EB_EINGABE' using errcode = 'P0001', detail = 'tage';
+  end if;
+
+  v_ab := ((now() at time zone 'Europe/Berlin')::date - (tage - 1))
+          ::timestamp at time zone 'Europe/Berlin';
+
+  -- Kennzahlen ----------------------------------------------------------
+  select jsonb_build_object(
+           'anfragen',            count(*),
+           'antworten',           count(*) filter (where status = 'ok'),
+           'gespraeche',          count(distinct gespraech_id) filter (where status = 'ok'),
+           'abgelehnt',           count(*) filter (where status in ('zu_lang', 'zu_viele_anfragen', 'ungueltig')),
+           'fehler',              count(*) filter (where status in ('claude_fehler', 'intern_fehler')),
+           'fehlerquote',         case when count(*) = 0 then null
+                                  else round(100.0 * count(*) filter (where status in ('claude_fehler', 'intern_fehler')) / count(*), 1) end,
+           'tokens_ein',          coalesce(sum(tokens_ein)  filter (where status = 'ok'), 0),
+           'tokens_aus',          coalesce(sum(tokens_aus)  filter (where status = 'ok'), 0),
+           'kosten_mikro_usd',    coalesce(sum(kosten_mikro_usd) filter (where status = 'ok'), 0),
+           'kosten_je_antwort_mikro_usd',
+                                  round(avg(kosten_mikro_usd) filter (where status = 'ok')),
+           'antwortzeit_mittel_ms',
+                                  round(avg(antwortzeit_ms) filter (where status = 'ok')),
+           'antwortzeit_p95_ms',  round((percentile_cont(0.95) within group (order by antwortzeit_ms)
+                                          filter (where status = 'ok'))::numeric)
+         )
+  into v_kennzahlen
+  from public.chat_protokoll
+  where erstellt_am >= v_ab;
+
+  -- Anzahl je Status (alle sechs, auch mit 0) -----------------------------
+  select jsonb_agg(jsonb_build_object('status', s.status, 'anzahl', coalesce(c.anzahl, 0)) order by s.nr)
+  into v_status
+  from (values (1, 'ok'), (2, 'zu_lang'), (3, 'zu_viele_anfragen'), (4, 'ungueltig'),
+               (5, 'claude_fehler'), (6, 'intern_fehler')) as s(nr, status)
+  left join (
+    select status, count(*) as anzahl
+    from public.chat_protokoll
+    where erstellt_am >= v_ab
+    group by status
+  ) as c on c.status = s.status;
+
+  -- Verlauf je Tag (deutsche Zeit), auch Tage ohne Chat --------------------
+  select jsonb_agg(jsonb_build_object(
+           'tag',               to_char(t.tag, 'YYYY-MM-DD'),
+           'antworten',         coalesce(d.antworten, 0),
+           'kosten_mikro_usd',  coalesce(d.kosten, 0)
+         ) order by t.tag)
+  into v_verlauf
+  from generate_series(
+         (v_ab at time zone 'Europe/Berlin')::date,
+         (now() at time zone 'Europe/Berlin')::date,
+         interval '1 day') as t(tag)
+  left join (
+    select (erstellt_am at time zone 'Europe/Berlin')::date                       as tag,
+           count(*) filter (where status = 'ok')                                  as antworten,
+           coalesce(sum(kosten_mikro_usd) filter (where status = 'ok'), 0)        as kosten
+    from public.chat_protokoll
+    where erstellt_am >= v_ab
+    group by 1
+  ) as d on d.tag = t.tag::date;
+
+  return jsonb_build_object(
+    'zeitraum_tage', tage,
+    'stand',         now(),
+    'kennzahlen',    v_kennzahlen,
+    'status',        v_status,
+    'verlauf',       v_verlauf
+  );
+end;
+$$;
+
+-- Nur Angemeldete dürfen aufrufen (Nicht-Admins bekommen EB_ZUGRIFF),
+-- Besucher gar nicht.
+revoke all     on function public.chat_auswerten(integer) from public, anon, authenticated;
+grant  execute on function public.chat_auswerten(integer) to   authenticated;
 
 commit;

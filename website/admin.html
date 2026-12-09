@@ -104,6 +104,7 @@
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-kunden" aria-controls="adm-kunden" aria-selected="false" tabindex="-1">Kunden</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-bestellungen" aria-controls="adm-bestellungen" aria-selected="false" tabindex="-1">Bestellungen</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-statistik" aria-controls="adm-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-chat" aria-controls="adm-chat" aria-selected="false" tabindex="-1">Chatbot</button>
         </div>
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
@@ -188,6 +189,47 @@
                     <caption class="sr-only">Sitzungen und Demo-Bestellungen je Tag, neuester Tag zuerst</caption>
                     <thead><tr><th scope="col">Tag</th><th scope="col">Sitzungen</th><th scope="col" class="verwaltung__zahl">Bestellungen</th></tr></thead>
                     <tbody data-statistik-verlauf></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="verwaltung__bereich statistik" id="adm-chat" role="tabpanel" aria-labelledby="tab-adm-chat" hidden>
+          <h2 class="checkout__title" id="adm-chat-titel">Chat<em>bot</em></h2>
+          <p class="verwaltung__intro">Zahlen zum KI-Chat im Shop, ohne Namen und ohne Fragetexte: Die Fragen und Antworten stehen nur im Supabase-Dashboard (Table Editor) und werden dort nach 30&nbsp;Tagen gelöscht. Kosten sind Schätzungen in US-Dollar nach den Preisen für das verwendete Modell. Abgelehnte Anfragen sind Mindestwerte, weil nur ein Teil davon protokolliert wird.</p>
+          <div class="statistik__leiste">
+            <div class="statistik__zeitraum" role="group" aria-label="Zeitraum">
+              <button type="button" data-chat-tage="7" aria-pressed="false">7 Tage</button>
+              <button type="button" data-chat-tage="30" aria-pressed="true">30 Tage</button>
+            </div>
+            <button type="button" class="textlink statistik__neu" data-chat-neu>Aktualisieren</button>
+          </div>
+          <p class="konto__status" data-chat-status role="status" aria-live="polite"></p>
+
+          <div class="statistik__inhalt" data-chat-inhalt hidden>
+            <h3 class="statistik__titel">Kennzahlen</h3>
+            <dl class="statistik__karten" data-chat-kennzahlen></dl>
+
+            <div class="statistik__zwei">
+              <div>
+                <h3 class="statistik__titel">Anfragen nach Ergebnis</h3>
+                <div class="verwaltung__tabelle">
+                  <table>
+                    <caption class="sr-only">Anzahl der Chat-Anfragen je Ergebnis</caption>
+                    <thead><tr><th scope="col">Ergebnis</th><th scope="col" class="verwaltung__zahl">Anzahl</th></tr></thead>
+                    <tbody data-chat-status-tabelle></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3 class="statistik__titel">Verlauf je Tag</h3>
+                <div class="verwaltung__tabelle">
+                  <table>
+                    <caption class="sr-only">Beantwortete Fragen und geschätzte Kosten je Tag, neuester Tag zuerst</caption>
+                    <thead><tr><th scope="col">Tag</th><th scope="col">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
+                    <tbody data-chat-verlauf></tbody>
                   </table>
                 </div>
               </div>
