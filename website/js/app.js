@@ -5,6 +5,7 @@
    9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth)   10) Verwaltung (admin.html, nur Rolle admin)
    11) Einwilligung Statistik: Hinweis, Entscheidung speichern, Widerruf über „Datenschutz-Einstellungen“
    12) Statistik: sechs Ereignisse (mit Bonus begin_checkout sieben) an die Tabelle ereignisse senden – nur nach dem Ja
+   13) Chat: Fragen an die Supabase-Funktion „chat“ (Tag 53), nur nach „Verstanden“
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -2009,7 +2010,8 @@
         ['Demo-Umsatz einmalig', aEuro(k.umsatz_einmalig_cent || 0), 'Summe der Einmalpreise, brutto'],
         ['Demo-Umsatz monatlich', aEuro(k.umsatz_monatlich_cent || 0), 'Summe der Abo-Preise pro Monat, brutto'],
         ['Warenkorb-Aufrufe', sAlsZahl(k.warenkorb_aufrufe), 'Aufrufe der Seite Warenkorb'],
-        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), '„In den Warenkorb“ je Produktansicht'],
+        // Seit 09.12.2026 je Sitzung (datenmodell.md E35), nie über 100 %
+        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), sAlsZahl(k.ansicht_gelegt_anzahl) + ' von ' + sAlsZahl(k.sitzungen_mit_ansicht) + ' Sitzungen mit Produktansicht legten auch etwas in den Warenkorb'],
         // Bonus (E34): Kasse begonnen und Abbruch in der Kasse
         ['Kasse begonnen', sAlsProzent(k.kasse_quote), 'Anteil der Sitzungen mit „Demo-Bestellung absenden“ (' + sAlsZahl(k.kasse_anzahl) + ')'],
         ['Abbruch in der Kasse', sAlsProzent(k.abbruch_kasse), sAlsZahl(k.abbruch_kasse_anzahl) + ' von ' + sAlsZahl(k.kasse_anzahl) + ' Sitzungen mit Kasse ohne Bestellung']
@@ -2371,5 +2373,189 @@
   }
 
   seiteMelden();
+
+  /* 13) Chat (Tag 53, chatbot-regeln.md, datenmodell.md Kap. 22.11)
+     Fragen gehen an die Supabase-Funktion „chat“ (…/functions/v1/chat); die Funktion hält den API-Schlüssel, ersetzt
+     E-Mail-Adressen und Telefonnummern, fragt Claude und protokolliert. Hier im Browser steckt KEIN Schlüssel.
+     - Gesendet wird erst, wenn jemand im Hinweis „Verstanden“ gewählt hat (KI, keine persönlichen Daten, Speicherdauer).
+     - Die Gesprächsnummer ist zufällig (crypto.randomUUID), liegt nur im sessionStorage „equibill-chat-id“ und entsteht
+       erst nach „Verstanden“. Der Chat-Text selbst wird im Browser nirgends gespeichert; nach dem Neuladen ist er leer.
+     - Grenzen wie in der Funktion: höchstens 500 Zeichen je Frage, die Funktion bekommt nur die letzten 10 Nachrichten.
+       Die Funktion erzwingt das selbst; die Grenzen hier sind nur Bedienkomfort.
+     - Texte werden ausschließlich mit textContent eingesetzt, nie mit innerHTML.
+     Eigener Gültigkeitsbereich (Funktion), damit keine Namen mit den anderen Abschnitten kollidieren. */
+  (function () {
+    var chatWurzel = document.querySelector('[data-chat]');
+    if (!chatWurzel) { return; }
+
+    var chatFenster = chatWurzel.querySelector('[data-chat-window]');
+    var chatKnopf = chatWurzel.querySelector('[data-chat-open]');
+    var chatZu = chatWurzel.querySelector('[data-chat-close]');
+    var chatHinweis = chatWurzel.querySelector('[data-chat-notice]');
+    var chatOk = chatWurzel.querySelector('[data-chat-ok]');
+    var chatLog = chatWurzel.querySelector('[data-chat-log]');
+    var chatFormular = chatWurzel.querySelector('[data-chat-form]');
+    var chatEingabe = chatWurzel.querySelector('[data-chat-input]');
+    var chatZaehler = chatWurzel.querySelector('[data-chat-count]');
+    var chatSenden = chatWurzel.querySelector('[data-chat-send]');
+    if (!chatFenster || !chatKnopf || !chatZu || !chatHinweis || !chatOk || !chatLog ||
+        !chatFormular || !chatEingabe || !chatZaehler || !chatSenden) { return; }
+
+    var CHAT_ID_KEY = 'equibill-chat-id';
+    var CHAT_MAX_ZEICHEN = 500;
+    var CHAT_MAX_VERLAUF = 10;
+    var CHAT_WARTEZEIT_MS = 35000;
+    var CHAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    var CHAT_FEHLER = 'Der Chat ist gerade nicht erreichbar. Bitte versuche es später noch einmal.';
+
+    var chatVerlauf = [];        // nur im Arbeitsspeicher: { role: 'user' | 'assistant', content: Text }
+    var chatId = null;           // Gesprächsnummer, erst nach „Verstanden“
+    var chatBeschaeftigt = false;
+
+    // Gesprächsnummer erzeugen (zufällig, kein Rückschluss auf Person oder Gerät)
+    function chatNummerErzeugen() {
+      var c = window.crypto;
+      if (c && typeof c.randomUUID === 'function') { return c.randomUUID(); }
+      if (c && typeof c.getRandomValues === 'function') {
+        var b = new Uint8Array(16);
+        c.getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      }
+      return null;
+    }
+
+    function chatNachricht(art, text) {
+      var p = document.createElement('p');
+      p.className = 'chat__msg chat__msg--' + art;
+      p.textContent = text;
+      chatLog.appendChild(p);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return p;
+    }
+
+    function chatZaehlerAktualisieren() {
+      chatZaehler.textContent = Array.from(chatEingabe.value).length + ' / ' + CHAT_MAX_ZEICHEN;
+    }
+
+    // Nach „Verstanden“: Hinweis weg, Verlauf und Eingabe da
+    function chatFreischalten() {
+      chatHinweis.hidden = true;
+      chatLog.hidden = false;
+      chatFormular.hidden = false;
+      if (!chatLog.firstChild) {
+        chatNachricht('bot', 'Hallo! Ich bin die KI von EquiBill. Frag mich etwas zu Produkten, Preisen, Lieferung, Widerruf oder Konto.');
+      }
+    }
+
+    function chatOeffnen() {
+      chatFenster.hidden = false;
+      chatKnopf.setAttribute('aria-expanded', 'true');
+      if (chatHinweis.hidden) { chatEingabe.focus(); } else { chatOk.focus(); }
+    }
+
+    function chatSchliessen() {
+      chatFenster.hidden = true;
+      chatKnopf.setAttribute('aria-expanded', 'false');
+      chatKnopf.focus();
+    }
+
+    // Eine Frage senden und die Antwort anzeigen
+    function chatFrageSenden() {
+      if (chatBeschaeftigt || !chatId) { return; }
+      var frage = chatEingabe.value.replace(/^\s+|\s+$/g, '');
+      if (frage === '') { return; }
+      if (Array.from(frage).length > CHAT_MAX_ZEICHEN) {
+        chatNachricht('fehler', 'Deine Frage ist zu lang. Bitte fasse dich auf höchstens ' + CHAT_MAX_ZEICHEN + ' Zeichen.');
+        return;
+      }
+      var konfig = window.EQUIBILL_SUPABASE;
+      if (!konfig || !konfig.url) { chatNachricht('fehler', CHAT_FEHLER); return; }
+      if (window.location.protocol === 'file:') {
+        chatNachricht('fehler', 'Der Chat funktioniert nur auf der veröffentlichten Website oder über localhost, nicht beim Öffnen der Datei per Doppelklick.');
+        return;
+      }
+
+      chatNachricht('user', frage);
+      chatEingabe.value = '';
+      chatZaehlerAktualisieren();
+      chatBeschaeftigt = true;
+      chatSenden.disabled = true;
+      chatLog.setAttribute('aria-busy', 'true');
+      var wartet = chatNachricht('wait', 'Die KI antwortet …');
+
+      var abbruch = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = window.setTimeout(function () { if (abbruch) { abbruch.abort(); } }, CHAT_WARTEZEIT_MS);
+      var nachrichten = chatVerlauf.concat([{ role: 'user', content: frage }]).slice(-CHAT_MAX_VERLAUF);
+
+      window.fetch(konfig.url + '/functions/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gespraech_id: chatId, nachrichten: nachrichten }),
+        signal: abbruch ? abbruch.signal : undefined
+      }).then(function (antwort) {
+        return antwort.json().catch(function () { return null; }).then(function (daten) {
+          return { ok: antwort.ok, daten: daten };
+        });
+      }).then(function (r) {
+        if (r.ok && r.daten && typeof r.daten.antwort === 'string' && r.daten.antwort !== '') {
+          chatVerlauf = nachrichten.concat([{ role: 'assistant', content: r.daten.antwort }]).slice(-CHAT_MAX_VERLAUF);
+          chatNachricht('bot', r.daten.antwort);
+        } else {
+          var meldung = r.daten && typeof r.daten.fehler === 'string' && r.daten.fehler !== '' ? r.daten.fehler.slice(0, 300) : CHAT_FEHLER;
+          chatNachricht('fehler', meldung);
+        }
+      }).catch(function () {
+        chatNachricht('fehler', CHAT_FEHLER);
+      }).then(function () {
+        window.clearTimeout(timer);
+        if (wartet.parentNode) { wartet.parentNode.removeChild(wartet); }
+        chatBeschaeftigt = false;
+        chatSenden.disabled = false;
+        chatLog.removeAttribute('aria-busy');
+        chatEingabe.focus();
+      });
+    }
+
+    // Beim Laden: Wurde „Verstanden“ in diesem Tab schon gewählt, gleich freischalten
+    try {
+      var gespeichert = window.sessionStorage.getItem(CHAT_ID_KEY);
+      if (gespeichert && CHAT_UUID.test(gespeichert)) { chatId = gespeichert; chatFreischalten(); }
+    } catch (e) { /* sessionStorage blockiert: dann erscheint der Hinweis bei jedem Öffnen */ }
+
+    chatKnopf.addEventListener('click', function () {
+      if (chatFenster.hidden) { chatOeffnen(); } else { chatSchliessen(); }
+    });
+    chatZu.addEventListener('click', chatSchliessen);
+    chatWurzel.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !chatFenster.hidden) { e.preventDefault(); chatSchliessen(); }
+    });
+
+    chatOk.addEventListener('click', function () {
+      var nummer = chatNummerErzeugen();
+      if (!nummer) {
+        chatHinweis.appendChild(document.createTextNode('Dein Browser unterstützt den Chat leider nicht.'));
+        chatOk.disabled = true;
+        return;
+      }
+      chatId = nummer;
+      try { window.sessionStorage.setItem(CHAT_ID_KEY, nummer); } catch (e) { /* bleibt nur im Arbeitsspeicher */ }
+      chatFreischalten();
+      chatEingabe.focus();
+    });
+
+    chatEingabe.addEventListener('input', chatZaehlerAktualisieren);
+    chatEingabe.addEventListener('keydown', function (e) {
+      // Enter sendet, Umschalt+Enter macht eine neue Zeile (nicht während einer Texteingabe-Komposition)
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chatFrageSenden(); }
+    });
+    chatFormular.addEventListener('submit', function (e) { e.preventDefault(); chatFrageSenden(); });
+
+    chatZaehlerAktualisieren();
+    chatWurzel.hidden = false;   // erst jetzt sichtbar: ohne JavaScript bleibt der Chat verborgen
+  })();
+
 
 })();

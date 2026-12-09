@@ -1,6 +1,6 @@
 # Implementierungsplan Statistik im Shop – EquiBill (Demo)
 
-Stand: 04.12.2026 · Version 0.3 (Pflichtteil und Bonus `begin_checkout` umgesetzt, getestet und online)
+Stand: 09.12.2026 · Version 0.4 (K9 je Sitzung statt je Klick, Entscheidung G); 04.12.2026 · Version 0.3 (Pflichtteil und Bonus `begin_checkout` umgesetzt, getestet und online)
 Grundlage: Aufgabe Tag 50 „Statistik für deinen Shop“, Präsentation Tag 49 „Webanalyse im Shop“ (Folien 5–34).
 Alles ist erfunden: fiktives Unternehmen, Demo-Shop, keine echten Kundendaten. Keine Rechtsberatung.
 
@@ -46,7 +46,7 @@ Jede Quote nennt ihre Grundlage (Folie 11: „Anteil wovon?“). Grundlage ist i
 | K6 | **Bestellquote** | Sitzungen mit `purchase` ÷ alle Sitzungen | **ja (Aufgabe)** |
 | K7 | **Abbruch im Warenkorb** | Sitzungen mit `add_to_cart` ohne `purchase` ÷ Sitzungen mit `add_to_cart` | **ja (Aufgabe)** |
 | K8 | Demo-Bestellungen | Anzahl `purchase` | ja (Zielbild) |
-| K9 | Ansicht → Warenkorb | Anzahl `add_to_cart` ÷ Anzahl `view_item` | Frage 8 |
+| K9 | Ansicht → Warenkorb | Sitzungen mit `view_item` und `add_to_cart` ÷ Sitzungen mit `view_item` (seit 0.4, Entscheidung G; vorher Anzahl `add_to_cart` ÷ Anzahl `view_item`, konnte über 100 % liegen) | Frage 8 |
 | K10 | Demo-Umsatz einmalig | Summe der Einmalpreise aus `purchase` | Entscheidung B |
 | K11 | Demo-Umsatz monatlich | Summe der Abo-Preise aus `purchase` (pro Monat) | Entscheidung B |
 | K12 | Kasse begonnen (Bonus) | Sitzungen mit `begin_checkout` ÷ alle Sitzungen | Frage 13 |
@@ -54,7 +54,7 @@ Jede Quote nennt ihre Grundlage (Folie 11: „Anteil wovon?“). Grundlage ist i
 
 **Trichter** (wie Zielbild Folie 33): Sitzungen → in den Warenkorb gelegt → Warenkorb angesehen → **Kasse begonnen (Bonus)** → Demo-Bestellung, je Stufe Anzahl Sitzungen und Anteil an allen Sitzungen.
 
-**Je Produkt** (Fragen 3, 4, 5, 8, 11): Ansichten · in den Warenkorb · entfernt · bestellt (Menge) · Ansicht → Warenkorb in %.
+**Je Produkt** (Fragen 3, 4, 5, 8, 11): Ansichten · in den Warenkorb · entfernt · bestellt (Menge) · Ansicht → Warenkorb in % (seit 0.4: Sitzungen, in denen das Produkt angesehen und hineingelegt wurde ÷ Sitzungen, in denen es angesehen wurde).
 
 **Seiten** (Frage 2): die 10 meistaufgerufenen Pfade mit Anzahl.
 
@@ -185,6 +185,7 @@ Zusätzlich wie bei jeder Abgabe: kein horizontales Scrollen bei 320/390/768/144
 | D | Admin-Browser sendet keine Ereignisse | Ohne Konto-ID kann die Datenbank den Admin nicht erkennen |
 | E | Verwaltung bekommt echte Tabs: Produkte · Kunden · Bestellungen · Statistik | Übersicht; Tab-Muster wie auf der Software-Seite (WAI-ARIA) |
 | F | Bonus-Ereignis `begin_checkout` („Kasse begonnen“) mit eigener Trichterstufe und den Kennzahlen K12, K13 | Standardname (Werkzeugwechsel bleibt möglich); beantwortet Frage 13, ob Besucher vor oder in der Kasse aussteigen. Umsetzung: erst `datenmodell.md` (v1.4), dann `schema.sql` (Prüfregeln um einen Namen erweitern, Auswertung ergänzen; nicht destruktiv), dann Code und Tab „Statistik“ |
+| G | K9 „Ansicht → Warenkorb“ je Sitzung statt je Klick (09.12.2026) | Die alte Formel zählte auch „+“ im Warenkorb, mehrere Tarife nach einer Ansicht und Doppelklicks und konnte über 100 % liegen. Je Sitzung wie alle anderen Quoten („Anteil wovon?“), nie über 100 %. Umsetzung: `datenmodell.md` v1.5 (E35), `schema.sql` Teil 10 (nur Auswertung ersetzt), Erklärtexte im Tab „Statistik“ |
 
 ## 10. Grenzen (ehrlich benannt)
 

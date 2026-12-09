@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 04.12.2026 (Tag 50, Statistik mit Bonus) · Grundlage: datenmodell.md, Version 1.4
+-- Stand: 09.12.2026 (Teil 11: Chat-Protokoll) · Grundlage: datenmodell.md, Version 1.6
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -23,6 +23,10 @@
 --      (datenmodell.md, E26–E33, Kap. 6.10 und 22.10)
 --   9. Bonus „Kasse begonnen“: siebtes Ereignis begin_checkout, Prüfregeln
 --      erweitert, Auswertung mit K12/K13 (datenmodell.md v1.4, E34)
+--  10. Kennzahl „Ansicht → Warenkorb“ je Sitzung statt je Klick, nie über
+--      100 % (datenmodell.md v1.5, E35); nur die Auswertung wird ersetzt
+--  11. Chatbot: Tabelle chat_protokoll, Rechte nur für die Funktion chat,
+--      täglicher Löschauftrag nach 30 Tagen (datenmodell.md v1.6, E36–E44)
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -35,9 +39,10 @@
 --   einer „destructive operation“ (drop trigger / drop policy if exists):
 --   Das ist hier in Ordnung, es werden keine Daten gelöscht.
 --   Diese Datei enthält KEIN drop table, KEIN delete und KEIN truncate.
---   Einzige Ausnahme (Teil 8.6): Sie RICHTET einen täglichen Auftrag EIN,
---   der Statistik-Ereignisse älter als 30 Tage löscht (E30). Beim
---   Ausführen dieser Datei selbst wird nichts gelöscht.
+--   Ausnahmen (Teil 8.6 und Teil 11.5): Sie RICHTEN je einen täglichen
+--   Auftrag EIN, der Statistik-Ereignisse (E30) bzw. Chat-Protokolle (E40)
+--   älter als 30 Tage löscht. Beim Ausführen dieser Datei selbst wird
+--   nichts gelöscht.
 --
 -- AUSFÜHREN
 --   Supabase > SQL Editor > New query > Inhalt einfügen > Run.
@@ -1476,5 +1481,344 @@ $$;
 
 revoke all     on function public.statistik_auswerten(integer) from public, anon, authenticated;
 grant  execute on function public.statistik_auswerten(integer) to   authenticated;
+
+commit;
+
+-- =====================================================================
+-- 10. KENNZAHL „ANSICHT → WARENKORB“ JE SITZUNG (datenmodell.md v1.5, E35, Ä21)
+-- =====================================================================
+-- Bisher: alle add_to_cart ÷ alle view_item. Das konnte über 100 % liegen,
+-- weil auch „+“ im Warenkorb, mehrere Tarife nach einer Ansicht und
+-- Doppelklicks als add_to_cart zählen.
+-- Neu (wie alle anderen Quoten, CLAUDE.md Kap. 20: „Anteil wovon?“):
+--   K9 gesamt:   Sitzungen mit view_item UND add_to_cart
+--                ÷ Sitzungen mit view_item                         (≤ 100 %)
+--   je Produkt:  Sitzungen, in denen dieses Produkt angesehen UND
+--                hineingelegt wurde ÷ Sitzungen, in denen es angesehen
+--                wurde (Tarife zählen unter „EquiBill Manage“)
+--   zusätzlich:  kennzahlen.ansicht_gelegt_anzahl, sitzungen_mit_ansicht
+--                (Grundlage für die Anzeige „x von y“)
+-- NUR DIE FUNKTION WIRD ERSETZT: keine Tabelle, keine Spalte, keine Zeile,
+-- keine Prüfregel geändert. Rechte wie in Teil 9 (nur Angemeldete,
+-- Funktion prüft selbst ist_admin()). Wiederholbar.
+
+create or replace function public.statistik_auswerten(tage integer)
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+as $$
+declare
+  v_ab         timestamptz;
+  v_kennzahlen jsonb;
+  v_trichter   jsonb;
+  v_produkte   jsonb;
+  v_seiten     jsonb;
+  v_verlauf    jsonb;
+begin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'EB_ZUGRIFF' using errcode = 'P0001';
+  end if;
+  if tage is null or tage not in (7, 30) then
+    raise exception 'EB_EINGABE' using errcode = 'P0001', detail = 'tage';
+  end if;
+
+  -- Zeitraum: ab Mitternacht (deutsche Zeit) vor tage − 1 Tagen, damit
+  -- der Verlauf ganze Tage zeigt
+  v_ab := ((now() at time zone 'Europe/Berlin')::date - (tage - 1))
+          ::timestamp at time zone 'Europe/Berlin';
+
+  -- Kennzahlen K1–K11 und Trichter ------------------------------------
+  with e as (
+    select * from public.ereignisse where erstellt_am >= v_ab
+  ),
+  s as (   -- eine Zeile je Sitzung: was ist in diesem Besuch passiert?
+    select sitzung,
+           bool_or(ereignis = 'view_item')                            as produkt_gesehen,
+           bool_or(ereignis = 'add_to_cart')                          as gelegt,
+           bool_or(ereignis = 'view_cart' and artikel_anzahl > 0)     as angesehen,
+           bool_or(ereignis = 'begin_checkout')                       as kasse,
+           bool_or(ereignis = 'purchase')                             as bestellt
+    from e
+    group by sitzung
+  ),
+  z as (
+    select
+      (select count(*) from s)                                         as sitzungen,
+      (select count(*) from e where ereignis = 'page_view')            as seitenaufrufe,
+      (select count(*) from e where ereignis = 'view_item')            as produktansichten,
+      (select count(*) from e where ereignis = 'view_cart')            as warenkorb_aufrufe,
+      (select count(*) from e where ereignis = 'add_to_cart')          as hineingelegt,
+      (select count(*) from e where ereignis = 'purchase')             as bestellungen,
+      (select count(*) from s where gelegt)                            as s_gelegt,
+      (select count(*) from s where produkt_gesehen)                   as s_produktansicht,
+      (select count(*) from s where produkt_gesehen and gelegt)        as s_ansicht_gelegt,
+      (select count(*) from s where angesehen)                         as s_angesehen,
+      (select count(*) from s where bestellt)                          as s_bestellt,
+      (select count(*) from s where gelegt and not bestellt)           as s_abbruch,
+      (select count(*) from s where kasse)                             as s_kasse,
+      (select count(*) from s where kasse and not bestellt)            as s_kasse_abbruch,
+      (select coalesce(sum(einmalig_cent), 0)  from e where ereignis = 'purchase') as umsatz_einmalig,
+      (select coalesce(sum(monatlich_cent), 0) from e where ereignis = 'purchase') as umsatz_monatlich
+  )
+  select
+    jsonb_build_object(
+      'sitzungen',              sitzungen,
+      'seitenaufrufe',          seitenaufrufe,
+      'produktansichten',       produktansichten,
+      'warenkorb_aufrufe',      warenkorb_aufrufe,
+      'warenkorb_quote',        round(100.0 * s_gelegt   / nullif(sitzungen, 0), 1),
+      'bestellquote',           round(100.0 * s_bestellt / nullif(sitzungen, 0), 1),
+      'abbruch_warenkorb',      round(100.0 * s_abbruch  / nullif(s_gelegt, 0), 1),
+      'abbruch_anzahl',         s_abbruch,
+      'sitzungen_mit_warenkorb', s_gelegt,
+      'demo_bestellungen',      bestellungen,
+      'ansicht_zu_warenkorb',   round(100.0 * s_ansicht_gelegt / nullif(s_produktansicht, 0), 1),
+      'ansicht_gelegt_anzahl',  s_ansicht_gelegt,
+      'sitzungen_mit_ansicht',  s_produktansicht,
+      'umsatz_einmalig_cent',   umsatz_einmalig,
+      'umsatz_monatlich_cent',  umsatz_monatlich,
+      'kasse_quote',            round(100.0 * s_kasse          / nullif(sitzungen, 0), 1),
+      'kasse_anzahl',           s_kasse,
+      'abbruch_kasse',          round(100.0 * s_kasse_abbruch  / nullif(s_kasse, 0), 1),
+      'abbruch_kasse_anzahl',   s_kasse_abbruch
+    ),
+    jsonb_build_array(
+      jsonb_build_object('stufe', 'sitzungen',  'anzahl', sitzungen,
+                         'anteil', case when sitzungen > 0 then 100.0 end),
+      jsonb_build_object('stufe', 'gelegt',     'anzahl', s_gelegt,
+                         'anteil', round(100.0 * s_gelegt    / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'angesehen',  'anzahl', s_angesehen,
+                         'anteil', round(100.0 * s_angesehen / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'kasse',      'anzahl', s_kasse,
+                         'anteil', round(100.0 * s_kasse     / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'bestellt',   'anzahl', s_bestellt,
+                         'anteil', round(100.0 * s_bestellt  / nullif(sitzungen, 0), 1))
+    )
+  into v_kennzahlen, v_trichter
+  from z;
+
+  -- Je Produkt ---------------------------------------------------------
+  -- Tarife („EquiBill Manage – Basic“ …) zählen unter „EquiBill Manage“,
+  -- damit Ansichten (software.html) und Warenkorb zusammenpassen.
+  with e as (
+    select * from public.ereignisse where erstellt_am >= v_ab
+  ),
+  roh as (
+    select sitzung, produkt, ereignis, menge
+    from e
+    where ereignis in ('view_item', 'add_to_cart', 'remove_from_cart')
+    union all
+    select e.sitzung, a ->> 'produkt', 'purchase', (a ->> 'menge')::integer
+    from e, jsonb_array_elements(e.artikel) as a
+    where e.ereignis = 'purchase'
+  ),
+  einzeln as (
+    select sitzung,
+           case when produkt like 'EquiBill Manage%' then 'EquiBill Manage' else produkt end as produkt,
+           ereignis, menge
+    from roh
+  ),
+  -- Ansicht → Warenkorb je Sitzung (Ä21): Besuche, in denen dieses Produkt
+  -- angesehen UND hineingelegt wurde ÷ Besuche, in denen es angesehen wurde
+  je_sitzung as (
+    select produkt, sitzung,
+           bool_or(ereignis = 'view_item')   as gesehen,
+           bool_or(ereignis = 'add_to_cart') as gelegt
+    from einzeln
+    group by produkt, sitzung
+  ),
+  quoten as (
+    select produkt,
+           count(*) filter (where gesehen)            as s_gesehen,
+           count(*) filter (where gesehen and gelegt) as s_beides
+    from je_sitzung
+    group by produkt
+  ),
+  gruppiert as (
+    select
+      produkt,
+      count(*) filter (where ereignis = 'view_item')                      as ansichten,
+      count(*) filter (where ereignis = 'add_to_cart')                    as in_warenkorb,
+      count(*) filter (where ereignis = 'remove_from_cart')               as entfernt,
+      coalesce(sum(menge) filter (where ereignis = 'purchase'), 0)        as bestellt
+    from einzeln
+    group by 1
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'produkt',              produkt,
+           'ansichten',            ansichten,
+           'in_warenkorb',         in_warenkorb,
+           'entfernt',             entfernt,
+           'bestellt',             bestellt,
+           'ansicht_zu_warenkorb', round(100.0 * q.s_beides / nullif(q.s_gesehen, 0), 1)
+         ) order by ansichten desc, produkt), '[]'::jsonb)
+  into v_produkte
+  from gruppiert g
+  left join quoten q using (produkt);
+
+  -- Die 10 meistaufgerufenen Seiten -----------------------------------
+  select coalesce(jsonb_agg(jsonb_build_object('pfad', pfad, 'aufrufe', aufrufe)
+                            order by aufrufe desc, pfad), '[]'::jsonb)
+  into v_seiten
+  from (
+    select pfad, count(*) as aufrufe
+    from public.ereignisse
+    where erstellt_am >= v_ab and ereignis = 'page_view'
+    group by pfad
+    order by aufrufe desc, pfad
+    limit 10
+  ) as t;
+
+  -- Verlauf je Tag (deutsche Zeit), auch Tage ohne Besuche ------------
+  select jsonb_agg(jsonb_build_object(
+           'tag',          to_char(t.tag, 'YYYY-MM-DD'),
+           'sitzungen',    coalesce(d.sitzungen, 0),
+           'bestellungen', coalesce(d.bestellungen, 0)
+         ) order by t.tag)
+  into v_verlauf
+  from generate_series(
+         (v_ab at time zone 'Europe/Berlin')::date,
+         (now() at time zone 'Europe/Berlin')::date,
+         interval '1 day') as t(tag)
+  left join (
+    select (erstellt_am at time zone 'Europe/Berlin')::date    as tag,
+           count(distinct sitzung)                             as sitzungen,
+           count(*) filter (where ereignis = 'purchase')        as bestellungen
+    from public.ereignisse
+    where erstellt_am >= v_ab
+    group by 1
+  ) as d on d.tag = t.tag::date;
+
+  return jsonb_build_object(
+    'zeitraum_tage', tage,
+    'stand',         now(),
+    'kennzahlen',    v_kennzahlen,
+    'trichter',      v_trichter,
+    'produkte',      v_produkte,
+    'seiten',        v_seiten,
+    'verlauf',       v_verlauf
+  );
+end;
+$$;
+
+revoke all     on function public.statistik_auswerten(integer) from public, anon, authenticated;
+grant  execute on function public.statistik_auswerten(integer) to   authenticated;
+
+
+-- =====================================================================
+-- 11. CHATBOT: PROTOKOLL (datenmodell.md v1.6, E36–E44, Ä23–Ä25)
+-- =====================================================================
+-- Tabelle chat_protokoll: eine Zeile je Antwort der Supabase-Funktion
+-- „chat“ (Kap. 6.11). Geschrieben wird NUR von der Funktion (Rolle
+-- service_role), gelesen NUR im Dashboard. Besucher, Angemeldete und der
+-- Admin der Website haben KEIN Recht (E39).
+-- Nur NEUE Tabelle: keine vorhandene Tabelle, Spalte, Regel oder Zeile
+-- wird angefasst. Wiederholbar. Kein drop table, kein truncate.
+-- Zwei Schlösser: Rechte (11.2) und Row Level Security (11.3).
+
+begin;
+
+-- 11.1 Tabelle (Kap. 6.11, Ä23)
+create table if not exists public.chat_protokoll (
+  chat_id           bigint      generated always as identity primary key,
+  erstellt_am       timestamptz not null default now(),
+  gespraech_id      uuid        not null,
+  status            text        not null,
+  frage             text,
+  antwort           text,
+  tokens_ein        integer,
+  tokens_aus        integer,
+  kosten_mikro_usd  integer,
+  antwortzeit_ms    integer     not null,
+
+  -- die sechs Status aus E44
+  constraint chat_protokoll_status check (status in (
+    'ok', 'zu_lang', 'zu_viele_anfragen', 'ungueltig',
+    'claude_fehler', 'intern_fehler')),
+
+  -- Grenzen der einzelnen Werte (Frage nach dem Ersetzen etwas länger
+  -- als die erlaubten 500 Zeichen der Eingabe, E38)
+  constraint chat_protokoll_frage_laenge
+    check (frage   is null or char_length(frage)   between 1 and 700),
+  constraint chat_protokoll_antwort_laenge
+    check (antwort is null or char_length(antwort) between 1 and 3000),
+  constraint chat_protokoll_tokens_ein
+    check (tokens_ein is null or tokens_ein between 0 and 200000),
+  constraint chat_protokoll_tokens_aus
+    check (tokens_aus is null or tokens_aus between 0 and 10000),
+  constraint chat_protokoll_kosten
+    check (kosten_mikro_usd is null or kosten_mikro_usd between 0 and 1000000),
+  constraint chat_protokoll_antwortzeit
+    check (antwortzeit_ms between 0 and 120000),
+
+  -- Texte, Tokens und Kosten gibt es NUR bei Status „ok“; bei allen
+  -- anderen Status müssen sie leer sein (E37, E44)
+  constraint chat_protokoll_felder_je_status check (
+    case status
+      when 'ok' then
+            frage is not null and antwort is not null
+        and tokens_ein is not null and tokens_aus is not null
+        and kosten_mikro_usd is not null
+      else
+            frage is null and antwort is null
+        and tokens_ein is null and tokens_aus is null
+        and kosten_mikro_usd is null
+    end),
+
+  -- Sicherheitsnetz zu E38: Die Funktion ersetzt E-Mail-Adressen und
+  -- Telefonnummern, BEVOR sie speichert. Sollte das einmal misslingen,
+  -- lehnt die Datenbank die Zeile ab (fail-closed), statt sie zu speichern:
+  --   - kein @ in der Frage
+  --   - keine Ziffernfolge mit 9 oder mehr Ziffern (auch mit einzelnen
+  --     Leerzeichen, Punkten, Strichen, Schrägstrichen oder Klammern
+  --     dazwischen)
+  -- In der ANTWORT ist ein @ erlaubt (sie nennt den Kontakt, z. B.
+  -- kontakt@example.de).
+  constraint chat_protokoll_frage_ohne_personenbezug check (
+    frage is null
+    or (frage !~ '@' and frage !~ '[0-9]([ ./()-]?[0-9]){8,}'))
+);
+
+-- Zählen für die Mengenbremse (E43) und für den Löschauftrag (11.5)
+create index if not exists chat_protokoll_erstellt_am_idx
+  on public.chat_protokoll (erstellt_am);
+create index if not exists chat_protokoll_gespraech_idx
+  on public.chat_protokoll (gespraech_id, erstellt_am);
+
+-- 11.2 Schloss 1 – Rechte (Ä24, E39)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben. Besucher (anon)
+-- und Angemeldete (authenticated) bekommen nichts. Die Funktion „chat“
+-- läuft mit der Rolle service_role und darf eintragen und zählen/lesen.
+-- Ändern und Löschen darf sie nicht; gelöscht wird nur durch den
+-- Auftrag in 11.5. (Die Nummer chat_id vergibt die Datenbank selbst; für
+-- Identitätsspalten braucht niemand ein Recht auf die Zahlenfolge.)
+revoke all on table public.chat_protokoll from public, anon, authenticated;
+revoke all on table public.chat_protokoll from service_role;
+grant select, insert on public.chat_protokoll to service_role;
+
+-- 11.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Eingeschaltet und ABSICHTLICH ohne jede Regel (policy): Selbst wenn
+-- jemand später versehentlich ein Recht vergibt, sieht und ändert er
+-- trotzdem keine Zeile. service_role umgeht die Regeln (Supabase-Standard),
+-- das Dashboard (Table Editor) läuft als Datenbank-Eigentümer.
+alter table public.chat_protokoll enable row level security;
+drop policy if exists "Chat-Protokoll nur Funktion" on public.chat_protokoll;
+
+-- 11.4 (bewusst leer) Kein Lesen, Eintragen, Ändern oder Löschen über die
+-- Website, auch nicht für den Admin (E39).
+
+-- 11.5 Täglicher Löschauftrag: Chat-Protokolle älter als 30 Tage (E40, Ä25)
+-- Wie Teil 8.6 (pg_cron, Zeit des Servers = UTC). Läuft um 03:25 Uhr, also
+-- zehn Minuten nach dem Auftrag für ereignisse. Löscht NUR alte Zeilen aus
+-- chat_protokoll. Gibt es den Auftrag schon, wird er ersetzt (wiederholbar).
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'chat-protokoll-nach-30-tagen-loeschen',
+  '25 3 * * *',
+  $job$delete from public.chat_protokoll where erstellt_am < now() - interval '30 days'$job$
+);
 
 commit;

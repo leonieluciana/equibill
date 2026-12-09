@@ -1,6 +1,6 @@
 # EquiBill – Roadmap
 
-> Stand: 26.11.2026 (Neupositionierung Software-first) · Grundlage: `PROJECT_BRIEFING.md` und `CLAUDE.md`
+> Stand: 09.12.2026 (Umsetzungsstand vor der Abgabe, Schritt 9 und Gate D); 26.11.2026 (Neupositionierung Software-first) · Grundlage: `PROJECT_BRIEFING.md` und `CLAUDE.md`
 > Die Roadmap trennt strikt zwischen **Spur 1 – Weiterbildungsprojekt (Software-first seit 26.11.2026, vorher Shop-first; aktuell, fiktiv, endet mit der Weiterbildung im März 2027)** und **Spur 2 – Produktentwicklung (Software-first, langfristig, nur bei realer Weiterführung)**.
 > **Hinweis:** Zeitangaben gibt es nur für die Weiterbildung (Abschluss März 2027). Alle Phasen der Produktentwicklung sind **ohne Termine** und durch Entscheidungsschranken (Gates) gesteuert. Die Reihenfolge einzelner Aufgaben darf nach Analyse angepasst werden; Software-first gilt seit 26.11.2026 für beide Spuren.
 
@@ -43,8 +43,8 @@ Gemeinsame Basis: **Phase 1** ist zugleich Ergebnis der Weiterbildung und Fundam
 | 6 | Professionellen HTML-Entwurf erstellen | Pflicht | Neue Datei in `website/`; lokal lauffähig; bisherige `index.html` unverändert | Umgesetzt: `website/index.html` mit `css/style.css` und `js/app.js` (Atelier A, echte Symbolfotos, Effekte); seit 26.11.2026 Software-first umgebaut; weitere Optimierungsrunden möglich |
 | 7 | Produktdarstellungen und Mockups integrieren | Pflicht | Hochwertige Software-Mockups und Produktdarstellungen (als Mockups/Symbolbilder gekennzeichnet) | Umgesetzt: Laptop-Mockup mit Dashboard, animierte Beispielrechnung, Produktfotos; Feinschliff offen |
 | 8 | Responsive Design optimieren | Pflicht | Mobile First; Mobile, Tablet, Desktop geprüft | Geprüft bei 320/390/768/1440 px (26.11.2026), kein horizontales Scrollen |
-| 9 | Shop-Funktionalitäten entsprechend der weiteren Unterrichtsvorgaben entwickeln | Empfohlen | Je nach Vorgabe: Produktdetails, Warenkorb, Demo-Checkout (siehe Abschnitt „Schritt 9“ unten) | Umgesetzt: Software-Seite, Shop-Seite mit Filter, fünf Produktseiten (26.11.2026), Warenkorb (26.11.2026) und Demo-Checkout mit Testdaten und fiktiver Zahlung (27.11.2026) |
-| 10 | Qualitätssicherung | Pflicht | Prüfung nach `CLAUDE.md` Kap. 11; ehrliche Aussage, was implementiert und was simuliert ist | Offen |
+| 9 | Shop-Funktionalitäten entsprechend der weiteren Unterrichtsvorgaben entwickeln | Empfohlen | Je nach Vorgabe: Produktdetails, Warenkorb, Demo-Checkout (siehe Abschnitt „Schritt 9“ unten) | Umgesetzt: Software-Seite, Shop-Seite mit Filter, fünf Produktseiten (26.11.2026), Warenkorb (26.11.2026) und Demo-Checkout mit Testdaten und fiktiver Zahlung (27.11.2026); Bilder mit Nachweis (30.11.), Datenmodell (01.12.), Preise aus Supabase (02.12.), Konto, Verwaltung, Bestellung als Gast und mit Konto, GitHub Pages (03.12.), Statistik mit Einwilligung und Rechtsseiten als Beispiel (04.12.), Sicherheitsregeln und Branch `develop` (08.12.), Widerrufs-Zustimmung in der Kasse und Kennzahl je Sitzung (09.12.) |
+| 10 | Qualitätssicherung | Pflicht | Prüfung nach `CLAUDE.md` Kap. 11; ehrliche Aussage, was implementiert und was simuliert ist | Offen: Gesamtprüfung vor der Abgabe geplant; bisher je Runde geprüft (Testergebnisse in `datenmodell.md` Kap. 21 und `AENDERUNGSVERLAUF.md`) |
 
 Abhängigkeiten: 3 → 4 → 5 → 6; 7 und 8 gehören zum HTML-Entwurf und werden in Optimierungsrunden verfeinert; 9 baut auf einem freigegebenen Entwurf auf; 10 begleitet jede Runde und schließt ab.
 
@@ -146,11 +146,11 @@ Customer Journeys (seit 26.11.2026): primär Marke entdecken → Software verste
 **Gate D (Abnahme der Weiterbildungsaufgabe):**
 
 - [ ] Projekt kennt Anweisungen und Konzept (Claude-Projekt aktualisiert)
-- [ ] Startseite liegt in `website`
+- [x] Startseite liegt in `website`
 - [ ] Kontraste, Preise, Demo-Hinweis geprüft
-- [ ] Impressum/Datenschutz als Platzhalter
-- [ ] Bonus: Abschnitt „Über uns“ vorhanden
-- [ ] Bisherige `index.html` unverändert
+- [x] Impressum/Datenschutz als Platzhalter (seit 04.12.2026 als Beispielseiten mit Musterdaten, dazu AGB und Widerruf)
+- [x] Bonus: Abschnitt „Über uns“ vorhanden
+- [x] Bisherige `index.html` unverändert (liegt als `_archiv/website/index_alt.html`)
 - [ ] Teilnehmerin kann Aufbau, Design und Code in eigenen Worten erklären und präsentieren
 
 ---
@@ -282,4 +282,10 @@ Produktvalidierung · Datenschutz · Sicherheitskonzept · Rechnungsrecht · Zah
 - Entscheidung der Teilnehmerin: Die Arbeit an **EquiBill Manage (MVP 0.1)** beginnt bereits im Weiterbildungsprojekt (vorgezogen aus Spur 2, Phase 2), als Demo mit erfundenen Daten in `manage/`. Gate 0 (reale Weiterführung) bleibt davon unberührt. Tag 48 Teil D (Login, Rollen) bleibt offen und unabhängig.
 - Eigener Rundenplan und eigene Roadmap: `manage/CLAUDE.md` (Kap. 4), `manage/docs/ROADMAP.md`. Runde 1 (Fundament) erledigt.
 - Sicherung: `_archiv/_archiv_2026-12-02_vor-manage/ROADMAP.md`.
+
+## Änderungsvermerk (09.12.2026, Stand vor der Abgabe)
+
+- Geändert: Status von Schritt 9 (umgesetzte Shop-Funktionen bis 09.12.2026) und Schritt 10 (Gesamtprüfung vor der Abgabe offen); Gate D: vier Punkte als erfüllt markiert. Offen bleiben Claude-Projekt, Gesamtprüfung (Kontraste, Preise, Demo-Hinweis) und die Präsentation.
+- Hinweis: Die Tabellen der Schritte 1–8 beschreiben den Stand vom 26.11.2026; EquiBill Manage hat eine eigene Roadmap (`manage/docs/ROADMAP.md`).
+- Sicherung: Git-Commit ea0512e.
 

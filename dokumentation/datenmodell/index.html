@@ -21,10 +21,10 @@
 
   <!-- ========== Einstieg ========== -->
   <section class="hero">
-    <p class="label">N° 00 · Datenmodell Shop · Version 1.3 · Stand 04.12.2026</p>
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.6 · Stand 09.12.2026</p>
     <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
     <p class="lead">Diese Seite erklärt das Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
-    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage. Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
+    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage; seit 1.4 auch „Kasse begonnen“ (<code>begin_checkout</code>), seit 1.5 rechnet die Kennzahl „Ansicht → Warenkorb“ je Besuch. Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
 
     <dl class="zahlen">
       <div><dt>Shop-Tabellen</dt><dd>9</dd></div>
@@ -91,6 +91,7 @@ erDiagram
     auth_users["auth.users"]
     auth_users |o--o| kunden : "Login-Konto von"
     %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
+    %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -143,7 +144,7 @@ erDiagram
     ereignisse {
         bigint ereignis_id PK "automatisch"
         timestamptz erstellt_am "Default now"
-        text ereignis "sechs erlaubte Namen"
+        text ereignis "sieben erlaubte Namen"
         uuid sitzung "zufaellig, nach Ja"
         text pfad "nur Pfad"
         text produkt "bedingt"
@@ -152,6 +153,19 @@ erDiagram
         int monatlich_cent "bedingt"
         int artikel_anzahl "bedingt"
         jsonb artikel "nur purchase"
+    }
+
+    chat_protokoll {
+        bigint chat_id PK "automatisch"
+        timestamptz erstellt_am "Default now"
+        uuid gespraech_id "zufaellig, nach Verstanden"
+        text status "sechs erlaubte Werte"
+        text frage "nur bei ok, bereinigt"
+        text antwort "nur bei ok"
+        int tokens_ein "nur bei ok"
+        int tokens_aus "nur bei ok"
+        int kosten_mikro_usd "nur bei ok"
+        int antwortzeit_ms "Pflicht"
     }
 
     bestellungen {
@@ -418,10 +432,26 @@ erDiagram
         <p>Wie der Shop genutzt wird: eine Zeile je Ereignis, das der Browser <b>erst nach dem Ja</b> im Einwilligungshinweis meldet.</p>
         <ul>
           <li><b>PK</b> <code>ereignis_id</code> (<code>BIGINT</code>) · <b>kein FK</b>: steht bewusst für sich, Produkte nur als Name.</li>
-          <li>Sechs Ereignisse wie bei Google Analytics: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>, <code>remove_from_cart</code>, <code>view_cart</code>, <code>purchase</code>; je Ereignis legen Prüfregeln fest, welche Spalten gefüllt sein müssen.</li>
+          <li>Sieben Ereignisse wie bei Google Analytics: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>, <code>remove_from_cart</code>, <code>view_cart</code>, <code>begin_checkout</code> (seit 1.4, „Kasse begonnen“), <code>purchase</code>; je Ereignis legen Prüfregeln fest, welche Spalten gefüllt sein müssen.</li>
           <li><code>sitzung</code> ist eine zufällige Besuchsnummer, nach 30 Minuten ohne Aktivität neu; <code>pfad</code> nur der Pfad der Seite, ohne <code>?…</code> und <code>#…</code>.</li>
           <li>Nie darin: Name, E-Mail, Anschrift, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsart.</li>
           <li>Zeitpunkt und Nummer setzt die Datenbank; Zeilen werden nach <b>30 Tagen</b> automatisch gelöscht.</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="gruppe">Chatbot (seit 1.6, in Supabase umgesetzt und getestet)</h3>
+    <div class="karten">
+      <article class="karte">
+        <p class="karte__nr">11 · 10 Spalten</p>
+        <h4><code>chat_protokoll</code></h4>
+        <p>Kosten- und Fehlerkontrolle des Chatbots: eine Zeile je Antwort der Funktion <code>chat</code>.</p>
+        <ul>
+          <li><b>PK</b> <code>chat_id</code> (<code>BIGINT</code>) · <b>kein FK</b>: steht bewusst für sich.</li>
+          <li><code>gespraech_id</code> ist eine zufällige Nummer, erst nach „Verstanden“ im Browser erzeugt, ohne Verbindung zu einem Konto.</li>
+          <li>Je Antwort: Status, Tokens, Kosten (in Millionstel US-Dollar, geschätzt) und Antwortzeit; Frage und Antwort nur bei Status <code>ok</code>.</li>
+          <li>E-Mail-Adressen und Telefonnummern werden vor dem Speichern ersetzt; Namen lassen sich nicht zuverlässig erkennen, deshalb der Hinweis im Chat.</li>
+          <li>Schreiben nur die Funktion, lesen nur das Dashboard (kein Recht für Besucher, Kunden oder die Website); Zeilen werden nach <b>30 Tagen</b> gelöscht.</li>
         </ul>
       </article>
     </div>
@@ -457,7 +487,7 @@ erDiagram
         </tbody>
       </table>
     </div>
-    <p><b>Ohne Beziehung:</b> <code>ereignisse</code> hat bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
+    <p><b>Ohne Beziehung:</b> <code>ereignisse</code> und <code>chat_protokoll</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
   </section>
 
   <!-- ========== 5 Rollen ========== -->
@@ -479,13 +509,14 @@ erDiagram
           <tr><td><code>bestellpositionen</code></td><td>nichts</td><td>die der eigenen Bestellungen lesen</td><td>alle lesen</td></tr>
           <tr><td>Funktion <code>bestellung_anlegen</code> (seit 1.2)</td><td>aufrufen (Gastbestellung)</td><td>aufrufen (Bestellung über das eigene Konto)</td><td>aufrufen</td></tr>
           <tr><td><code>ereignisse</code> (seit 1.3)</td><td>eintragen (nur Spalten <code>ereignis</code> bis <code>artikel</code>)</td><td>eintragen (wie Besucher)</td><td>lesen und löschen; die Website des Admins sendet nichts</td></tr>
+          <tr><td><code>chat_protokoll</code> (seit 1.6)</td><td>nichts</td><td>nichts</td><td>nichts über die Website; schreibt nur die Funktion <code>chat</code>, liest nur das Dashboard</td></tr>
           <tr><td>Funktion <code>statistik_auswerten</code> (seit 1.3)</td><td>nichts</td><td>aufrufen, erhält aber nur „kein Zugriff“</td><td>aufrufen, erhält die Kennzahlen</td></tr>
         </tbody>
       </table>
     </div>
     <p>Niemand kann über die Website seine <code>rolle</code> ändern, ein Profil auf ein anderes Konto umhängen, Bestellungen direkt in die Tabellen schreiben oder Statistikdaten ändern.</p>
     <p><b>Bestellen als Gast und mit Konto (seit 1.2):</b> Die Demo-Kasse ruft die Funktion <code>bestellung_anlegen</code> auf. Der Browser schickt nur Produktnamen, Mengen und Rechnungsangaben; Preise, Steuer und Summen holt die Funktion selbst aus der Sicht <code>shop_produkte</code>. Sie vergibt die Bestellnummer, bremst bei mehr als 3 Bestellungen je E-Mail oder 20 insgesamt pro Stunde und speichert alles in einem Schritt oder gar nichts. Die Zahlungsart wird nicht gespeichert. Ausführlich in <code>datenmodell.md</code>, E21–E25 und Kap. 22.9.</p>
-    <p><b>Statistik (seit 1.3):</b> Eintragen darf jeder, lesen und löschen nur der Admin, ändern niemand. Die Zahlen rechnet die Datenbank in <code>statistik_auswerten(7 oder 30)</code>; die Verwaltung zeigt sie nur an. Höchstens 300 Ereignisse pro Minute insgesamt. Ausführlich in <code>datenmodell.md</code>, E26–E33 und Kap. 22.10.</p>
+    <p><b>Statistik (seit 1.3):</b> Eintragen darf jeder, lesen und löschen nur der Admin, ändern niemand. Die Zahlen rechnet die Datenbank in <code>statistik_auswerten(7 oder 30)</code>; die Verwaltung zeigt sie nur an. Höchstens 300 Ereignisse pro Minute insgesamt. Seit 1.4 mit „Kasse begonnen“ und „Abbruch in der Kasse“ (E34); seit 1.5 rechnet „Ansicht → Warenkorb“ je Besuch: Besuche mit Produktansicht und „In den Warenkorb“ ÷ Besuche mit Produktansicht, nie über 100 % (E35). Ausführlich in <code>datenmodell.md</code>, E26–E35 und Kap. 22.10.</p>
     <p><b>Preise für die Website:</b> Die Website liest Produkte aus der Sicht <code>shop_produkte</code>. Gespeichert ist nur der Nettopreis; Steuer (19&nbsp;%) und Bruttopreis rechnet die Datenbank bei jeder Abfrage aus. Die Sicht läuft mit den Rechten der fragenden Person (<code>security_invoker</code>), deshalb sehen Besucher nur verfügbare Produkte. Ausführlich in <code>datenmodell.md</code>, E20 und Kap. 22.7.</p>
   </section>
 
@@ -529,7 +560,7 @@ erDiagram
 </main>
 
 <footer class="fuss">
-  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.3 (04.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.6 (09.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
   <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung und keine Zahlung. Diese Seite selbst zählt nichts und setzt keine Statistik ein. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
 </footer>
 

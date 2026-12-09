@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.4 · Stand 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.6 · Stand 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -40,11 +40,11 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.4 |
-| Stand | 04.12.2026 |
-| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen) und Tag 50 (Statistik im Shop) |
+| Version | 1.6 |
+| Stand | 09.12.2026 |
+| Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen |
+| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 (geplant) die Protokoll-Tabelle `chat_protokoll` mit 10 Spalten (E36), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -79,7 +79,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 |---|---|
 | Fachanwendung EquiBill Manage (Pferde, Beritt, Turnierkosten, Rechnungen der Nutzer, Stallorganisation) | eigenes Datenmodell, nicht Teil des Shops (ROADMAP: „Datenmodell entwickeln“ für Manage) |
 | Passwörter und Login-Daten in eigenen Tabellen | **seit 1.1:** Registrierung, Anmeldung und Passwörter übernimmt der Login-Dienst von Supabase (`auth.users`, Passwort nur als Hashwert); `kunden` speichert nur die Verbindung `konto_id` und die `rolle`, **keine** Zugangsdaten (Kap. 22) |
-| Tracking und Analytics | **seit 1.3:** nur die eigenständige Tabelle `ereignisse` für die Shop-Statistik mit Einwilligung (Kap. 6.10, 22.10, E26–E32); **ohne** Verbindung zu Kunden, Konten oder Bestellungen. Fremde Analysedienste bleiben ausgeschlossen |
+| Tracking und Analytics | **seit 1.3:** nur die eigenständige Tabelle `ereignisse` für die Shop-Statistik mit Einwilligung (Kap. 6.10, 22.10, E26–E32); **ohne** Verbindung zu Kunden, Konten oder Bestellungen. Fremde Analysedienste bleiben ausgeschlossen. **Seit 1.6 (Tag 53):** zusätzlich die eigenständige Protokoll-Tabelle `chat_protokoll` des Chatbots (Kap. 6.11, 22.11, E36–E44); sie dient nicht der Statistik der Besucher, sondern der Kosten- und Fehlerkontrolle der Chat-Funktion |
 | echte Zahlungsabwicklung, Zahlungsanbieter-Anbindung | nur das Speichern von Zahlungsvorgängen wird modelliert |
 | automatische Abo-Verlängerung | nur die Datenstruktur; die Ausführung ist eine spätere Aufgabe |
 | Rabatte, Gutscheine, Rechnungsnummernkreis, Steuer-Sonderfälle | offene Fragen, Kap. 20 |
@@ -102,6 +102,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 9 | `abonnements` | individuell vereinbarte Software-Verträge | 15 | `abonnement_id` |
 | | **Summe Shop** | | **107** | |
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
+| 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit), 30 Tage | 10 | `chat_id` |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
 
@@ -335,6 +336,25 @@ Zweck: Statistik zur Nutzung des Shops (`implementierungsplan.md`). Eine Zeile =
 
 **Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsart, Formulareingaben, Gerätemerkmale (E27). Bei `view_item` kein Preis, weil keine Frage ihn braucht (Datensparsamkeit; Abweichung von Folie 10 der Präsentation Tag 49).
 
+### 6.11 `chat_protokoll` (seit 1.6, Tag 53)
+
+Zweck: Kosten- und Fehlerkontrolle des Chatbots (Aufgabe Tag 53, `chatbot-regeln.md`). Eine Zeile = **eine Antwort der Funktion `chat`** (auch eine abgelehnte Anfrage ergibt eine Zeile, dann ohne Texte). Die Tabelle steht **für sich**: kein Fremdschlüssel zu Kunden, Konten, Bestellungen oder Produkten (E36). Geschrieben wird **nur von der Funktion `chat`**, nie von der Website (E39). Gelesen wird **nur im Supabase-Dashboard** (E39). Zeilen werden nach **30 Tagen** gelöscht (E40).
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `chat_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `318` | laufende Nummer |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-12-09 15:02:11+01` | Zeitpunkt, von der Datenbank vergeben |
+| `gespraech_id` | `UUID` | – | Pflicht, NOT NULL | `7c1e…` (zufällig) | zufällige Gesprächsnummer, im Browser erst nach „Verstanden“ erzeugt, nur im `sessionStorage`, ohne Verbindung zu einem Konto (E42) |
+| `status` | `TEXT` | – | Pflicht, NOT NULL, CHECK in (`ok`, `zu_lang`, `zu_viele_anfragen`, `ungueltig`, `claude_fehler`, `intern_fehler`) | `ok` | Ergebnis der Anfrage (E44) |
+| `frage` | `TEXT` | – | **nur bei `ok`**, dann Pflicht, 1 bis 700 Zeichen, **ohne `@` und ohne Ziffernfolge ab 9 Ziffern** (E38); sonst NULL | `Was kostet Professional? Mail: [E-Mail entfernt]` | Frage **nach dem Ersetzen** von E-Mail-Adressen und Telefonnummern (E38); Eingabe höchstens 500 Zeichen, nach dem Ersetzen kann der Text etwas länger sein |
+| `antwort` | `TEXT` | – | **nur bei `ok`**, dann Pflicht, 1 bis 3000 Zeichen; sonst NULL | `Der Tarif Professional kostet 39 € pro Monat (Demo-Preis) …` | Antwort der KI |
+| `tokens_ein` | `INTEGER` | – | **nur bei `ok`**, dann Pflicht, CHECK `0 … 200000`; sonst NULL | `1180` | von Claude gemeldete Eingabe-Tokens (Systemanweisung, Produktliste, Verlauf, Frage) |
+| `tokens_aus` | `INTEGER` | – | **nur bei `ok`**, dann Pflicht, CHECK `0 … 10000`; sonst NULL | `96` | von Claude gemeldete Ausgabe-Tokens |
+| `kosten_mikro_usd` | `INTEGER` | – | **nur bei `ok`**, dann Pflicht, CHECK `0 … 1000000`; sonst NULL | `1420` | geschätzte Kosten in **Millionstel US-Dollar** (1.000.000 = 1 $), aus den Tokens berechnet (E41) |
+| `antwortzeit_ms` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `0 … 120000` | `1480` | Dauer von Eingang bis Antwort der Funktion in Millisekunden |
+
+**Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, Telefonnummern, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsdaten, Gerätemerkmale, Herkunftsadresse (E36, E38). Bei abgelehnten Anfragen (`zu_lang`, `zu_viele_anfragen`, `ungueltig`) und bei Fehlern wird **kein Text** gespeichert.
+
 ---
 
 ## 7. Datentypen und Speicherregeln
@@ -434,6 +454,7 @@ erDiagram
     auth_users["auth.users"]
     auth_users |o--o| kunden : "Login-Konto von"
     %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
+    %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -486,7 +507,7 @@ erDiagram
     ereignisse {
         bigint ereignis_id PK "automatisch"
         timestamptz erstellt_am "Default now"
-        text ereignis "sechs erlaubte Namen"
+        text ereignis "sieben erlaubte Namen"
         uuid sitzung "zufaellig, nach Ja"
         text pfad "nur Pfad"
         text produkt "bedingt"
@@ -495,6 +516,19 @@ erDiagram
         int monatlich_cent "bedingt"
         int artikel_anzahl "bedingt"
         jsonb artikel "nur purchase"
+    }
+
+    chat_protokoll {
+        bigint chat_id PK "automatisch"
+        timestamptz erstellt_am "Default now"
+        uuid gespraech_id "zufaellig, nach Verstanden"
+        text status "sechs erlaubte Werte"
+        text frage "nur bei ok, bereinigt"
+        text antwort "nur bei ok"
+        int tokens_ein "nur bei ok"
+        int tokens_aus "nur bei ok"
+        int kosten_mikro_usd "nur bei ok"
+        int antwortzeit_ms "Pflicht"
     }
 
     bestellungen {
@@ -678,7 +712,17 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E31 | Nur der **Pfad** der Seite wird gespeichert, geprüft per Muster (nur Buchstaben, Ziffern, `.`, `_`, `-`, `/`). Wird die Website per Doppelklick geöffnet (`file://`), sendet sie nichts | Suchparameter und Anker könnten Eingaben enthalten; ein `file://`-Pfad enthielte den Benutzernamen des Rechners |
 | E32 | **Der Admin wird nicht gezählt**, indem der Browser nichts sendet, solange ein Admin angemeldet ist; Testdaten werden vor dem Start gelöscht | Die Datenbank kann den Admin nicht erkennen, weil bewusst keine Konto-ID mitgeht (E27) |
 | E34 | **Bonus (1.4): `begin_checkout` („Kasse begonnen“)** als siebtes Ereignis, ausgelöst beim Klick auf „Demo-Bestellung absenden“ mit vollem Warenkorb; Felder wie `view_cart` (Anzahl, Summe einmalig, Summe monatlich), keine Formulareingaben. Auswertung: Kennzahlen K12 „Kasse begonnen“ (Sitzungen mit `begin_checkout` ÷ alle Sitzungen) und K13 „Abbruch in der Kasse“ (Sitzungen mit `begin_checkout` ohne `purchase` ÷ Sitzungen mit `begin_checkout`), Trichterstufe zwischen „Warenkorb angesehen“ und „Demo-Bestellung“ | Aufgabe Tag 50, Bonus (Entscheidung F im Plan). Standardname von Google Analytics; beantwortet, ob Besucher vor oder in der Kasse aussteigen. Nur erweiternd: Prüfregeln lassen einen Namen mehr zu, keine Daten werden geändert |
+| E35 | **(1.5): Kennzahl K9 „Ansicht → Warenkorb“ je Sitzung:** Sitzungen mit `view_item` und `add_to_cart` ÷ Sitzungen mit `view_item`; je Produkt Sitzungen, in denen das Produkt angesehen und hineingelegt wurde ÷ Sitzungen, in denen es angesehen wurde (Tarife unter „EquiBill Manage“). Vorher Anzahl `add_to_cart` ÷ Anzahl `view_item` | Die alte Formel zählte „+“ im Warenkorb, mehrere Tarife nach einer Ansicht und Doppelklicks mit und konnte über 100 % liegen. Je Sitzung wie alle anderen Quoten (CLAUDE.md Kap. 20, „Anteil wovon?“), nie über 100 %. Nur die Auswertung ändert sich, keine Tabelle und keine Daten (`implementierungsplan.md`, Entscheidung G) |
 | E33 | **Mengenbremse:** höchstens **300** Ereignisse pro Minute, alle Besucher zusammen (Trigger vor dem Eintragen); darüber Ablehnung `EB_GRENZE` | Schutz des kostenlosen Tarifs vor einer Flut (Entscheidung der Teilnehmerin, 04.12.2026). Ohne Kennung lässt sich nicht je Absender bremsen; wer die Grenze absichtlich ausschöpft, stoppt kurz die Statistik, nicht den Shop |
+| E36 | **Chat-Protokoll als eigenständige Tabelle `chat_protokoll`** (Tag 53, 1.6), ohne Fremdschlüssel und ohne Spalte, die auf eine Person, ein Konto oder eine Bestellung verweist | Datensparsamkeit; gleiche Linie wie E27. Das Protokoll dient Kosten- und Fehlerkontrolle der Chat-Funktion, nicht der Wiedererkennung von Besuchern |
+| E37 | **Eine Zeile je Antwort** der Funktion `chat`, auch bei abgelehnten Anfragen und Fehlern (dann ohne Texte). Inhalt: Gesprächs-ID, Status, Frage und Antwort, Tokens, Kosten, Antwortzeit | Vorgabe der Aufgabe Tag 53 („Protokoll je Antwort“); abgelehnte Anfragen müssen sichtbar sein, damit Missbrauch und die Mengenbremse (E43) erkennbar werden |
+| E38 | **Personenbezogene Angaben werden ersetzt, bevor etwas gespeichert oder an Claude gesendet wird:** E-Mail-Adressen (`[E-Mail entfernt]`), Telefonnummern und andere lange Ziffernfolgen wie Kartennummern oder IBAN (`[Nummer entfernt]`). Das macht die Funktion `chat` im Code. **Sicherheitsnetz in der Datenbank (fail-closed):** Eine Prüfregel der Tabelle lehnt eine Frage ab, die ein `@` oder eine Ziffernfolge mit 9 oder mehr Ziffern (auch mit einzelnen Trennzeichen) enthält; die Funktion schreibt dann stattdessen eine Zeile mit Status `intern_fehler` ohne Text. Die Funktion ersetzt deshalb auch jedes übrig gebliebene `@`. Die Antwort darf ein `@` enthalten (Kontaktadresse). **Grenze:** Namen und Anschriften lassen sich nicht zuverlässig erkennen; dagegen helfen nur der Hinweis im Chatfenster („keine persönlichen Daten eingeben“) und die Längengrenze von 500 Zeichen | Vorgabe der Aufgabe (E-Mail und Telefon ersetzt). Ehrlich: Restrisiko bleibt (auch Nummern mit mehreren Leerzeichen oder in Worten ausgeschrieben fängt die Prüfregel nicht), deshalb 30 Tage Löschfrist und kein Lesezugriff über die Website |
+| E39 | **Schreiben nur durch die Funktion `chat`** (Rolle `service_role`), **Lesen nur im Dashboard.** `anon` und `authenticated` bekommen **kein** Recht auf die Tabelle (`revoke all`), Row Level Security ist an, es gibt **keine** Zugriffsregel; auch der Admin liest nicht über die Website, `admin.html` zeigt das Protokoll nicht | Vorgabe der Aufgabe („nur im Dashboard lesbar“). Zwei Schlösser (Kap. 22.4): ohne Recht und ohne Regel kommt die Website nicht heran, selbst wenn jemand den Publishable Key kennt |
+| E40 | **Löschen nach 30 Tagen:** täglicher Auftrag (`pg_cron`) löscht **ganze Zeilen** älter als 30 Tage; zweite Ausnahme von der Regel „keine Löschbefehle“ (22.8), gilt **nur** für `chat_protokoll` | Vorgabe der Aufgabe (Texte nach 30 Tagen gelöscht). Ganze Zeilen statt nur Texte: einfacher, und die Kosten bleiben über die Anbieter-Abrechnung von Anthropic nachvollziehbar |
+| E41 | **Kosten in Millionstel US-Dollar** (`INTEGER`) statt in Cent: Ausnahme zu Speicherregel 1 (Kap. 7), weil eine Antwort nur Bruchteile eines Cents kostet. Die Preise je Million Tokens stehen an **einer** Stelle in der Funktion und werden **vor dem Bauen gegen die aktuelle Preisliste von Anthropic geprüft**, nicht aus dem Gedächtnis übernommen. Die Zahl ist eine Schätzung, maßgeblich ist die Abrechnung im Anthropic-Konto | Genauigkeit ohne Gleitkommazahlen; `INTEGER` reicht bis 2.147 $ je Zeile |
+| E42 | **Gesprächs-ID:** zufällig (`crypto.randomUUID`), im Browser nur im `sessionStorage` und erst, nachdem jemand im Chat „Verstanden“ gewählt hat; sie gilt bis zum Schließen des Tabs. Keine Verbindung zu einem Konto, kein Wiedererkennen über Besuche hinweg. Die Funktion prüft nur das Format (UUID) | Gleiche Linie wie E28 (Sitzungsnummer der Statistik) |
+| E43 | **Mengenbremse in der Funktion** (Vorschlag, bis zur Bestätigung durch die Teilnehmerin): höchstens **10 Fragen je Gespräch in 10 Minuten** und höchstens **60 Anfragen pro Minute insgesamt**, gezählt aus `chat_protokoll`; darüber Antwort mit Status `zu_viele_anfragen` ohne Aufruf von Claude. Dazu im Anthropic-Konto ein kleines Ausgabenlimit | Die Aufgabe schaltet die JWT-Prüfung der Funktion aus (Besucher haben keinen Zugangsschein); die Funktion ist damit für jeden mit der Adresse erreichbar. CORS schützt nur vor fremden Websites im Browser, nicht vor direkten Aufrufen. **Restrisiko:** Wer neue Gesprächs-IDs erfindet, umgeht die Grenze je Gespräch; die Gesamtgrenze und das Ausgabenlimit begrenzen den Schaden, verhindern ihn nicht. Auch abgelehnte Anfragen erzeugen eine Zeile; die Funktion schreibt Ablehnungen (`zu_lang`, `zu_viele_anfragen`, `ungueltig`) deshalb nur, wenn die Gesprächs-ID ein gültiges Format hat, und höchstens 10 Zeilen pro Minute insgesamt, damit niemand die Tabelle mit Ablehnungen füllt |
+| E44 | **Statuswerte:** `ok` (beantwortet), `zu_lang` (Frage über 500 Zeichen), `zu_viele_anfragen` (Mengenbremse), `ungueltig` (falsches Format, leere Frage, keine UUID, falscher Verlauf), `claude_fehler` (Anfrage an Claude schlug fehl oder Zeitüberschreitung), `intern_fehler` (alles andere, z. B. Produktliste nicht lesbar). Roh-Fehlermeldungen von Claude werden **nicht** gespeichert und nicht an die Website gegeben | Fehlerarten unterscheiden, ohne Interna preiszugeben |
 
 ---
 
@@ -1239,6 +1283,41 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 - **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
 - **Online (GitHub Pages, nach Push von a36fcfd):** Gastbestellung über die veröffentlichte Website im privaten Fenster → Bestellnummer `EB-2026-…`, in der Abfrage im SQL Editor als „Gast“ sichtbar. Ein erster Versuch lief noch mit der alten Fassung aus dem Browser-Zwischenspeicher (Nummer `EB-DEMO-…`, nichts übertragen); Lehre: nach einem Update im privaten Fenster oder mit Cmd + Shift + R testen.
 
+### Version 1.6 (09.12.2026, Tag 53: Chatbot im Shop, Protokoll)
+
+**Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 11 lief am 09.12.2026 im SQL Editor, Tests siehe unten). Grundlage: Aufgabe Tag 53 (`_archiv/Tag53_Aufgabe_Chatbot_im_Shop.pdf`) und `chatbot-regeln.md`. Sicherung der Fassung 1.5: Git-Commit 2135459.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä23 | Neue Tabelle `chat_protokoll` mit 10 Spalten, Prüfregeln je Status und Sicherheitsnetz gegen E-Mail und Telefonnummern in der Frage (Kap. 6.11) | neue Tabelle, ohne Auswirkung auf vorhandene Tabellen | E36, E37 |
+| Ä24 | Rechte: nur `service_role` schreibt und liest; `anon` und `authenticated` ohne Recht, Row Level Security an, keine Zugriffsregel (22.11) | neue Rechte | E39 |
+| Ä25 | Täglicher Löschauftrag für Zeilen älter als 30 Tage | neuer Auftrag (Ausnahme zu 22.8) | E40 |
+| Ä26 | ER-Diagramm (Kap. 10) um `chat_protokoll` ergänzt, ohne Beziehung | Dokumentation | E36 |
+| Ä27 | Entscheidungen E36–E44 (Protokoll, Ersetzen persönlicher Angaben, Rechte, Löschfrist, Kosten in Millionstel Dollar, Gesprächs-ID, Mengenbremse, Status) | Dokumentation | E36–E44 |
+
+Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht und keine Zeile der bestehenden Tabellen geändert.
+
+**Test (09.12.2026, `supabase/tests_chat.sql`, alles zurückgerollt, Tabelle danach leer):** Test 1 (anon) A1–A4 ok: nichts erlaubt. Test 2 (authenticated) B1–B4 ok: nichts erlaubt. Test 4 (postgres) D1–D7 ok: Row Level Security an, keine Zugriffsregel, anon und authenticated ohne Recht, service_role nur Lesen und Eintragen, Löschauftrag aktiv. Test 3 (service_role, per `set local role` aus dem SQL Editor, weil die Rolle dort nicht wählbar ist) C1–C15 ok: gültige Zeilen werden eingetragen, E-Mail, Telefon- und lange Nummern in `frage`, zu lange Texte, falsche Status und negative Kosten abgelehnt, Ändern und Löschen verboten. **Funktion lokal getestet (Port 8743, echte Funktion):** sechs Testfragen T1–T6 aus `chatbot-regeln.md` passend beantwortet; E-Mail-Adresse in der Frage stand im Protokoll als `[E-Mail entfernt]`; fremde Herkunft (`https://evil.example`) wird mit 403 abgelehnt; Kosten rund 300–420 Millionstel Dollar je Antwort. **Noch nicht getestet:** Mengenbremse (E43) mit echten Anfragen, Live-Test auf GitHub Pages.
+
+**Offen vor dem Bauen (Stand beim Entwurf):** Preise je Million Tokens für `claude-haiku-5-5` aus der aktuellen Preisliste übernehmen (E41); Mengenbremse E43 durch die Teilnehmerin bestätigen lassen; Datenschutzseite um den Abschnitt Chatbot ergänzen (Empfänger Anthropic, Zweck, 30 Tage).
+
+### Version 1.5 (09.12.2026, Kennzahl „Ansicht → Warenkorb“ je Sitzung)
+
+**Änderung** (zuerst dokumentiert, Umsetzung in `schema.sql` Teil 10; Sicherung der Fassung 1.4: Git-Commit ea0512e). Grundlage: `implementierungsplan.md` v0.4, Entscheidung G.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä21 | `statistik_auswerten` rechnet K9 „Ansicht → Warenkorb“ (gesamt und je Produkt) je Sitzung und liefert zusätzlich `ansicht_gelegt_anzahl` und `sitzungen_mit_ansicht` | Funktion ersetzt | E35 |
+| Ä22 | ER-Diagramm (Kap. 10): `ereignisse.ereignis` „sieben erlaubte Namen“ statt „sechs“ (seit 1.4 nicht nachgezogen) | Dokumentation | E34 |
+
+Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht und keine Zeile geändert.
+
+**Technische Prüfungen (09.12.2026):**
+
+- **SQL:** Teil 10 von der Teilnehmerin im SQL Editor ausgeführt, „Success“.
+- **Nachgerechnet** (Abfrage im SQL Editor, nur lesen, letzte 30 Tage): 6 Sitzungen mit Produktansicht, davon 5 mit `add_to_cart` → 83,3 %; Tab „Statistik“ online zeigt 83,3 % (Werte bis dahin noch mit dem alten Erklärtext, neue `app.js` erst nach dem Push).
+- **Löschauftrag (offen seit 1.3):** `ereignisse-nach-30-tagen-loeschen`, Zeitplan `15 3 * * *` (täglich 03:15 UTC), aktiv; laut `cron.job_run_details` 4 Läufe. Ältestes Ereignis vom 04.12.2026, daher wurde zu Recht noch nichts gelöscht; die Löschwirkung ist frühestens ab 04.01.2027 sichtbar.
+
 ### Version 1.4 (04.12.2026, Tag 50, Bonus: Kasse begonnen)
 
 **Strukturelle Änderungen** (zuerst dokumentiert, Umsetzung in `schema.sql` Teil 9; Sicherung der Fassung 1.3: `_archiv/_archiv_2026-12-04_vor-statistik/datenmodell_v1.3.md`). Grundlage: `implementierungsplan.md` v0.2.
@@ -1257,7 +1336,7 @@ Nicht destruktiv: Die Prüfregeln werden weiter, nicht enger; vorhandene Zeilen 
 - **Nebenbefund:** Test 1 versehentlich als Admin ausgeführt: Lesen, Löschen und Auswertung sind für den Admin erlaubt (richtig), Zeitpunkt setzen, Ändern und alle Prüfregeln gelten auch für ihn.
 - **Test 3 (Run as `authenticated`, Admin):** 7 Zeilen in 2 Sitzungen; `kasse_quote` 100 (2 von 2), `abbruch_kasse` 50 (1 von 2), Bestellquote 50, Trichter 2 → 1 → 1 → 2 → 1, von Hand nachgerechnet.
 - **Website:** Tab „Statistik“ lokal mit 13 Karten und 5 Trichterstufen (leere Tabelle: überall „–“). Online als Besucher: in den Warenkorb, Warenkorb, „Demo-Bestellung absenden“ → 4 Ereignisse mit Status 201; Tab „Statistik“ (Teilnehmerin, Admin): Kasse begonnen 100 %, Abbruch in der Kasse 100 % (1 von 1), wie erwartet. Danach 4 Testereignisse gelöscht.
-- **Hinweis:** Die Doku-Seite `dokumentation/datenmodell/` zeigt den Stand 1.3; der Bonus (1.4) ist dort noch nicht eingetragen.
+- **Hinweis:** Die Doku-Seite `dokumentation/datenmodell/` zeigt den Stand 1.3; der Bonus (1.4) ist dort noch nicht eingetragen. *Nachgezogen am 09.12.2026 mit Version 1.5.*
 
 ### Version 1.3 (04.12.2026, Tag 50: Statistik im Shop)
 
@@ -1287,7 +1366,7 @@ Keine destruktive Änderung an bestehenden Tabellen: Die neun Shop-Tabellen, ihr
 - **Online (GitHub Pages, 04.12.2026):** erster Besuch ohne Statistik-Anfrage, nur eigene Seite und Supabase geladen; Annehmen: 7 Ereignisse mit Status 201; Widerruf wirkt; 320 px ohne seitliches Scrollen (Datenschutz-, Verwaltungs-, Software-Seite, Hinweis auch in Noir). Tab „Statistik“ als Admin (Teilnehmerin, eigener Browser): 1 Sitzung, 3 Seitenaufrufe, 1 Produktansicht, Warenkorb-Quote 100 %, Bestellquote 0 %, Abbruch 100 % (1 von 1), wie erwartet; eigene Klicks als Admin nicht gezählt; als Kunde „Kein Zugriff“; Webbkoll ohne Befund (nach Angabe der Teilnehmerin bestanden).
 - **Online-Testdaten gelöscht:** 7 Ereignisse (genau die Online-Testreise); die Statistik startet für die Kursgruppe bei null.
 - **Mermaid-Rendering (ausgeführt am 04.12.2026):** Fassung 1.3 auf `dokumentation/datenmodell/index.html` (Seite auf Stand 1.3 nachgezogen, inkl. der Inhalte von 1.2) im Browser mit Mermaid 11.4.1 gezeichnet, Ansicht „Übersicht“ und „Alle Spalten“: 11 Tabellenkästen (9 Shop-Tabellen, `auth.users`, `ereignisse` als einzelner Kasten ohne Linie, mit allen 11 Spalten), 14 Beziehungslinien, keine Fehlermeldung, Konsole ohne Fehler; kein horizontales Scrollen bei 320/390/768/1440 px. Die „Übersicht“ entfernte bisher die ganzen Tabellenblöcke und hätte `ereignisse` (ohne Beziehung) weggelassen; jetzt bleibt je Block der Tabellenname stehen (`diagramm.js`). Nicht geprüft: Darstellung in der GitHub-Ansicht.
-- **Noch offen:** Löschauftrag läuft erstmals in der Nacht (Prüfung später unter Integrations > Cron).
+- **Noch offen:** Löschauftrag läuft erstmals in der Nacht (Prüfung später unter Integrations > Cron). *Geprüft am 09.12.2026, siehe Version 1.5.*
 
 ## 22. Umsetzung in Supabase
 
@@ -1298,7 +1377,7 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | Angabe | Wert |
 |---|---|
 | Projekt | `equibill`, Region Central EU (Frankfurt), kostenloser Tarif |
-| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15); seit 1.3 zusätzlich `ereignisse` (22.10) |
+| Tabellen in Supabase | `kategorien`, `produkte`, `kunden`, `bestellungen`, `bestellpositionen` (E15); seit 1.3 zusätzlich `ereignisse` (22.10); seit 1.6 geplant `chat_protokoll` (22.11) |
 | Nur geplant | `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` |
 | Daten | nur Kategorien und Produkte aus Kap. 17.1 und 17.2; **keine** Beispielkunden oder -bestellungen. Kunden entstehen nur durch Test-Registrierungen und (seit 1.2) Test-Bestellungen mit erfundenen Angaben |
 | Login | Supabase Auth (E-Mail und Passwort, mind. 8 Zeichen; E-Mail-Bestätigung im Kurs ausgeschaltet) |
@@ -1323,6 +1402,7 @@ Seit Version 1.1 (Tag 48). Dieses Kapitel beschreibt, **was** in Supabase umgese
 | `bestellpositionen` | nichts | die der eigenen Bestellungen lesen | alle lesen |
 | Funktion `bestellung_anlegen` (seit 1.2) | aufrufen (Gastbestellung) | aufrufen (Bestellung über das eigene Konto) | aufrufen |
 | `ereignisse` (seit 1.3) | eintragen (nur Spalten `ereignis` bis `artikel`) | eintragen (wie Besucher) | lesen und löschen; die Website des Admins sendet nichts (E32) |
+| `chat_protokoll` (seit 1.6, geplant) | nichts | nichts | nichts über die Website; schreibt nur die Funktion `chat`, liest nur das Dashboard (E39) |
 | Funktion `statistik_auswerten` (seit 1.3) | nichts | aufrufen, erhält aber nur „kein Zugriff“ | aufrufen, erhält die Kennzahlen |
 
 **Bewusst niemand über die Website:** `rolle`, `konto_id`, `email`, `kunden_id`, `erstellt_am` ändern; Kunden löschen; Bestellungen direkt in die Tabellen schreiben, ändern oder löschen (angelegt werden sie seit 1.2 nur über die Funktion, 22.9); Rollen vergeben. Grundsatz: Jede Rolle bekommt nur, was sie für ihre Aufgabe braucht.
@@ -1380,7 +1460,7 @@ Beispiel: Tournament Planner, netto 2437 → brutto round(2437 × 1,19) = round(
 - **Grenze von `create table if not exists`:** Gibt es eine Tabelle schon, überspringt `schema.sql` sie ganz, auch wenn sich ihre Definition geändert hat. Spätere Änderungen an bestehenden Tabellen brauchen einen eigenen, geprüften Änderungsbefehl (`alter table …`), erst dokumentiert, dann ausgeführt.
 - **Rechte nur aus `schema.sql`:** Jeder Lauf entzieht zuerst alle Rechte (`revoke all`) und vergibt dann genau die aus 22.3. Von Hand im Dashboard vergebene Rechte verschwinden dabei; das ist gewollt, die Datei ist die einzige Quelle für Rechte.
 - **`seed.sql` nur beim Einrichten:** Der Seed erkennt Produkte am Namen. Hat der Admin ein Produkt umbenannt, würde ein neuer Lauf es unter dem alten Namen noch einmal anlegen. Deshalb nur in einem neuen Projekt ausführen, nicht nach Änderungen durch den Admin.
-- **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`. **Einzige Ausnahme (seit 1.3):** der tägliche Löschauftrag für `ereignisse` älter als 30 Tage (E30); er läuft in der Datenbank, nicht beim Ausführen von `schema.sql`.
+- **Keine Löschbefehle für Daten:** kein `drop table`, kein `delete`, kein `truncate`. **Ausnahmen:** der tägliche Löschauftrag für `ereignisse` älter als 30 Tage (seit 1.3, E30) und der für `chat_protokoll` älter als 30 Tage (seit 1.6, E40); sie laufen in der Datenbank, nicht beim Ausführen von `schema.sql`.
 - **Geldbeträge** in ganzen Cent, `produkte.preis_cent` ist netto (E2); den Bruttopreis rechnet die Datenbank (Sicht `shop_produkte`, E20; bei Bestellungen die Funktion, E21).
 - **Tabellenübergreifende Regeln (Kap. 13.2):** T1, T2 und T16 setzt seit 1.2 die Funktion `bestellung_anlegen` durch (22.9); T15 über die Zugriffsregeln. Nicht umgesetzt: T12 als Trigger (über die Website hat niemand Änderungsrechte auf Bestellungen, ändern ginge nur im SQL Editor) und T14 (keine Zahlungen).
 
@@ -1432,3 +1512,22 @@ Grundlage: `implementierungsplan.md`. Die Website meldet nach dem Ja im Banner s
 - **Fund 4:** Sitzungsnummern wählt der Browser; viele erfundene Nummern blähen die Zahl der Sitzungen auf (begrenzt durch die Bremse).
 - **Fund 5:** Wer die Bremse ausschöpft, stoppt bis zu einer Minute die Statistik für alle (Preis von E33).
 - **Fund 6:** Ob die Prüfregeln nur Lücken lassen, die hier beschrieben sind, wird erst der Test in Supabase zeigen (Tests A–F beim Ausführen).
+
+### 22.11 Chatbot: Tabelle `chat_protokoll` und Funktion `chat` (seit 1.6, Tag 53)
+
+Grundlage: Aufgabe Tag 53, `chatbot-regeln.md`. Die Website schickt Fragen an die Supabase-Funktion `chat` (Edge Function). Die Funktion ruft die Claude API auf (Modell `claude-haiku-5-5`) und protokolliert jede Antwort in `chat_protokoll` (Kap. 6.11). **Status: dokumentiert, noch nicht umgesetzt.**
+
+| Thema | Regel |
+|---|---|
+| Schlüssel | `ANTHROPIC_API_KEY` liegt **nur** als Secret bei Supabase (Dashboard, Edge Functions, Secrets), nie in einer Datei, im Repository, in einem Prompt oder Screenshot |
+| Wer ruft auf | Besucher und Angemeldete über die Website; die JWT-Prüfung der Funktion ist laut Aufgabe ausgeschaltet („Verify JWT with legacy secret“ aus). Schutz stattdessen: CORS nur für die Adresse der Website (E43), Längen- und Verlaufsgrenzen, Mengenbremse, Ausgabenlimit im Anthropic-Konto |
+| Kostenbremse | höchstens 500 Zeichen je Frage, nur die letzten 10 Nachrichten des Gesprächs, kurze Antworten (`max_tokens` klein), Modell Haiku 5.5; alles **in der Funktion** erzwungen, nicht nur im Browser |
+| Wissen | Systemanweisung aus `chatbot-regeln.md`; Produktliste (Name, Bruttopreis, Verfügbarkeit) liest die Funktion aus der Sicht `shop_produkte`, keine zweite Preisliste im Code |
+| Protokoll schreiben | nur die Funktion, mit der Rolle `service_role` (Schlüssel als automatisch bereitgestelltes Secret der Funktion, nie in der Website) |
+| Protokoll lesen | nur im Dashboard (Table Editor); `anon`, `authenticated` und Admin der Website haben kein Recht (E39) |
+| Personenbezug | E-Mail und Telefon werden vor Speichern **und** vor dem Senden an Claude ersetzt (E38); Hinweis im Chat vor der ersten Frage: KI, keine persönlichen Daten eingeben, 30 Tage Speicherdauer |
+| Speicherdauer | täglicher Löschauftrag nach 30 Tagen (E40) |
+| Datenschutzseite | `datenschutz.html` bekommt einen Abschnitt Chatbot (Empfänger Anthropic, Zweck, Speicherdauer; „Beispiel, nicht rechtlich geprüft“) |
+
+**Letzter Check vor dem Ausführen** (nach dem Schreiben des SQL, Test als `anon` und `authenticated`): Lesen, Eintragen, Ändern und Löschen ohne Recht · Status `ok` ohne Texte oder Tokens · Status `zu_lang` mit Texten · zu lange Texte · Funktionen über eigene Tabellen umlenken.
+
