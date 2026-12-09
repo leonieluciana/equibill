@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.6 · Stand 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, noch nicht in Supabase); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.6 · Stand 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -1285,7 +1285,7 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 
 ### Version 1.6 (09.12.2026, Tag 53: Chatbot im Shop, Protokoll)
 
-**Änderung** (zuerst dokumentiert, **noch nicht** umgesetzt: die Tabelle steht noch nicht in Supabase; das SQL folgt in `schema.sql` Teil 11, nach Prüfung und Freigabe). Grundlage: Aufgabe Tag 53 (`_archiv/Tag53_Aufgabe_Chatbot_im_Shop.pdf`) und `chatbot-regeln.md`. Sicherung der Fassung 1.5: Git-Commit 2135459.
+**Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 11 lief am 09.12.2026 im SQL Editor, Tests siehe unten). Grundlage: Aufgabe Tag 53 (`_archiv/Tag53_Aufgabe_Chatbot_im_Shop.pdf`) und `chatbot-regeln.md`. Sicherung der Fassung 1.5: Git-Commit 2135459.
 
 | Nr. | Änderung | Art | Entscheidung |
 |---:|---|---|---|
@@ -1297,7 +1297,9 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 
 Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht und keine Zeile der bestehenden Tabellen geändert.
 
-**Offen vor dem Bauen:** Preise je Million Tokens für `claude-haiku-5-5` aus der aktuellen Preisliste übernehmen (E41); Mengenbremse E43 durch die Teilnehmerin bestätigen lassen; Datenschutzseite um den Abschnitt Chatbot ergänzen (Empfänger Anthropic, Zweck, 30 Tage).
+**Test (09.12.2026, `supabase/tests_chat.sql`, alles zurückgerollt, Tabelle danach leer):** Test 1 (anon) A1–A4 ok: nichts erlaubt. Test 2 (authenticated) B1–B4 ok: nichts erlaubt. Test 4 (postgres) D1–D7 ok: Row Level Security an, keine Zugriffsregel, anon und authenticated ohne Recht, service_role nur Lesen und Eintragen, Löschauftrag aktiv. Test 3 (service_role, per `set local role` aus dem SQL Editor, weil die Rolle dort nicht wählbar ist) C1–C15 ok: gültige Zeilen werden eingetragen, E-Mail, Telefon- und lange Nummern in `frage`, zu lange Texte, falsche Status und negative Kosten abgelehnt, Ändern und Löschen verboten. **Funktion lokal getestet (Port 8743, echte Funktion):** sechs Testfragen T1–T6 aus `chatbot-regeln.md` passend beantwortet; E-Mail-Adresse in der Frage stand im Protokoll als `[E-Mail entfernt]`; fremde Herkunft (`https://evil.example`) wird mit 403 abgelehnt; Kosten rund 300–420 Millionstel Dollar je Antwort. **Noch nicht getestet:** Mengenbremse (E43) mit echten Anfragen, Live-Test auf GitHub Pages.
+
+**Offen vor dem Bauen (Stand beim Entwurf):** Preise je Million Tokens für `claude-haiku-5-5` aus der aktuellen Preisliste übernehmen (E41); Mengenbremse E43 durch die Teilnehmerin bestätigen lassen; Datenschutzseite um den Abschnitt Chatbot ergänzen (Empfänger Anthropic, Zweck, 30 Tage).
 
 ### Version 1.5 (09.12.2026, Kennzahl „Ansicht → Warenkorb“ je Sitzung)
 

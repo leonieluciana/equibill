@@ -255,3 +255,8 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Getestet: Teil 10 im SQL Editor „Success“; nachgerechnet 5 von 6 Sitzungen = 83,3 %, wie im Tab „Statistik“. Löschauftrag aktiv (täglich 03:15 UTC, 4 Läufe), noch nichts zu löschen (ältestes Ereignis 04.12.2026).
 - Nachgezogen: Doku-Seite `dokumentation/datenmodell/` auf Version 1.5 (inkl. Bonus 1.4; Diagramm-Beschriftung „sieben erlaubte Namen“, Diagramm-Zeichnung nicht neu geprüft, weil die Vorschau Mermaid nicht laden konnte); `ROADMAP.md` (Schritt 9, 10, Gate D) und Briefing Kap. 18 auf den Stand 09.12.2026.
 
+## Änderungsvermerk (09.12.2026, Tag 53: Chatbot im Shop)
+
+- Neu: KI-Chatbot (nur Beratung) auf allen 16 Seiten. Reihenfolge: `chatbot-regeln.md` (zehn Kundenfragen, Systemanweisung, sechs Testfragen) → `datenmodell.md` v1.6 (`chat_protokoll`, E36–E44) → `schema.sql` Teil 11 und `tests_chat.sql` → Edge Function `supabase/functions/chat/index.ts` → Chatfenster (HTML in allen Seiten, CSS 25, `app.js` 13) → Datenschutz-Abschnitt `#chatbot` und FAQ. `CLAUDE.md` Kap. 21 neu.
+- Getestet: Teil 11 im SQL Editor ausgeführt; Tests 1–4 bestanden (Rollen anon, authenticated, postgres, service_role per `set local role`); Funktion bei Supabase angelegt, „Verify JWT“ aus, Secret `ANTHROPIC_API_KEY` von der Teilnehmerin eingetragen (nie im Projekt); lokal mit echter Funktion: T1–T6 passend, E-Mail im Protokoll ersetzt, fremde Herkunft 403, 320 px mit offenem Hinweis (Chat-Knopf ausgeblendet). Nicht getestet: Mengenbremse mit echten Anfragen, Live-Test online.
+- Sicherung: Commits ccd1118, f77dc88 und der folgende Doku-Commit auf `develop`; Schlüsselsuche in Dateien und gesamtem Verlauf ohne Fund.
