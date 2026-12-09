@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 09.12.2026 (Kennzahl Ansicht → Warenkorb je Sitzung) · Grundlage: datenmodell.md, Version 1.5
+-- Stand: 09.12.2026 (Teil 11: Chat-Protokoll) · Grundlage: datenmodell.md, Version 1.6
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -25,6 +25,8 @@
 --      erweitert, Auswertung mit K12/K13 (datenmodell.md v1.4, E34)
 --  10. Kennzahl „Ansicht → Warenkorb“ je Sitzung statt je Klick, nie über
 --      100 % (datenmodell.md v1.5, E35); nur die Auswertung wird ersetzt
+--  11. Chatbot: Tabelle chat_protokoll, Rechte nur für die Funktion chat,
+--      täglicher Löschauftrag nach 30 Tagen (datenmodell.md v1.6, E36–E44)
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -37,9 +39,10 @@
 --   einer „destructive operation“ (drop trigger / drop policy if exists):
 --   Das ist hier in Ordnung, es werden keine Daten gelöscht.
 --   Diese Datei enthält KEIN drop table, KEIN delete und KEIN truncate.
---   Einzige Ausnahme (Teil 8.6): Sie RICHTET einen täglichen Auftrag EIN,
---   der Statistik-Ereignisse älter als 30 Tage löscht (E30). Beim
---   Ausführen dieser Datei selbst wird nichts gelöscht.
+--   Ausnahmen (Teil 8.6 und Teil 11.5): Sie RICHTEN je einen täglichen
+--   Auftrag EIN, der Statistik-Ereignisse (E30) bzw. Chat-Protokolle (E40)
+--   älter als 30 Tage löscht. Beim Ausführen dieser Datei selbst wird
+--   nichts gelöscht.
 --
 -- AUSFÜHREN
 --   Supabase > SQL Editor > New query > Inhalt einfügen > Run.
@@ -1702,3 +1705,120 @@ $$;
 
 revoke all     on function public.statistik_auswerten(integer) from public, anon, authenticated;
 grant  execute on function public.statistik_auswerten(integer) to   authenticated;
+
+
+-- =====================================================================
+-- 11. CHATBOT: PROTOKOLL (datenmodell.md v1.6, E36–E44, Ä23–Ä25)
+-- =====================================================================
+-- Tabelle chat_protokoll: eine Zeile je Antwort der Supabase-Funktion
+-- „chat“ (Kap. 6.11). Geschrieben wird NUR von der Funktion (Rolle
+-- service_role), gelesen NUR im Dashboard. Besucher, Angemeldete und der
+-- Admin der Website haben KEIN Recht (E39).
+-- Nur NEUE Tabelle: keine vorhandene Tabelle, Spalte, Regel oder Zeile
+-- wird angefasst. Wiederholbar. Kein drop table, kein truncate.
+-- Zwei Schlösser: Rechte (11.2) und Row Level Security (11.3).
+
+begin;
+
+-- 11.1 Tabelle (Kap. 6.11, Ä23)
+create table if not exists public.chat_protokoll (
+  chat_id           bigint      generated always as identity primary key,
+  erstellt_am       timestamptz not null default now(),
+  gespraech_id      uuid        not null,
+  status            text        not null,
+  frage             text,
+  antwort           text,
+  tokens_ein        integer,
+  tokens_aus        integer,
+  kosten_mikro_usd  integer,
+  antwortzeit_ms    integer     not null,
+
+  -- die sechs Status aus E44
+  constraint chat_protokoll_status check (status in (
+    'ok', 'zu_lang', 'zu_viele_anfragen', 'ungueltig',
+    'claude_fehler', 'intern_fehler')),
+
+  -- Grenzen der einzelnen Werte (Frage nach dem Ersetzen etwas länger
+  -- als die erlaubten 500 Zeichen der Eingabe, E38)
+  constraint chat_protokoll_frage_laenge
+    check (frage   is null or char_length(frage)   between 1 and 700),
+  constraint chat_protokoll_antwort_laenge
+    check (antwort is null or char_length(antwort) between 1 and 3000),
+  constraint chat_protokoll_tokens_ein
+    check (tokens_ein is null or tokens_ein between 0 and 200000),
+  constraint chat_protokoll_tokens_aus
+    check (tokens_aus is null or tokens_aus between 0 and 10000),
+  constraint chat_protokoll_kosten
+    check (kosten_mikro_usd is null or kosten_mikro_usd between 0 and 1000000),
+  constraint chat_protokoll_antwortzeit
+    check (antwortzeit_ms between 0 and 120000),
+
+  -- Texte, Tokens und Kosten gibt es NUR bei Status „ok“; bei allen
+  -- anderen Status müssen sie leer sein (E37, E44)
+  constraint chat_protokoll_felder_je_status check (
+    case status
+      when 'ok' then
+            frage is not null and antwort is not null
+        and tokens_ein is not null and tokens_aus is not null
+        and kosten_mikro_usd is not null
+      else
+            frage is null and antwort is null
+        and tokens_ein is null and tokens_aus is null
+        and kosten_mikro_usd is null
+    end),
+
+  -- Sicherheitsnetz zu E38: Die Funktion ersetzt E-Mail-Adressen und
+  -- Telefonnummern, BEVOR sie speichert. Sollte das einmal misslingen,
+  -- lehnt die Datenbank die Zeile ab (fail-closed), statt sie zu speichern:
+  --   - kein @ in der Frage
+  --   - keine Ziffernfolge mit 9 oder mehr Ziffern (auch mit einzelnen
+  --     Leerzeichen, Punkten, Strichen, Schrägstrichen oder Klammern
+  --     dazwischen)
+  -- In der ANTWORT ist ein @ erlaubt (sie nennt den Kontakt, z. B.
+  -- kontakt@example.de).
+  constraint chat_protokoll_frage_ohne_personenbezug check (
+    frage is null
+    or (frage !~ '@' and frage !~ '[0-9]([ ./()-]?[0-9]){8,}'))
+);
+
+-- Zählen für die Mengenbremse (E43) und für den Löschauftrag (11.5)
+create index if not exists chat_protokoll_erstellt_am_idx
+  on public.chat_protokoll (erstellt_am);
+create index if not exists chat_protokoll_gespraech_idx
+  on public.chat_protokoll (gespraech_id, erstellt_am);
+
+-- 11.2 Schloss 1 – Rechte (Ä24, E39)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben. Besucher (anon)
+-- und Angemeldete (authenticated) bekommen nichts. Die Funktion „chat“
+-- läuft mit der Rolle service_role und darf eintragen und zählen/lesen.
+-- Ändern und Löschen darf sie nicht; gelöscht wird nur durch den
+-- Auftrag in 11.5. (Die Nummer chat_id vergibt die Datenbank selbst; für
+-- Identitätsspalten braucht niemand ein Recht auf die Zahlenfolge.)
+revoke all on table public.chat_protokoll from public, anon, authenticated;
+revoke all on table public.chat_protokoll from service_role;
+grant select, insert on public.chat_protokoll to service_role;
+
+-- 11.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Eingeschaltet und ABSICHTLICH ohne jede Regel (policy): Selbst wenn
+-- jemand später versehentlich ein Recht vergibt, sieht und ändert er
+-- trotzdem keine Zeile. service_role umgeht die Regeln (Supabase-Standard),
+-- das Dashboard (Table Editor) läuft als Datenbank-Eigentümer.
+alter table public.chat_protokoll enable row level security;
+drop policy if exists "Chat-Protokoll nur Funktion" on public.chat_protokoll;
+
+-- 11.4 (bewusst leer) Kein Lesen, Eintragen, Ändern oder Löschen über die
+-- Website, auch nicht für den Admin (E39).
+
+-- 11.5 Täglicher Löschauftrag: Chat-Protokolle älter als 30 Tage (E40, Ä25)
+-- Wie Teil 8.6 (pg_cron, Zeit des Servers = UTC). Läuft um 03:25 Uhr, also
+-- zehn Minuten nach dem Auftrag für ereignisse. Löscht NUR alte Zeilen aus
+-- chat_protokoll. Gibt es den Auftrag schon, wird er ersetzt (wiederholbar).
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'chat-protokoll-nach-30-tagen-loeschen',
+  '25 3 * * *',
+  $job$delete from public.chat_protokoll where erstellt_am < now() - interval '30 days'$job$
+);
+
+commit;
