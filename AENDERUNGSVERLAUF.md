@@ -248,3 +248,10 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geändert: `widerruf.html` Abschnitt N° 03 (Kasse fragt jetzt ab, nicht gespeichert, Abo-Start nach Fristende wäre in einem echten Shop auch möglich); CLAUDE.md Kap. 15.
 - Erledigt: offener Punkt vom 04.12.2026 „Häkchen zum vorzeitigen Erlöschen und Hinweis auf AGB/Widerruf in Schritt 03“.
 - Getestet (lokal): Häkchen erscheinen nur bei passenden Artikeln (nur Vorlage, nur Abo, beides); ohne Häkchen Fehlermeldung am Feld, Fokus auf das erste fehlende, keine Bestellung; mit Häkchen Gastbestellung EB-2026-000014 (Testdaten, vor der Abgabe löschen), Warenkorb danach leer; Bestätigung mit neuem Satz; 320 px ohne horizontales Scrollen.
+
+## Änderungsvermerk (09.12.2026, Kennzahl je Sitzung und Dokumentation)
+
+- Geändert: Kennzahl „Ansicht → Warenkorb“ (K9, gesamt und je Produkt) rechnet je Sitzung statt je Klick und liegt nie über 100 % (Entscheidung A der Teilnehmerin). Reihenfolge: `implementierungsplan.md` v0.4 (Entscheidung G) → `datenmodell.md` v1.5 (E35, Ä21, Ä22) → `schema.sql` Teil 10 (nur die Funktion `statistik_auswerten` ersetzt) → Erklärtexte im Tab „Statistik“ (`app.js` 10b, `admin.html`); CLAUDE.md Kap. 20.
+- Getestet: Teil 10 im SQL Editor „Success“; nachgerechnet 5 von 6 Sitzungen = 83,3 %, wie im Tab „Statistik“. Löschauftrag aktiv (täglich 03:15 UTC, 4 Läufe), noch nichts zu löschen (ältestes Ereignis 04.12.2026).
+- Nachgezogen: Doku-Seite `dokumentation/datenmodell/` auf Version 1.5 (inkl. Bonus 1.4; Diagramm-Beschriftung „sieben erlaubte Namen“, Diagramm-Zeichnung nicht neu geprüft, weil die Vorschau Mermaid nicht laden konnte); `ROADMAP.md` (Schritt 9, 10, Gate D) und Briefing Kap. 18 auf den Stand 09.12.2026.
+

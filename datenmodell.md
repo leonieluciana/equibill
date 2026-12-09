@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.4 · Stand 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.5 · Stand 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -40,8 +40,8 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.4 |
-| Stand | 04.12.2026 |
+| Version | 1.5 |
+| Stand | 09.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen) und Tag 50 (Statistik im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
 | Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen |
@@ -486,7 +486,7 @@ erDiagram
     ereignisse {
         bigint ereignis_id PK "automatisch"
         timestamptz erstellt_am "Default now"
-        text ereignis "sechs erlaubte Namen"
+        text ereignis "sieben erlaubte Namen"
         uuid sitzung "zufaellig, nach Ja"
         text pfad "nur Pfad"
         text produkt "bedingt"
@@ -678,6 +678,7 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E31 | Nur der **Pfad** der Seite wird gespeichert, geprüft per Muster (nur Buchstaben, Ziffern, `.`, `_`, `-`, `/`). Wird die Website per Doppelklick geöffnet (`file://`), sendet sie nichts | Suchparameter und Anker könnten Eingaben enthalten; ein `file://`-Pfad enthielte den Benutzernamen des Rechners |
 | E32 | **Der Admin wird nicht gezählt**, indem der Browser nichts sendet, solange ein Admin angemeldet ist; Testdaten werden vor dem Start gelöscht | Die Datenbank kann den Admin nicht erkennen, weil bewusst keine Konto-ID mitgeht (E27) |
 | E34 | **Bonus (1.4): `begin_checkout` („Kasse begonnen“)** als siebtes Ereignis, ausgelöst beim Klick auf „Demo-Bestellung absenden“ mit vollem Warenkorb; Felder wie `view_cart` (Anzahl, Summe einmalig, Summe monatlich), keine Formulareingaben. Auswertung: Kennzahlen K12 „Kasse begonnen“ (Sitzungen mit `begin_checkout` ÷ alle Sitzungen) und K13 „Abbruch in der Kasse“ (Sitzungen mit `begin_checkout` ohne `purchase` ÷ Sitzungen mit `begin_checkout`), Trichterstufe zwischen „Warenkorb angesehen“ und „Demo-Bestellung“ | Aufgabe Tag 50, Bonus (Entscheidung F im Plan). Standardname von Google Analytics; beantwortet, ob Besucher vor oder in der Kasse aussteigen. Nur erweiternd: Prüfregeln lassen einen Namen mehr zu, keine Daten werden geändert |
+| E35 | **(1.5): Kennzahl K9 „Ansicht → Warenkorb“ je Sitzung:** Sitzungen mit `view_item` und `add_to_cart` ÷ Sitzungen mit `view_item`; je Produkt Sitzungen, in denen das Produkt angesehen und hineingelegt wurde ÷ Sitzungen, in denen es angesehen wurde (Tarife unter „EquiBill Manage“). Vorher Anzahl `add_to_cart` ÷ Anzahl `view_item` | Die alte Formel zählte „+“ im Warenkorb, mehrere Tarife nach einer Ansicht und Doppelklicks mit und konnte über 100 % liegen. Je Sitzung wie alle anderen Quoten (CLAUDE.md Kap. 20, „Anteil wovon?“), nie über 100 %. Nur die Auswertung ändert sich, keine Tabelle und keine Daten (`implementierungsplan.md`, Entscheidung G) |
 | E33 | **Mengenbremse:** höchstens **300** Ereignisse pro Minute, alle Besucher zusammen (Trigger vor dem Eintragen); darüber Ablehnung `EB_GRENZE` | Schutz des kostenlosen Tarifs vor einer Flut (Entscheidung der Teilnehmerin, 04.12.2026). Ohne Kennung lässt sich nicht je Absender bremsen; wer die Grenze absichtlich ausschöpft, stoppt kurz die Statistik, nicht den Shop |
 
 ---
@@ -1239,6 +1240,23 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 - **Beobachtung:** Im Table Editor meldete `kunden` `42501`, solange oben noch die Rolle `anon` eingestellt war. Das ist richtig so; den Supabase-Hinweis „GRANT … TO anon“ bewusst nicht befolgt.
 - **Online (GitHub Pages, nach Push von a36fcfd):** Gastbestellung über die veröffentlichte Website im privaten Fenster → Bestellnummer `EB-2026-…`, in der Abfrage im SQL Editor als „Gast“ sichtbar. Ein erster Versuch lief noch mit der alten Fassung aus dem Browser-Zwischenspeicher (Nummer `EB-DEMO-…`, nichts übertragen); Lehre: nach einem Update im privaten Fenster oder mit Cmd + Shift + R testen.
 
+### Version 1.5 (09.12.2026, Kennzahl „Ansicht → Warenkorb“ je Sitzung)
+
+**Änderung** (zuerst dokumentiert, Umsetzung in `schema.sql` Teil 10; Sicherung der Fassung 1.4: Git-Commit ea0512e). Grundlage: `implementierungsplan.md` v0.4, Entscheidung G.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä21 | `statistik_auswerten` rechnet K9 „Ansicht → Warenkorb“ (gesamt und je Produkt) je Sitzung und liefert zusätzlich `ansicht_gelegt_anzahl` und `sitzungen_mit_ansicht` | Funktion ersetzt | E35 |
+| Ä22 | ER-Diagramm (Kap. 10): `ereignisse.ereignis` „sieben erlaubte Namen“ statt „sechs“ (seit 1.4 nicht nachgezogen) | Dokumentation | E34 |
+
+Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht und keine Zeile geändert.
+
+**Technische Prüfungen (09.12.2026):**
+
+- **SQL:** Teil 10 von der Teilnehmerin im SQL Editor ausgeführt, „Success“.
+- **Nachgerechnet** (Abfrage im SQL Editor, nur lesen, letzte 30 Tage): 6 Sitzungen mit Produktansicht, davon 5 mit `add_to_cart` → 83,3 %; Tab „Statistik“ online zeigt 83,3 % (Werte bis dahin noch mit dem alten Erklärtext, neue `app.js` erst nach dem Push).
+- **Löschauftrag (offen seit 1.3):** `ereignisse-nach-30-tagen-loeschen`, Zeitplan `15 3 * * *` (täglich 03:15 UTC), aktiv; laut `cron.job_run_details` 4 Läufe. Ältestes Ereignis vom 04.12.2026, daher wurde zu Recht noch nichts gelöscht; die Löschwirkung ist frühestens ab 04.01.2027 sichtbar.
+
 ### Version 1.4 (04.12.2026, Tag 50, Bonus: Kasse begonnen)
 
 **Strukturelle Änderungen** (zuerst dokumentiert, Umsetzung in `schema.sql` Teil 9; Sicherung der Fassung 1.3: `_archiv/_archiv_2026-12-04_vor-statistik/datenmodell_v1.3.md`). Grundlage: `implementierungsplan.md` v0.2.
@@ -1257,7 +1275,7 @@ Nicht destruktiv: Die Prüfregeln werden weiter, nicht enger; vorhandene Zeilen 
 - **Nebenbefund:** Test 1 versehentlich als Admin ausgeführt: Lesen, Löschen und Auswertung sind für den Admin erlaubt (richtig), Zeitpunkt setzen, Ändern und alle Prüfregeln gelten auch für ihn.
 - **Test 3 (Run as `authenticated`, Admin):** 7 Zeilen in 2 Sitzungen; `kasse_quote` 100 (2 von 2), `abbruch_kasse` 50 (1 von 2), Bestellquote 50, Trichter 2 → 1 → 1 → 2 → 1, von Hand nachgerechnet.
 - **Website:** Tab „Statistik“ lokal mit 13 Karten und 5 Trichterstufen (leere Tabelle: überall „–“). Online als Besucher: in den Warenkorb, Warenkorb, „Demo-Bestellung absenden“ → 4 Ereignisse mit Status 201; Tab „Statistik“ (Teilnehmerin, Admin): Kasse begonnen 100 %, Abbruch in der Kasse 100 % (1 von 1), wie erwartet. Danach 4 Testereignisse gelöscht.
-- **Hinweis:** Die Doku-Seite `dokumentation/datenmodell/` zeigt den Stand 1.3; der Bonus (1.4) ist dort noch nicht eingetragen.
+- **Hinweis:** Die Doku-Seite `dokumentation/datenmodell/` zeigt den Stand 1.3; der Bonus (1.4) ist dort noch nicht eingetragen. *Nachgezogen am 09.12.2026 mit Version 1.5.*
 
 ### Version 1.3 (04.12.2026, Tag 50: Statistik im Shop)
 
@@ -1287,7 +1305,7 @@ Keine destruktive Änderung an bestehenden Tabellen: Die neun Shop-Tabellen, ihr
 - **Online (GitHub Pages, 04.12.2026):** erster Besuch ohne Statistik-Anfrage, nur eigene Seite und Supabase geladen; Annehmen: 7 Ereignisse mit Status 201; Widerruf wirkt; 320 px ohne seitliches Scrollen (Datenschutz-, Verwaltungs-, Software-Seite, Hinweis auch in Noir). Tab „Statistik“ als Admin (Teilnehmerin, eigener Browser): 1 Sitzung, 3 Seitenaufrufe, 1 Produktansicht, Warenkorb-Quote 100 %, Bestellquote 0 %, Abbruch 100 % (1 von 1), wie erwartet; eigene Klicks als Admin nicht gezählt; als Kunde „Kein Zugriff“; Webbkoll ohne Befund (nach Angabe der Teilnehmerin bestanden).
 - **Online-Testdaten gelöscht:** 7 Ereignisse (genau die Online-Testreise); die Statistik startet für die Kursgruppe bei null.
 - **Mermaid-Rendering (ausgeführt am 04.12.2026):** Fassung 1.3 auf `dokumentation/datenmodell/index.html` (Seite auf Stand 1.3 nachgezogen, inkl. der Inhalte von 1.2) im Browser mit Mermaid 11.4.1 gezeichnet, Ansicht „Übersicht“ und „Alle Spalten“: 11 Tabellenkästen (9 Shop-Tabellen, `auth.users`, `ereignisse` als einzelner Kasten ohne Linie, mit allen 11 Spalten), 14 Beziehungslinien, keine Fehlermeldung, Konsole ohne Fehler; kein horizontales Scrollen bei 320/390/768/1440 px. Die „Übersicht“ entfernte bisher die ganzen Tabellenblöcke und hätte `ereignisse` (ohne Beziehung) weggelassen; jetzt bleibt je Block der Tabellenname stehen (`diagramm.js`). Nicht geprüft: Darstellung in der GitHub-Ansicht.
-- **Noch offen:** Löschauftrag läuft erstmals in der Nacht (Prüfung später unter Integrations > Cron).
+- **Noch offen:** Löschauftrag läuft erstmals in der Nacht (Prüfung später unter Integrations > Cron). *Geprüft am 09.12.2026, siehe Version 1.5.*
 
 ## 22. Umsetzung in Supabase
 

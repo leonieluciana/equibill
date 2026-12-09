@@ -2009,7 +2009,8 @@
         ['Demo-Umsatz einmalig', aEuro(k.umsatz_einmalig_cent || 0), 'Summe der Einmalpreise, brutto'],
         ['Demo-Umsatz monatlich', aEuro(k.umsatz_monatlich_cent || 0), 'Summe der Abo-Preise pro Monat, brutto'],
         ['Warenkorb-Aufrufe', sAlsZahl(k.warenkorb_aufrufe), 'Aufrufe der Seite Warenkorb'],
-        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), '„In den Warenkorb“ je Produktansicht'],
+        // Seit 09.12.2026 je Sitzung (datenmodell.md E35), nie über 100 %
+        ['Ansicht → Warenkorb', sAlsProzent(k.ansicht_zu_warenkorb), sAlsZahl(k.ansicht_gelegt_anzahl) + ' von ' + sAlsZahl(k.sitzungen_mit_ansicht) + ' Sitzungen mit Produktansicht legten auch etwas in den Warenkorb'],
         // Bonus (E34): Kasse begonnen und Abbruch in der Kasse
         ['Kasse begonnen', sAlsProzent(k.kasse_quote), 'Anteil der Sitzungen mit „Demo-Bestellung absenden“ (' + sAlsZahl(k.kasse_anzahl) + ')'],
         ['Abbruch in der Kasse', sAlsProzent(k.abbruch_kasse), sAlsZahl(k.abbruch_kasse_anzahl) + ' von ' + sAlsZahl(k.kasse_anzahl) + ' Sitzungen mit Kasse ohne Bestellung']

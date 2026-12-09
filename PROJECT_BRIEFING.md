@@ -5,7 +5,7 @@
 
 > Dieses Dokument ist die zentrale Wissensgrundlage für das Projekt EquiBill (Geschäftskonzept, Anforderungen, Entscheidungen).
 > Verbindliche Arbeitsregeln stehen in `CLAUDE.md`, die priorisierte Planung in `ROADMAP.md`.
-> Stand: 26.11.2026 (Neupositionierung Software-first, Website-Architektur; siehe Änderungsvermerke am Ende).
+> Stand: 09.12.2026 (Kap. 18 Offene Entscheidungen auf den Umsetzungsstand gebracht); 26.11.2026 (Neupositionierung Software-first, Website-Architektur; siehe Änderungsvermerke am Ende).
 > **Wichtig:** Im Rahmen der Weiterbildung ist EquiBill ein **fiktives Unternehmen** mit fiktiven Angeboten, Preisen, Profilen und Kundendaten.
 
 ## Statuslegende
@@ -533,12 +533,12 @@ Neue Entwürfe entstehen in **neuen Dateien**. Die bisherige `index.html` bleibt
 
 - Designrichtung ist entschieden (Atelier A, B ergänzend, Kap. 13.3). Offen: finales Corporate Design (Logo, Hausschrift, endgültige Farbwerte), Einsatzregeln für die dunkle Variante (welche Seiten, Übergänge), echte Fotografie statt Platzhalter
 - Finaler Markenname und Einsatz der Claims im neuen Design
-- Zuordnung der Produkte zu den Kategorien (Vorschlag in Kap. 10.2)
+- ~~Zuordnung der Produkte zu den Kategorien~~ im Demo-Shop umgesetzt (Software · Business Tools · Marketing & Design, `shop.html` mit Filter); für eine reale Weiterführung zu bestätigen
 - Feinpriorisierung und Reihenfolge der Produkte im Shop
 - Konkrete Produktform der digitalen Produkte (z. B. Dateiformat, Umfang) und ihre Darstellung als Mockup
-- Finale Navigation und CTA-Texte
-- Zeitpunkt, an dem die neue Startseite (`website/index_atelier.html`, erster Entwurf) die bisherige `index.html` ersetzt; bis dahin bleibt `index.html` unverändert
-- Umfang der Shop-Funktionen nach den weiteren Unterrichtsvorgaben
+- ~~Finale Navigation und CTA-Texte~~ umgesetzt seit 26.11.2026 (Software · Shop · Über uns · Warenkorb, rechts „Anmelden“; CTAs laut CLAUDE.md Kap. 7)
+- ~~Zeitpunkt, an dem die neue Startseite die bisherige `index.html` ersetzt~~ erledigt am 25.11.2026: Atelier-Startseite ist `website/index.html`, die alte liegt unverändert in `_archiv/website/index_alt.html`
+- Umfang der Shop-Funktionen nach den weiteren Unterrichtsvorgaben; umgesetzt bis 09.12.2026: Produktseiten, Warenkorb, Demo-Kasse mit Bestellung in Supabase (Gast und Konto), Konto, Verwaltung, Statistik mit Einwilligung, Rechtsseiten als Beispiel. Offen: Umfang von EquiBill Manage (`manage/`) bis zur Abgabe
 - Ob und wann Dienstleistungen ins Sortiment kommen
 
 **Langfristige Produktentwicklung:**
@@ -629,4 +629,10 @@ Ergebnisse werden geprüft auf: Vollständigkeit, technische Funktionsfähigkeit
 
 - Entscheidung: EquiBill Manage wird als eigenständige Demo-Anwendung im Ordner `manage/` entwickelt (MVP 0.1), getrennt von Website und Shop; Technik HTML/CSS/JavaScript ohne Build; eigenes Datenmodell (`manage/docs/DATA_MODEL.md`); der Prototyp (Kap. 5) wird nicht einbezogen und bleibt unverändert. Die offenen Punkte „technischer Stack“ und „Integration des Prototyps“ für den echten Betrieb bleiben offen.
 - Sicherung: `_archiv/_archiv_2026-12-02_vor-manage/PROJECT_BRIEFING.md`.
+
+## Änderungsvermerk (09.12.2026, Stand vor der Abgabe)
+
+- Geändert: Kap. 18 „Offene Entscheidungen“: erledigte Punkte (Kategorien im Demo-Shop, Navigation und CTAs, Ablösung der alten Startseite) durchgestrichen und mit Fundstelle versehen; Umfang der Shop-Funktionen mit dem Stand 09.12.2026 ergänzt. Keine neue Geschäftsentscheidung; offene Punkte bleiben offen.
+- Hinweis: Die übrigen Kapitel beschreiben den Stand vom 26.11.2026; spätere Umsetzungen (Warenkorb, Kasse, Supabase, Statistik, Rechtsseiten) stehen in `CLAUDE.md` Kap. 15–20 und `datenmodell.md`.
+- Sicherung: Git-Commit ea0512e.
 

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 04.12.2026 (Tag 50, Statistik mit Bonus) · Grundlage: datenmodell.md, Version 1.4
+-- Stand: 09.12.2026 (Kennzahl Ansicht → Warenkorb je Sitzung) · Grundlage: datenmodell.md, Version 1.5
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -23,6 +23,8 @@
 --      (datenmodell.md, E26–E33, Kap. 6.10 und 22.10)
 --   9. Bonus „Kasse begonnen“: siebtes Ereignis begin_checkout, Prüfregeln
 --      erweitert, Auswertung mit K12/K13 (datenmodell.md v1.4, E34)
+--  10. Kennzahl „Ansicht → Warenkorb“ je Sitzung statt je Klick, nie über
+--      100 % (datenmodell.md v1.5, E35); nur die Auswertung wird ersetzt
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -1478,3 +1480,225 @@ revoke all     on function public.statistik_auswerten(integer) from public, anon
 grant  execute on function public.statistik_auswerten(integer) to   authenticated;
 
 commit;
+
+-- =====================================================================
+-- 10. KENNZAHL „ANSICHT → WARENKORB“ JE SITZUNG (datenmodell.md v1.5, E35, Ä21)
+-- =====================================================================
+-- Bisher: alle add_to_cart ÷ alle view_item. Das konnte über 100 % liegen,
+-- weil auch „+“ im Warenkorb, mehrere Tarife nach einer Ansicht und
+-- Doppelklicks als add_to_cart zählen.
+-- Neu (wie alle anderen Quoten, CLAUDE.md Kap. 20: „Anteil wovon?“):
+--   K9 gesamt:   Sitzungen mit view_item UND add_to_cart
+--                ÷ Sitzungen mit view_item                         (≤ 100 %)
+--   je Produkt:  Sitzungen, in denen dieses Produkt angesehen UND
+--                hineingelegt wurde ÷ Sitzungen, in denen es angesehen
+--                wurde (Tarife zählen unter „EquiBill Manage“)
+--   zusätzlich:  kennzahlen.ansicht_gelegt_anzahl, sitzungen_mit_ansicht
+--                (Grundlage für die Anzeige „x von y“)
+-- NUR DIE FUNKTION WIRD ERSETZT: keine Tabelle, keine Spalte, keine Zeile,
+-- keine Prüfregel geändert. Rechte wie in Teil 9 (nur Angemeldete,
+-- Funktion prüft selbst ist_admin()). Wiederholbar.
+
+create or replace function public.statistik_auswerten(tage integer)
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+as $$
+declare
+  v_ab         timestamptz;
+  v_kennzahlen jsonb;
+  v_trichter   jsonb;
+  v_produkte   jsonb;
+  v_seiten     jsonb;
+  v_verlauf    jsonb;
+begin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'EB_ZUGRIFF' using errcode = 'P0001';
+  end if;
+  if tage is null or tage not in (7, 30) then
+    raise exception 'EB_EINGABE' using errcode = 'P0001', detail = 'tage';
+  end if;
+
+  -- Zeitraum: ab Mitternacht (deutsche Zeit) vor tage − 1 Tagen, damit
+  -- der Verlauf ganze Tage zeigt
+  v_ab := ((now() at time zone 'Europe/Berlin')::date - (tage - 1))
+          ::timestamp at time zone 'Europe/Berlin';
+
+  -- Kennzahlen K1–K11 und Trichter ------------------------------------
+  with e as (
+    select * from public.ereignisse where erstellt_am >= v_ab
+  ),
+  s as (   -- eine Zeile je Sitzung: was ist in diesem Besuch passiert?
+    select sitzung,
+           bool_or(ereignis = 'view_item')                            as produkt_gesehen,
+           bool_or(ereignis = 'add_to_cart')                          as gelegt,
+           bool_or(ereignis = 'view_cart' and artikel_anzahl > 0)     as angesehen,
+           bool_or(ereignis = 'begin_checkout')                       as kasse,
+           bool_or(ereignis = 'purchase')                             as bestellt
+    from e
+    group by sitzung
+  ),
+  z as (
+    select
+      (select count(*) from s)                                         as sitzungen,
+      (select count(*) from e where ereignis = 'page_view')            as seitenaufrufe,
+      (select count(*) from e where ereignis = 'view_item')            as produktansichten,
+      (select count(*) from e where ereignis = 'view_cart')            as warenkorb_aufrufe,
+      (select count(*) from e where ereignis = 'add_to_cart')          as hineingelegt,
+      (select count(*) from e where ereignis = 'purchase')             as bestellungen,
+      (select count(*) from s where gelegt)                            as s_gelegt,
+      (select count(*) from s where produkt_gesehen)                   as s_produktansicht,
+      (select count(*) from s where produkt_gesehen and gelegt)        as s_ansicht_gelegt,
+      (select count(*) from s where angesehen)                         as s_angesehen,
+      (select count(*) from s where bestellt)                          as s_bestellt,
+      (select count(*) from s where gelegt and not bestellt)           as s_abbruch,
+      (select count(*) from s where kasse)                             as s_kasse,
+      (select count(*) from s where kasse and not bestellt)            as s_kasse_abbruch,
+      (select coalesce(sum(einmalig_cent), 0)  from e where ereignis = 'purchase') as umsatz_einmalig,
+      (select coalesce(sum(monatlich_cent), 0) from e where ereignis = 'purchase') as umsatz_monatlich
+  )
+  select
+    jsonb_build_object(
+      'sitzungen',              sitzungen,
+      'seitenaufrufe',          seitenaufrufe,
+      'produktansichten',       produktansichten,
+      'warenkorb_aufrufe',      warenkorb_aufrufe,
+      'warenkorb_quote',        round(100.0 * s_gelegt   / nullif(sitzungen, 0), 1),
+      'bestellquote',           round(100.0 * s_bestellt / nullif(sitzungen, 0), 1),
+      'abbruch_warenkorb',      round(100.0 * s_abbruch  / nullif(s_gelegt, 0), 1),
+      'abbruch_anzahl',         s_abbruch,
+      'sitzungen_mit_warenkorb', s_gelegt,
+      'demo_bestellungen',      bestellungen,
+      'ansicht_zu_warenkorb',   round(100.0 * s_ansicht_gelegt / nullif(s_produktansicht, 0), 1),
+      'ansicht_gelegt_anzahl',  s_ansicht_gelegt,
+      'sitzungen_mit_ansicht',  s_produktansicht,
+      'umsatz_einmalig_cent',   umsatz_einmalig,
+      'umsatz_monatlich_cent',  umsatz_monatlich,
+      'kasse_quote',            round(100.0 * s_kasse          / nullif(sitzungen, 0), 1),
+      'kasse_anzahl',           s_kasse,
+      'abbruch_kasse',          round(100.0 * s_kasse_abbruch  / nullif(s_kasse, 0), 1),
+      'abbruch_kasse_anzahl',   s_kasse_abbruch
+    ),
+    jsonb_build_array(
+      jsonb_build_object('stufe', 'sitzungen',  'anzahl', sitzungen,
+                         'anteil', case when sitzungen > 0 then 100.0 end),
+      jsonb_build_object('stufe', 'gelegt',     'anzahl', s_gelegt,
+                         'anteil', round(100.0 * s_gelegt    / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'angesehen',  'anzahl', s_angesehen,
+                         'anteil', round(100.0 * s_angesehen / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'kasse',      'anzahl', s_kasse,
+                         'anteil', round(100.0 * s_kasse     / nullif(sitzungen, 0), 1)),
+      jsonb_build_object('stufe', 'bestellt',   'anzahl', s_bestellt,
+                         'anteil', round(100.0 * s_bestellt  / nullif(sitzungen, 0), 1))
+    )
+  into v_kennzahlen, v_trichter
+  from z;
+
+  -- Je Produkt ---------------------------------------------------------
+  -- Tarife („EquiBill Manage – Basic“ …) zählen unter „EquiBill Manage“,
+  -- damit Ansichten (software.html) und Warenkorb zusammenpassen.
+  with e as (
+    select * from public.ereignisse where erstellt_am >= v_ab
+  ),
+  roh as (
+    select sitzung, produkt, ereignis, menge
+    from e
+    where ereignis in ('view_item', 'add_to_cart', 'remove_from_cart')
+    union all
+    select e.sitzung, a ->> 'produkt', 'purchase', (a ->> 'menge')::integer
+    from e, jsonb_array_elements(e.artikel) as a
+    where e.ereignis = 'purchase'
+  ),
+  einzeln as (
+    select sitzung,
+           case when produkt like 'EquiBill Manage%' then 'EquiBill Manage' else produkt end as produkt,
+           ereignis, menge
+    from roh
+  ),
+  -- Ansicht → Warenkorb je Sitzung (Ä21): Besuche, in denen dieses Produkt
+  -- angesehen UND hineingelegt wurde ÷ Besuche, in denen es angesehen wurde
+  je_sitzung as (
+    select produkt, sitzung,
+           bool_or(ereignis = 'view_item')   as gesehen,
+           bool_or(ereignis = 'add_to_cart') as gelegt
+    from einzeln
+    group by produkt, sitzung
+  ),
+  quoten as (
+    select produkt,
+           count(*) filter (where gesehen)            as s_gesehen,
+           count(*) filter (where gesehen and gelegt) as s_beides
+    from je_sitzung
+    group by produkt
+  ),
+  gruppiert as (
+    select
+      produkt,
+      count(*) filter (where ereignis = 'view_item')                      as ansichten,
+      count(*) filter (where ereignis = 'add_to_cart')                    as in_warenkorb,
+      count(*) filter (where ereignis = 'remove_from_cart')               as entfernt,
+      coalesce(sum(menge) filter (where ereignis = 'purchase'), 0)        as bestellt
+    from einzeln
+    group by 1
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'produkt',              produkt,
+           'ansichten',            ansichten,
+           'in_warenkorb',         in_warenkorb,
+           'entfernt',             entfernt,
+           'bestellt',             bestellt,
+           'ansicht_zu_warenkorb', round(100.0 * q.s_beides / nullif(q.s_gesehen, 0), 1)
+         ) order by ansichten desc, produkt), '[]'::jsonb)
+  into v_produkte
+  from gruppiert g
+  left join quoten q using (produkt);
+
+  -- Die 10 meistaufgerufenen Seiten -----------------------------------
+  select coalesce(jsonb_agg(jsonb_build_object('pfad', pfad, 'aufrufe', aufrufe)
+                            order by aufrufe desc, pfad), '[]'::jsonb)
+  into v_seiten
+  from (
+    select pfad, count(*) as aufrufe
+    from public.ereignisse
+    where erstellt_am >= v_ab and ereignis = 'page_view'
+    group by pfad
+    order by aufrufe desc, pfad
+    limit 10
+  ) as t;
+
+  -- Verlauf je Tag (deutsche Zeit), auch Tage ohne Besuche ------------
+  select jsonb_agg(jsonb_build_object(
+           'tag',          to_char(t.tag, 'YYYY-MM-DD'),
+           'sitzungen',    coalesce(d.sitzungen, 0),
+           'bestellungen', coalesce(d.bestellungen, 0)
+         ) order by t.tag)
+  into v_verlauf
+  from generate_series(
+         (v_ab at time zone 'Europe/Berlin')::date,
+         (now() at time zone 'Europe/Berlin')::date,
+         interval '1 day') as t(tag)
+  left join (
+    select (erstellt_am at time zone 'Europe/Berlin')::date    as tag,
+           count(distinct sitzung)                             as sitzungen,
+           count(*) filter (where ereignis = 'purchase')        as bestellungen
+    from public.ereignisse
+    where erstellt_am >= v_ab
+    group by 1
+  ) as d on d.tag = t.tag::date;
+
+  return jsonb_build_object(
+    'zeitraum_tage', tage,
+    'stand',         now(),
+    'kennzahlen',    v_kennzahlen,
+    'trichter',      v_trichter,
+    'produkte',      v_produkte,
+    'seiten',        v_seiten,
+    'verlauf',       v_verlauf
+  );
+end;
+$$;
+
+revoke all     on function public.statistik_auswerten(integer) from public, anon, authenticated;
+grant  execute on function public.statistik_auswerten(integer) to   authenticated;
