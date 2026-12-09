@@ -143,6 +143,34 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- CHAT: identisch auf allen Seiten (Pfad je Ebene). Ohne JavaScript bleibt er verborgen (Attribut hidden).
+       js/app.js Abschnitt 13 zeigt den Knopf. Gesendet wird erst nach „Verstanden“ (Hinweis: KI, keine persönlichen Daten,
+       Speicherdauer). Antworten kommen von der Supabase-Funktion „chat“; Texte werden nur mit textContent eingesetzt. -->
+  <section class="chat" id="chat" aria-label="Chat mit der EquiBill-KI" hidden data-chat>
+    <div class="chat__window" id="chat-fenster" role="dialog" aria-modal="false" aria-labelledby="chat-titel" hidden data-chat-window>
+      <div class="chat__head">
+        <h2 class="chat__title" id="chat-titel">Fragen zum Shop</h2>
+        <button type="button" class="chat__close" data-chat-close aria-label="Chat schließen">&times;</button>
+      </div>
+      <div class="chat__notice" data-chat-notice>
+        <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren.</p>
+        <p>Gib <strong>keine persönlichen Daten</strong> ein: keinen Namen, keine E-Mail-Adresse, keine Telefonnummer, keine Anschrift, keine Zahlungsdaten.</p>
+        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="../datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
+        <button type="button" class="btn chat__ok" data-chat-ok>Verstanden</button>
+      </div>
+      <div class="chat__log" role="log" aria-live="polite" aria-label="Chat-Verlauf" tabindex="0" data-chat-log hidden></div>
+      <form class="chat__form" novalidate hidden data-chat-form>
+        <label class="sr-only" for="chat-frage">Deine Frage (höchstens 500 Zeichen)</label>
+        <textarea class="chat__input" id="chat-frage" rows="2" maxlength="500" autocomplete="off" placeholder="Deine Frage zu Produkten, Preisen, Lieferung …" data-chat-input></textarea>
+        <div class="chat__bar">
+          <span class="chat__count" data-chat-count aria-hidden="true">0 / 500</span>
+          <button type="submit" class="btn chat__send" data-chat-send>Senden</button>
+        </div>
+      </form>
+    </div>
+    <button type="button" class="btn chat__open" aria-expanded="false" aria-controls="chat-fenster" data-chat-open>Chat</button>
+  </section>
   <!-- Datenbank: Bibliothek supabase-js (MIT, feste Version), dann die öffentlichen Verbindungswerte, dann die eigene Logik -->
   <script src="../js/vendor/supabase-js-2.119.1/supabase.js" defer></script>
   <script src="../js/supabase-config.js" defer></script>

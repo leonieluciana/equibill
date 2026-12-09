@@ -1412,3 +1412,57 @@ a{color:inherit;text-decoration:none}
 .statistik__tagbalken{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
 .statistik__tagbalken i{display:block;height:8px;width:calc(var(--anteil,0) * 1px * 1.2);max-width:120px;background:var(--ox);border-radius:99px}
 @media(min-width:1000px){.statistik__zwei{grid-template-columns:1fr 1fr}}
+
+/* 25) Chat (alle Seiten, js/app.js Abschnitt 13, Tag 53) ------------------------------------------------------
+   Knopf „Chat“ unten rechts, darüber das Fenster. Liegt unter dem Einwilligungshinweis (z-index 140 < 150) und wird
+   ausgeblendet, solange dieser Hinweis offen ist, damit er nie verdeckt wird (auch bei 320 px). Ohne JavaScript bleibt
+   der Chat verborgen (Attribut hidden). Farben: Maison Ivory-Fläche mit Ink (16,25:1), Antworten Ink auf Blush (12,04:1),
+   Fragen Ivory auf Ink; Noir Ink-Fläche mit Ivory, Antworten Ivory auf Smoke, Fragen Ink auf Blush (12,04:1).
+   Schriftgröße im Eingabefeld 16 px, damit iOS nicht hineinzoomt. */
+.chat{position:fixed;z-index:140;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;max-width:calc(100vw - 32px)}
+.chat[hidden]{display:none}
+body:has(.consent:not([hidden])) .chat{display:none}
+.chat__open{box-shadow:0 10px 30px rgba(21,18,19,.25)}
+.chat__window{width:min(380px,calc(100vw - 32px));height:min(560px,calc(100svh - 96px));display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);
+  border:1px solid var(--ink);box-shadow:0 18px 50px rgba(21,18,19,.22)}
+.chat__window[hidden]{display:none}
+.chat__head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 16px;border-bottom:1px solid var(--ink)}
+.chat__title{margin:0;font:400 22px/var(--lh-title) var(--serif);letter-spacing:-.01em}
+.chat__close{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font:300 30px/1 var(--sans);cursor:pointer}
+.chat__close:hover{color:var(--ox)}
+.chat__notice{flex:1;overflow-y:auto;padding:16px;font-size:14px;line-height:1.55}
+.chat__notice[hidden],.chat__log[hidden],.chat__form[hidden]{display:none}
+.chat__notice p{margin:0 0 10px}
+.chat__notice a{color:var(--ox);border-bottom:1px solid currentColor}
+.chat__ok{margin-top:6px}
+.chat__log{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.chat__log:focus-visible{outline-offset:-4px}
+.chat__msg{margin:0;max-width:88%;padding:10px 13px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat__msg--bot{align-self:flex-start;background:var(--blush);color:var(--ink)}
+.chat__msg--user{align-self:flex-end;background:var(--ink);color:var(--ivory)}
+.chat__msg--fehler{align-self:flex-start;background:transparent;color:inherit;border:1px solid var(--ox)}
+.chat__msg--wait{align-self:flex-start;background:var(--blush);color:var(--ink);letter-spacing:.02em}
+@media(prefers-reduced-motion:no-preference){.chat__msg--wait{animation:chat-wartet 1.2s ease-in-out infinite}}
+@keyframes chat-wartet{50%{opacity:.45}}
+.chat__form{padding:12px 16px 14px;border-top:1px solid var(--ink)}
+.chat__input{display:block;width:100%;resize:none;padding:10px 12px;border:1px solid var(--ink);border-radius:0;background:#fbf8f3;color:var(--ink);font:400 16px/1.4 var(--sans)}
+.chat__input:disabled{opacity:.6}
+.chat__bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.chat__count{font:500 11px/1 var(--sans);letter-spacing:.12em;font-variant-numeric:tabular-nums;opacity:.8}
+.chat__send{padding:13px 20px}
+.chat__send:disabled{opacity:.5;cursor:not-allowed}
+.chat__send:disabled:hover{background:var(--ink);border-color:var(--ink)}
+@media(max-width:480px){
+  .chat{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
+  .chat__window{width:calc(100vw - 24px);height:min(560px,calc(100svh - 84px))}
+}
+/* Variante B „Noir“ (Produktseiten und Software-Seite) */
+.theme-noir .chat__window{background:var(--ink);color:var(--ivory);border-color:var(--smoke);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.theme-noir .chat__head,.theme-noir .chat__form{border-color:var(--smoke)}
+.theme-noir .chat__close:hover,.theme-noir .chat__notice a{color:var(--blush)}
+.theme-noir .chat__msg--bot,.theme-noir .chat__msg--wait{background:var(--smoke);color:var(--ivory)}
+.theme-noir .chat__msg--user{background:var(--blush);color:var(--ink)}
+.theme-noir .chat__msg--fehler{border-color:var(--blush)}
+.theme-noir .chat__input{background:var(--ink);color:var(--ivory);border-color:var(--ivory)}
+.theme-noir .chat__input::placeholder{color:rgba(243,239,232,.7)}
+.theme-noir .chat__send:disabled:hover{background:var(--ivory);border-color:var(--ivory)}
