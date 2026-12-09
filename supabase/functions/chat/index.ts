@@ -299,7 +299,14 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
   }
 
   // 3) Persönliches ersetzen (für Claude UND fürs Protokoll)
-  verlauf = verlauf.map((n) => ({ role: n.role, content: persoenlichesErsetzen(n.content) }));
+  // Frühere Antworten der KI dürfen unsere eigene Kontaktadresse behalten; sonst sieht die KI in ihrem
+  // Verlauf „[E-Mail entfernt]“ und schreibt das auch in neue Antworten (Fehler im Test 09.12.2026).
+  verlauf = verlauf.map((n) => ({
+    role: n.role,
+    content: n.role === "assistant"
+      ? n.content.split(KONTAKT).map(persoenlichesErsetzen).join(KONTAKT)
+      : persoenlichesErsetzen(n.content),
+  }));
   const frageBereinigt = kuerzen(verlauf[verlauf.length - 1].content, 700);
 
   const dienstSchluessel = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
