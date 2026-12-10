@@ -1,7 +1,8 @@
 -- =====================================================================
--- EquiBill – Tests für das Chat-Protokoll (schema.sql Teil 11)
--- Stand: 09.12.2026 · Grundlage: datenmodell.md, Version 1.6 (E36–E44)
--- NOCH NICHT AUSGEFÜHRT (Ergebnisse später in datenmodell.md, Kap. 21)
+-- EquiBill – Tests für das Chat-Protokoll (schema.sql Teil 11 und 12)
+-- Stand: 09.12.2026 · Grundlage: datenmodell.md, Version 1.7 (E36–E46)
+-- Tests 1–4 (Teil 11) am 09.12.2026 bestanden, Ergebnisse in datenmodell.md, Kap. 21.
+-- Tests 5A–5C (Teil 12, Funktion chat_auswerten) stehen ganz unten.
 --
 -- WIE: Supabase > SQL Editor. Unten rechts neben „Run“ die Rolle wählen
 -- (anon, authenticated, service_role, postgres), den passenden Test
@@ -262,3 +263,54 @@ begin
 
   raise exception '%', r;
 end $$;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 5A · Rolle: anon (Besucher) · Funktion chat_auswerten (Teil 12)
+-- Erwartet: Aufruf verboten (permission denied for function).
+-- ---------------------------------------------------------------------
+do $$
+declare
+  r text := E'TESTERGEBNIS als ' || current_user || E'\n';
+begin
+  begin
+    perform public.chat_auswerten(30);
+    r := r || E'E1 Aufruf: FEHLER, war möglich\n';
+  exception
+    when insufficient_privilege then r := r || E'E1 Aufruf verboten: ok\n';
+    when others then r := r || 'E1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  raise exception '%', r;
+end $$;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 5B · Rolle: authenticated, OHNE einen Nutzer zu wählen
+-- (oder mit dem Testkonto, das KEIN Admin ist)
+-- Erwartet: Aufruf erlaubt, aber die Funktion lehnt mit EB_ZUGRIFF ab.
+-- ---------------------------------------------------------------------
+do $$
+declare
+  r text := E'TESTERGEBNIS als ' || current_user || E'\n';
+begin
+  begin
+    perform public.chat_auswerten(30);
+    r := r || E'F1 Nicht-Admin: FEHLER, Zahlen geliefert\n';
+  exception
+    when others then
+      r := r || case when sqlerrm = 'EB_ZUGRIFF' then E'F1 Nicht-Admin abgelehnt (EB_ZUGRIFF): ok\n'
+                     else 'F1 anderer Fehler: ' || sqlerrm || E'\n' end;
+  end;
+  raise exception '%', r;
+end $$;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 5C · Rolle: authenticated MIT dem Admin-Konto als Nutzer
+-- (im Auswahlfeld unter „User“ das Admin-Konto wählen) · nur LESEN
+-- Erwartet: Es kommt ein JSON mit kennzahlen, status und verlauf, und
+-- die Zahlen passen zu den Zeilen im Table Editor (chat_protokoll).
+-- Zweiter Aufruf mit 14 Tagen muss EB_EINGABE melden (rote Meldung).
+-- ---------------------------------------------------------------------
+select public.chat_auswerten(30);
+-- zweiter Lauf (einzeln): select public.chat_auswerten(14);
+

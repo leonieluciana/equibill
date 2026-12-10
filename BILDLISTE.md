@@ -593,3 +593,8 @@ Die JPEG-Fassungen vom 25.11.2026 (Nr. 01–10) und `kategorie-tools-notizbuch.w
 6. Nächste Runden (Kandidaten aus der Sichtung 13:01–13:07 Uhr): ~~Rider Portfolio~~ (✅ Runde 8), ~~Business Kit~~ (✅ Runde 9), ~~Social Media Kit~~ (✅ Runde 10). Offen: Tournament Planner (Produktform klären, Bilder zeigen „Excel-Vorlage“).
 5. ✅ Alternativtexte überarbeitet (Runde 4): Bedeutung zuerst, bei Produktbildern Produktname vorn, Zusatz „Schwarz-Weiß“ gestrichen; Schmuckbilder und Bilder in `aria-hidden`-Flächen mit leerem Alternativtext.
 6. ✅ Seite `bildnachweis.html` (Runde 5), im Fuß aller 10 Seiten verlinkt; Vorschaubilder in `website/assets/images/fotos/vorschau/`. Bildregeln in CLAUDE.md Kap. 16.
+
+### Symbol Chat-Knopf (09.12.2026)
+
+- **Pferdekopf-Silhouette im Chat-Knopf** (alle 16 Seiten, als SVG-Pfad im HTML, keine Bilddatei): von der Teilnehmerin **selbst erstellt**; mit `werkzeuge/pferdekopf_vektorisieren.py` in einen Vektorpfad umgewandelt (Pfad in `werkzeuge/pferdekopf-pfad.txt`). Keine fremde Quelle, keine Lizenz nötig. Sprechblase einfach selbst gezeichnet. Dekorativ (`aria-hidden`), der Knopf trägt den Text „Chat“.
+
