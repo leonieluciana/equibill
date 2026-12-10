@@ -57,15 +57,15 @@ const MIKRO_USD_JE_AUSGABE_TOKEN = 0.5;
 const KONTAKT = "kontakt@example.de";
 
 // Links zu Produktseiten: fest im Code, nie von der KI erzeugt (sonst könnte eine Prompt-Injection beliebige
-// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt.
+// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt (Tippfehler wie „tournament planer“ sind erlaubt).
 // Die Pfade sind relativ zur Website; das Chatfenster setzt sie zusammen und prüft sie noch einmal.
 const PRODUKT_LINKS: { name: string; muster: RegExp; pfad: string }[] = [
   { name: "EquiBill Manage", muster: /equibill\s*manage|\bmanage\b|software|abrechnungs|tarif|professional|\bbasic\b/i, pfad: "software.html" },
-  { name: "Tournament Planner", muster: /tournament\s*planner|turnierplaner/i, pfad: "produkte/tournament-planner.html" },
-  { name: "Rider Portfolio", muster: /rider\s*portfolio|reiter\s*-?\s*portfolio|sponsorenportfolio/i, pfad: "produkte/rider-portfolio.html" },
-  { name: "Horse Portfolio", muster: /horse\s*portfolio|pferde\s*-?\s*portfolio|verkaufsportfolio/i, pfad: "produkte/horse-portfolio.html" },
-  { name: "Social Media Kit", muster: /social\s*media\s*kit|designvorlagen/i, pfad: "produkte/social-media-kit.html" },
-  { name: "Equestrian Business Kit", muster: /equestrian\s*business\s*kit|business\s*kit|business-vorlagen/i, pfad: "produkte/equestrian-business-kit.html" },
+  { name: "Tournament Planner", muster: /tourn\w*\s*plan\w*|turnierplan\w*/i, pfad: "produkte/tournament-planner.html" },
+  { name: "Rider Portfolio", muster: /rider\s*portf\w*|reiter\s*-?\s*portf\w*|sponsorenportf\w*/i, pfad: "produkte/rider-portfolio.html" },
+  { name: "Horse Portfolio", muster: /horse\s*portf\w*|pferde\s*-?\s*portf\w*|verkaufsportf\w*/i, pfad: "produkte/horse-portfolio.html" },
+  { name: "Social Media Kit", muster: /social\s*media\s*(kit|vorlage\w*)|designvorlagen/i, pfad: "produkte/social-media-kit.html" },
+  { name: "Equestrian Business Kit", muster: /equestrian\s*business\s*kit|business\s*-?\s*kit|business-vorlagen/i, pfad: "produkte/equestrian-business-kit.html" },
 ];
 function produktLinks(frage: string): { name: string; pfad: string }[] {
   return PRODUKT_LINKS.filter((p) => p.muster.test(frage)).slice(0, 3).map((p) => ({ name: p.name, pfad: p.pfad }));
