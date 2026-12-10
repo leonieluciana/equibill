@@ -1610,6 +1610,69 @@
       };
     };
 
+    /* Meine Bestellungen (Tag 54, Bonus 1, Variante A, konzept-bestellzugriff.md): nur lesen, keine KI.
+       Zwei Sicherungen: 1) Die Datenbank lässt Angemeldete nur eigene Bestellungen lesen (Zugriffsregel „Eigene
+       Bestellungen lesen“). 2) Ein Admin darf zusätzlich ALLE lesen; deshalb filtert die Abfrage über die
+       verbundene Kundenzeile (kunden!inner) auf die eigene konto_id. Geholt werden nur Nummer, Datum, Status,
+       Summe und Positionen, keine Anschrift. Alle Texte mit textContent, nie innerHTML. */
+    var kBestellBereich = kontoSeite.querySelector('[data-konto-bestellungen]');
+    var kBestellStatus = kontoSeite.querySelector('[data-konto-bestellungen-status]');
+    var kBestellListe = kontoSeite.querySelector('[data-konto-bestellliste]');
+    var kBestellDatum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+    var kEuroFormat = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+    var K_BESTELLSTATUS = { created: 'Eingegangen', processing: 'In Bearbeitung', completed: 'Abgeschlossen', cancelled: 'Storniert' };
+    var K_INTERVALL = { monthly: ' pro Monat', yearly: ' pro Jahr' };
+
+    var kBestellungenLeeren = function () {
+      if (kBestellListe) { kBestellListe.textContent = ''; }
+      if (kBestellStatus) { kBestellStatus.textContent = ''; }
+    };
+
+    var kBestellungenLaden = function (nutzer) {
+      if (!kBestellBereich) { return; }
+      kBestellungenLeeren();
+      kBestellStatus.textContent = 'Deine Bestellungen werden geladen …';
+      kontoDb.from('bestellungen')
+        .select('bestellnummer, bestelldatum, bestellstatus, bruttobetrag_cent, kunden!inner(konto_id), ' +
+                'bestellpositionen(historischer_produktname, menge, gesamtpreis_cent, historisches_abrechnungsintervall)')
+        .eq('kunden.konto_id', nutzer.id)
+        .order('bestelldatum', { ascending: false })
+        .limit(10)
+        .then(function (antwort) {
+          if (kontoNutzer !== nutzer) { return; }   // inzwischen abgemeldet oder anderes Konto
+          if (antwort.error || !Array.isArray(antwort.data)) {
+            kBestellStatus.textContent = 'Deine Bestellungen konnten gerade nicht geladen werden. Bitte später erneut versuchen.';
+            return;
+          }
+          kBestellListe.textContent = '';
+          antwort.data.forEach(function (b) {
+            var li = document.createElement('li');
+            li.className = 'konto__bestellung';
+            var kopf = document.createElement('p');
+            kopf.className = 'konto__bestellkopf';
+            var nr = document.createElement('strong');
+            nr.textContent = String(b.bestellnummer);
+            var meta = document.createElement('span');
+            meta.textContent = kBestellDatum.format(new Date(b.bestelldatum)) + ' · ' +
+              (K_BESTELLSTATUS[b.bestellstatus] || 'Status unbekannt') + ' · ' + kEuroFormat.format((b.bruttobetrag_cent || 0) / 100);
+            kopf.appendChild(nr); kopf.appendChild(meta);
+            var pos = document.createElement('ul');
+            pos.className = 'konto__positionen';
+            (b.bestellpositionen || []).forEach(function (p) {
+              var pli = document.createElement('li');
+              pli.textContent = p.menge + ' × ' + p.historischer_produktname + ' · ' +
+                kEuroFormat.format((p.gesamtpreis_cent || 0) / 100) + (K_INTERVALL[p.historisches_abrechnungsintervall] || '');
+              pos.appendChild(pli);
+            });
+            li.appendChild(kopf); li.appendChild(pos);
+            kBestellListe.appendChild(li);
+          });
+          kBestellStatus.textContent = antwort.data.length ? '' : 'Du hast noch keine Bestellung mit diesem Konto aufgegeben.';
+        }, function () {
+          kBestellStatus.textContent = 'Deine Bestellungen konnten gerade nicht geladen werden. Bitte später erneut versuchen.';
+        });
+    };
+
     // Mein Konto: eigene Zeile aus kunden lesen und anzeigen
     var kMeinKontoLaden = function (nutzer, meldung) {
       kontoNutzer = nutzer;
@@ -1636,6 +1699,7 @@
           kFormAdr.elements.land.value = (k && K_PLZ[k.land]) ? k.land : 'DE';
           kFormAdr.hidden = !k;   // ohne Kundenprofil gibt es nichts zu ändern
           kZeige('konto', !!meldung);
+          if (k) { kBestellungenLaden(nutzer); } else { kBestellungenLeeren(); }
           if (!k) { kSetStatus('Zu deinem Login gibt es noch kein Kundenprofil in der Datenbank.'); }
           if (meldung) { showToast(meldung); }
         }, function (fehler) {
@@ -1649,6 +1713,7 @@
       if (!kontoNutzer) { return; }
       kontoNutzer = null;
       kFormAdr.reset();
+      kBestellungenLeeren();
       kontoSeite.querySelector('[data-konto-name]').textContent = '';
       kontoSeite.querySelector('[data-konto-email]').textContent = '';
       kZeige('anmelden', true);

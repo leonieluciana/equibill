@@ -287,3 +287,8 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Neu: Funktion `supabase/functions/antwortvorschlag/index.ts` (nur Admin, nur Anliegen an Claude, nichts gespeichert, nichts gesendet), Knopf und Textfeld im Tab „Anfragen“ (`app.js` 10d, CSS 26). Entscheidungen der Teilnehmerin: nur das Anliegen geht an Claude; eigene Funktion statt Erweiterung von `chat`. Keine Datenbankänderung.
 - Nachgezogen, weil „geht nicht an die KI“ nicht mehr stimmt: Einwilligungs- und Chat-Hinweis auf 16 Seiten, Formular-Info im Chat, FAQ (`index.html`), `datenschutz.html#chatbot` (neuer Absatz und Empfängerliste), Doku-Seite Datenmodell, `CLAUDE.md` Kap. 21.
 - Bei Supabase angelegt (Verify JWT aus). Test als Admin über localhost: Antwortvorschlag erscheint (von der Teilnehmerin als bestanden gemeldet). Nicht getestet: Aufruf als Kunde oder ohne Ausweis (Prüfung in der Funktion), Mengenbremse.
+
+## Änderungsvermerk (10.12.2026, Tag 54 Bonus 1: Variante A „Meine Bestellungen“)
+
+- Neu: Bereich „Meine Bestellungen“ in `konto.html` (`app.js` Abschnitt 9, CSS 27): letzte 10 eigene Bestellungen, nur lesen, ohne KI, keine Datenbankänderung, keine Daten an Anthropic. Filter auf die eigene `konto_id` (auch für Admin). `CLAUDE.md` Kap. 18 und `konzept-bestellzugriff.md` (Kap. 10) nachgezogen.
+- Getestet: Seite lädt, Abfrage und Anzeige mit simulierter Datenbank (Filter, Preise, Abo-Zusatz, Text statt HTML, Leer-Meldung). Von der Teilnehmerin mit echter Datenbank (localhost) bestanden: Kunde sieht die eigene Bestellung, Admin sieht keine fremden, Gast-Bestellung (EB-2026-000015) erscheint in keinem Konto. NICHT getestet: 320 px.

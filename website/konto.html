@@ -217,6 +217,16 @@
           </div>
         </form>
 
+        <!-- Meine Bestellungen (Tag 54, Bonus 1, Variante A): liest nur die EIGENEN Bestellungen, ohne KI.
+             Die Datenbank erlaubt Angemeldeten das Lesen eigener Bestellungen schon (Zugriffsregel); zusätzlich
+             filtert der Code auf die eigene Person, damit auch ein Admin hier nur seine eigenen sieht. -->
+        <section class="konto__bestellungen" data-konto-bestellungen aria-labelledby="k-bestellungen-titel">
+          <h3 class="label label--accent" id="k-bestellungen-titel">Meine Bestellungen</h3>
+          <p class="field__hint">Zuletzt aufgegeben, höchstens 10. Bestellungen als Gast erscheinen hier nicht, weil sie nicht mit einem Konto verbunden sind. Alles sind erfundene Demo-Bestellungen.</p>
+          <p class="konto__status" role="status" aria-live="polite" data-konto-bestellungen-status></p>
+          <ol class="konto__bestellliste" data-konto-bestellliste></ol>
+        </section>
+
         <div class="konto__abmelden">
           <button class="checkout__back" type="button" data-konto-abmelden>Abmelden</button>
           <p class="field__hint">Beim Abmelden wird der Anmelde-Ausweis aus diesem Browser gelöscht.</p>
