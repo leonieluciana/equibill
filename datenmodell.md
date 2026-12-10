@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.9 · Stand 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht umgesetzt); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.9 · Stand 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -364,7 +364,7 @@ Zweck: Kosten- und Fehlerkontrolle des Chatbots (Aufgabe Tag 53, `chatbot-regeln
 
 ### 6.12 `kontaktanfragen` (seit 1.9, Tag 54)
 
-Zweck: Will ein Besucher im Chat einen Menschen sprechen, zeigt das Chatfenster ein Kontaktformular (E52); die abgeschickte Anfrage steht in dieser Tabelle, und der Admin sieht sie in der Verwaltung (Aufgabe Tag 54, Teil B und C). Eine Zeile = **eine Kontaktanfrage**. Die Tabelle steht **für sich**: kein Fremdschlüssel zu Kunden, Konten, Bestellungen oder zum Chat-Protokoll (E51). Eingetragen wird **nur von der Funktion `chat`** (Rolle `service_role`), gelesen und im Status geändert **nur vom Admin** (E54). **Status: Tabelle in Supabase umgesetzt und getestet (10.12.2026, `schema.sql` Teil 14); Funktion `chat` und Formular folgen.**
+Zweck: Will ein Besucher im Chat einen Menschen sprechen, zeigt das Chatfenster ein Kontaktformular (E52); die abgeschickte Anfrage steht in dieser Tabelle, und der Admin sieht sie in der Verwaltung (Aufgabe Tag 54, Teil B und C). Eine Zeile = **eine Kontaktanfrage**. Die Tabelle steht **für sich**: kein Fremdschlüssel zu Kunden, Konten, Bestellungen oder zum Chat-Protokoll (E51). Eingetragen wird **nur von der Funktion `chat`** (Rolle `service_role`), gelesen und im Status geändert **nur vom Admin** (E54). **Status: vollständig umgesetzt (10.12.2026): Tabelle in Supabase (`schema.sql` Teil 14), Funktion `chat` Fassung 1.2, Formular im Chatfenster, Datenschutzseite und Tab „Anfragen“ in der Verwaltung; online getestet (siehe Kap. 21, Version 1.9).**
 
 | Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
 |---|---|---|---|---|---|
@@ -1366,10 +1366,10 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 | Ä39 | Täglicher Löschauftrag (erledigt 30 Tage, offen 90 Tage) | neuer Auftrag (Ausnahme zu 22.8) | E55 |
 | Ä40 | Funktion `chat`: Antwortformat mit `aktion` (feste Liste), zweiter Weg zum Speichern einer Kontaktanfrage mit Prüfung und Mengenbremse; Fassung der Anweisung 1.2 | Funktion | E52, E56 |
 | Ä41 | Chatfenster: zeigt das Kontaktformular bei `aktion = kontaktformular`; Hinweis auf Zweck und Datenschutz | Website | E52, E53 |
-| Ä42 | Verwaltung (`admin.html`): Bereich „Kontaktanfragen“ im Tab „Chatbot“ mit Status ändern | Website | E54 |
+| Ä42 | Verwaltung (`admin.html`, `app.js` 10d): eigener Tab „Anfragen“ (statt Bereich im Tab „Chatbot“, damit Zahlen ohne Texte und Kontaktdaten getrennt bleiben) mit Filter Offen/Alle und Status ändern | Website | E54 |
 | Ä43 | ER-Diagramm (Kap. 10) um `kontaktanfragen` ergänzt, ohne Beziehung; Entscheidungen E51–E56 | Dokumentation | E51–E56 |
 
-Nicht destruktiv: keine vorhandene Tabelle, Spalte, Regel oder Zeile wird geändert. **Status: Datenbankteil (Ä37–Ä39) umgesetzt und getestet am 10.12.2026; Funktion `chat`, Chatfenster, Datenschutzseite und Verwaltung (Ä40–Ä42) folgen.**
+Nicht destruktiv: keine vorhandene Tabelle, Spalte, Regel oder Zeile wird geändert. **Status: alles umgesetzt am 10.12.2026. Datenbankteil (Ä37–Ä39) getestet (7A–7D); Funktion `chat`, Chatfenster, Datenschutzseite und Verwaltung (Ä40–Ä42) online getestet, siehe unten.**
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Tests 7A–7D; Teil 14 lief im SQL Editor ohne Fehlermeldung, `cron.schedule` gab die Auftragsnummer 4 zurück):**
 - **7A** (als `service_role`, Funktion `chat`): von der Teilnehmerin als bestanden gemeldet; die Ausgabe liegt dem Protokoll nicht im Wortlaut bei. Geprüft werden G1–G13: gültige Anfragen angenommen, zu kurzer Name, E-Mail ohne `@` und mit Leerzeichen, zu kurzes und zu langes Anliegen, Sonderzeichen in der Bestellnummer, „erledigt“ ohne Zeitpunkt und unbekannter Status abgelehnt, Zählen erlaubt, Ändern und Löschen verboten.
@@ -1377,6 +1377,11 @@ Nicht destruktiv: keine vorhandene Tabelle, Spalte, Regel oder Zeile wird geänd
 - **7C** (nur lesen): Löschauftrag `kontaktanfragen-nach-frist-loeschen` und Row Level Security an der Tabelle; von der Teilnehmerin als bestanden gemeldet, Ausgabe nicht im Wortlaut vorgelegt.
 - **7D** (Löschfristen, Ausgabe im Wortlaut): K1 genau 2 von 4 Testanfragen bleiben · K2 es sind die richtigen („Zwei“, erledigt vor 29 Tagen, und „Vier“, offen seit 89 Tagen). **Beide „ok“.**
 - Alle Tests ohne Spuren (rote Meldung macht rückgängig).
+
+**Tests Funktion, Website und Verwaltung (10.12.2026):**
+- **Chatfenster lokal** (Vorschau, Antwort der Funktion im Browser **simuliert**, nur die Oberfläche geprüft): Formular erscheint bei `aktion = kontaktformular`, Fokus im Namensfeld (Fehler gefunden und behoben: Fokus sprang zurück ins Fragefeld); Prüfungen leer, ohne Häkchen, falsche E-Mail, Sonderzeichen in der Bestellnummer mit passender Meldung; gültiges Absenden sendet nur `gespraech_id` und `kontaktanfrage` (kein Verlauf); im Browser-Speicher kein Formularinhalt; 320 px in Variante Noir ohne horizontales Scrollen; keine Konsolenfehler.
+- **Online** (nach Push auf `main` und Deploy der Funktion Fassung 1.2): Testfragen T1–T8 (u. a. T7 „unzufrieden“ → Formular, T8 Preisfrage → kein Formular) und Absenden in `kontaktanfragen` von der Teilnehmerin als bestanden gemeldet; die Ausgaben liegen diesem Protokoll nicht im Wortlaut bei. Ein Direktaufruf der Funktion von Claude scheiterte am Schlüssel im Aufruf („Invalid API key“, vom Tor von Supabase, nicht von der Funktion) und wurde nicht weiterverfolgt.
+- **Verwaltung, Tab „Anfragen“:** Besucher ohne Login: Bereich verborgen, keine Konsolenfehler (von Claude geprüft). Admin sieht die Anfrage und setzt „erledigt“ und „wieder öffnen“: von der Teilnehmerin als bestanden gemeldet; Gegenprobe als Kunde („Kein Zugriff“) siehe Teilnehmerin, Ausgabe nicht im Wortlaut.
 
 ### Version 1.8 (10.12.2026, Kosten-Dashboard für den Chatbot)
 
@@ -1649,7 +1654,7 @@ Grundlage: Aufgabe Tag 53, `chatbot-regeln.md`. Die Website schickt Fragen an di
 
 ### 22.12 Kontaktformular: Tabelle `kontaktanfragen` (seit 1.9, Tag 54)
 
-Grundlage: Aufgabe Tag 54, Teil B und C. Die Funktion `chat` meldet dem Chatfenster mit `aktion = kontaktformular`, dass ein Formular erscheinen soll (E52). Das Formular schickt die Angaben an dieselbe Funktion, die sie prüft und mit `service_role` in `kontaktanfragen` (Kap. 6.12) einträgt. **Status: Tabelle, Rechte, Regeln und Löschauftrag in Supabase umgesetzt und getestet (10.12.2026); Funktion `chat` und Formular folgen.**
+Grundlage: Aufgabe Tag 54, Teil B und C. Die Funktion `chat` meldet dem Chatfenster mit `aktion = kontaktformular`, dass ein Formular erscheinen soll (E52). Das Formular schickt die Angaben an dieselbe Funktion, die sie prüft und mit `service_role` in `kontaktanfragen` (Kap. 6.12) einträgt. **Status: Tabelle, Rechte, Regeln und Löschauftrag in Supabase umgesetzt und getestet (10.12.2026); Funktion, Chatfenster, Datenschutzseite und Verwaltung seit 10.12.2026 ebenfalls umgesetzt (Kap. 21, Version 1.9).**
 
 | Rolle | `select` | `insert` | `update` | `delete` |
 |---|---|---|---|---|
