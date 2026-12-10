@@ -1,10 +1,11 @@
 -- =====================================================================
--- EquiBill – Tests für das Chat-Protokoll (schema.sql Teil 11, 12 und 13)
--- Stand: 10.12.2026 · Grundlage: datenmodell.md, Version 1.8 (E36–E50)
+-- EquiBill – Tests für das Chat-Protokoll und die Kontaktanfragen (schema.sql Teil 11 bis 14)
+-- Stand: 10.12.2026 · Grundlage: datenmodell.md, Version 1.9 (E36–E56)
 -- Tests 1–4 (Teil 11) am 09.12.2026 bestanden, Ergebnisse in datenmodell.md, Kap. 21.
 -- Tests 5A–5C (Teil 12, Funktion chat_auswerten) stehen ganz unten.
 -- Tests 6A–6D (Teil 13, Kosten-Dashboard) stehen darunter; vorher Teil 13 ausführen.
 -- Nach Teil 13 auch 5A und 5B noch einmal ausführen (Rechte der neuen Funktion).
+-- Tests 7A–7D (Teil 14, Kontaktanfragen) stehen ganz unten; vorher Teil 14 ausführen.
 --
 -- WIE: Supabase > SQL Editor. Unten rechts neben „Run“ die Rolle wählen
 -- (anon, authenticated, service_role, postgres), den passenden Test
@@ -480,3 +481,265 @@ where status = 'ok'
 -- Gilt Test 5A (anon: Aufruf verboten) und 5B (authenticated, nicht Admin:
 -- EB_ZUGRIFF) NACH Teil 13 noch? Beide einfach noch einmal ausführen.
 -- ---------------------------------------------------------------------
+
+
+-- =====================================================================
+-- TESTS ZU TEIL 14 (Kontaktanfragen, datenmodell.md v1.9, E51–E56)
+-- Vorher schema.sql Teil 14 im SQL Editor ausführen.
+-- Alle Tests laufen als „postgres“ (Standard im SQL Editor) und wechseln
+-- selbst die Rolle. Alle bleiben ohne Spuren (rote Meldung = Rückgängig).
+-- Nur erfundene Werte.
+-- ERWARTET: Jede Zeile endet auf „ok“. Steht „FEHLER“ da: NICHT weitermachen.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- TEST 7A · Rolle: postgres, mit „set local role“ als service_role
+-- (so schreibt die Funktion „chat“). Die zwei Zeilen „begin;“ und
+-- „set local role service_role;“ MIT einfügen.
+-- Erwartet: gültige Anfragen angenommen, alle Regelverstöße abgelehnt,
+-- Ändern und Löschen verboten.
+-- ---------------------------------------------------------------------
+begin;
+set local role service_role;
+do $$
+declare
+  r   text := E'TESTERGEBNIS als ' || current_user || E'\n';
+  gid uuid := gen_random_uuid();
+  n   integer;
+begin
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen, bestellnummer)
+    values (gid, 'Mila Beispiel', 'mila@example.com', 'Meine Bestellung ist nicht angekommen.', 'EB-2026-000004');
+    r := r || E'G1 gültige Anfrage mit Bestellnummer: ok\n';
+  exception when others then r := r || 'G1 FEHLER: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gid, 'Mila Beispiel', 'mila@example.com', 'Ich möchte mit einem Menschen sprechen.');
+    r := r || E'G2 gültige Anfrage ohne Bestellnummer: ok\n';
+  exception when others then r := r || 'G2 FEHLER: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gid, 'M', 'mila@example.com', 'Ich möchte mit einem Menschen sprechen.');
+    r := r || E'G3 Name mit 1 Zeichen: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G3 Name zu kurz abgelehnt: ok\n';
+            when others then r := r || 'G3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gid, 'Mila Beispiel', 'mila.example.com', 'Ich möchte mit einem Menschen sprechen.');
+    r := r || E'G4 E-Mail ohne @: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G4 E-Mail ohne @ abgelehnt: ok\n';
+            when others then r := r || 'G4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gid, 'Mila Beispiel', 'mila @example.com', 'Ich möchte mit einem Menschen sprechen.');
+    r := r || E'G5 E-Mail mit Leerzeichen: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G5 E-Mail mit Leerzeichen abgelehnt: ok\n';
+            when others then r := r || 'G5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gid, 'Mila Beispiel', 'mila@example.com', 'Zu kurz');
+    r := r || E'G6 Anliegen mit 7 Zeichen: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G6 Anliegen zu kurz abgelehnt: ok\n';
+            when others then r := r || 'G6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gid, 'Mila Beispiel', 'mila@example.com', repeat('a', 1001));
+    r := r || E'G7 Anliegen mit 1001 Zeichen: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G7 Anliegen zu lang abgelehnt: ok\n';
+            when others then r := r || 'G7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen, bestellnummer)
+    values (gid, 'Mila Beispiel', 'mila@example.com', 'Ich möchte mit einem Menschen sprechen.', 'EB<script>');
+    r := r || E'G8 Bestellnummer mit Sonderzeichen: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G8 Bestellnummer mit Sonderzeichen abgelehnt: ok\n';
+            when others then r := r || 'G8 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen, status)
+    values (gid, 'Mila Beispiel', 'mila@example.com', 'Ich möchte mit einem Menschen sprechen.', 'erledigt');
+    r := r || E'G9 erledigt ohne Zeitpunkt: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G9 erledigt ohne Zeitpunkt abgelehnt: ok\n';
+            when others then r := r || 'G9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen, status)
+    values (gid, 'Mila Beispiel', 'mila@example.com', 'Ich möchte mit einem Menschen sprechen.', 'offen');
+    r := r || E'G10 unbekannter Status: FEHLER, angenommen\n';
+  exception when check_violation then r := r || E'G10 unbekannter Status abgelehnt: ok\n';
+            when others then r := r || 'G10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    select count(*) into n from public.kontaktanfragen where gespraech_id = gid;
+    r := r || case when n = 2 then E'G11 Zählen für die Mengenbremse (2 gültige Zeilen): ok\n'
+                   else 'G11 FEHLER, Anzahl ' || n || E'\n' end;
+  exception when others then r := r || 'G11 FEHLER: ' || sqlerrm || E'\n'; end;
+
+  begin
+    update public.kontaktanfragen set status = 'neu' where gespraech_id = gid;
+    r := r || E'G12 Ändern: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G12 Ändern verboten: ok\n';
+            when others then r := r || 'G12 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin
+    delete from public.kontaktanfragen where gespraech_id = gid;
+    r := r || E'G13 Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G13 Löschen verboten: ok\n';
+            when others then r := r || 'G13 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  raise exception '%', r;
+end $$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 7B · Rolle: postgres; wechselt selbst zu anon, Kunde und Admin
+-- Der Test legt eine Anfrage als postgres an und prüft dann, was jede
+-- Rolle damit machen darf. „Kunde“ ist eine erfundene Konto-Nummer, die in
+-- keiner Tabelle steht (angemeldet, aber nicht Admin); „Admin“ ist das
+-- echte Admin-Konto aus der Tabelle kunden. Es werden keine Namen oder
+-- Adressen von Konten ausgegeben.
+-- Erwartet: anon nichts · Kunde sieht 0 und ändert 0 Zeilen · Admin sieht
+-- die Zeile und ändert genau eine, aber nur Status und Zeitpunkt.
+-- ---------------------------------------------------------------------
+do $$
+declare
+  r      text := E'TESTERGEBNIS (Start als ' || current_user || E')\n';
+  adm    uuid;
+  kunde  uuid := gen_random_uuid();
+  n      integer;
+begin
+  select konto_id into adm from public.kunden where rolle = 'admin' and konto_id is not null limit 1;
+  if adm is null then
+    raise exception 'Kein Admin-Konto gefunden: Test nicht möglich';
+  end if;
+
+  insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+  values (gen_random_uuid(), 'Test Beispiel', 'test@example.com', 'Das ist eine erfundene Testanfrage.');
+
+  -- ===== Besucher (anon) =====
+  set local role anon;
+  begin
+    perform count(*) from public.kontaktanfragen;
+    r := r || E'H1 anon Lesen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'H1 anon Lesen verboten: ok\n';
+            when others then r := r || 'H1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gen_random_uuid(), 'Test Beispiel', 'test@example.com', 'Das ist eine erfundene Testanfrage.');
+    r := r || E'H2 anon Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'H2 anon Eintragen verboten: ok\n';
+            when others then r := r || 'H2 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== angemeldeter Kunde (nicht Admin) =====
+  perform set_config('request.jwt.claim.sub', kunde::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', kunde::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.kontaktanfragen;
+    r := r || case when n = 0 then E'H3 Kunde sieht 0 Zeilen: ok\n'
+                   else 'H3 FEHLER, Kunde sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'H3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.kontaktanfragen set status = 'erledigt', erledigt_am = now();
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'H4 Kunde ändert 0 Zeilen: ok\n'
+                   else 'H4 FEHLER, Kunde änderte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'H4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.kontaktanfragen;
+    r := r || E'H5 Kunde Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'H5 Kunde Löschen verboten: ok\n';
+            when others then r := r || 'H5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.kontaktanfragen (gespraech_id, name, email, anliegen)
+    values (gen_random_uuid(), 'Test Beispiel', 'test@example.com', 'Das ist eine erfundene Testanfrage.');
+    r := r || E'H6 Kunde Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'H6 Kunde Eintragen verboten: ok\n';
+            when others then r := r || 'H6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== Admin =====
+  perform set_config('request.jwt.claim.sub', adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.kontaktanfragen;
+    r := r || case when n >= 1 then E'H7 Admin sieht die Anfrage: ok\n'
+                   else 'H7 FEHLER, Admin sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'H7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.kontaktanfragen set status = 'erledigt', erledigt_am = now()
+    where anfrage_id = (select min(anfrage_id) from public.kontaktanfragen);
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'H8 Admin ändert genau 1 Zeile (Status): ok\n'
+                   else 'H8 FEHLER, Admin änderte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'H8 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.kontaktanfragen set anliegen = 'Ein ganz anderer Text als vorher.';
+    r := r || E'H9 Admin ändert den Text: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'H9 Admin kann den Text nicht ändern: ok\n';
+            when others then r := r || 'H9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.kontaktanfragen;
+    r := r || E'H10 Admin Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'H10 Admin Löschen verboten: ok\n';
+            when others then r := r || 'H10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  raise exception '%', r;
+end $$;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 7C · Rolle: postgres · nur LESEN
+-- Erwartet: Der Löschauftrag „kontaktanfragen-nach-frist-loeschen“ steht
+-- da (Zeitplan 35 3 * * *), und die Tabelle hat Row Level Security an.
+-- ---------------------------------------------------------------------
+select jobname, schedule, active
+from cron.job
+where jobname = 'kontaktanfragen-nach-frist-loeschen';
+
+select relname, relrowsecurity as rls_an
+from pg_class
+where oid = 'public.kontaktanfragen'::regclass;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 7D · Rolle: postgres · Löschfristen von Hand prüfen
+-- Legt vier Anfragen mit Datum in der Vergangenheit an, führt den
+-- gleichen Löschbefehl wie der Auftrag aus und zeigt, was übrig bleibt.
+-- Erwartet: erledigt vor 31 Tagen und neu vor 91 Tagen sind weg;
+-- erledigt vor 29 Tagen und neu vor 89 Tagen bleiben.
+-- ---------------------------------------------------------------------
+do $$
+declare
+  r   text := E'TESTERGEBNIS als ' || current_user || E'\n';
+  gid uuid := gen_random_uuid();
+  n   integer;
+begin
+  insert into public.kontaktanfragen (gespraech_id, name, email, anliegen, status, erstellt_am, erledigt_am) values
+    (gid, 'Test Eins',  'eins@example.com',  'Erledigt vor 31 Tagen, wird gelöscht.', 'erledigt', now() - interval '40 days', now() - interval '31 days'),
+    (gid, 'Test Zwei',  'zwei@example.com',  'Erledigt vor 29 Tagen, bleibt erhalten.', 'erledigt', now() - interval '40 days', now() - interval '29 days'),
+    (gid, 'Test Drei',  'drei@example.com',  'Offen seit 91 Tagen, wird gelöscht.',    'neu', now() - interval '91 days', null),
+    (gid, 'Test Vier',  'vier@example.com',  'Offen seit 89 Tagen, bleibt erhalten.',  'neu', now() - interval '89 days', null);
+
+  delete from public.kontaktanfragen
+   where (status = 'erledigt' and erledigt_am < now() - interval '30 days')
+      or (status = 'neu'      and erstellt_am < now() - interval '90 days');
+
+  select count(*) into n from public.kontaktanfragen where gespraech_id = gid;
+  r := r || case when n = 2 then E'K1 genau 2 von 4 bleiben: ok\n' else 'K1 FEHLER, übrig: ' || n || E'\n' end;
+  select count(*) into n from public.kontaktanfragen
+   where gespraech_id = gid and name in ('Test Zwei', 'Test Vier');
+  r := r || case when n = 2 then E'K2 es sind die richtigen beiden (Zwei und Vier): ok\n' else 'K2 FEHLER' || E'\n' end;
+
+  raise exception '%', r;
+end $$;

@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.8 · Stand 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.9 · Stand 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht umgesetzt); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -44,7 +44,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Stand | 10.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 (geplant) die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung |
+| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -103,6 +103,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | | **Summe Shop** | | **107** | |
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
 | 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit; seit 1.8 auch Modell, Anweisungsfassung, Seite, Geräteart, Cache-Tokens), 30 Tage | 16 | `chat_id` |
+| 12 | `kontaktanfragen` (seit 1.9) | Chatbot: Kontaktanfragen von Besuchern, die einen Menschen sprechen möchten (Name, E-Mail, Anliegen, Status), erledigt 30 Tage, offen 90 Tage | 9 | `anfrage_id` |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
 
@@ -361,6 +362,26 @@ Zweck: Kosten- und Fehlerkontrolle des Chatbots (Aufgabe Tag 53, `chatbot-regeln
 
 **Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, Telefonnummern, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsdaten, Gerätemerkmale (bis auf die grobe Geräteart `handy`/`computer`, E48), Herkunftsadresse (E36, E38). Seit 1.8 gilt für Modell, Anweisungsfassung, Seite, Geräteart und Cache-Tokens dasselbe wie für Texte und Tokens: nur bei `ok`, sonst leer (Prüfregel `chat_protokoll_zusatz_je_status`). Bei abgelehnten Anfragen (`zu_lang`, `zu_viele_anfragen`, `ungueltig`) und bei Fehlern wird **kein Text** gespeichert.
 
+### 6.12 `kontaktanfragen` (seit 1.9, Tag 54)
+
+Zweck: Will ein Besucher im Chat einen Menschen sprechen, zeigt das Chatfenster ein Kontaktformular (E52); die abgeschickte Anfrage steht in dieser Tabelle, und der Admin sieht sie in der Verwaltung (Aufgabe Tag 54, Teil B und C). Eine Zeile = **eine Kontaktanfrage**. Die Tabelle steht **für sich**: kein Fremdschlüssel zu Kunden, Konten, Bestellungen oder zum Chat-Protokoll (E51). Eingetragen wird **nur von der Funktion `chat`** (Rolle `service_role`), gelesen und im Status geändert **nur vom Admin** (E54). **Status: Tabelle in Supabase umgesetzt und getestet (10.12.2026, `schema.sql` Teil 14); Funktion `chat` und Formular folgen.**
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `anfrage_id` | `BIGINT GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `12` | laufende Nummer |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-12-10 14:20:05+01` | Zeitpunkt, von der Datenbank vergeben |
+| `gespraech_id` | `UUID` | – | Pflicht, NOT NULL | `7c1e…` (zufällig) | zufällige Gesprächsnummer des Chats (E42); nur zum Zählen für die Mengenbremse (E56), keine Verbindung zum Protokoll und zu keinem Konto |
+| `name` | `TEXT` | – | Pflicht, NOT NULL, CHECK 2 bis 80 Zeichen | `Mila Beispiel` | Name oder Vorname; in der Demo nur erfundene Namen |
+| `email` | `TEXT` | – | Pflicht, NOT NULL, CHECK 5 bis 200 Zeichen und einfaches E-Mail-Format (genau ein `@`, keine Leerzeichen, Punkt nach dem `@`) | `mila@example.com` | Antwortweg; in der Demo nur erfundene Adressen |
+| `anliegen` | `TEXT` | – | Pflicht, NOT NULL, CHECK 10 bis 1000 Zeichen | `Meine Bestellung ist nicht angekommen.` | Freitext des Besuchers |
+| `bestellnummer` | `TEXT` | – | optional (NULL), sonst 1 bis 30 Zeichen aus `A–Z`, `a–z`, `0–9`, `-` und Leerzeichen | `EB-2026-000004` | **nur ein Textfeld**, die Datenbank prüft sie nicht gegen `bestellungen` (E53) |
+| `status` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `neu`, CHECK in (`neu`, `erledigt`) | `neu` | Bearbeitungsstand; der Admin setzt ihn |
+| `erledigt_am` | `TIMESTAMPTZ` | – | NULL bei `neu`, Pflicht bei `erledigt` (CHECK `kontaktanfragen_erledigt_zu_status`) | `2026-12-11 09:05:00+01` | Zeitpunkt der Erledigung; Grundlage der Löschfrist (E55) |
+
+**Bewusst nicht in der Tabelle:** Telefonnummer, Anschrift, Zahlungsdaten, IP-Adresse, Konto-ID, Gerätemerkmale und der Gesprächsverlauf des Chats (E53, Datensparsamkeit nach Art. 5 Abs. 1 c DSGVO).
+
+---
+
 ---
 
 ## 7. Datentypen und Speicherregeln
@@ -461,6 +482,7 @@ erDiagram
     auth_users |o--o| kunden : "Login-Konto von"
     %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
     %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
+    %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -541,6 +563,18 @@ erDiagram
         text geraet "nur bei ok, handy oder computer"
         int tokens_cache_lesen "nur bei ok, seit 1.8"
         int tokens_cache_schreiben "nur bei ok, seit 1.8"
+    }
+
+    kontaktanfragen {
+        bigint anfrage_id PK "automatisch"
+        timestamptz erstellt_am "Default now"
+        uuid gespraech_id "zufaellig, nur zum Zaehlen"
+        text name "Pflicht, 2 bis 80"
+        text email "Pflicht, einfaches Format"
+        text anliegen "Pflicht, 10 bis 1000"
+        text bestellnummer "optional, nicht geprueft"
+        text status "neu oder erledigt"
+        timestamptz erledigt_am "nur bei erledigt"
     }
 
     bestellungen {
@@ -741,6 +775,12 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E48 | **Seite und grobe Geräteart werden protokolliert** (Entscheidung der Teilnehmerin 10.12.2026, „Ja, grob“): `seite` ist nur der Dateipfad der Website (z. B. `shop.html`), den die Funktion gegen eine feste Liste prüft (sonst NULL); `geraet` ist nur `handy` oder `computer`. **Kein** User-Agent, **keine** IP, **keine** Parameter, **kein** Anker, **kein** Bildschirmmaß. Die Datenschutzseite und der Hinweis im Chat nennen es | Nutzungsauswertung ohne Wiedererkennen: Pfad und Geräteart reichen für „Von welchen Seiten und Geräten wird gefragt?“. Die Gesprächsnummer bleibt zufällig und ohne Konto (E42) |
 | E49 | **Kosten-Übersicht in `chat_auswerten`** (1.8): zusätzlich zu den bisherigen Summen liefert die Funktion (a) Kosten heute und im laufenden Monat (deutsche Zeit, unabhängig vom Zeitraum 7/30), eine **lineare Hochrechnung bis Monatsende** (Kosten im Monat geteilt durch die vergangenen Tage, mal Tage im Monat) und den Vergleich mit einem **Monatsbudget von 5 US-Dollar** (Entscheidung der Teilnehmerin 10.12.2026, als Konstante in der Funktion), (b) Kosten je Gespräch (Durchschnitt, die fünf teuersten Gespräche mit den ersten acht Zeichen der Gesprächsnummer, Fragen und Kosten), (c) Tokens inklusive Cache getrennt, (d) Fragen und Gespräche je Tag, Antworten je Seite (bis zu 10) und je Geräteart, (e) Anteil aller Anfragen ohne Antwort (abgelehnt plus Fehler), (f) Kosten je Modell und je Fassung der Anweisung. Weiterhin **nur Summen**, keine Zeile und kein Text (E45, E46) | Die sechs Punkte der Folie; die Datenbank rechnet, die Seite zeigt an (wie bei der Statistik). Das Budget ist eine Annahme der Teilnehmerin für diese Demo, kein Wert des Anbieters; ändern geht in einer Zeile der Funktion. Die Hochrechnung ist früh im Monat ungenau und wird dort so erklärt |
 | E50 | **Fassung der Anweisung und Cache** (1.8): `anweisung_version` kommt aus einer Konstante `ANWEISUNG_VERSION` in `supabase/functions/chat/index.ts` (1.0 = Fassung vom 09.12.2026 aus `chatbot-regeln.md`); wer die Systemanweisung ändert, zählt sie hoch, sonst lässt sich nicht erkennen, ob eine Änderung teurer wurde. Der Chat nutzt **keinen Cache**; die Funktion speichert trotzdem die von Claude gemeldeten Cache-Tokens (bei fehlender Angabe 0). Die Kostenformel (E41) rechnet Cache-Tokens **nicht** ein; erscheinen einmal Werte über 0, muss sie angepasst werden, und das Dashboard weist darauf hin | Ehrlich auswerten, was tatsächlich gemessen wird: nichts behaupten, das nicht protokolliert ist. Die Cache-Spalten verhindern, dass ein späteres Einschalten des Caches unbemerkt Kosten falsch ausweist |
+| E51 | **Kontaktanfragen als eigenständige Tabelle `kontaktanfragen`** (Tag 54, 1.9), ohne Fremdschlüssel zu Kunden, Konten, Bestellungen oder `chat_protokoll`; 9 Spalten (Kap. 6.12) | Gleiche Linie wie E27 und E36: Anfragen von Besuchern sind nicht an ein Konto gebunden, und das Chat-Protokoll bleibt frei von Kontaktdaten (E38). Die Gesprächsnummer dient nur der Mengenbremse |
+| E52 | **Wann das Formular erscheint und wie der Bot es meldet:** bei „Ich will einen Menschen“, Unzufriedenheit, Reklamation, Fragen zu bestehenden Bestellungen, Stornierung oder Erstattung und wenn der Bot nicht weiterweiß (Weiterleitungsregeln aus `chatbot-regeln.md`). Claude antwortet in einem festen Format (Structured Outputs) mit `antwort` (Text) und `aktion`; **erlaubt sind nur `keine` und `kontaktformular`**, jeder andere Wert gilt als `keine`. **Das Formular erzeugt die Website, nie die KI** | Schutzschicht „Ausgabe: Felder wie aktion nur aus einer festen Liste annehmen“ (OWASP LLM01/LLM05): Auch bei Prompt Injection kann niemand ein Formular mit fremdem Ziel oder fremden Feldern einschleusen |
+| E53 | **Felder nach dem Prinzip „nur das Nötige“:** Name, E-Mail, Anliegen (Pflicht), Bestellnummer (optional, nur Freitext, **keine Prüfung gegen `bestellungen`**, damit der Chat nichts über fremde Bestellungen verrät), Häkchen zur Kenntnisnahme des Datenschutzhinweises (nur im Formular, nicht gespeichert). **Nicht** erhoben: Telefon, Anschrift, Zahlungsdaten; der Gesprächsverlauf wird **nicht** mitgespeichert | Datensparsamkeit (Art. 5 Abs. 1 c DSGVO), Zweck nennen und Link auf `datenschutz.html#chatbot` (Art. 13 DSGVO); keine Rechtsberatung. In der Demo nur erfundene Testdaten, Hinweis im Formular wie in der Demo-Kasse |
+| E54 | **Rechte:** Eintragen nur die Funktion (`service_role`: `select`, `insert`); `anon` gar nichts; `authenticated` bekommt `select` und `update` nur auf `status` und `erledigt_am`, **die Zugriffsregeln (RLS) lassen aber nur `ist_admin()` durch**, ein angemeldeter Kunde sieht 0 Zeilen und ändert 0 Zeilen; **kein Löschrecht** für irgendeine Web-Rolle. Gegenüber E39 neu: Der Admin darf hier **Texte lesen**, weil die Kontaktdaten zur Bearbeitung nötig sind (Aufgabe Tag 54, Teil C) | Zwei Schlösser (22.4): Recht **und** Regel. Kunden sehen weder fremde noch eigene Anfragen; die Regel steht in der Datenbank, nicht im Browser |
+| E55 | **Löschfristen** (Annahme der Teilnehmerin, 10.12.2026): erledigte Anfragen 30 Tage nach `erledigt_am`, offene Anfragen 90 Tage nach `erstellt_am`; täglicher Auftrag (`pg_cron`), dritte Ausnahme von der Regel „keine Löschbefehle“ (22.8), gilt **nur** für `kontaktanfragen` | Datensparsamkeit und Speicherbegrenzung (Art. 5 Abs. 1 e DSGVO); Fristen sind Demo-Annahmen, keine rechtliche Vorgabe |
+| E56 | **Mengenbremse und Prüfung in der Funktion:** höchstens **3 Anfragen je Gesprächsnummer und Stunde** und **20 insgesamt pro Stunde**, gezählt aus `kontaktanfragen`; Längen und E-Mail-Format prüft die Funktion **und** die Datenbank; Fehlermeldungen kurz und deutsch ohne Interna | Die Funktion ist öffentlich erreichbar (E43); ohne Bremse könnte jemand die Tabelle füllen oder den Admin mit Anfragen fluten. Restrisiko wie bei E43: neue Gesprächsnummern umgehen die Grenze je Gespräch, die Gesamtgrenze begrenzt den Schaden |
 
 ---
 
@@ -1315,6 +1355,29 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
+### Version 1.9 (10.12.2026, Tag 54: Kontaktformular im Chat)
+
+**Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 14, danach Funktion `chat`, Chatfenster, Datenschutzseite und Tab „Chatbot“). Grundlage: Aufgabe Tag 54, Teil B und C (`_archiv/Tag54_Aufgabe_Chatbot_schaerfen.pdf`). Entscheidungen der Teilnehmerin 10.12.2026: Auslöser, Felder und Löschfristen wie in E52, E53, E55 vorgeschlagen („Alles so“). Sicherung der Fassung 1.8: Git-Commit 3856fa3 (Chat Fassung 1.1).
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä37 | Neue Tabelle `kontaktanfragen` mit 9 Spalten, Prüfregeln und Statusregel (Kap. 6.12) | neue Tabelle, ohne Auswirkung auf vorhandene Tabellen | E51, E53 |
+| Ä38 | Rechte und Regeln: `service_role` trägt ein; Admin liest und setzt den Status (RLS mit `ist_admin()`); `anon` ohne Recht; kein Löschrecht (22.12) | neue Rechte | E54 |
+| Ä39 | Täglicher Löschauftrag (erledigt 30 Tage, offen 90 Tage) | neuer Auftrag (Ausnahme zu 22.8) | E55 |
+| Ä40 | Funktion `chat`: Antwortformat mit `aktion` (feste Liste), zweiter Weg zum Speichern einer Kontaktanfrage mit Prüfung und Mengenbremse; Fassung der Anweisung 1.2 | Funktion | E52, E56 |
+| Ä41 | Chatfenster: zeigt das Kontaktformular bei `aktion = kontaktformular`; Hinweis auf Zweck und Datenschutz | Website | E52, E53 |
+| Ä42 | Verwaltung (`admin.html`): Bereich „Kontaktanfragen“ im Tab „Chatbot“ mit Status ändern | Website | E54 |
+| Ä43 | ER-Diagramm (Kap. 10) um `kontaktanfragen` ergänzt, ohne Beziehung; Entscheidungen E51–E56 | Dokumentation | E51–E56 |
+
+Nicht destruktiv: keine vorhandene Tabelle, Spalte, Regel oder Zeile wird geändert. **Status: Datenbankteil (Ä37–Ä39) umgesetzt und getestet am 10.12.2026; Funktion `chat`, Chatfenster, Datenschutzseite und Verwaltung (Ä40–Ä42) folgen.**
+
+**Tests (10.12.2026, `supabase/tests_chat.sql`, Tests 7A–7D; Teil 14 lief im SQL Editor ohne Fehlermeldung, `cron.schedule` gab die Auftragsnummer 4 zurück):**
+- **7A** (als `service_role`, Funktion `chat`): von der Teilnehmerin als bestanden gemeldet; die Ausgabe liegt dem Protokoll nicht im Wortlaut bei. Geprüft werden G1–G13: gültige Anfragen angenommen, zu kurzer Name, E-Mail ohne `@` und mit Leerzeichen, zu kurzes und zu langes Anliegen, Sonderzeichen in der Bestellnummer, „erledigt“ ohne Zeitpunkt und unbekannter Status abgelehnt, Zählen erlaubt, Ändern und Löschen verboten.
+- **7B** (Besucher, Kunde, Admin, Ausgabe im Wortlaut): H1 und H2 `anon` Lesen und Eintragen verboten · H3 Kunde sieht 0 Zeilen · H4 Kunde ändert 0 Zeilen · H5 und H6 Kunde Löschen und Eintragen verboten · H7 Admin sieht die Anfrage · H8 Admin ändert genau 1 Zeile (Status) · H9 Admin kann den Text nicht ändern · H10 Admin Löschen verboten. **Alle zehn „ok“.**
+- **7C** (nur lesen): Löschauftrag `kontaktanfragen-nach-frist-loeschen` und Row Level Security an der Tabelle; von der Teilnehmerin als bestanden gemeldet, Ausgabe nicht im Wortlaut vorgelegt.
+- **7D** (Löschfristen, Ausgabe im Wortlaut): K1 genau 2 von 4 Testanfragen bleiben · K2 es sind die richtigen („Zwei“, erledigt vor 29 Tagen, und „Vier“, offen seit 89 Tagen). **Beide „ok“.**
+- Alle Tests ohne Spuren (rote Meldung macht rückgängig).
+
 ### Version 1.8 (10.12.2026, Kosten-Dashboard für den Chatbot)
 
 **Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 13, danach Funktion `chat`, Chatfenster und Tab „Chatbot“). Grundlage: Folie „Was das Kosten-Dashboard zeigen muss“ (sechs Punkte). Abgleich vor der Umsetzung: Punkt 5 (Fehler) war schon vollständig, Punkt 1, 2, 3, 4 und 6 fehlten ganz oder teilweise. Entscheidungen der Teilnehmerin 10.12.2026: Monatsbudget 5 US-Dollar, Seite und grobe Geräteart protokollieren (E48).
@@ -1583,3 +1646,26 @@ Grundlage: Aufgabe Tag 53, `chatbot-regeln.md`. Die Website schickt Fragen an di
 
 **Letzter Check vor dem Ausführen** (nach dem Schreiben des SQL, Test als `anon` und `authenticated`): Lesen, Eintragen, Ändern und Löschen ohne Recht · Status `ok` ohne Texte oder Tokens · Status `zu_lang` mit Texten · zu lange Texte · Funktionen über eigene Tabellen umlenken.
 
+
+### 22.12 Kontaktformular: Tabelle `kontaktanfragen` (seit 1.9, Tag 54)
+
+Grundlage: Aufgabe Tag 54, Teil B und C. Die Funktion `chat` meldet dem Chatfenster mit `aktion = kontaktformular`, dass ein Formular erscheinen soll (E52). Das Formular schickt die Angaben an dieselbe Funktion, die sie prüft und mit `service_role` in `kontaktanfragen` (Kap. 6.12) einträgt. **Status: Tabelle, Rechte, Regeln und Löschauftrag in Supabase umgesetzt und getestet (10.12.2026); Funktion `chat` und Formular folgen.**
+
+| Rolle | `select` | `insert` | `update` | `delete` |
+|---|---|---|---|---|
+| `anon` (Besucher) | nein | nein | nein | nein |
+| `authenticated` (Kunde) | Recht ja, Regel lässt **0 Zeilen** durch | nein | Recht auf `status` und `erledigt_am`, Regel lässt **0 Zeilen** durch | nein |
+| `authenticated` mit Rolle `admin` | alle Zeilen (Regel: `ist_admin()`) | nein | nur `status` und `erledigt_am` | nein |
+| `service_role` (Funktion `chat`) | ja (Mengenbremse) | ja | nein | nein |
+| Löschauftrag (`pg_cron`, Eigentümer) | – | – | – | nur nach Frist (E55) |
+
+| Thema | Regel |
+|---|---|
+| Zwei Schlösser | Rechte (`grant`) **und** Zugriffsregeln (RLS) auf der Tabelle (22.4); Admin-Prüfung über `public.ist_admin()` (22.6) |
+| Eintragen | nur über die Funktion `chat`, nie direkt aus dem Browser: Längen, E-Mail-Format und Mengenbremse (E56) an einer Stelle erzwungen; die Datenbank prüft zusätzlich mit Prüfregeln (Sicherheitsnetz) |
+| Anzeigen | Verwaltung liest mit dem Login des Admins direkt die Tabelle (Regel greift); Ausgabe nur mit `textContent`, nie als HTML (OWASP LLM05) |
+| Speicherdauer | erledigt 30 Tage, offen 90 Tage (E55) |
+| Datenschutz | Abschnitt in `datenschutz.html#chatbot` und Hinweis im Formular ergänzen: Zweck, Empfänger (nur der Shop, keine KI-Verarbeitung der Formulardaten), Speicherdauer; „Beispiel, nicht rechtlich geprüft“ |
+| Daten | nur erfundene Testdaten (Hinweis im Formular) |
+
+**Letzter Check vor dem Ausführen** (Test als `anon`, als `authenticated` ohne und mit Rolle `admin` und als `service_role`): Lesen, Eintragen, Ändern und Löschen je Rolle laut Tabelle · zu kurze und zu lange Felder · E-Mail ohne `@` · Status `erledigt` ohne Zeitpunkt · Funktionen über eigene Tabellen umlenken.
