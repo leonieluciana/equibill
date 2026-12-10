@@ -2559,6 +2559,10 @@
        (datenmodell.md E48); die Funktion prüft die Seite gegen eine feste Liste. Kein Gerätename, keine Parameter.
      - Grenzen wie in der Funktion: höchstens 500 Zeichen je Frage, die Funktion bekommt nur die letzten 10 Nachrichten.
        Die Funktion erzwingt das selbst; die Grenzen hier sind nur Bedienkomfort.
+     - Kontaktformular (Tag 54, datenmodell.md E52–E56): Meldet die Funktion „aktion = kontaktformular“, baut dieses Skript
+       ein Formular (Name, E-Mail, Anliegen, Bestellnummer freiwillig, Datenschutz-Häkchen) in den Verlauf. Das Formular
+       erzeugt allein die Website, nie die KI. Es geht an dieselbe Funktion (Feld „kontaktanfrage“), NICHT an Claude, und
+       wird nirgends im Browser gespeichert (nach dem Absenden oder Abbrechen entfernt). Nur erfundene Testdaten.
      - Texte werden ausschließlich mit textContent eingesetzt, nie mit innerHTML.
      Eigener Gültigkeitsbereich (Funktion), damit keine Namen mit den anderen Abschnitten kollidieren. */
   (function () {
@@ -2651,6 +2655,195 @@
       chatLog.scrollTop = chatLog.scrollHeight;
     }
 
+    /* Kontaktformular im Verlauf (E52–E56). Höchstens eines gleichzeitig. Alle Texte per textContent. */
+    var KONTAKT_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    var KONTAKT_BESTELLNUMMER = /^[A-Za-z0-9 -]{1,30}$/;
+    var KONTAKT_WARTEZEIT_MS = 15000;
+    var kontaktOffen = null;     // das geöffnete Formular oder null
+
+    function kontaktZeile(id, beschriftung, feld, freiwillig) {
+      var zeile = document.createElement('div');
+      zeile.className = 'chat__kfeld';
+      var label = document.createElement('label');
+      label.setAttribute('for', id);
+      label.textContent = beschriftung + (freiwillig ? ' (freiwillig)' : '');
+      feld.id = id;
+      zeile.appendChild(label);
+      zeile.appendChild(feld);
+      return zeile;
+    }
+
+    function kontaktEingabe(max, art) {
+      var feld = document.createElement('input');
+      feld.type = art || 'text';
+      feld.maxLength = max;
+      feld.autocomplete = 'off';      // in der Demo sollen keine echten Daten vom Browser eingefüllt werden
+      feld.className = 'chat__input chat__kinput';
+      return feld;
+    }
+
+    function kontaktZeigen() {
+      if (kontaktOffen && kontaktOffen.parentNode) { kontaktOffen.querySelector('input').focus(); return; }
+      var vorne = window.location.pathname.indexOf('/produkte/') !== -1 ? '../' : '';
+
+      var form = document.createElement('form');
+      form.className = 'chat__kontakt';
+      form.setAttribute('novalidate', '');
+      form.setAttribute('aria-label', 'Kontaktformular: Nachricht an einen Menschen');
+
+      var titel = document.createElement('p');
+      titel.className = 'chat__ktitel';
+      titel.textContent = 'Nachricht an einen Menschen';
+      form.appendChild(titel);
+
+      var info = document.createElement('p');
+      info.className = 'chat__kinfo';
+      info.textContent = 'Dieses Formular geht nicht an die KI. Nur erfundene Testdaten eingeben: EquiBill ist fiktiv, es antwortet niemand wirklich.';
+      form.appendChild(info);
+
+      var fName = kontaktEingabe(80);
+      var fEmail = kontaktEingabe(200, 'email');
+      fEmail.inputMode = 'email';
+      var fAnliegen = document.createElement('textarea');
+      fAnliegen.rows = 4;
+      fAnliegen.maxLength = 1000;
+      fAnliegen.className = 'chat__input chat__kinput';
+      var fBestell = kontaktEingabe(30);
+      form.appendChild(kontaktZeile('chat-k-name', 'Name', fName, false));
+      form.appendChild(kontaktZeile('chat-k-email', 'E-Mail', fEmail, false));
+      form.appendChild(kontaktZeile('chat-k-anliegen', 'Dein Anliegen', fAnliegen, false));
+      form.appendChild(kontaktZeile('chat-k-bestell', 'Bestellnummer', fBestell, true));
+
+      var haken = document.createElement('div');
+      haken.className = 'chat__khaken';
+      var fHaken = document.createElement('input');
+      fHaken.type = 'checkbox';
+      fHaken.id = 'chat-k-haken';
+      var hakenLabel = document.createElement('label');
+      hakenLabel.setAttribute('for', 'chat-k-haken');
+      hakenLabel.appendChild(document.createTextNode('Meine Angaben dürfen gespeichert werden, damit EquiBill antworten kann (erledigte Anfragen 30 Tage, offene 90 Tage). '));
+      var datenschutz = document.createElement('a');
+      datenschutz.href = vorne + 'datenschutz.html#chatbot';
+      datenschutz.textContent = 'Mehr in der Datenschutzerklärung';
+      hakenLabel.appendChild(datenschutz);
+      haken.appendChild(fHaken);
+      haken.appendChild(hakenLabel);
+      form.appendChild(haken);
+
+      var fehler = document.createElement('p');
+      fehler.className = 'chat__kfehler';
+      fehler.setAttribute('role', 'alert');
+      form.appendChild(fehler);
+
+      var leiste = document.createElement('div');
+      leiste.className = 'chat__kleiste';
+      var senden = document.createElement('button');
+      senden.type = 'submit';
+      senden.className = 'btn chat__send';
+      senden.textContent = 'Absenden';
+      var abbrechen = document.createElement('button');
+      abbrechen.type = 'button';
+      abbrechen.className = 'chat__klink';
+      abbrechen.textContent = 'Abbrechen';
+      var testdaten = document.createElement('button');
+      testdaten.type = 'button';
+      testdaten.className = 'chat__klink';
+      testdaten.textContent = 'Testdaten einfügen';
+      leiste.appendChild(senden);
+      leiste.appendChild(abbrechen);
+      leiste.appendChild(testdaten);
+      form.appendChild(leiste);
+
+      function fehlerZeigen(text, feld) {
+        fehler.textContent = text;
+        [fName, fEmail, fAnliegen, fBestell, fHaken].forEach(function (f) { f.removeAttribute('aria-invalid'); });
+        if (feld) { feld.setAttribute('aria-invalid', 'true'); feld.focus(); }
+      }
+
+      // Prüfung mit deutschen Meldungen (die Funktion und die Datenbank prüfen dasselbe noch einmal)
+      function pruefen() {
+        var name = fName.value.replace(/^\s+|\s+$/g, '');
+        var email = fEmail.value.replace(/^\s+|\s+$/g, '');
+        var anliegen = fAnliegen.value.replace(/^\s+|\s+$/g, '');
+        var bestell = fBestell.value.replace(/^\s+|\s+$/g, '');
+        var laenge = function (t) { return Array.from(t).length; };
+        if (laenge(name) < 2 || laenge(name) > 80) { fehlerZeigen('Bitte gib einen Namen mit 2 bis 80 Zeichen an.', fName); return null; }
+        if (laenge(email) < 5 || laenge(email) > 200 || !KONTAKT_EMAIL.test(email)) {
+          fehlerZeigen('Bitte gib eine gültige E-Mail-Adresse an (zum Beispiel name@beispiel.de).', fEmail); return null;
+        }
+        if (laenge(anliegen) < 10 || laenge(anliegen) > 1000) { fehlerZeigen('Bitte beschreibe dein Anliegen mit 10 bis 1000 Zeichen.', fAnliegen); return null; }
+        if (bestell !== '' && !KONTAKT_BESTELLNUMMER.test(bestell)) {
+          fehlerZeigen('Die Bestellnummer darf nur Buchstaben, Ziffern, Leerzeichen und Bindestriche enthalten (höchstens 30 Zeichen).', fBestell); return null;
+        }
+        if (!fHaken.checked) { fehlerZeigen('Bitte stimme der Speicherung zu, sonst können wir dir nicht antworten.', fHaken); return null; }
+        return { name: name, email: email, anliegen: anliegen, bestellnummer: bestell };
+      }
+
+      function entfernen() {
+        if (form.parentNode) { form.parentNode.removeChild(form); }
+        kontaktOffen = null;
+      }
+
+      abbrechen.addEventListener('click', function () {
+        entfernen();
+        chatNachricht('bot', 'Alles klar, ich habe nichts gesendet. Frag gern weiter.');
+        chatEingabe.focus();
+      });
+      testdaten.addEventListener('click', function () {
+        fName.value = 'Mila Beispiel';
+        fEmail.value = 'mila.beispiel@example.com';
+        fAnliegen.value = 'Das ist eine erfundene Testanfrage aus der Demo.';
+        fehlerZeigen('', null);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (senden.disabled) { return; }
+        var werte = pruefen();
+        if (!werte) { return; }
+        var konfig = window.EQUIBILL_SUPABASE;
+        if (!konfig || !konfig.url) { fehlerZeigen(CHAT_FEHLER, null); return; }
+        if (window.location.protocol === 'file:') {
+          fehlerZeigen('Das Formular funktioniert nur auf der veröffentlichten Website oder über localhost, nicht beim Öffnen der Datei per Doppelklick.', null);
+          return;
+        }
+        fehlerZeigen('', null);
+        senden.disabled = true;
+        senden.textContent = 'Wird gesendet …';
+        var abbruch = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = window.setTimeout(function () { if (abbruch) { abbruch.abort(); } }, KONTAKT_WARTEZEIT_MS);
+        window.fetch(konfig.url + '/functions/v1/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gespraech_id: chatId, kontaktanfrage: werte }),
+          signal: abbruch ? abbruch.signal : undefined
+        }).then(function (antwort) {
+          return antwort.json().catch(function () { return null; }).then(function (daten) {
+            return { ok: antwort.ok, daten: daten };
+          });
+        }).then(function (r) {
+          if (r.ok && r.daten && r.daten.ok === true) {
+            entfernen();   // die Angaben verschwinden aus dem Fenster; im Browser wurde nie etwas gespeichert
+            chatNachricht('bot', 'Danke, deine Nachricht ist angekommen. (Demo: Es wird keine echte Antwort gesendet.)');
+          } else {
+            var meldung = r.daten && typeof r.daten.fehler === 'string' && r.daten.fehler !== '' ? r.daten.fehler.slice(0, 300) : CHAT_FEHLER;
+            fehlerZeigen(meldung, null);
+            senden.disabled = false;
+            senden.textContent = 'Absenden';
+          }
+        }).catch(function () {
+          fehlerZeigen(CHAT_FEHLER, null);
+          senden.disabled = false;
+          senden.textContent = 'Absenden';
+        }).then(function () { window.clearTimeout(timer); });
+      });
+
+      chatLog.appendChild(form);
+      kontaktOffen = form;
+      form.scrollIntoView({ block: 'nearest' });
+      fName.focus();
+    }
+
     function chatZaehlerAktualisieren() {
       chatZaehler.textContent = Array.from(chatEingabe.value).length + ' / ' + CHAT_MAX_ZEICHEN;
     }
@@ -2725,6 +2918,8 @@
           chatVerlauf = nachrichten.concat([{ role: 'assistant', content: r.daten.antwort }]).slice(-CHAT_MAX_VERLAUF);
           chatNachricht('bot', r.daten.antwort);
           chatLinksZeigen(r.daten.links);
+          // Nur der feste Wert „kontaktformular“ zeigt das Formular; alles andere wird ignoriert (E52)
+          if (r.daten.aktion === 'kontaktformular') { kontaktZeigen(); }
         } else {
           var meldung = r.daten && typeof r.daten.fehler === 'string' && r.daten.fehler !== '' ? r.daten.fehler.slice(0, 300) : CHAT_FEHLER;
           chatNachricht('fehler', meldung);
@@ -2737,7 +2932,8 @@
         chatBeschaeftigt = false;
         chatSenden.disabled = false;
         chatLog.removeAttribute('aria-busy');
-        chatEingabe.focus();
+        // Ist ein Kontaktformular offen, behält es den Fokus (sonst springt er zurück ins Fragefeld)
+        if (!(kontaktOffen && kontaktOffen.parentNode)) { chatEingabe.focus(); }
       });
     }
 

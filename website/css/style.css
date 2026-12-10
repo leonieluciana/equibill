@@ -1463,6 +1463,23 @@ body:has(.consent:not([hidden])) .chat{display:none}
 .chat__send{padding:13px 20px}
 .chat__send:disabled{opacity:.5;cursor:not-allowed}
 .chat__send:disabled:hover{background:var(--ink);border-color:var(--ink)}
+/* Kontaktformular im Verlauf (Tag 54, js/app.js Abschnitt 13): Rahmenkachel mit Feldern untereinander. Fehlertext und
+   Links in Oxblood auf Ivory (10,25:1); Schaltflächen und Links mindestens 44 px hoch. */
+.chat__kontakt{align-self:stretch;display:grid;gap:10px;padding:14px;border:1px solid var(--ink)}
+.chat__ktitel{margin:0;font:400 18px/1.2 var(--serif)}
+.chat__kinfo{margin:0;font-size:13px;line-height:1.5}
+.chat__kfeld{display:grid;gap:4px}
+.chat__kfeld label{font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+textarea.chat__kinput{resize:vertical;min-height:90px}
+.chat__khaken{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:13px;line-height:1.5}
+.chat__khaken input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ox)}
+.chat__khaken a{color:var(--ox);text-decoration:underline;text-underline-offset:3px}
+.chat__kfehler{margin:0;font-size:13px;line-height:1.5;color:var(--ox)}
+.chat__kfehler:empty{display:none}
+.chat__kfeld [aria-invalid="true"],.chat__khaken [aria-invalid="true"]{outline:2px solid var(--ox);outline-offset:1px}
+.chat__kleiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.chat__klink{min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:500 12px/1 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.chat__klink:hover{color:var(--ox)}
 @media(max-width:480px){
   .chat{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
   .chat__window{width:calc(100vw - 24px);height:min(560px,calc(100svh - 84px))}
@@ -1477,3 +1494,7 @@ body:has(.consent:not([hidden])) .chat{display:none}
 .theme-noir .chat__input{background:var(--ink);color:var(--ivory);border-color:var(--ivory)}
 .theme-noir .chat__input::placeholder{color:rgba(243,239,232,.7)}
 .theme-noir .chat__send:disabled:hover{background:var(--ivory);border-color:var(--ivory)}
+.theme-noir .chat__kontakt{border-color:var(--ivory)}
+.theme-noir .chat__khaken a,.theme-noir .chat__kfehler,.theme-noir .chat__klink:hover{color:var(--blush)}
+.theme-noir .chat__khaken input{accent-color:var(--blush)}
+.theme-noir .chat__kfeld [aria-invalid="true"],.theme-noir .chat__khaken [aria-invalid="true"]{outline-color:var(--blush)}

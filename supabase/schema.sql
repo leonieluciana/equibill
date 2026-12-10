@@ -2280,3 +2280,112 @@ revoke all     on function public.chat_auswerten(integer) from public, anon, aut
 grant  execute on function public.chat_auswerten(integer) to   authenticated;
 
 commit;
+
+
+-- =====================================================================
+-- 14. KONTAKTFORMULAR: ANFRAGEN (datenmodell.md v1.9, E51–E56, Ä37–Ä39)
+-- =====================================================================
+-- Tabelle kontaktanfragen: Will jemand im Chat einen Menschen sprechen,
+-- zeigt das Chatfenster ein Formular. Die Funktion „chat“ prüft die
+-- Angaben und trägt sie ein (Rolle service_role). Gelesen und im Status
+-- geändert werden sie NUR vom Admin (Verwaltung, Tab „Chatbot“).
+-- Nur NEUE Tabelle: keine vorhandene Tabelle, Spalte, Regel oder Zeile
+-- wird angefasst. Wiederholbar. Kein drop table, kein truncate.
+-- Zwei Schlösser: Rechte (14.2) und Row Level Security (14.3).
+
+begin;
+
+-- 14.1 Tabelle (Kap. 6.12, Ä37)
+create table if not exists public.kontaktanfragen (
+  anfrage_id    bigint      generated always as identity primary key,
+  erstellt_am   timestamptz not null default now(),
+  gespraech_id  uuid        not null,   -- nur zum Zählen (Mengenbremse), keine Verbindung zu einem Konto
+  name          text        not null,
+  email         text        not null,
+  anliegen      text        not null,
+  bestellnummer text,                   -- nur ein Textfeld, wird NICHT gegen bestellungen geprüft (E53)
+  status        text        not null default 'neu',
+  erledigt_am   timestamptz,
+
+  constraint kontaktanfragen_name_laenge
+    check (char_length(name) between 2 and 80),
+  -- einfaches Format: ein @, keine Leerzeichen, ein Punkt nach dem @
+  constraint kontaktanfragen_email_format
+    check (char_length(email) between 5 and 200
+           and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
+  constraint kontaktanfragen_anliegen_laenge
+    check (char_length(anliegen) between 10 and 1000),
+  constraint kontaktanfragen_bestellnummer_format
+    check (bestellnummer is null
+           or (char_length(bestellnummer) between 1 and 30
+               and bestellnummer ~ '^[A-Za-z0-9 -]+$')),
+  constraint kontaktanfragen_status
+    check (status in ('neu', 'erledigt')),
+  -- erledigt gehört zusammen mit einem Zeitpunkt, neu ohne (Grundlage der Löschfrist, E55)
+  constraint kontaktanfragen_erledigt_zu_status
+    check ((status = 'neu'      and erledigt_am is null)
+        or (status = 'erledigt' and erledigt_am is not null))
+);
+
+-- Zählen für die Mengenbremse (E56), Sortieren in der Verwaltung, Löschauftrag (14.5)
+create index if not exists kontaktanfragen_erstellt_am_idx
+  on public.kontaktanfragen (erstellt_am);
+create index if not exists kontaktanfragen_gespraech_idx
+  on public.kontaktanfragen (gespraech_id, erstellt_am);
+create index if not exists kontaktanfragen_status_idx
+  on public.kontaktanfragen (status, erstellt_am);
+
+-- 14.2 Schloss 1 – Rechte (Ä38, E54)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   service_role (Funktion „chat“)  lesen (zählen) und eintragen
+--   authenticated                   lesen und NUR status/erledigt_am ändern
+--                                   (die Regeln in 14.3 lassen nur den Admin durch)
+--   anon (Besucher)                 gar nichts
+-- Löschen darf niemand über die Website; gelöscht wird nur durch den Auftrag in 14.5.
+revoke all on table public.kontaktanfragen from public, anon, authenticated;
+revoke all on table public.kontaktanfragen from service_role;
+grant select, insert on public.kontaktanfragen to service_role;
+grant select on public.kontaktanfragen to authenticated;
+grant update (status, erledigt_am) on public.kontaktanfragen to authenticated;
+
+-- 14.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Eingeschaltet. Nur der Admin kommt durch: Ein angemeldeter Kunde sieht
+-- 0 Zeilen und ändert 0 Zeilen (blockierte Änderungen melden keinen Fehler).
+-- service_role umgeht die Regeln (Supabase-Standard).
+-- (select ...) um den Aufruf: wird nur einmal je Abfrage ausgewertet.
+alter table public.kontaktanfragen enable row level security;
+
+drop policy if exists "Kontaktanfragen Admin liest" on public.kontaktanfragen;
+create policy "Kontaktanfragen Admin liest"
+  on public.kontaktanfragen
+  for select
+  to authenticated
+  using ((select public.ist_admin()));
+
+drop policy if exists "Kontaktanfragen Admin ändert Status" on public.kontaktanfragen;
+create policy "Kontaktanfragen Admin ändert Status"
+  on public.kontaktanfragen
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+-- 14.4 (bewusst keine Regel für insert und delete) Eintragen nur über die
+-- Funktion „chat“, Löschen nur durch den Auftrag in 14.5 (E54, E55).
+
+-- 14.5 Täglicher Löschauftrag (E55, Ä39)
+-- Wie Teil 8.6 und 11.5 (pg_cron, Zeit des Servers = UTC). Läuft um 03:35 Uhr.
+-- Löscht NUR aus kontaktanfragen: erledigte nach 30 Tagen (ab erledigt_am),
+-- offene nach 90 Tagen (ab erstellt_am). Gibt es den Auftrag schon, wird er
+-- ersetzt (wiederholbar). Die Fristen sind Demo-Annahmen.
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule(
+  'kontaktanfragen-nach-frist-loeschen',
+  '35 3 * * *',
+  $job$delete from public.kontaktanfragen
+       where (status = 'erledigt' and erledigt_am < now() - interval '30 days')
+          or (status = 'neu'      and erstellt_am < now() - interval '90 days')$job$
+);
+
+commit;
