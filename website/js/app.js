@@ -2145,20 +2145,10 @@
       claude_fehler: 'Fehler bei der KI', intern_fehler: 'Interner Fehler'
     };
 
-    var cAnzeigen = function (d) {
-      var k = d.kennzahlen || {};
-      var karten = [
-        ['Anfragen', sAlsZahl(k.anfragen), 'alle protokollierten Anfragen an den Chat'],
-        ['Antworten', sAlsZahl(k.antworten), 'beantwortete Fragen in ' + sAlsZahl(k.gespraeche) + ' Gesprächen'],
-        ['Abgelehnt', sAlsZahl(k.abgelehnt), 'zu lang, Mengenbremse oder ungültig (Mindestwert)'],
-        ['Fehler', sAlsZahl(k.fehler), 'Fehlerquote ' + sAlsProzent(k.fehlerquote) + ' aller Anfragen'],
-        ['Kosten gesamt', cDollar(k.kosten_mikro_usd, 4), 'geschätzt, nur beantwortete Fragen'],
-        ['Kosten je Antwort', cDollar(k.kosten_je_antwort_mikro_usd, 5), 'Durchschnitt der beantworteten Fragen'],
-        ['Tokens', sAlsZahl((k.tokens_ein || 0) + (k.tokens_aus || 0)), sAlsZahl(k.tokens_ein) + ' Eingabe, ' + sAlsZahl(k.tokens_aus) + ' Ausgabe'],
-        ['Antwortzeit', cMs(k.antwortzeit_mittel_ms), 'Mittelwert; 95 % der Antworten kamen in ' + cMs(k.antwortzeit_p95_ms)]
-      ];
-      var kListe = cBereich.querySelector('[data-chat-kennzahlen]');
-      kListe.textContent = '';
+    // Kennzahlen-Karten (Name, Wert, Erklärung) in die <dl> mit dem Attribut „sel“ schreiben
+    var cKartenZeigen = function (sel, karten) {
+      var liste = cBereich.querySelector(sel);
+      liste.textContent = '';
       karten.forEach(function (karte) {
         var div = document.createElement('div');
         div.className = 'statistik__karte';
@@ -2166,18 +2156,70 @@
         var dd1 = document.createElement('dd'); dd1.className = 'statistik__wert'; dd1.textContent = karte[1];
         var dd2 = document.createElement('dd'); dd2.className = 'statistik__erklaerung'; dd2.textContent = karte[2];
         div.appendChild(dt); div.appendChild(dd1); div.appendChild(dd2);
-        kListe.appendChild(div);
+        liste.appendChild(div);
       });
-
-      var stBody = cBereich.querySelector('[data-chat-status-tabelle]');
-      stBody.textContent = '';
-      (d.status || []).forEach(function (st) {
+    };
+    // Tabellenkörper füllen: zeilen = Liste von Listen [Text, Text, …]; zahlenSpalten = Nummern der rechtsbündigen Spalten
+    var cTabelleZeigen = function (sel, zeilen, zahlenSpalten, leerText) {
+      var body = cBereich.querySelector(sel);
+      body.textContent = '';
+      if (!zeilen.length) {
+        var tr0 = document.createElement('tr');
+        var td0 = sZelle(tr0, leerText);
+        td0.colSpan = 4;
+        body.appendChild(tr0);
+        return;
+      }
+      zeilen.forEach(function (zeile) {
         var tr = document.createElement('tr');
-        sZelle(tr, cStatusText[st.status] || String(st.status));
-        sZelle(tr, sAlsZahl(st.anzahl), true);
-        stBody.appendChild(tr);
+        zeile.forEach(function (text, i) { sZelle(tr, text, zahlenSpalten.indexOf(i) !== -1); });
+        body.appendChild(tr);
       });
+    };
+    var cGeraetText = { handy: 'Handy', computer: 'Computer' };
 
+    var cAnzeigen = function (d) {
+      var k = d.kennzahlen || {};
+      var ko = d.kosten || {};
+      var g = d.gespraeche || {};
+
+      // 1 · Kosten heute und im Monat (laufender Monat, deutsche Zeit)
+      var hochAnteil = ko.hochrechnung_anteil_budget;
+      cKartenZeigen('[data-chat-kosten]', [
+        ['Heute', cDollar(ko.heute_mikro_usd, 4), 'geschätzte Kosten seit Mitternacht (deutsche Zeit)'],
+        ['Im Monat', cDollar(ko.monat_mikro_usd, 4), sAlsProzent(ko.monat_anteil_budget) + ' des Monatsbudgets verbraucht'],
+        ['Hochrechnung', cDollar(ko.hochrechnung_mikro_usd, 4), 'bis Monatsende, ' + sAlsProzent(hochAnteil) + ' des Budgets'],
+        ['Budget', cDollar(ko.budget_mikro_usd, 2), 'pro Monat, Annahme für diese Demo']
+      ]);
+      var hinweis = cBereich.querySelector('[data-chat-kosten-hinweis]');
+      var tagImMonat = typeof ko.tag_im_monat === 'number' ? ko.tag_im_monat : null;
+      hinweis.textContent = (typeof hochAnteil === 'number'
+        ? (hochAnteil > 100 ? 'Bei diesem Tempo wird das Monatsbudget überschritten. ' : 'Bei diesem Tempo bleibt der Monat unter dem Budget. ')
+        : '') +
+        'Die Hochrechnung rechnet die bisherigen Kosten linear auf den ganzen Monat hoch' +
+        (tagImMonat !== null && tagImMonat < 7 ? ' und ist am Anfang des Monats noch ungenau.' : '.');
+
+      // 2 · Kosten je Gespräch
+      cKartenZeigen('[data-chat-gespraeche]', [
+        ['Gespräche', sAlsZahl(g.anzahl), 'mit mindestens einer Antwort im Zeitraum'],
+        ['Kosten je Gespräch', cDollar(g.kosten_je_gespraech_mikro_usd, 5), 'Durchschnitt'],
+        ['Fragen je Gespräch', typeof g.fragen_je_gespraech === 'number' ? new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(g.fragen_je_gespraech) : '–', 'Durchschnitt'],
+        ['Kosten je Antwort', cDollar(k.kosten_je_antwort_mikro_usd, 5), 'Durchschnitt aller beantworteten Fragen']
+      ]);
+      cTabelleZeigen('[data-chat-teuerste]', (g.teuerste || []).map(function (t) {
+        return [String(t.nr).slice(0, 8), sAlsZahl(t.fragen), cDollar(t.kosten_mikro_usd, 5)];
+      }), [1, 2], 'Noch keine Gespräche im Zeitraum.');
+
+      // 3 · Tokens: Eingabe, Ausgabe und Cache getrennt
+      var cacheGenutzt = (k.tokens_cache_lesen || 0) + (k.tokens_cache_schreiben || 0) > 0;
+      cKartenZeigen('[data-chat-tokens]', [
+        ['Eingabe', sAlsZahl(k.tokens_ein), 'Tokens an die KI, ohne Cache'],
+        ['Ausgabe', sAlsZahl(k.tokens_aus), 'Tokens der Antworten'],
+        ['Cache gelesen', sAlsZahl(k.tokens_cache_lesen), cacheGenutzt ? 'Achtung: die Kostenformel rechnet Cache nicht ein' : 'der Chat nutzt keinen Cache'],
+        ['Cache geschrieben', sAlsZahl(k.tokens_cache_schreiben), cacheGenutzt ? 'Achtung: die Kostenformel rechnet Cache nicht ein' : 'der Chat nutzt keinen Cache']
+      ]);
+
+      // 4 · Nutzung: je Tag, je Seite, je Gerät
       var vBody = cBereich.querySelector('[data-chat-verlauf]');
       vBody.textContent = '';
       var tage = (d.verlauf || []).slice().reverse();
@@ -2186,6 +2228,7 @@
         var tr = document.createElement('tr');
         var teile = String(t.tag).split('-');
         sZelle(tr, sTag.format(new Date(Number(teile[0]), Number(teile[1]) - 1, Number(teile[2]))));
+        sZelle(tr, sAlsZahl(t.gespraeche), true);
         var td = sZelle(tr, '');
         var wrap = document.createElement('span'); wrap.className = 'statistik__tagbalken';
         var bar = document.createElement('i'); bar.setAttribute('aria-hidden', 'true');
@@ -2195,6 +2238,32 @@
         sZelle(tr, cDollar(t.kosten_mikro_usd, 4), true);
         vBody.appendChild(tr);
       });
+      cTabelleZeigen('[data-chat-seiten]', (d.seiten || []).map(function (s) {
+        return [String(s.seite), sAlsZahl(s.antworten)];
+      }), [1], 'Noch keine Fragen im Zeitraum.');
+      cTabelleZeigen('[data-chat-geraete]', (d.geraete || []).map(function (s) {
+        return [cGeraetText[s.geraet] || String(s.geraet), sAlsZahl(s.antworten)];
+      }), [1], 'Noch keine Fragen im Zeitraum.');
+
+      // 5 · Fehler und Ablehnungen
+      cKartenZeigen('[data-chat-fehler]', [
+        ['Ohne Antwort', sAlsProzent(k.ohne_antwort_quote), 'Anteil aller Anfragen: abgelehnt plus Fehler'],
+        ['Abgelehnt', sAlsZahl(k.abgelehnt), 'zu lang, Mengenbremse oder ungültig (Mindestwert)'],
+        ['Fehler', sAlsZahl(k.fehler), 'Fehlerquote ' + sAlsProzent(k.fehlerquote) + ' aller Anfragen'],
+        ['Antwortzeit', cMs(k.antwortzeit_mittel_ms), 'Mittelwert; 95 % der Antworten kamen in ' + cMs(k.antwortzeit_p95_ms)]
+      ]);
+      cTabelleZeigen('[data-chat-status-tabelle]', (d.status || []).map(function (st) {
+        return [cStatusText[st.status] || String(st.status), sAlsZahl(st.anzahl)];
+      }), [1], 'Keine Daten.');
+
+      // 6 · Modell und Anweisung
+      var kostenZeile = function (name, z) {
+        return [String(name), sAlsZahl(z.antworten), cDollar(z.kosten_mikro_usd, 4), cDollar(z.kosten_je_antwort_mikro_usd, 5)];
+      };
+      cTabelleZeigen('[data-chat-modelle]', (d.modelle || []).map(function (z) { return kostenZeile(z.modell, z); }),
+        [1, 2, 3], 'Noch keine Antworten im Zeitraum.');
+      cTabelleZeigen('[data-chat-anweisungen]', (d.anweisungen || []).map(function (z) { return kostenZeile(z.version, z); }),
+        [1, 2, 3], 'Noch keine Antworten im Zeitraum.');
     };
 
     var aChatLaden = function () {
@@ -2207,7 +2276,7 @@
           var code = r.error && r.error.message;
           cStatus.textContent = code === 'EB_ZUGRIFF'
             ? 'Kein Zugriff: Die Chat-Zahlen sieht nur der Admin.'
-            : 'Die Chat-Zahlen konnten nicht geladen werden. Ist die Funktion in der Datenbank angelegt (schema.sql Teil 12)?';
+            : 'Die Chat-Zahlen konnten nicht geladen werden. Ist die Funktion in der Datenbank angelegt (schema.sql Teil 12 und 13)?';
           cInhalt.hidden = true;
           return;
         }
@@ -2486,6 +2555,8 @@
      - Gesendet wird erst, wenn jemand im Hinweis „Verstanden“ gewählt hat (KI, keine persönlichen Daten, Speicherdauer).
      - Die Gesprächsnummer ist zufällig (crypto.randomUUID), liegt nur im sessionStorage „equibill-chat-id“ und entsteht
        erst nach „Verstanden“. Der Chat-Text selbst wird im Browser nirgends gespeichert; nach dem Neuladen ist er leer.
+     - Mit jeder Frage gehen auch die Seite (nur der Dateiname) und die Geräteart („handy“ unter 768 px, sonst „computer“) mit
+       (datenmodell.md E48); die Funktion prüft die Seite gegen eine feste Liste. Kein Gerätename, keine Parameter.
      - Grenzen wie in der Funktion: höchstens 500 Zeichen je Frage, die Funktion bekommt nur die letzten 10 Nachrichten.
        Die Funktion erzwingt das selbst; die Grenzen hier sind nur Bedienkomfort.
      - Texte werden ausschließlich mit textContent eingesetzt, nie mit innerHTML.
@@ -2633,11 +2704,17 @@
       var abbruch = typeof AbortController === 'function' ? new AbortController() : null;
       var timer = window.setTimeout(function () { if (abbruch) { abbruch.abort(); } }, CHAT_WARTEZEIT_MS);
       var nachrichten = chatVerlauf.concat([{ role: 'user', content: frage }]).slice(-CHAT_MAX_VERLAUF);
+      // Seite und Geräteart (E48): nur der Dateiname und „handy“/„computer“, nie Parameter, Anker oder Gerätename
+      var chatPfad = window.location.pathname;
+      var chatTeil = chatPfad.lastIndexOf('/produkte/');
+      var chatSeitenpfad = chatTeil !== -1 ? chatPfad.slice(chatTeil + 1) : chatPfad.slice(chatPfad.lastIndexOf('/') + 1);
+      if (chatSeitenpfad === '') { chatSeitenpfad = 'index.html'; }
+      var chatGeraet = window.matchMedia && window.matchMedia('(max-width: 767px)').matches ? 'handy' : 'computer';
 
       window.fetch(konfig.url + '/functions/v1/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gespraech_id: chatId, nachrichten: nachrichten }),
+        body: JSON.stringify({ gespraech_id: chatId, nachrichten: nachrichten, seite: chatSeitenpfad, geraet: chatGeraet }),
         signal: abbruch ? abbruch.signal : undefined
       }).then(function (antwort) {
         return antwort.json().catch(function () { return null; }).then(function (daten) {

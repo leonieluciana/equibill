@@ -209,27 +209,91 @@
           <p class="konto__status" data-chat-status role="status" aria-live="polite"></p>
 
           <div class="statistik__inhalt" data-chat-inhalt hidden>
-            <h3 class="statistik__titel">Kennzahlen</h3>
-            <dl class="statistik__karten" data-chat-kennzahlen></dl>
+            <!-- Kosten-Dashboard (Folie „Was das Kosten-Dashboard zeigen muss“, datenmodell.md v1.8, E49):
+                 sechs Bereiche in der Reihenfolge der Folie. Alle Zahlen rechnet die Datenbank (chat_auswerten),
+                 diese Seite zeigt nur an. Texte mit textContent. -->
+            <h3 class="statistik__titel">1 · Kosten heute und im Monat</h3>
+            <p class="verwaltung__intro">In US-Dollar, geschätzt aus den Tokens (nur beantwortete Fragen). Diese vier Werte gelten für den laufenden Monat und folgen nicht dem Zeitraum oben.</p>
+            <dl class="statistik__karten" data-chat-kosten></dl>
+            <p class="verwaltung__intro" data-chat-kosten-hinweis></p>
 
+            <h3 class="statistik__titel">2 · Kosten je Gespräch</h3>
+            <p class="verwaltung__intro">Ein Gespräch ist alles, was unter einer Gesprächsnummer gefragt wurde (bis der Tab geschlossen wird). Unten die fünf teuersten im Zeitraum, mit den ersten acht Zeichen der zufälligen Nummer; Fragen und Antworten sind hier nie zu sehen.</p>
+            <dl class="statistik__karten" data-chat-gespraeche></dl>
+            <div class="verwaltung__tabelle">
+              <table>
+                <caption class="sr-only">Die fünf teuersten Gespräche im Zeitraum (Gesprächsnummer gekürzt)</caption>
+                <thead><tr><th scope="col">Gespräch</th><th scope="col" class="verwaltung__zahl">Fragen</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
+                <tbody data-chat-teuerste></tbody>
+              </table>
+            </div>
+
+            <h3 class="statistik__titel">3 · Tokens</h3>
+            <p class="verwaltung__intro">Eingabe, Ausgabe und Cache getrennt. Die Eingabe (Systemanweisung, Produktliste, Verlauf, Frage) treibt die Kosten meist stärker als die kurzen Antworten.</p>
+            <dl class="statistik__karten" data-chat-tokens></dl>
+
+            <h3 class="statistik__titel">4 · Nutzung</h3>
+            <div class="verwaltung__tabelle">
+              <table>
+                <caption class="sr-only">Gespräche, Fragen und Kosten je Tag, neuester Tag zuerst</caption>
+                <thead><tr><th scope="col">Tag</th><th scope="col" class="verwaltung__zahl">Gespräche</th><th scope="col">Fragen</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
+                <tbody data-chat-verlauf></tbody>
+              </table>
+            </div>
             <div class="statistik__zwei">
               <div>
-                <h3 class="statistik__titel">Anfragen nach Ergebnis</h3>
+                <h3 class="statistik__titel">Seiten</h3>
+                <p class="verwaltung__intro">Von welcher Seite aus gefragt wurde (beantwortete Fragen, bis zu 10 Seiten). Ältere Fragen vor dem 10.12.2026 haben keine Seitenangabe.</p>
                 <div class="verwaltung__tabelle">
                   <table>
-                    <caption class="sr-only">Anzahl der Chat-Anfragen je Ergebnis</caption>
-                    <thead><tr><th scope="col">Ergebnis</th><th scope="col" class="verwaltung__zahl">Anzahl</th></tr></thead>
-                    <tbody data-chat-status-tabelle></tbody>
+                    <caption class="sr-only">Beantwortete Fragen je Seite</caption>
+                    <thead><tr><th scope="col">Seite</th><th scope="col" class="verwaltung__zahl">Fragen</th></tr></thead>
+                    <tbody data-chat-seiten></tbody>
                   </table>
                 </div>
               </div>
               <div>
-                <h3 class="statistik__titel">Verlauf je Tag</h3>
+                <h3 class="statistik__titel">Geräte</h3>
+                <p class="verwaltung__intro">Nur grob nach Fensterbreite: unter 768&nbsp;px „Handy“, sonst „Computer“ (Tablets zählen meist als Computer).</p>
                 <div class="verwaltung__tabelle">
                   <table>
-                    <caption class="sr-only">Beantwortete Fragen und geschätzte Kosten je Tag, neuester Tag zuerst</caption>
-                    <thead><tr><th scope="col">Tag</th><th scope="col">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
-                    <tbody data-chat-verlauf></tbody>
+                    <caption class="sr-only">Beantwortete Fragen je Geräteart</caption>
+                    <thead><tr><th scope="col">Gerät</th><th scope="col" class="verwaltung__zahl">Fragen</th></tr></thead>
+                    <tbody data-chat-geraete></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="statistik__titel">5 · Fehler und Ablehnungen</h3>
+            <p class="verwaltung__intro">Anteil der Anfragen ohne Antwort, etwa durch die Mengenbremse (Rate Limiting) oder einen Fehler bei der KI. Abgelehnte Anfragen sind Mindestwerte, weil nicht jede einzeln protokolliert wird.</p>
+            <dl class="statistik__karten" data-chat-fehler></dl>
+            <div class="verwaltung__tabelle">
+              <table>
+                <caption class="sr-only">Anzahl der Chat-Anfragen je Ergebnis</caption>
+                <thead><tr><th scope="col">Ergebnis</th><th scope="col" class="verwaltung__zahl">Anzahl</th></tr></thead>
+                <tbody data-chat-status-tabelle></tbody>
+              </table>
+            </div>
+
+            <h3 class="statistik__titel">6 · Modell und Anweisung</h3>
+            <p class="verwaltung__intro">Kosten je KI-Modell und je Fassung der Anweisung an die KI. So siehst du, ob eine Änderung der Anweisung teurer wurde: Wer sie ändert, zählt die Fassung in der Funktion hoch (<code>ANWEISUNG_VERSION</code>). „Ohne Angabe“ sind Antworten aus der Zeit vor dem 10.12.2026.</p>
+            <div class="statistik__zwei">
+              <div>
+                <div class="verwaltung__tabelle">
+                  <table>
+                    <caption class="sr-only">Kosten je Modell</caption>
+                    <thead><tr><th scope="col">Modell</th><th scope="col" class="verwaltung__zahl">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th><th scope="col" class="verwaltung__zahl">je Antwort</th></tr></thead>
+                    <tbody data-chat-modelle></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <div class="verwaltung__tabelle">
+                  <table>
+                    <caption class="sr-only">Kosten je Fassung der Anweisung</caption>
+                    <thead><tr><th scope="col">Fassung</th><th scope="col" class="verwaltung__zahl">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th><th scope="col" class="verwaltung__zahl">je Antwort</th></tr></thead>
+                    <tbody data-chat-anweisungen></tbody>
                   </table>
                 </div>
               </div>
@@ -289,7 +353,7 @@
       <div class="chat__notice" data-chat-notice>
         <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren.</p>
         <p>Gib <strong>keine persönlichen Daten</strong> ein: keinen Namen, keine E-Mail-Adresse, keine Telefonnummer, keine Anschrift, keine Zahlungsdaten.</p>
-        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
+        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Dazu speichern wir, auf welcher Seite du fragst und ob du am Handy oder am Computer bist. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
         <button type="button" class="btn chat__ok" data-chat-ok>Verstanden</button>
       </div>
       <div class="chat__log" role="log" aria-live="polite" aria-label="Chat-Verlauf" tabindex="0" data-chat-log hidden></div>

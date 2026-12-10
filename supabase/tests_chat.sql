@@ -1,8 +1,10 @@
 -- =====================================================================
--- EquiBill – Tests für das Chat-Protokoll (schema.sql Teil 11 und 12)
--- Stand: 09.12.2026 · Grundlage: datenmodell.md, Version 1.7 (E36–E46)
+-- EquiBill – Tests für das Chat-Protokoll (schema.sql Teil 11, 12 und 13)
+-- Stand: 10.12.2026 · Grundlage: datenmodell.md, Version 1.8 (E36–E50)
 -- Tests 1–4 (Teil 11) am 09.12.2026 bestanden, Ergebnisse in datenmodell.md, Kap. 21.
 -- Tests 5A–5C (Teil 12, Funktion chat_auswerten) stehen ganz unten.
+-- Tests 6A–6D (Teil 13, Kosten-Dashboard) stehen darunter; vorher Teil 13 ausführen.
+-- Nach Teil 13 auch 5A und 5B noch einmal ausführen (Rechte der neuen Funktion).
 --
 -- WIE: Supabase > SQL Editor. Unten rechts neben „Run“ die Rolle wählen
 -- (anon, authenticated, service_role, postgres), den passenden Test
@@ -314,3 +316,167 @@ end $$;
 select public.chat_auswerten(30);
 -- zweiter Lauf (einzeln): select public.chat_auswerten(14);
 
+
+-- =====================================================================
+-- TESTS ZU TEIL 13 (Kosten-Dashboard, datenmodell.md v1.8, E47–E50)
+-- Alle Tests bleiben ohne Spuren (rote Meldung = Rückgängig).
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- TEST 6A · Rolle: postgres, mit „set local role“ als service_role
+-- (so schreibt die Funktion „chat“). Die zwei Zeilen „begin;“ und
+-- „set local role service_role;“ MIT einfügen.
+-- Erwartet: gültige Zeilen mit den neuen Spalten und ohne sie (wie ältere
+-- Zeilen) werden angenommen; alle Regelverstöße werden abgelehnt.
+-- ---------------------------------------------------------------------
+begin;
+set local role service_role;
+do $$
+declare
+  r   text := E'TESTERGEBNIS als ' || current_user || E'\n';
+  gid uuid := gen_random_uuid();
+begin
+  begin  -- G1 gültig, alle sechs neuen Spalten
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms,
+       modell, anweisung_version, seite, geraet, tokens_cache_lesen, tokens_cache_schreiben)
+    values (gid, 'ok', 'Was kostet der Tournament Planner?', '29 € (Demo-Preis).', 1180, 96, 1420, 1480,
+            'claude-haiku-5-5', '1.0', 'produkte/tournament-planner.html', 'handy', 0, 0);
+    r := r || E'G1 gültige Zeile mit neuen Spalten: ok\n';
+  exception when others then r := r || 'G1 FEHLER: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G2 gültig, ohne die neuen Spalten (so sehen ältere Zeilen aus)
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms)
+    values (gid, 'ok', 'Gibt es einen Rabatt?', 'Dazu liegen mir keine Angaben vor.', 1, 1, 1, 5);
+    r := r || E'G2 gültige Zeile ohne neue Spalten: ok\n';
+  exception when others then r := r || 'G2 FEHLER: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G3 Modell bei Fehler (nur bei ok erlaubt)
+    insert into public.chat_protokoll (gespraech_id, status, antwortzeit_ms, modell)
+    values (gid, 'claude_fehler', 5, 'claude-haiku-5-5');
+    r := r || E'G3 Modell bei Status claude_fehler: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G3 Modell bei claude_fehler abgelehnt: ok\n';
+            when others then r := r || 'G3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G4 Seite bei abgelehnter Anfrage
+    insert into public.chat_protokoll (gespraech_id, status, antwortzeit_ms, seite)
+    values (gid, 'zu_lang', 5, 'shop.html');
+    r := r || E'G4 Seite bei zu_lang: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G4 Seite bei zu_lang abgelehnt: ok\n';
+            when others then r := r || 'G4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G5 Geräteart nicht handy/computer
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, geraet)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, 'tablet');
+    r := r || E'G5 Geräteart tablet: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G5 Geräteart tablet abgelehnt: ok\n';
+            when others then r := r || 'G5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G6 Seite mit @ (Personenbezug)
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, seite)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, 'erika@beispiel.test');
+    r := r || E'G6 Seite mit @: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G6 Seite mit @ abgelehnt: ok\n';
+            when others then r := r || 'G6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G7 Seite mit Parameter und Anker
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, seite)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, 'shop.html?kategorie=tools#produkte');
+    r := r || E'G7 Seite mit Parameter und Anker: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G7 Seite mit Parameter und Anker abgelehnt: ok\n';
+            when others then r := r || 'G7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G8 Seite mit 61 Zeichen
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, seite)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, repeat('a', 61));
+    r := r || E'G8 Seite mit 61 Zeichen: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G8 Seite mit 61 Zeichen abgelehnt: ok\n';
+            when others then r := r || 'G8 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G9 Modell mit Großbuchstaben und Leerzeichen
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, modell)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, 'Claude Haiku');
+    r := r || E'G9 Modell mit Großbuchstaben: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G9 Modell mit Großbuchstaben abgelehnt: ok\n';
+            when others then r := r || 'G9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G10 negative Cache-Tokens
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, tokens_cache_lesen)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, -1);
+    r := r || E'G10 negative Cache-Tokens: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G10 negative Cache-Tokens abgelehnt: ok\n';
+            when others then r := r || 'G10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  begin  -- G11 Anweisungsfassung zu lang (21 Zeichen)
+    insert into public.chat_protokoll
+      (gespraech_id, status, frage, antwort, tokens_ein, tokens_aus, kosten_mikro_usd, antwortzeit_ms, anweisung_version)
+    values (gid, 'ok', 'frage', 'antwort', 1, 1, 1, 5, repeat('1', 21));
+    r := r || E'G11 Anweisungsfassung mit 21 Zeichen: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G11 Anweisungsfassung mit 21 Zeichen abgelehnt: ok\n';
+            when others then r := r || 'G11 anderer Fehler: ' || sqlerrm || E'\n'; end;
+
+  raise exception '%', r;
+end $$;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 6B · Rolle: authenticated MIT dem Admin-Konto als Nutzer
+-- Erwartet: alle Schlüssel der neuen Funktion sind da; die Kosten-Zahlen
+-- werden zum Vergleich mit Test 6C angezeigt. Ändert nichts.
+-- ---------------------------------------------------------------------
+do $$
+declare
+  d      jsonb;
+  k      text;
+  fehlt  text := '';
+  r      text := E'TESTERGEBNIS als ' || current_user || E'\n';
+begin
+  d := public.chat_auswerten(30);
+  foreach k in array array['zeitraum_tage', 'stand', 'kosten', 'kennzahlen', 'gespraeche', 'status',
+                           'verlauf', 'seiten', 'geraete', 'modelle', 'anweisungen'] loop
+    if not jsonb_exists(d, k) then fehlt := fehlt || k || ' '; end if;
+  end loop;
+  r := r || case when fehlt = '' then E'H1 alle elf Schlüssel vorhanden: ok\n'
+                 else 'H1 FEHLER, es fehlt: ' || fehlt || E'\n' end;
+  r := r || 'H2 kosten (mit Test 6C vergleichen): ' || (d -> 'kosten')::text || E'\n';
+  r := r || 'H3 gespraeche: ' || (d -> 'gespraeche')::text || E'\n';
+  r := r || 'H4 seiten: ' || (d -> 'seiten')::text || E'\n';
+  r := r || 'H5 geraete: ' || (d -> 'geraete')::text || E'\n';
+  r := r || 'H6 modelle: ' || (d -> 'modelle')::text || E'\n';
+  r := r || 'H7 anweisungen: ' || (d -> 'anweisungen')::text || E'\n';
+  raise exception '%', r;
+end $$;
+-- zweiter Lauf (einzeln): select public.chat_auswerten(14);   -> EB_EINGABE
+
+
+-- ---------------------------------------------------------------------
+-- TEST 6C · Rolle: postgres (Dashboard) · nur LESEN, zum Nachrechnen
+-- Die drei Zahlen müssen zu H2 aus Test 6B passen: monat_mikro_usd,
+-- heute_mikro_usd (deutsche Zeit). Hochrechnung zur Probe von Hand:
+-- monat / vergangene Tage im Monat x Tage im Monat.
+-- ---------------------------------------------------------------------
+select
+  coalesce(sum(kosten_mikro_usd), 0) as monat_mikro_usd,
+  coalesce(sum(kosten_mikro_usd) filter (
+    where erstellt_am >= ((now() at time zone 'Europe/Berlin')::date)::timestamp at time zone 'Europe/Berlin'), 0)
+                                     as heute_mikro_usd,
+  count(*) filter (where kosten_mikro_usd is not null) as antworten_im_monat,
+  round(extract(epoch from (now() - (date_trunc('month', now() at time zone 'Europe/Berlin')::timestamp
+        at time zone 'Europe/Berlin'))) / 86400.0, 2) as vergangene_tage
+from public.chat_protokoll
+where status = 'ok'
+  and erstellt_am >= date_trunc('month', now() at time zone 'Europe/Berlin')::timestamp at time zone 'Europe/Berlin';
+
+
+-- ---------------------------------------------------------------------
+-- TEST 6D · Rolle: anon und danach authenticated ohne Nutzer
+-- Gilt Test 5A (anon: Aufruf verboten) und 5B (authenticated, nicht Admin:
+-- EB_ZUGRIFF) NACH Teil 13 noch? Beide einfach noch einmal ausführen.
+-- ---------------------------------------------------------------------

@@ -179,11 +179,12 @@
             <tbody>
               <tr><td>Gesprächsnummer</td><td>zufällig, entsteht erst nach „Verstanden“, gilt bis du den Tab schließt; keine Verbindung zu einem Konto, einer Bestellung oder deiner Person</td></tr>
               <tr><td>Frage und Antwort</td><td>Text, nachdem E-Mail-Adressen und Nummern ersetzt wurden</td></tr>
-              <tr><td>Technische Werte</td><td>Zeitpunkt, Tokens, geschätzte Kosten, Status, Antwortzeit</td></tr>
+              <tr><td>Seite und Geräteart</td><td>nur der Dateiname der Seite, auf der du gefragt hast (z.&nbsp;B. <code>shop.html</code>, ohne Parameter), und ob dein Fenster schmal („Handy“) oder breit („Computer“) ist; kein Gerätename, keine Browserangabe</td></tr>
+              <tr><td>Technische Werte</td><td>Zeitpunkt, Tokens, geschätzte Kosten, Status, Antwortzeit, verwendetes KI-Modell, Fassung der Anweisung an die KI</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Nicht gespeichert werden Name, E-Mail-Adresse, Anschrift, IP-Adresse (durch uns) und Konto-ID. Das Protokoll kann nur im Datenbank-Dashboard gelesen werden, nicht über die Website, und dient der Kosten- und Fehlerkontrolle.</p>
+        <p>Nicht gespeichert werden Name, E-Mail-Adresse, Anschrift, IP-Adresse (durch uns) und Konto-ID. Fragen und Antworten kann nur lesen, wer das Datenbank-Dashboard öffnet, nicht die Website. Die Verwaltung der Website zeigt nur Summen (Kosten, Anzahl der Fragen je Tag, Seite und Geräteart), keine Texte. Das Protokoll dient der Kosten- und Fehlerkontrolle.</p>
         <h3>Wie lange</h3>
         <p>Das Protokoll wird nach <b>30&nbsp;Tagen</b> automatisch gelöscht. Welche Aufbewahrungsdauer Anthropic für die gesendeten Texte hat, regeln dessen Bedingungen; für diese Demo ist das nicht geprüft.</p>
         <h3>Rechtsgrundlage</h3>
@@ -259,7 +260,7 @@
       <div class="chat__notice" data-chat-notice>
         <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren.</p>
         <p>Gib <strong>keine persönlichen Daten</strong> ein: keinen Namen, keine E-Mail-Adresse, keine Telefonnummer, keine Anschrift, keine Zahlungsdaten.</p>
-        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
+        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Dazu speichern wir, auf welcher Seite du fragst und ob du am Handy oder am Computer bist. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
         <button type="button" class="btn chat__ok" data-chat-ok>Verstanden</button>
       </div>
       <div class="chat__log" role="log" aria-live="polite" aria-label="Chat-Verlauf" tabindex="0" data-chat-log hidden></div>
