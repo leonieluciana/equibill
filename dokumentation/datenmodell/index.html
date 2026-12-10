@@ -21,10 +21,10 @@
 
   <!-- ========== Einstieg ========== -->
   <section class="hero">
-    <p class="label">N° 00 · Datenmodell Shop · Version 1.6 · Stand 09.12.2026</p>
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.9 · Stand 10.12.2026</p>
     <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
     <p class="lead">Diese Seite erklärt das Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
-    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage; seit 1.4 auch „Kasse begonnen“ (<code>begin_checkout</code>), seit 1.5 rechnet die Kennzahl „Ansicht → Warenkorb“ je Besuch. Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
+    <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage; seit 1.4 auch „Kasse begonnen“ (<code>begin_checkout</code>), seit 1.5 rechnet die Kennzahl „Ansicht → Warenkorb“ je Besuch. Seit 1.6 protokolliert <code>chat_protokoll</code> den KI-Chat (seit 1.8 mit Kosten-Dashboard), seit 1.9 speichert die eigenständige Tabelle <code>kontaktanfragen</code> Anfragen aus dem Chat-Kontaktformular (erledigt 30 Tage, offen 90 Tage; nur der Admin liest). Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
 
     <dl class="zahlen">
       <div><dt>Shop-Tabellen</dt><dd>9</dd></div>
@@ -92,6 +92,7 @@ erDiagram
     auth_users |o--o| kunden : "Login-Konto von"
     %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
     %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
+    %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -172,6 +173,18 @@ erDiagram
         text geraet "nur bei ok, handy oder computer"
         int tokens_cache_lesen "nur bei ok, seit 1.8"
         int tokens_cache_schreiben "nur bei ok, seit 1.8"
+    }
+
+    kontaktanfragen {
+        bigint anfrage_id PK "automatisch"
+        timestamptz erstellt_am "Default now"
+        uuid gespraech_id "nur zum Zaehlen"
+        text name "2 bis 80 Zeichen"
+        text email "Format geprueft"
+        text anliegen "10 bis 1000 Zeichen"
+        text bestellnummer "optional, nur Freitext"
+        text status "neu oder erledigt"
+        timestamptz erledigt_am "nur bei erledigt"
     }
 
     bestellungen {
@@ -446,7 +459,7 @@ erDiagram
       </article>
     </div>
 
-    <h3 class="gruppe">Chatbot (seit 1.6, in Supabase umgesetzt und getestet)</h3>
+    <h3 class="gruppe">Chatbot (seit 1.6; Kontaktanfragen seit 1.9, in Supabase umgesetzt und getestet)</h3>
     <div class="karten">
       <article class="karte">
         <p class="karte__nr">11 · 16 Spalten</p>
@@ -459,6 +472,18 @@ erDiagram
           <li><b>Seit 1.8 (Kosten-Dashboard, Datenbankteil in Supabase umgesetzt und getestet am 10.12.2026):</b> sechs weitere Spalten, alle nur bei Status <code>ok</code>: <code>modell</code>, <code>anweisung_version</code> (Fassung der Systemanweisung), <code>seite</code> (nur Dateipfad), <code>geraet</code> (<code>handy</code> oder <code>computer</code>), <code>tokens_cache_lesen</code> und <code>tokens_cache_schreiben</code>. Ältere Zeilen behalten dort NULL. Die Verwaltung zeigt daraus nur Summen: Kosten heute und im Monat mit Hochrechnung und Budget (5 $), Kosten je Gespräch, Tokens, Nutzung, Fehler sowie Kosten je Modell und Anweisungsfassung.</li>
           <li>E-Mail-Adressen und Telefonnummern werden vor dem Speichern ersetzt; Namen lassen sich nicht zuverlässig erkennen, deshalb der Hinweis im Chat.</li>
           <li>Schreiben nur die Funktion, lesen nur das Dashboard (kein Recht für Besucher, Kunden oder die Website); Zeilen werden nach <b>30 Tagen</b> gelöscht.</li>
+        </ul>
+      </article>
+      <article class="karte">
+        <p class="karte__nr">12 · 9 Spalten</p>
+        <h4><code>kontaktanfragen</code></h4>
+        <p>Will ein Besucher im Chat einen Menschen sprechen, zeigt der Chat ein Kontaktformular; die abgeschickte Anfrage steht hier (seit 1.9, Tag 54).</p>
+        <ul>
+          <li><b>PK</b> <code>anfrage_id</code> (<code>BIGINT</code>) · <b>kein FK</b>: steht bewusst für sich (E51).</li>
+          <li>Felder: Name, E-Mail, Anliegen (Pflicht), Bestellnummer (optional, nur ein Textfeld, <b>nicht</b> gegen <code>bestellungen</code> geprüft). Kein Telefon, keine Anschrift, kein Gesprächsverlauf.</li>
+          <li><code>status</code> ist <code>neu</code> oder <code>erledigt</code>; „erledigt“ nur mit <code>erledigt_am</code>, „neu“ nur ohne (Prüfregel).</li>
+          <li>Das Formular erzeugt die Website, nicht die KI, und es geht <b>nicht an die KI</b>. Eingetragen wird nur von der Funktion <code>chat</code> (Mengenbremse: 3 je Gespräch und Stunde, 20 insgesamt).</li>
+          <li>Lesen und den Status ändern darf nur der Admin (Recht <b>und</b> Zugriffsregel); kein Löschrecht. Ein Löschauftrag entfernt erledigte Anfragen nach <b>30 Tagen</b>, offene nach <b>90 Tagen</b>.</li>
         </ul>
       </article>
     </div>
@@ -494,7 +519,7 @@ erDiagram
         </tbody>
       </table>
     </div>
-    <p><b>Ohne Beziehung:</b> <code>ereignisse</code> und <code>chat_protokoll</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
+    <p><b>Ohne Beziehung:</b> <code>ereignisse</code>, <code>chat_protokoll</code> und <code>kontaktanfragen</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
   </section>
 
   <!-- ========== 5 Rollen ========== -->
@@ -517,6 +542,7 @@ erDiagram
           <tr><td>Funktion <code>bestellung_anlegen</code> (seit 1.2)</td><td>aufrufen (Gastbestellung)</td><td>aufrufen (Bestellung über das eigene Konto)</td><td>aufrufen</td></tr>
           <tr><td><code>ereignisse</code> (seit 1.3)</td><td>eintragen (nur Spalten <code>ereignis</code> bis <code>artikel</code>)</td><td>eintragen (wie Besucher)</td><td>lesen und löschen; die Website des Admins sendet nichts</td></tr>
           <tr><td><code>chat_protokoll</code> (seit 1.6)</td><td>nichts</td><td>nichts</td><td>nichts über die Website; schreibt nur die Funktion <code>chat</code>, liest nur das Dashboard</td></tr>
+          <tr><td><code>kontaktanfragen</code> (seit 1.9)</td><td>nichts</td><td>nichts (die Zugriffsregel lässt 0 Zeilen durch)</td><td>lesen und nur <code>status</code> und <code>erledigt_am</code> ändern; nie löschen; eingetragen nur von der Funktion <code>chat</code></td></tr>
           <tr><td>Funktion <code>statistik_auswerten</code> (seit 1.3)</td><td>nichts</td><td>aufrufen, erhält aber nur „kein Zugriff“</td><td>aufrufen, erhält die Kennzahlen</td></tr>
         </tbody>
       </table>
@@ -567,7 +593,7 @@ erDiagram
 </main>
 
 <footer class="fuss">
-  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.6 (09.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.9 (10.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
   <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung und keine Zahlung. Diese Seite selbst zählt nichts und setzt keine Statistik ein. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
 </footer>
 

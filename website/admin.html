@@ -105,6 +105,7 @@
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-bestellungen" aria-controls="adm-bestellungen" aria-selected="false" tabindex="-1">Bestellungen</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-statistik" aria-controls="adm-statistik" aria-selected="false" tabindex="-1">Statistik</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-chat" aria-controls="adm-chat" aria-selected="false" tabindex="-1">Chatbot</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
         </div>
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
@@ -299,6 +300,22 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <!-- Anfragen (Tag 54, datenmodell.md Kap. 6.12/22.12): Kontaktanfragen aus dem Chat. Die Datenbank erlaubt
+             nur dem Admin Lesen und das Ändern von Status und Erledigt-Datum. Texte nur mit textContent. -->
+        <section class="verwaltung__bereich" id="adm-anfragen" role="tabpanel" aria-labelledby="tab-adm-anfragen" hidden>
+          <h2 class="checkout__title" id="adm-anfragen-titel">Kontakt<em>anfragen</em></h2>
+          <p class="verwaltung__intro">Anfragen, die Besucher im Chat über das Kontaktformular geschickt haben (neueste zuerst, höchstens 100). Alles sind erfundene Testdaten; es wird nichts verschickt. Erledigte Anfragen löscht die Datenbank nach 30&nbsp;Tagen, offene nach 90&nbsp;Tagen.</p>
+          <div class="statistik__leiste">
+            <div class="statistik__zeitraum" role="group" aria-label="Anzeige">
+              <button type="button" data-anfragen-filter="neu" aria-pressed="true">Offen</button>
+              <button type="button" data-anfragen-filter="alle" aria-pressed="false">Alle</button>
+            </div>
+            <button type="button" class="textlink statistik__neu" data-anfragen-neu>Aktualisieren</button>
+          </div>
+          <p class="konto__status" role="status" aria-live="polite" data-anfragen-status></p>
+          <ul class="verwaltung__produkte anfragen" data-anfragen-liste aria-label="Kontaktanfragen"></ul>
         </section>
       </div>
 

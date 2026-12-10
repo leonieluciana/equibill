@@ -1969,6 +1969,7 @@
         aInhalt.hidden = false;
         aStatistikLaden();   // Tab „Statistik“ (10b) im Hintergrund füllen
         aChatLaden();        // Tab „Chatbot“ (10c) im Hintergrund füllen
+        aAnfragenLaden();    // Tab „Anfragen“ (10d) im Hintergrund füllen
       }, aFehler);
     };
 
@@ -2300,6 +2301,106 @@
         });
       });
       cBereich.querySelector('[data-chat-neu]').addEventListener('click', aChatLaden);
+    }
+
+    /* 10d) Tab „Anfragen“ (Tag 54, datenmodell.md Kap. 6.12 und 22.12)
+       Liest die Kontaktanfragen direkt aus der Tabelle kontaktanfragen: Die Datenbank lässt nur den Admin lesen
+       (Rechte + Zugriffsregel). Geändert werden darf nur status und erledigt_am; wie bei den Produkten wird nach
+       dem Speichern geprüft, ob genau EINE Zeile geändert wurde. Alle Texte mit textContent, nie innerHTML. */
+    var kBereich = adminSeite.querySelector('#adm-anfragen');
+    var kFilter = 'neu';
+    var kDatum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+
+    var kZeile = function (a) {
+      var li = document.createElement('li');
+      li.className = 'verwaltung__produkt anfrage';
+      var kopf = document.createElement('div');
+      kopf.className = 'verwaltung__kopf';
+      var name = document.createElement('h3');
+      name.className = 'verwaltung__name';
+      name.textContent = a.name;
+      var meta = document.createElement('p');
+      meta.className = 'label';
+      meta.textContent = kDatum.format(new Date(a.erstellt_am)) + ' · ' + (a.status === 'erledigt' ? 'Erledigt' : 'Neu');
+      kopf.appendChild(name); kopf.appendChild(meta);
+
+      var mail = document.createElement('p');
+      mail.className = 'anfrage__zeile';
+      mail.textContent = 'E-Mail: ' + a.email;   // bewusst kein mailto-Link: nichts wird automatisch geöffnet oder gesendet
+      var text = document.createElement('p');
+      text.className = 'anfrage__text';
+      text.textContent = a.anliegen;
+      li.appendChild(kopf); li.appendChild(mail);
+      if (a.bestellnummer) {
+        var bn = document.createElement('p');
+        bn.className = 'anfrage__zeile';
+        bn.textContent = 'Bestellnummer (Angabe des Besuchers): ' + a.bestellnummer;
+        li.appendChild(bn);
+      }
+      li.appendChild(text);
+
+      var fehler = document.createElement('p');
+      fehler.className = 'konto__status';
+      fehler.setAttribute('role', 'status');
+      var knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.className = 'textlink';
+      var istErledigt = a.status === 'erledigt';
+      knopf.textContent = istErledigt ? 'Wieder öffnen' : 'Als erledigt markieren';
+      knopf.addEventListener('click', function () {
+        knopf.disabled = true;
+        fehler.textContent = '';
+        // Die Datenbank erzwingt: erledigt nur MIT Datum, neu nur OHNE Datum
+        var neu = istErledigt ? { status: 'neu', erledigt_am: null } : { status: 'erledigt', erledigt_am: new Date().toISOString() };
+        aDb.from('kontaktanfragen').update(neu).eq('anfrage_id', a.anfrage_id).select('anfrage_id')
+          .then(function (r) {
+            knopf.disabled = false;
+            if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+              if (r.error && window.console) { console.warn('EquiBill Verwaltung:', r.error.code, r.error.message); }
+              fehler.textContent = 'Nicht gespeichert: Die Datenbank hat keine Zeile geändert. Bist du noch als Admin angemeldet?';
+              return;
+            }
+            showToast(istErledigt ? 'Wieder geöffnet' : 'Als erledigt markiert');
+            aAnfragenLaden();
+          }, function () { knopf.disabled = false; fehler.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
+      });
+      li.appendChild(knopf); li.appendChild(fehler);
+      return li;
+    };
+
+    var aAnfragenLaden = function () {
+      if (!kBereich || !aDb) { return; }
+      var kStatus = kBereich.querySelector('[data-anfragen-status]');
+      var kListe = kBereich.querySelector('[data-anfragen-liste]');
+      kStatus.textContent = 'Anfragen werden geladen …';
+      var abfrage = aDb.from('kontaktanfragen')
+        .select('anfrage_id, erstellt_am, name, email, anliegen, bestellnummer, status, erledigt_am')
+        .order('erstellt_am', { ascending: false })
+        .limit(100);
+      if (kFilter === 'neu') { abfrage = abfrage.eq('status', 'neu'); }
+      abfrage.then(function (r) {
+        if (r.error || !Array.isArray(r.data)) {
+          kStatus.textContent = 'Die Anfragen konnten nicht geladen werden. Bist du als Admin angemeldet?';
+          kListe.textContent = '';
+          return;
+        }
+        kListe.textContent = '';
+        r.data.forEach(function (a) { kListe.appendChild(kZeile(a)); });
+        kStatus.textContent = r.data.length
+          ? r.data.length + (kFilter === 'neu' ? ' offene' : '') + ' Anfrage' + (r.data.length === 1 ? '' : 'n') + '.'
+          : (kFilter === 'neu' ? 'Keine offenen Anfragen.' : 'Noch keine Anfragen.');
+      }, function () { kStatus.textContent = 'Die Anfragen konnten nicht geladen werden. Bitte später erneut versuchen.'; });
+    };
+
+    if (kBereich) {
+      kBereich.querySelectorAll('[data-anfragen-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          kFilter = btn.getAttribute('data-anfragen-filter') === 'alle' ? 'alle' : 'neu';
+          kBereich.querySelectorAll('[data-anfragen-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          aAnfragenLaden();
+        });
+      });
+      kBereich.querySelector('[data-anfragen-neu]').addEventListener('click', aAnfragenLaden);
     }
 
     if (!aDb) {
