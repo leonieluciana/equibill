@@ -23,6 +23,8 @@ JOBS = {
     "hero-schimmel-boxentuer": ("hero-schimmel-boxentuer.jpg", (0, 0, 1, 1), 1600),
     # Über uns: unscharfes Auto rechts entfernt, 4:5 wie die Bildfläche
     "ueber-uns-reiterin-zaun": ("ueber-uns-reiterin-zaun.jpg", "about", 1200),  # siehe box_for
+    # Über uns (10.12.2026): KI-Bild „Drei Schwestern im Pferdestall“, bereits S/W, voller Ausschnitt, Originalbreite 1672 px (Hero der Seite ueber-uns.html)
+    "ueber-uns-ki-geschwister-stall": ("Drei Schwestern im Pferdestall.png", (0, 0, 1, 1), 1672),
     # Rider Portfolio: 3:2 voll, wird auf der Software-Seite hochkant beschnitten -> 1600
     "rider-portfolio-reiterin": ("rider-portfolio-reiterin.jpg", (0, 0, 1, 1), 1600),
     # Pferdekopf: 2:3 voll, auch großflächig im Abschluss der Software-Seite -> 1200

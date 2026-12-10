@@ -45,6 +45,7 @@ horse-portfolio-stall.webp                   | Pferdekopf im Stall (Software, Ab
 kategorie-software-ki-smartphone.webp        | Kategorie Software                      | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 kategorie-tools-ki-sattelkammer.webp         | Kategorie Business Tools                | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 kategorie-design-ki-reiterin-pferd.webp      | Kategorie Marketing & Design            | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+ueber-uns-ki-geschwister-stall.webp         | Über uns, Hero                          | KI: ChatGPT (OpenAI)| erzeugt 10.12.2026
 intro-ki-reiterin-laptop.webp                | Startseite, Markeneinführung            | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 manage-laptop-ki-freigestellt.webp           | Software, Hero (freigestellt)           | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 tournament-planner-ki-flatlay.webp           | Tournament Planner (Packshot)           | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026

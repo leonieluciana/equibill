@@ -774,7 +774,7 @@
   if (!reduceMotion && 'IntersectionObserver' in window) {
     var revealTargets = document.querySelectorAll(
       '.section-head p, .intro__body, .intro__photo, .catnav__item, .product, .manage__intro, .manage__device, .manage__benefit, .manage__stage, ' +
-      '.step, .teaser__item, .about__photo, .about p, .faq__list details, .tarif, ' +
+      '.step, .teaser__item, .about__photo, .about p, .story__body p, .story__photo, .story__cta, .faq__list details, .tarif, ' +
       '.swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
     );
     // Geschwister in einer Reihe nacheinander einblenden (gestaffelt, max. 4 Stufen)
@@ -810,7 +810,7 @@
      Kursives <em> (z. B. im Hero) bleibt unberührt, weil der Hero nicht dazugehört. */
   var revealHeadings = [];
   if (!reduceMotion) {
-    document.querySelectorAll('.section-head h2, .manage h2, .about h2').forEach(function (heading) {
+    document.querySelectorAll('.section-head h2, .manage h2, .about h2, .story__statement').forEach(function (heading) {
       var words = heading.textContent.trim().split(/\s+/);
       heading.textContent = '';
       var wordEls = words.map(function (w, i) {

@@ -39,7 +39,7 @@ Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung de
 | 20 | social-media-kit-ki-flatlay.webp | KI: Beitrags- und Story-Vorlagen, eine auf Smartphone (Packshot-Serie) | Shop, Produktseite Social Media Kit | ✅ KI-generiert, gekennzeichnet |
 | 21 | business-kit-ki-flatlay.webp | KI: Briefbogen, Angebot, Kostenübersicht, Checkliste in Ledermappe (Packshot-Serie) | Shop, Produktseite Equestrian Business Kit | ✅ KI-generiert, gekennzeichnet |
 | 23 | kategorie-software-ki-smartphone.webp | KI: Reiterin mit Smartphone in der Stallgasse (S/W-Kategorieserie) | Shop, Kategorie Software | ✅ KI-generiert, gekennzeichnet |
-| 24 | kategorie-tools-ki-sattelkammer.webp | KI: Hände ordnen Unterlagen in der Sattelkammer (S/W-Kategorieserie) | Shop, Kategorie Business Tools | ✅ KI-generiert, gekennzeichnet |
+| 24 | kategorie-tools-ki-sattelkammer.webp | KI: Hände ordnen Unterlagen in der Sattelkammer (S/W-Kategorieserie) | Shop, Kategorie Business Tools; Über uns, Abschnitt 01 (seit 10.12.2026, Alt-Text dort: „Hände ordnen Unterlagen und ein Notizbuch auf einem Tisch in der Sattelkammer“) | ✅ KI-generiert, gekennzeichnet |
 | 25 | kategorie-design-ki-reiterin-pferd.webp | KI: Reiterin lehnt den Kopf an ihr Pferd (S/W-Kategorieserie) | Shop, Kategorie Marketing & Design | ✅ KI-generiert, gekennzeichnet |
 | 26 | tournament-planner-ki-galerie-1.webp | KI: Kostenkalkulation je Turnier (Detail) (Galerie) | Produktseite Tournament Planner | ✅ KI-generiert, gekennzeichnet |
 | 27 | tournament-planner-ki-galerie-2.webp | KI: Saisonplan 2027 auf Tablet (Galerie) | Produktseite Tournament Planner | ✅ KI-generiert, gekennzeichnet |
@@ -422,6 +422,19 @@ Die Prompts zeigen die eigenen Gestaltungsentscheidungen (Handout 2.8): Platzhal
 | Alternativtext | „Reiterin sitzt im Stallbüro am Laptop, neben ihr Sattel und Helm“ |
 | Kennzeichnung | „KI-generiert“ in der Bildunterschrift |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ KI-erzeugt, keine reale Person; nicht als Kundin oder Empfehlung dargestellt 5 ✅ Laptop ohne Logo, Helmemblem unscharf und nicht lesbar, kein Markenname 6 ✅ Laptop-Bildschirm nicht sichtbar, zeigt also keine erfundene Oberfläche |
+
+## 39 · KI: Drei Frauen in der Stallgasse (Über uns, Hero, 10.12.2026)
+
+| Feld | Angabe |
+|---|---|
+| Datei | `ueber-uns-ki-geschwister-stall.webp` (1672 × 941 px, 167 KB); Original: `bilder-original/Drei Schwestern im Pferdestall.png` |
+| Seite | `ueber-uns.html`, Hero (Cinematic Hero mit Zoom) |
+| Quelle | KI-generiert mit ChatGPT (OpenAI), erzeugt 10.12.2026; Tarif und Bedingungen wie bei den übrigen KI-Bildern (siehe gemeinsame Angaben, bei Bedarf prüfen) |
+| Prompt (10.12.2026, von der Teilnehmerin) | „Landscape 16:9 photorealistic editorial photograph for EquiBill about page, elegant black and white equestrian brand, fine analog grain, soft window light from left, deep blacks and luminous grays. Three adult sisters in a working European horse stable aisle, photographed candidly at medium distance from behind and in obscured three-quarter profile so not identifiable, distinct natural silhouettes, practical muted riding clothes, boots, one holds a leather halter, quietly talking while standing by a horse looking out over a stall door. Exactly three women. Authentic professional equestrian daily life, understated fashion editorial documentary, timber doors and textured masonry, warm familial body language, no posing, no glamour retouching, no text, no logos. Compose subjects within middle 65 percent for responsive cropping, enough architectural space around them. Strong photographic detail, natural anatomy.“ |
+| Änderungen | kein Zuschnitt, Originalgröße, bereits Schwarz-Weiß, WebP, Metadaten und C2PA-Daten entfallen; Vorschau 240 px |
+| Alternativtext | „Drei Frauen in Reitkleidung unterhalten sich in einer alten Stallgasse, eine lehnt an der Boxentür, in der ein Pferd steht“ |
+| Kennzeichnung | „Symbolbild · KI-generiert“ in der Bildunterschrift |
+| Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ Personen KI-erzeugt, keine reale Person; im Text nicht als echte Schwestern bezeichnet 5 ✅ keine Logos 6 – Stimmungsbild. |
 
 ## Prompts aus dem Chat „Bildprompt für EquiBill“ (30.11.2026)
 
