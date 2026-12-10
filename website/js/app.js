@@ -2548,19 +2548,35 @@
     function chatLinksZeigen(links) {
       if (!Array.isArray(links)) { return; }
       var vorne = window.location.pathname.indexOf('/produkte/') !== -1 ? '../' : '';
-      var zeile = null;
-      links.slice(0, 3).forEach(function (l) {
-        if (!l || typeof l.name !== 'string' || typeof l.pfad !== 'string' || !CHAT_PFAD.test(l.pfad)) { return; }
-        if (!zeile) {
-          zeile = document.createElement('p');
-          zeile.className = 'chat__links';
-          chatLog.appendChild(zeile);
-        }
+      var gueltig = links.slice(0, 3).filter(function (l) {
+        return l && typeof l.name === 'string' && typeof l.pfad === 'string' && CHAT_PFAD.test(l.pfad);
+      });
+      var linkEinfuegen = function (zeile, l, text) {
         var a = document.createElement('a');
         a.href = vorne + l.pfad;
-        a.textContent = l.name.slice(0, 60) + ' ansehen';
+        a.textContent = text;
         zeile.appendChild(a);
-      });
+      };
+      var genau = gueltig.filter(function (l) { return l.vorschlag !== true; });
+      var vorschlaege = gueltig.filter(function (l) { return l.vorschlag === true; });
+      if (genau.length) {
+        var z1 = document.createElement('p');
+        z1.className = 'chat__links';
+        genau.forEach(function (l) { linkEinfuegen(z1, l, l.name.slice(0, 60) + ' ansehen'); });
+        chatLog.appendChild(z1);
+      }
+      // Tippfehler: nicht behaupten, sondern fragen („Meintest du …?“), mit Link zur Seite
+      if (vorschlaege.length) {
+        var z2 = document.createElement('p');
+        z2.className = 'chat__links';
+        z2.appendChild(document.createTextNode('Meintest du '));
+        vorschlaege.forEach(function (l, i) {
+          if (i > 0) { z2.appendChild(document.createTextNode(i === vorschlaege.length - 1 ? ' oder ' : ', ')); }
+          linkEinfuegen(z2, l, l.name.slice(0, 60));
+        });
+        z2.appendChild(document.createTextNode('?'));
+        chatLog.appendChild(z2);
+      }
       chatLog.scrollTop = chatLog.scrollHeight;
     }
 

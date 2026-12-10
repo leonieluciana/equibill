@@ -64,8 +64,8 @@ const KONTAKT = "kontakt@example.de";
 // Satzzeichen). Zusätzlich werden bis zu drei benachbarte Wörter zusammengeschrieben („tournament planer“ →
 // „tournamentplaner“). Jedes Stück wird mit den Schlüsselwörtern des Produkts verglichen; erlaubt sind
 // wenige falsche, fehlende, überzählige oder vertauschte Buchstaben (Abstand nach Damerau-Levenshtein).
-// Kurze Wörter müssen genau stimmen, damit „planen“ nicht „planer“ trifft. Eine Zahl hinter dem Schlüsselwort
-// ersetzt die Regel für dieses Wort.
+// Kurze Wörter müssen genau stimmen, damit „planen“ nicht „planer“ trifft; lange Wörter vertragen mehr Fehler.
+// Eine Zahl hinter dem Schlüsselwort ersetzt die Regel für dieses Wort. Vertauschte Ziffern zählen wie vertauschte Buchstaben.
 const PRODUKT_LINKS: { name: string; pfad: string; woerter: [string, number?][] }[] = [
   { name: "EquiBill Manage", pfad: "software.html", woerter: [
       ["equibillmanage"], ["manage"], ["manager"], ["software"], ["abrechnung"], ["abrechnungssoftware"],
@@ -107,10 +107,25 @@ function textabstand(a: string, b: string, grenze: number): number {
 }
 
 function erlaubteFehler(wort: string): number {
-  return wort.length <= 5 ? 0 : wort.length <= 8 ? 1 : 2;
+  return wort.length <= 5 ? 0 : wort.length <= 8 ? 1 : wort.length <= 12 ? 2 : 3;
 }
 
-function produktLinks(frage: string): { name: string; pfad: string }[] {
+// Kleinster Abstand eines Produkts zur Frage: 0 = genau getroffen, 1 oder mehr = mit Tippfehler, 99 = nicht getroffen.
+function besterAbstand(p: { woerter: [string, number?][] }, stuecke: string[]): number {
+  let best = 99;
+  for (const [wort, fehler] of p.woerter) {
+    const grenze = fehler === undefined ? erlaubteFehler(wort) : fehler;
+    for (const x of stuecke) {
+      const d = textabstand(x, wort, grenze);
+      if (d <= grenze && d < best) best = d;
+    }
+  }
+  return best;
+}
+
+// Genau getroffene Produkte bekommen einen Link („… ansehen“). Bei Tippfehlern ist das Produkt nur ein
+// Vorschlag („Meintest du …?“): vorschlag = true. Genaue Treffer stehen vorn, höchstens drei insgesamt.
+function produktLinks(frage: string): { name: string; pfad: string; vorschlag: boolean }[] {
   const w = wortzerlegung(frage);
   const stuecke: string[] = w.slice();
   for (let i = 0; i < w.length - 1; i++) {
@@ -118,12 +133,11 @@ function produktLinks(frage: string): { name: string; pfad: string }[] {
     if (i < w.length - 2) stuecke.push(w[i] + w[i + 1] + w[i + 2]);
   }
   return PRODUKT_LINKS
-    .filter((p) => p.woerter.some(([wort, fehler]) => {
-      const grenze = fehler === undefined ? erlaubteFehler(wort) : fehler;
-      return stuecke.some((x) => textabstand(x, wort, grenze) <= grenze);
-    }))
+    .map((p) => ({ p, d: besterAbstand(p, stuecke) }))
+    .filter((x) => x.d < 99)
+    .sort((x, y) => x.d - y.d)
     .slice(0, 3)
-    .map((p) => ({ name: p.name, pfad: p.pfad }));
+    .map((x) => ({ name: x.p.name, pfad: x.p.pfad, vorschlag: x.d > 0 }));
 }
 
 // Systemanweisung aus chatbot-regeln.md, Abschnitt 2. Nichts Geheimes darin.
