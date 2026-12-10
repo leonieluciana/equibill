@@ -168,7 +168,7 @@
       <div class="section-head"><span class="label">N° 03</span><h2 id="ds-chatbot">Der Chat mit der <em>KI</em></h2><p>Im Chat beantwortet eine KI Fragen zum Shop. Du chattest nicht mit einem Menschen, und die KI kann sich irren. Bitte gib keine persönlichen Daten ein.</p></div>
       <div class="legal__body">
         <h3>Wozu</h3>
-        <p>Der Chat beantwortet kurze Fragen zu Produkten, Preisen, Lieferung, Widerruf, Bezahlung und Konto. Bei Fragen zu Bestellungen oder Reklamationen verweist er an <code>kontakt@example.de</code> (erfundene Beispieladresse). Er hat keinen Zugriff auf Bestellungen oder Konten und kann nichts bestellen.</p>
+        <p>Der Chat beantwortet kurze Fragen zu Produkten, Preisen, Lieferung, Widerruf, Bezahlung und Konto. Bei Fragen zu Bestellungen oder Reklamationen, bei Unzufriedenheit oder wenn du einen Menschen sprechen möchtest, zeigt er ein Kontaktformular (siehe unten). Die Adresse <code>kontakt@example.de</code> (erfundene Beispieladresse) nennt er nur, wenn du danach fragst. Er hat keinen Zugriff auf Bestellungen oder Konten und kann nichts bestellen.</p>
         <h3>Was wohin geht</h3>
         <p>Erst wenn du im Chat „Verstanden“ wählst, kannst du schreiben. Deine Frage und die letzten Nachrichten des Gesprächs (höchstens 10, jede Frage höchstens 500 Zeichen) gehen an unsere Funktion bei Supabase (Rechenzentrum Frankfurt am Main). Sie ersetzt E-Mail-Adressen und Telefon- oder andere längere Nummern durch Platzhalter und fragt dann die KI Claude von Anthropic (Anthropic PBC, USA). Namen und Anschriften kann die Funktion nicht zuverlässig erkennen: Bitte schreibe sie gar nicht erst in den Chat.</p>
         <h3>Was gespeichert wird</h3>
@@ -184,9 +184,13 @@
             </tbody>
           </table>
         </div>
-        <p>Nicht gespeichert werden Name, E-Mail-Adresse, Anschrift, IP-Adresse (durch uns) und Konto-ID. Fragen und Antworten kann nur lesen, wer das Datenbank-Dashboard öffnet, nicht die Website. Die Verwaltung der Website zeigt nur Summen (Kosten, Anzahl der Fragen je Tag, Seite und Geräteart), keine Texte. Das Protokoll dient der Kosten- und Fehlerkontrolle.</p>
+        <p>Im Chat-Protokoll werden nicht gespeichert: Name, E-Mail-Adresse, Anschrift, IP-Adresse (durch uns) und Konto-ID. Fragen und Antworten kann nur lesen, wer das Datenbank-Dashboard öffnet, nicht die Website. Die Verwaltung der Website zeigt nur Summen (Kosten, Anzahl der Fragen je Tag, Seite und Geräteart), keine Texte. Das Protokoll dient der Kosten- und Fehlerkontrolle.</p>
         <h3>Wie lange</h3>
         <p>Das Protokoll wird nach <b>30&nbsp;Tagen</b> automatisch gelöscht. Welche Aufbewahrungsdauer Anthropic für die gesendeten Texte hat, regeln dessen Bedingungen; für diese Demo ist das nicht geprüft.</p>
+        <h3>Kontaktformular: wenn du einen Menschen sprechen möchtest</h3>
+        <p>Bist du unzufrieden, hast du eine Reklamation, möchtest du eine Bestellung ändern oder stornieren, einen Menschen sprechen, oder kann die KI eine Frage nicht beantworten, zeigt der Chat ein Kontaktformular. Das Formular erzeugt die Website, nicht die KI, und es geht <b>nicht an die KI</b>: Anthropic erhält diese Angaben nicht.</p>
+        <p>Du gibst Name, E-Mail-Adresse und dein Anliegen an, auf Wunsch eine Bestellnummer (nur ein Textfeld, sie wird nicht mit unseren Bestellungen abgeglichen). Erst nach deinem Häkchen und „Absenden“ gehen die Angaben an unsere Funktion bei Supabase (Rechenzentrum Frankfurt am Main). Sie prüft Länge und Format, begrenzt die Zahl der Anfragen (höchstens drei je Gespräch und Stunde, höchstens 20 insgesamt) und speichert sie in einer eigenen Tabelle, getrennt vom Chat-Protokoll. Dazu kommt die zufällige Gesprächsnummer, nur zum Zählen. In deinem Browser wird nichts gespeichert; nach dem Absenden verschwindet das Formular.</p>
+        <p>Lesen und als „erledigt“ markieren kann nur die Verwaltung der Website (Rolle Admin), die Datenbank prüft das. Erledigte Anfragen werden nach <b>30&nbsp;Tagen</b>, offene nach <b>90&nbsp;Tagen</b> automatisch gelöscht (Beispielfristen für diese Demo). Rechtsgrundlage ist die Bearbeitung deiner Anfrage (Art. 6 Abs. 1 lit. b DSGVO). Bitte gib im Formular nur erfundene Daten an: EquiBill ist fiktiv, es antwortet niemand wirklich. Alles nur als Beispiel, nicht rechtlich geprüft.</p>
         <h3>Rechtsgrundlage</h3>
         <p>Beispiel: Beantwortung deiner Frage auf deinen Wunsch (Art. 6 Abs. 1 lit. b DSGVO); Protokoll zur Kosten- und Fehlerkontrolle aus berechtigtem Interesse (Art. 6 Abs. 1 lit. f DSGVO). Die Gesprächsnummer im Browser ist für den Chat technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Alles nur als Beispiel, nicht rechtlich geprüft.</p>
       </div>
@@ -217,7 +221,7 @@
         <ul class="legal__liste">
           <li><b>Supabase</b> (Datenbank und Login, Rechenzentrum Frankfurt am Main) verarbeitet die Daten in unserem Auftrag.</li>
           <li><b>GitHub</b> (Veröffentlichung der Website) verarbeitet beim Aufruf technisch deine IP-Adresse.</li>
-          <li><b>Anthropic</b> (KI Claude im Chat) erhält die Fragen und letzten Nachrichten, nachdem E-Mail-Adressen und Nummern ersetzt wurden, nur wenn du den Chat nutzt.</li>
+          <li><b>Anthropic</b> (KI Claude im Chat) erhält die Fragen und letzten Nachrichten, nachdem E-Mail-Adressen und Nummern ersetzt wurden, nur wenn du den Chat nutzt. Die Angaben des Kontaktformulars erhält Anthropic nicht.</li>
         </ul>
         <p>Alle drei Anbieter haben ihren Sitz in den USA. Ob und wie ein Zugriff von dort möglich ist, regeln die Verträge mit den Anbietern; für diese Demo ist das nicht rechtlich geprüft. Wir verkaufen keine Daten und geben nichts an Werbe- oder Analysedienste weiter.</p>
         <h3>Deine Rechte</h3>
@@ -230,7 +234,7 @@
           <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77)</li>
         </ul>
         <p>Für ein echtes Unternehmen stünde hier die Kontaktadresse für solche Anfragen. Die Angaben von EquiBill sind erfunden, unter ihnen ist niemand erreichbar.</p>
-        <p class="legal__stand label">Stand: 04.12.2026 · Beispiel-Datenschutzerklärung · keine Rechtsberatung</p>
+        <p class="legal__stand label">Stand: 10.12.2026 · Beispiel-Datenschutzerklärung · keine Rechtsberatung</p>
       </div>
     </section>
   </main>
@@ -260,7 +264,7 @@
       <div class="chat__notice" data-chat-notice>
         <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren.</p>
         <p>Gib <strong>keine persönlichen Daten</strong> ein: keinen Namen, keine E-Mail-Adresse, keine Telefonnummer, keine Anschrift, keine Zahlungsdaten.</p>
-        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Dazu speichern wir, auf welcher Seite du fragst und ob du am Handy oder am Computer bist. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
+        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Dazu speichern wir, auf welcher Seite du fragst und ob du am Handy oder am Computer bist. Möchtest du einen Menschen sprechen, zeigt der Chat ein Kontaktformular: Es geht nicht an die KI und wird erst nach deinem Häkchen gespeichert (erledigte Anfragen 30&nbsp;Tage, offene 90&nbsp;Tage). EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
         <button type="button" class="btn chat__ok" data-chat-ok>Verstanden</button>
       </div>
       <div class="chat__log" role="log" aria-live="polite" aria-label="Chat-Verlauf" tabindex="0" data-chat-log hidden></div>
