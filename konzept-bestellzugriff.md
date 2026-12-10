@@ -78,3 +78,7 @@ Pflichttests („wie ein Angreifer“):
 
 - Reicht Variante A für die Abgabe und Präsentation, oder soll B als Lernbeispiel gebaut werden?
 - Sollen Bestellungen nach dem Löschfrist-Prinzip (30 Tage) im Protokoll bleiben oder gar nicht? (Empfehlung: gar nicht.)
+
+## 10. Stand der Umsetzung (10.12.2026)
+
+**Variante A ist gebaut:** Bereich „Meine Bestellungen“ in `konto.html` (siehe `CLAUDE.md` Kap. 18). Nur lesen, ohne KI, keine Datenbankänderung. Hinweis aus der Umsetzung: Ein Admin darf per Zugriffsregel alle Bestellungen lesen; die Abfrage filtert deshalb zusätzlich auf die eigene `konto_id`. Variante B und C sind nicht gebaut.
