@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.7 · Stand 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, noch nicht in Supabase); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.7 · Stand 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -1297,7 +1297,7 @@ Keine destruktive Änderung: Keine Tabelle, Spalte oder Beziehung entfällt, kei
 
 Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protokoll` und keine Zeile geändert. Die Aussage „Lesen nur im Dashboard“ (E39) gilt für **Texte** und für die **Tabelle** weiter; neu ist nur die Auswertung als Summen.
 
-**Tests:** `supabase/tests_chat.sql`, Tests 5A (anon: Aufruf verboten), 5B (authenticated, nicht Admin: `EB_ZUGRIFF`), 5C (Admin-Konto: JSON mit Zahlen, die zum Table Editor passen, `tage` = 14 meldet `EB_EINGABE`). **Noch nicht ausgeführt.**
+**Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
 ### Version 1.6 (09.12.2026, Tag 53: Chatbot im Shop, Protokoll)
 
