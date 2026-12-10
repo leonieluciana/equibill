@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.7 · Stand 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.8 · Stand 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; dokumentiert, noch nicht in Supabase umgesetzt); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -40,11 +40,11 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Angabe | Wert |
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
-| Version | 1.7 |
-| Stand | 09.12.2026 |
+| Version | 1.8 |
+| Stand | 10.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 (geplant) die Protokoll-Tabelle `chat_protokoll` mit 10 Spalten (E36), ebenfalls ohne Verbindung |
+| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 (geplant) die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -102,7 +102,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 9 | `abonnements` | individuell vereinbarte Software-Verträge | 15 | `abonnement_id` |
 | | **Summe Shop** | | **107** | |
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
-| 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit), 30 Tage | 10 | `chat_id` |
+| 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit; seit 1.8 auch Modell, Anweisungsfassung, Seite, Geräteart, Cache-Tokens), 30 Tage | 16 | `chat_id` |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
 
@@ -352,8 +352,14 @@ Zweck: Kosten- und Fehlerkontrolle des Chatbots (Aufgabe Tag 53, `chatbot-regeln
 | `tokens_aus` | `INTEGER` | – | **nur bei `ok`**, dann Pflicht, CHECK `0 … 10000`; sonst NULL | `96` | von Claude gemeldete Ausgabe-Tokens |
 | `kosten_mikro_usd` | `INTEGER` | – | **nur bei `ok`**, dann Pflicht, CHECK `0 … 1000000`; sonst NULL | `1420` | geschätzte Kosten in **Millionstel US-Dollar** (1.000.000 = 1 $), aus den Tokens berechnet (E41) |
 | `antwortzeit_ms` | `INTEGER` | – | Pflicht, NOT NULL, CHECK `0 … 120000` | `1480` | Dauer von Eingang bis Antwort der Funktion in Millisekunden |
+| `modell` | `TEXT` | – | **nur bei `ok`** (seit 1.8, E47), von der Funktion dann immer gefüllt (die Datenbank lässt NULL zu, weil ältere Zeilen die Angabe nicht haben); 1 bis 60 Zeichen aus `a–z`, `0–9`, `.`, `-`; sonst NULL | `claude-haiku-5-5` | Modell, das geantwortet hat; für „Kosten je Modell“ (E49) |
+| `anweisung_version` | `TEXT` | – | **nur bei `ok`** (seit 1.8, E50), von der Funktion dann immer gefüllt (Datenbank lässt NULL zu, ältere Zeilen); 1 bis 20 Zeichen aus `a–z`, `0–9`, `.`, `-`; sonst NULL | `1.0` | Fassung der Systemanweisung (Konstante in der Funktion, bei jeder Änderung hochgezählt); für „Wurde eine Änderung teurer?“ (E49, E50) |
+| `seite` | `TEXT` | – | **nur bei `ok`** (seit 1.8, E48), 1 bis 60 Zeichen aus `a–z`, `0–9`, `/`, `_`, `.`, `-`, sonst NULL | `produkte/tournament-planner.html` | Seite der Website, auf der gefragt wurde: nur der Dateipfad aus einer festen Liste, ohne Parameter und Anker |
+| `geraet` | `TEXT` | – | **nur bei `ok`** (seit 1.8, E48), CHECK in (`handy`, `computer`), sonst NULL | `handy` | grobe Geräteart nach Fensterbreite (unter 768 px = `handy`); kein Gerätename, kein User-Agent |
+| `tokens_cache_lesen` | `INTEGER` | – | **nur bei `ok`** (seit 1.8, E47), von der Funktion dann immer gefüllt (Datenbank lässt NULL zu, ältere Zeilen); CHECK `0 … 200000`; sonst NULL | `0` | aus dem Zwischenspeicher gelesene Eingabe-Tokens (`cache_read_input_tokens`); derzeit immer 0, weil der Chat keinen Cache nutzt |
+| `tokens_cache_schreiben` | `INTEGER` | – | **nur bei `ok`** (seit 1.8, E47), von der Funktion dann immer gefüllt (Datenbank lässt NULL zu, ältere Zeilen); CHECK `0 … 200000`; sonst NULL | `0` | in den Zwischenspeicher geschriebene Eingabe-Tokens (`cache_creation_input_tokens`); derzeit immer 0 |
 
-**Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, Telefonnummern, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsdaten, Gerätemerkmale, Herkunftsadresse (E36, E38). Bei abgelehnten Anfragen (`zu_lang`, `zu_viele_anfragen`, `ungueltig`) und bei Fehlern wird **kein Text** gespeichert.
+**Bewusst nicht in der Tabelle:** Namen, E-Mail-Adressen, Anschrift, Telefonnummern, IP-Adresse, Konto-ID, Bestellnummer, Zahlungsdaten, Gerätemerkmale (bis auf die grobe Geräteart `handy`/`computer`, E48), Herkunftsadresse (E36, E38). Seit 1.8 gilt für Modell, Anweisungsfassung, Seite, Geräteart und Cache-Tokens dasselbe wie für Texte und Tokens: nur bei `ok`, sonst leer (Prüfregel `chat_protokoll_zusatz_je_status`). Bei abgelehnten Anfragen (`zu_lang`, `zu_viele_anfragen`, `ungueltig`) und bei Fehlern wird **kein Text** gespeichert.
 
 ---
 
@@ -529,6 +535,12 @@ erDiagram
         int tokens_aus "nur bei ok"
         int kosten_mikro_usd "nur bei ok"
         int antwortzeit_ms "Pflicht"
+        text modell "nur bei ok, seit 1.8"
+        text anweisung_version "nur bei ok, seit 1.8"
+        text seite "nur bei ok, Dateipfad"
+        text geraet "nur bei ok, handy oder computer"
+        int tokens_cache_lesen "nur bei ok, seit 1.8"
+        int tokens_cache_schreiben "nur bei ok, seit 1.8"
     }
 
     bestellungen {
@@ -725,6 +737,10 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E44 | **Statuswerte:** `ok` (beantwortet), `zu_lang` (Frage über 500 Zeichen), `zu_viele_anfragen` (Mengenbremse), `ungueltig` (falsches Format, leere Frage, keine UUID, falscher Verlauf), `claude_fehler` (Anfrage an Claude schlug fehl oder Zeitüberschreitung), `intern_fehler` (alles andere, z. B. Produktliste nicht lesbar). Roh-Fehlermeldungen von Claude werden **nicht** gespeichert und nicht an die Website gegeben | Fehlerarten unterscheiden, ohne Interna preiszugeben |
 | E45 | **Chat-Kennzahlen in der Verwaltung, nur Zahlen, keine Texte** (1.7): `admin.html` bekommt den Tab „Chatbot“. Er zeigt Anfragen, Antworten, Gespräche, Ablehnungen, Fehler, Fehlerquote, Tokens, Kosten, Antwortzeit, Anzahl je Status und den Verlauf je Tag. **Fragen und Antworten bleiben nur im Dashboard lesbar** (Entscheidung der Teilnehmerin 09.12.2026: keine Texte). E39 gilt für die Tabelle unverändert: weiterhin kein Recht und keine Zugriffsregel für `anon`, `authenticated` und Admin | Kosten und Qualität des Chatbots sollen ohne Dashboard-Besuch sichtbar sein; Texte können trotz Ersetzen noch Namen oder Anschriften enthalten und bleiben deshalb draußen |
 | E46 | **Der Weg zu den Zahlen ist die Funktion `chat_auswerten(tage)`** (`security definer`, `search_path` leer, `tage` nur 7 oder 30): Sie prüft zuerst selbst `ist_admin()` (sonst `EB_ZUGRIFF`), liefert nur Summen als `jsonb` und keine Tabellenzeile; Ausführungsrecht nur für `authenticated`, nicht für `anon`. Die Tabelle bekommt kein neues Recht | Ohne Leserecht auf die Tabelle geht es nur über eine Funktion mit Eigentümerrechten (`security definer`); deshalb die eigene Prüfung, die feste Suchreihenfolge und die Beschränkung auf Summen. Abgelehnte Anfragen sind Mindestwerte (E43: nur mit gültiger Gesprächsnummer, höchstens 10 je Minute) |
+| E47 | **Sechs neue Spalten in `chat_protokoll`** (1.8, Kosten-Dashboard): `modell`, `anweisung_version`, `seite`, `geraet`, `tokens_cache_lesen`, `tokens_cache_schreiben`. Alle nur bei Status `ok`, sonst leer (eine neue Prüfregel `chat_protokoll_zusatz_je_status`); ältere Zeilen bleiben unverändert mit NULL. Die Spalten werden **nur ergänzt**, keine vorhandene Spalte, Regel oder Zeile ändert sich | Die Folie „Was das Kosten-Dashboard zeigen muss“ verlangt Kosten je Modell und je Fassung der Anweisung (Punkt 6), Cache getrennt von Eingabe und Ausgabe (Punkt 3) sowie Seiten und Geräte (Punkt 4); das ist mit den zehn bisherigen Spalten nicht auszuwerten. `modell` und `anweisung_version` sind Fachangaben ohne Personenbezug |
+| E48 | **Seite und grobe Geräteart werden protokolliert** (Entscheidung der Teilnehmerin 10.12.2026, „Ja, grob“): `seite` ist nur der Dateipfad der Website (z. B. `shop.html`), den die Funktion gegen eine feste Liste prüft (sonst NULL); `geraet` ist nur `handy` oder `computer`. **Kein** User-Agent, **keine** IP, **keine** Parameter, **kein** Anker, **kein** Bildschirmmaß. Die Datenschutzseite und der Hinweis im Chat nennen es | Nutzungsauswertung ohne Wiedererkennen: Pfad und Geräteart reichen für „Von welchen Seiten und Geräten wird gefragt?“. Die Gesprächsnummer bleibt zufällig und ohne Konto (E42) |
+| E49 | **Kosten-Übersicht in `chat_auswerten`** (1.8): zusätzlich zu den bisherigen Summen liefert die Funktion (a) Kosten heute und im laufenden Monat (deutsche Zeit, unabhängig vom Zeitraum 7/30), eine **lineare Hochrechnung bis Monatsende** (Kosten im Monat geteilt durch die vergangenen Tage, mal Tage im Monat) und den Vergleich mit einem **Monatsbudget von 5 US-Dollar** (Entscheidung der Teilnehmerin 10.12.2026, als Konstante in der Funktion), (b) Kosten je Gespräch (Durchschnitt, die fünf teuersten Gespräche mit den ersten acht Zeichen der Gesprächsnummer, Fragen und Kosten), (c) Tokens inklusive Cache getrennt, (d) Fragen und Gespräche je Tag, Antworten je Seite (bis zu 10) und je Geräteart, (e) Anteil aller Anfragen ohne Antwort (abgelehnt plus Fehler), (f) Kosten je Modell und je Fassung der Anweisung. Weiterhin **nur Summen**, keine Zeile und kein Text (E45, E46) | Die sechs Punkte der Folie; die Datenbank rechnet, die Seite zeigt an (wie bei der Statistik). Das Budget ist eine Annahme der Teilnehmerin für diese Demo, kein Wert des Anbieters; ändern geht in einer Zeile der Funktion. Die Hochrechnung ist früh im Monat ungenau und wird dort so erklärt |
+| E50 | **Fassung der Anweisung und Cache** (1.8): `anweisung_version` kommt aus einer Konstante `ANWEISUNG_VERSION` in `supabase/functions/chat/index.ts` (1.0 = Fassung vom 09.12.2026 aus `chatbot-regeln.md`); wer die Systemanweisung ändert, zählt sie hoch, sonst lässt sich nicht erkennen, ob eine Änderung teurer wurde. Der Chat nutzt **keinen Cache**; die Funktion speichert trotzdem die von Claude gemeldeten Cache-Tokens (bei fehlender Angabe 0). Die Kostenformel (E41) rechnet Cache-Tokens **nicht** ein; erscheinen einmal Werte über 0, muss sie angepasst werden, und das Dashboard weist darauf hin | Ehrlich auswerten, was tatsächlich gemessen wird: nichts behaupten, das nicht protokolliert ist. Die Cache-Spalten verhindern, dass ein späteres Einschalten des Caches unbemerkt Kosten falsch ausweist |
 
 ---
 
@@ -1299,6 +1315,21 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
+### Version 1.8 (10.12.2026, Kosten-Dashboard für den Chatbot)
+
+**Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 13, danach Funktion `chat`, Chatfenster und Tab „Chatbot“). Grundlage: Folie „Was das Kosten-Dashboard zeigen muss“ (sechs Punkte). Abgleich vor der Umsetzung: Punkt 5 (Fehler) war schon vollständig, Punkt 1, 2, 3, 4 und 6 fehlten ganz oder teilweise. Entscheidungen der Teilnehmerin 10.12.2026: Monatsbudget 5 US-Dollar, Seite und grobe Geräteart protokollieren (E48).
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä31 | `chat_protokoll`: sechs neue Spalten `modell`, `anweisung_version`, `seite`, `geraet`, `tokens_cache_lesen`, `tokens_cache_schreiben` (alle nullable, ältere Zeilen NULL) | neue Spalten (`add column if not exists`), nicht destruktiv | E47 |
+| Ä32 | `chat_protokoll`: Prüfregeln für die neuen Spalten (Zeichen und Längen, `geraet` nur `handy`/`computer`, Cache-Tokens 0 bis 200000) und `chat_protokoll_zusatz_je_status` (nur bei `ok` gefüllt); Spaltenrechte unverändert (Tabellenrecht der Rolle `service_role` gilt auch für neue Spalten) | neue Regeln auf neue Spalten | E47 |
+| Ä33 | Funktion `chat_auswerten(tage)` ersetzt (`create or replace`, gleiche Unterschrift, gleiche Rechte): zusätzlich Kosten heute und im Monat, Hochrechnung, Budget, Kosten je Gespräch, Tokens mit Cache, Fragen und Gespräche je Tag, Antworten je Seite und Geräteart, Anteil ohne Antwort, Kosten je Modell und je Fassung der Anweisung | geänderte Funktion, nur Summen | E49 |
+| Ä34 | Funktion `chat`: schreibt Modell, Fassung der Anweisung (`ANWEISUNG_VERSION`), Cache-Tokens, Seite und Geräteart; Seite wird gegen eine feste Liste geprüft | Funktion | E47, E48, E50 |
+| Ä35 | Chatfenster: schickt Dateipfad der Seite und `handy`/`computer` mit; Hinweis im Chat und Datenschutzseite nennen es | Website | E48 |
+| Ä36 | Verwaltung (`admin.html`): Tab „Chatbot“ zeigt Kostenübersicht mit Budget, Kosten je Gespräch, Tokens, Nutzung (Gespräche und Fragen je Tag, Seiten, Geräte), Fehler und Ablehnungen sowie Kosten je Modell und Anweisungsfassung | Website | E49 |
+
+Nicht destruktiv: keine Spalte entfernt oder verengt, keine Zeile gelöscht oder geändert, keine Rechte erweitert. Die Aussage „Lesen nur im Dashboard“ (E39) gilt weiter; die Verwaltung sieht nur Summen (E45, E46). Neu erfasst werden nur Seitenpfad und `handy`/`computer` (E48). **Status: dokumentiert, noch nicht umgesetzt.**
+
 ### Version 1.6 (09.12.2026, Tag 53: Chatbot im Shop, Protokoll)
 
 **Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 11 lief am 09.12.2026 im SQL Editor, Tests siehe unten). Grundlage: Aufgabe Tag 53 (`_archiv/Tag53_Aufgabe_Chatbot_im_Shop.pdf`) und `chatbot-regeln.md`. Sicherung der Fassung 1.5: Git-Commit 2135459.
@@ -1545,6 +1576,8 @@ Grundlage: Aufgabe Tag 53, `chatbot-regeln.md`. Die Website schickt Fragen an di
 | Personenbezug | E-Mail und Telefon werden vor Speichern **und** vor dem Senden an Claude ersetzt (E38); Hinweis im Chat vor der ersten Frage: KI, keine persönlichen Daten eingeben, 30 Tage Speicherdauer |
 | Speicherdauer | täglicher Löschauftrag nach 30 Tagen (E40) |
 | Datenschutzseite | `datenschutz.html` bekommt einen Abschnitt Chatbot (Empfänger Anthropic, Zweck, Speicherdauer; „Beispiel, nicht rechtlich geprüft“) |
+
+**Kosten-Dashboard (seit 1.8, E47–E50):** `chat_protokoll` bekommt sechs Spalten (Modell, Fassung der Anweisung, Seite, Geräteart, zwei Cache-Zähler); `chat_auswerten` rechnet daraus Kosten heute und im Monat mit Hochrechnung und Budget (5 $), Kosten je Gespräch, Tokens, Nutzung, Fehleranteil sowie Kosten je Modell und je Anweisungsfassung. Wer die Systemanweisung ändert, zählt `ANWEISUNG_VERSION` in `index.ts` hoch.
 
 **Letzter Check vor dem Ausführen** (nach dem Schreiben des SQL, Test als `anon` und `authenticated`): Lesen, Eintragen, Ändern und Löschen ohne Recht · Status `ok` ohne Texte oder Tokens · Status `zu_lang` mit Texten · zu lange Texte · Funktionen über eigene Tabellen umlenken.
 

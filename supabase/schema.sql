@@ -1,6 +1,6 @@
 -- =====================================================================
 -- EquiBill – Datenbankschema für Supabase (schema.sql)
--- Stand: 09.12.2026 (Teil 12: Chat-Kennzahlen) · Grundlage: datenmodell.md, Version 1.7
+-- Stand: 10.12.2026 (Teil 13: Kosten-Dashboard Chat) · Grundlage: datenmodell.md, Version 1.8
 -- =====================================================================
 --
 -- WAS DIESE DATEI TUT
@@ -27,6 +27,10 @@
 --      100 % (datenmodell.md v1.5, E35); nur die Auswertung wird ersetzt
 --  11. Chatbot: Tabelle chat_protokoll, Rechte nur für die Funktion chat,
 --      täglicher Löschauftrag nach 30 Tagen (datenmodell.md v1.6, E36–E44)
+--  12. Chat-Kennzahlen für die Verwaltung: Funktion chat_auswerten
+--      (datenmodell.md v1.7, E45–E46)
+--  13. Kosten-Dashboard Chat: sechs neue Spalten in chat_protokoll und
+--      erweiterte Funktion chat_auswerten (datenmodell.md v1.8, E47–E50)
 --
 -- WIEDERHOLBAR
 --   Die Datei darf mehrfach laufen.
@@ -1942,6 +1946,336 @@ $$;
 
 -- Nur Angemeldete dürfen aufrufen (Nicht-Admins bekommen EB_ZUGRIFF),
 -- Besucher gar nicht.
+revoke all     on function public.chat_auswerten(integer) from public, anon, authenticated;
+grant  execute on function public.chat_auswerten(integer) to   authenticated;
+
+commit;
+
+
+-- =====================================================================
+-- 13. CHATBOT: KOSTEN-DASHBOARD (datenmodell.md v1.8, E47–E50)
+-- =====================================================================
+-- 13.1 Sechs neue Spalten in chat_protokoll (Ä31) und ihre Prüfregeln (Ä32)
+-- 13.2 Funktion chat_auswerten neu (Ä33): zusätzlich Kosten heute und im
+--      Monat mit Hochrechnung und Budget, Kosten je Gespräch, Tokens mit
+--      Cache, Nutzung (Gespräche und Fragen je Tag, Seiten, Geräte),
+--      Anteil ohne Antwort, Kosten je Modell und je Anweisungsfassung.
+--
+-- NICHT DESTRUKTIV: Es werden nur Spalten HINZUGEFÜGT (add column if not
+-- exists). Keine Spalte wird entfernt oder verengt, keine Zeile geändert
+-- oder gelöscht, kein Recht erweitert. Ältere Zeilen behalten NULL in den
+-- neuen Spalten. Wiederholbar: Spalten nur, wenn sie fehlen; die neuen
+-- Prüfregeln werden vor dem Anlegen entfernt, wenn es sie schon gibt (sie
+-- gelten nur für die neuen Spalten). Das Tabellenrecht der Rolle
+-- service_role (select, insert, Teil 11.2) gilt automatisch auch für die
+-- neuen Spalten; Besucher, Angemeldete und Admin bekommen KEIN Recht (E39).
+begin;
+
+alter table public.chat_protokoll
+  add column if not exists modell                  text,
+  add column if not exists anweisung_version       text,
+  add column if not exists seite                   text,
+  add column if not exists geraet                  text,
+  add column if not exists tokens_cache_lesen      integer,
+  add column if not exists tokens_cache_schreiben  integer;
+
+-- Zeichen und Längen. Die Funktion „chat“ prüft Seite und Geräteart vorher
+-- selbst gegen eine feste Liste; diese Regeln sind das Sicherheitsnetz
+-- dahinter (kein @, keine Leerzeichen, keine Parameter oder Anker).
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_modell;
+alter table public.chat_protokoll add  constraint chat_protokoll_modell
+  check (modell is null or modell ~ '^[a-z0-9.-]{1,60}$');
+
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_anweisung_version;
+alter table public.chat_protokoll add  constraint chat_protokoll_anweisung_version
+  check (anweisung_version is null or anweisung_version ~ '^[a-z0-9.-]{1,20}$');
+
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_seite;
+alter table public.chat_protokoll add  constraint chat_protokoll_seite
+  check (seite is null or seite ~ '^[a-z0-9/_.-]{1,60}$');
+
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_geraet;
+alter table public.chat_protokoll add  constraint chat_protokoll_geraet
+  check (geraet is null or geraet in ('handy', 'computer'));
+
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_tokens_cache_lesen;
+alter table public.chat_protokoll add  constraint chat_protokoll_tokens_cache_lesen
+  check (tokens_cache_lesen is null or tokens_cache_lesen between 0 and 200000);
+
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_tokens_cache_schreiben;
+alter table public.chat_protokoll add  constraint chat_protokoll_tokens_cache_schreiben
+  check (tokens_cache_schreiben is null or tokens_cache_schreiben between 0 and 200000);
+
+-- Wie bei Texten und Tokens (E37, E44): Die neuen Angaben gibt es NUR bei
+-- Status „ok“. Bei jedem anderen Status müssen alle sechs leer sein.
+-- Bei „ok“ sind sie erlaubt, aber nicht erzwungen, weil ältere Zeilen sie
+-- nicht haben (die Funktion füllt sie immer).
+alter table public.chat_protokoll drop constraint if exists chat_protokoll_zusatz_je_status;
+alter table public.chat_protokoll add  constraint chat_protokoll_zusatz_je_status
+  check (
+    status = 'ok'
+    or (modell is null and anweisung_version is null and seite is null
+        and geraet is null and tokens_cache_lesen is null
+        and tokens_cache_schreiben is null));
+
+commit;
+
+
+-- 13.2 Funktion chat_auswerten (ersetzt die Fassung aus Teil 12)
+-- Gleiche Unterschrift (tage integer, Rückgabe jsonb), gleiche Rechte:
+-- security definer, prüft als Erstes selbst ist_admin(), liefert nur
+-- Summen, feste Suchreihenfolge (search_path leer). Aufruf:
+--   rpc('chat_auswerten', { tage: 30 })   erlaubt: 7 oder 30
+-- Ablehnungen: EB_ZUGRIFF (nicht Admin), EB_EINGABE (tage nicht 7 oder 30)
+--
+-- Rückgabe (jsonb), neu seit Teil 13 mit (neu) markiert:
+--   kosten (neu)       heute und im Monat (deutsche Zeit, unabhängig von
+--                      tage), Hochrechnung bis Monatsende, Budget,
+--                      Anteile am Budget
+--   kennzahlen         wie bisher, dazu Cache-Tokens und Anteil ohne
+--                      Antwort (neu)
+--   gespraeche (neu)   Anzahl, Kosten je Gespräch (Durchschnitt), Fragen
+--                      je Gespräch, die fünf teuersten (erste 8 Zeichen
+--                      der zufälligen Gesprächsnummer, Fragen, Kosten)
+--   status             wie bisher
+--   verlauf            je Tag: Antworten, Gespräche (neu), Kosten
+--   seiten, geraete (neu)   Antworten je Seite (bis 10) und je Geräteart
+--   modelle, anweisungen (neu)   Antworten, Kosten, Kosten je Antwort
+--
+-- BUDGET: 5 US-Dollar im Monat = 5.000.000 Millionstel Dollar (Annahme der
+-- Teilnehmerin für diese Demo, E49). Ändern: Zahl bei v_budget ersetzen.
+-- HOCHRECHNUNG: Kosten im Monat / vergangene Tage x Tage im Monat. Früh im
+-- Monat ungenau (die Seite sagt das).
+-- Ohne Angabe: Zeilen aus der Zeit vor Teil 13 haben keine Seite, kein
+-- Gerät, kein Modell und keine Anweisungsfassung und erscheinen als
+-- "(ohne Angabe)".
+begin;
+
+create or replace function public.chat_auswerten(tage integer)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_budget        constant bigint := 5000000;   -- 5 $ in Millionstel Dollar (E49)
+  v_ab            timestamptz;
+  v_heute         date;
+  v_heute_ab      timestamptz;
+  v_monat_start   timestamp;
+  v_monat_ab      timestamptz;
+  v_tage_im_monat integer;
+  v_vergangen     numeric;
+  v_kosten_heute  bigint;
+  v_kosten_monat  bigint;
+  v_hochrechnung  bigint;
+  v_kosten        jsonb;
+  v_kennzahlen    jsonb;
+  v_gespraeche    jsonb;
+  v_status        jsonb;
+  v_verlauf       jsonb;
+  v_seiten        jsonb;
+  v_geraete       jsonb;
+  v_modelle       jsonb;
+  v_anweisungen   jsonb;
+begin
+  if not coalesce((select public.ist_admin()), false) then
+    raise exception 'EB_ZUGRIFF' using errcode = 'P0001';
+  end if;
+  if tage is null or tage not in (7, 30) then
+    raise exception 'EB_EINGABE' using errcode = 'P0001', detail = 'tage';
+  end if;
+
+  v_ab := ((now() at time zone 'Europe/Berlin')::date - (tage - 1))
+          ::timestamp at time zone 'Europe/Berlin';
+
+  -- Kosten heute und im Monat (deutsche Zeit), Hochrechnung, Budget ------
+  v_heute         := (now() at time zone 'Europe/Berlin')::date;
+  v_heute_ab      := v_heute::timestamp at time zone 'Europe/Berlin';
+  v_monat_start   := date_trunc('month', v_heute::timestamp);
+  v_monat_ab      := v_monat_start at time zone 'Europe/Berlin';
+  v_tage_im_monat := extract(day from (v_monat_start + interval '1 month' - interval '1 day'))::integer;
+  v_vergangen     := extract(epoch from (now() - v_monat_ab)) / 86400.0;
+
+  select coalesce(sum(kosten_mikro_usd) filter (where erstellt_am >= v_heute_ab), 0),
+         coalesce(sum(kosten_mikro_usd), 0)
+  into v_kosten_heute, v_kosten_monat
+  from public.chat_protokoll
+  where status = 'ok' and erstellt_am >= v_monat_ab;
+
+  v_hochrechnung := case when v_vergangen > 0
+                         then round(v_kosten_monat * v_tage_im_monat / v_vergangen)
+                    end;
+
+  v_kosten := jsonb_build_object(
+    'heute_mikro_usd',         v_kosten_heute,
+    'monat_mikro_usd',         v_kosten_monat,
+    'hochrechnung_mikro_usd',  v_hochrechnung,
+    'budget_mikro_usd',        v_budget,
+    'monat_anteil_budget',     round(100.0 * v_kosten_monat / v_budget, 2),
+    'hochrechnung_anteil_budget', round(100.0 * v_hochrechnung / v_budget, 2),
+    'tag_im_monat',            extract(day from v_heute)::integer,
+    'tage_im_monat',           v_tage_im_monat
+  );
+
+  -- Kennzahlen im gewählten Zeitraum --------------------------------------
+  select jsonb_build_object(
+           'anfragen',            count(*),
+           'antworten',           count(*) filter (where status = 'ok'),
+           'gespraeche',          count(distinct gespraech_id) filter (where status = 'ok'),
+           'abgelehnt',           count(*) filter (where status in ('zu_lang', 'zu_viele_anfragen', 'ungueltig')),
+           'fehler',              count(*) filter (where status in ('claude_fehler', 'intern_fehler')),
+           'fehlerquote',         case when count(*) = 0 then null
+                                  else round(100.0 * count(*) filter (where status in ('claude_fehler', 'intern_fehler')) / count(*), 1) end,
+           'ohne_antwort_quote',  case when count(*) = 0 then null
+                                  else round(100.0 * count(*) filter (where status <> 'ok') / count(*), 1) end,
+           'tokens_ein',          coalesce(sum(tokens_ein)  filter (where status = 'ok'), 0),
+           'tokens_aus',          coalesce(sum(tokens_aus)  filter (where status = 'ok'), 0),
+           'tokens_cache_lesen',  coalesce(sum(tokens_cache_lesen)     filter (where status = 'ok'), 0),
+           'tokens_cache_schreiben',
+                                  coalesce(sum(tokens_cache_schreiben) filter (where status = 'ok'), 0),
+           'kosten_mikro_usd',    coalesce(sum(kosten_mikro_usd) filter (where status = 'ok'), 0),
+           'kosten_je_antwort_mikro_usd',
+                                  round(avg(kosten_mikro_usd) filter (where status = 'ok')),
+           'antwortzeit_mittel_ms',
+                                  round(avg(antwortzeit_ms) filter (where status = 'ok')),
+           'antwortzeit_p95_ms',  round((percentile_cont(0.95) within group (order by antwortzeit_ms)
+                                          filter (where status = 'ok'))::numeric)
+         )
+  into v_kennzahlen
+  from public.chat_protokoll
+  where erstellt_am >= v_ab;
+
+  -- Kosten je Gespräch: Durchschnitt und die fünf teuersten ---------------
+  -- Gezeigt werden nur die ersten 8 Zeichen der zufälligen Gesprächsnummer.
+  with g as (
+    select gespraech_id,
+           count(*)                       as fragen,
+           sum(kosten_mikro_usd)          as kosten,
+           min(erstellt_am)               as erste
+    from public.chat_protokoll
+    where status = 'ok' and erstellt_am >= v_ab
+    group by gespraech_id
+  )
+  select jsonb_build_object(
+           'anzahl',                        count(*),
+           'kosten_je_gespraech_mikro_usd', round(avg(kosten)),
+           'fragen_je_gespraech',           round(avg(fragen), 1),
+           'teuerste', (
+             select coalesce(jsonb_agg(jsonb_build_object(
+                      'nr',               left(t.gespraech_id::text, 8),
+                      'fragen',           t.fragen,
+                      'kosten_mikro_usd', t.kosten
+                    ) order by t.kosten desc, t.erste), '[]'::jsonb)
+             from (select * from g order by kosten desc, erste limit 5) as t
+           )
+         )
+  into v_gespraeche
+  from g;
+
+  -- Anzahl je Status (alle sechs, auch mit 0) ------------------------------
+  select jsonb_agg(jsonb_build_object('status', s.status, 'anzahl', coalesce(c.anzahl, 0)) order by s.nr)
+  into v_status
+  from (values (1, 'ok'), (2, 'zu_lang'), (3, 'zu_viele_anfragen'), (4, 'ungueltig'),
+               (5, 'claude_fehler'), (6, 'intern_fehler')) as s(nr, status)
+  left join (
+    select status, count(*) as anzahl
+    from public.chat_protokoll
+    where erstellt_am >= v_ab
+    group by status
+  ) as c on c.status = s.status;
+
+  -- Verlauf je Tag (deutsche Zeit), auch Tage ohne Chat ---------------------
+  select jsonb_agg(jsonb_build_object(
+           'tag',               to_char(t.tag, 'YYYY-MM-DD'),
+           'antworten',         coalesce(d.antworten, 0),
+           'gespraeche',        coalesce(d.gespraeche, 0),
+           'kosten_mikro_usd',  coalesce(d.kosten, 0)
+         ) order by t.tag)
+  into v_verlauf
+  from generate_series(
+         (v_ab at time zone 'Europe/Berlin')::date,
+         (now() at time zone 'Europe/Berlin')::date,
+         interval '1 day') as t(tag)
+  left join (
+    select (erstellt_am at time zone 'Europe/Berlin')::date                       as tag,
+           count(*) filter (where status = 'ok')                                  as antworten,
+           count(distinct gespraech_id) filter (where status = 'ok')              as gespraeche,
+           coalesce(sum(kosten_mikro_usd) filter (where status = 'ok'), 0)        as kosten
+    from public.chat_protokoll
+    where erstellt_am >= v_ab
+    group by 1
+  ) as d on d.tag = t.tag::date;
+
+  -- Antworten je Seite (bis zu 10) und je Geräteart --------------------------
+  select coalesce(jsonb_agg(jsonb_build_object('seite', x.seite, 'antworten', x.antworten)
+                            order by x.antworten desc, x.seite), '[]'::jsonb)
+  into v_seiten
+  from (
+    select coalesce(seite, '(ohne Angabe)') as seite, count(*) as antworten
+    from public.chat_protokoll
+    where status = 'ok' and erstellt_am >= v_ab
+    group by 1
+    order by 2 desc, 1
+    limit 10
+  ) as x;
+
+  select coalesce(jsonb_agg(jsonb_build_object('geraet', x.geraet, 'antworten', x.antworten)
+                            order by x.antworten desc, x.geraet), '[]'::jsonb)
+  into v_geraete
+  from (
+    select coalesce(geraet, '(ohne Angabe)') as geraet, count(*) as antworten
+    from public.chat_protokoll
+    where status = 'ok' and erstellt_am >= v_ab
+    group by 1
+  ) as x;
+
+  -- Kosten je Modell und je Fassung der Anweisung ----------------------------
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'modell', x.modell, 'antworten', x.antworten,
+           'kosten_mikro_usd', x.kosten, 'kosten_je_antwort_mikro_usd', x.je
+         ) order by x.kosten desc, x.modell), '[]'::jsonb)
+  into v_modelle
+  from (
+    select coalesce(modell, '(ohne Angabe)') as modell, count(*) as antworten,
+           sum(kosten_mikro_usd) as kosten, round(avg(kosten_mikro_usd)) as je
+    from public.chat_protokoll
+    where status = 'ok' and erstellt_am >= v_ab
+    group by 1
+  ) as x;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'version', x.version, 'antworten', x.antworten,
+           'kosten_mikro_usd', x.kosten, 'kosten_je_antwort_mikro_usd', x.je
+         ) order by x.version desc), '[]'::jsonb)
+  into v_anweisungen
+  from (
+    select coalesce(anweisung_version, '(ohne Angabe)') as version, count(*) as antworten,
+           sum(kosten_mikro_usd) as kosten, round(avg(kosten_mikro_usd)) as je
+    from public.chat_protokoll
+    where status = 'ok' and erstellt_am >= v_ab
+    group by 1
+  ) as x;
+
+  return jsonb_build_object(
+    'zeitraum_tage', tage,
+    'stand',         now(),
+    'kosten',        v_kosten,
+    'kennzahlen',    v_kennzahlen,
+    'gespraeche',    v_gespraeche,
+    'status',        v_status,
+    'verlauf',       v_verlauf,
+    'seiten',        v_seiten,
+    'geraete',       v_geraete,
+    'modelle',       v_modelle,
+    'anweisungen',   v_anweisungen
+  );
+end;
+$$;
+
+-- Rechte wie in Teil 12: nur Angemeldete dürfen aufrufen (Nicht-Admins
+-- bekommen EB_ZUGRIFF), Besucher gar nicht.
 revoke all     on function public.chat_auswerten(integer) from public, anon, authenticated;
 grant  execute on function public.chat_auswerten(integer) to   authenticated;
 

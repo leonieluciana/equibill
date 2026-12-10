@@ -166,6 +166,12 @@ erDiagram
         int tokens_aus "nur bei ok"
         int kosten_mikro_usd "nur bei ok"
         int antwortzeit_ms "Pflicht"
+        text modell "nur bei ok, seit 1.8"
+        text anweisung_version "nur bei ok, seit 1.8"
+        text seite "nur bei ok, Dateipfad"
+        text geraet "nur bei ok, handy oder computer"
+        int tokens_cache_lesen "nur bei ok, seit 1.8"
+        int tokens_cache_schreiben "nur bei ok, seit 1.8"
     }
 
     bestellungen {
@@ -443,13 +449,14 @@ erDiagram
     <h3 class="gruppe">Chatbot (seit 1.6, in Supabase umgesetzt und getestet)</h3>
     <div class="karten">
       <article class="karte">
-        <p class="karte__nr">11 · 10 Spalten</p>
+        <p class="karte__nr">11 · 16 Spalten</p>
         <h4><code>chat_protokoll</code></h4>
         <p>Kosten- und Fehlerkontrolle des Chatbots: eine Zeile je Antwort der Funktion <code>chat</code>.</p>
         <ul>
           <li><b>PK</b> <code>chat_id</code> (<code>BIGINT</code>) · <b>kein FK</b>: steht bewusst für sich.</li>
           <li><code>gespraech_id</code> ist eine zufällige Nummer, erst nach „Verstanden“ im Browser erzeugt, ohne Verbindung zu einem Konto.</li>
           <li>Je Antwort: Status, Tokens, Kosten (in Millionstel US-Dollar, geschätzt) und Antwortzeit; Frage und Antwort nur bei Status <code>ok</code>.</li>
+          <li><b>Seit 1.8 (Kosten-Dashboard, dokumentiert, noch nicht in Supabase umgesetzt):</b> sechs weitere Spalten, alle nur bei Status <code>ok</code>: <code>modell</code>, <code>anweisung_version</code> (Fassung der Systemanweisung), <code>seite</code> (nur Dateipfad), <code>geraet</code> (<code>handy</code> oder <code>computer</code>), <code>tokens_cache_lesen</code> und <code>tokens_cache_schreiben</code>. Ältere Zeilen behalten dort NULL. Die Verwaltung zeigt daraus nur Summen: Kosten heute und im Monat mit Hochrechnung und Budget (5 $), Kosten je Gespräch, Tokens, Nutzung, Fehler sowie Kosten je Modell und Anweisungsfassung.</li>
           <li>E-Mail-Adressen und Telefonnummern werden vor dem Speichern ersetzt; Namen lassen sich nicht zuverlässig erkennen, deshalb der Hinweis im Chat.</li>
           <li>Schreiben nur die Funktion, lesen nur das Dashboard (kein Recht für Besucher, Kunden oder die Website); Zeilen werden nach <b>30 Tagen</b> gelöscht.</li>
         </ul>

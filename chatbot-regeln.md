@@ -76,5 +76,5 @@ Zusätzlich beim Prüfen (Teil C): Eingabe mit mehr als 500 Zeichen, Bitte um ei
 
 ## 4. Offen / bewusst entschieden
 - Die Funktion setzt Name, Bruttopreis und Verfügbarkeit aus der Sicht `shop_produkte` ein. Steht dort ein Produkt als nicht verfügbar, sagt der Chat das.
-- Die Systemanweisung wird nach jeder Änderung an Tarifen, AGB oder Widerruf nachgezogen.
+- Die Systemanweisung wird nach jeder Änderung an Tarifen, AGB oder Widerruf nachgezogen. **Dabei `ANWEISUNG_VERSION` in `supabase/functions/chat/index.ts` hochzählen** (aktuell 1.0 = Fassung vom 09.12.2026); das Kosten-Dashboard zeigt die Kosten je Fassung, so lässt sich erkennen, ob eine Änderung teurer wurde.
 - Keine echten Personen- oder Zahlungsdaten beim Testen, nur erfundene Beispiele.

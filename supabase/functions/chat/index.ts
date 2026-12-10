@@ -33,6 +33,9 @@ const ERLAUBTE_HERKUNFT = [
 ];
 
 const MODELL = "claude-haiku-5-5";
+// Fassung der Systemanweisung (E50). BEI JEDER ÄNDERUNG DER SYSTEMANWEISUNG HOCHZÄHLEN, sonst lässt sich im
+// Kosten-Dashboard nicht erkennen, ob eine Änderung teurer wurde. 1.0 = Fassung vom 09.12.2026 (chatbot-regeln.md).
+const ANWEISUNG_VERSION = "1.0";
 const MAX_ANTWORT_TOKENS = 400;        // kurze Antworten (Kostenbremse)
 const MAX_FRAGE_ZEICHEN = 500;         // höchstens 500 Zeichen je Frage
 const MAX_VERLAUF = 10;                // nur die letzten 10 Nachrichten
@@ -57,6 +60,11 @@ const GRENZE_ABLEHNUNGEN_MINUTE = 10;  // Ablehnungs-Zeilen pro Minute ins Proto
 // In Millionstel Dollar je Token: 0,1 und 0,5 (E41). Nur eine Schätzung.
 const MIKRO_USD_JE_EINGABE_TOKEN = 0.1;
 const MIKRO_USD_JE_AUSGABE_TOKEN = 0.5;
+
+// Seiten der Website, von denen aus gefragt werden darf (E48). Alles andere wird nicht gespeichert (NULL).
+// Es zählt nur der Dateipfad, nie Parameter oder Anker. Die Datenbank prüft die Zeichen noch einmal.
+const SEITEN_MUSTER =
+  /^(?:(?:index|software|shop|warenkorb|konto|admin|impressum|datenschutz|agb|widerruf|bildnachweis)\.html|produkte\/[a-z-]{1,40}\.html)$/;
 
 // Kontakt für Weiterleitungen (erfundene Beispieladresse, einzige Stelle im Code).
 const KONTAKT = "kontakt@example.de";
@@ -275,6 +283,13 @@ type Protokoll = {
   tokens_ein?: number;
   tokens_aus?: number;
   kosten_mikro_usd?: number;
+  // seit Version 1.8 (E47): nur bei Status ok
+  modell?: string;
+  anweisung_version?: string;
+  seite?: string | null;
+  geraet?: string | null;
+  tokens_cache_lesen?: number;
+  tokens_cache_schreiben?: number;
 };
 
 async function protokollieren(zeile: Protokoll): Promise<boolean> {
@@ -337,6 +352,8 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
 
   // 2) Eingabe prüfen
   let gespraechId = "";
+  let seite: string | null = null;                 // E48: nur aus fester Liste
+  let geraet: "handy" | "computer" | null = null;  // E48: nur diese zwei Werte
   let verlauf: { role: "user" | "assistant"; content: string }[] = [];
   try {
     const text = await anfrage.text();
@@ -347,6 +364,9 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
       return jsonAntwort({ fehler: MELDUNG.ungueltig }, 400, cors);
     }
     gespraechId = daten.gespraech_id.toLowerCase();
+    // Seite und Geräteart sind freiwillig: ungültige Angaben werden einfach nicht gespeichert, nie abgelehnt
+    if (typeof daten.seite === "string" && SEITEN_MUSTER.test(daten.seite)) seite = daten.seite;
+    if (daten.geraet === "handy" || daten.geraet === "computer") geraet = daten.geraet;
     if (!Array.isArray(daten.nachrichten) || daten.nachrichten.length < 1) {
       await ablehnungProtokollieren(gespraechId, "ungueltig", start);
       return jsonAntwort({ fehler: MELDUNG.ungueltig }, 400, cors);
@@ -462,7 +482,12 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
   let claudeAntwort: {
     content?: { type: string; text?: string }[];
     stop_reason?: string;
-    usage?: { input_tokens?: number; output_tokens?: number };
+    usage?: {
+      input_tokens?: number;
+      output_tokens?: number;
+      cache_read_input_tokens?: number;
+      cache_creation_input_tokens?: number;
+    };
   };
   try {
     const antwort = await fetch("https://api.anthropic.com/v1/messages", {
@@ -512,6 +537,10 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
   // 7) Protokoll: Tokens und Kosten (geschätzt, E41)
   const tokensEin = Math.max(0, Math.round(claudeAntwort.usage?.input_tokens ?? 0));
   const tokensAus = Math.max(0, Math.round(claudeAntwort.usage?.output_tokens ?? 0));
+  // Cache-Tokens (E50): Der Chat nutzt keinen Cache, die Werte sind normalerweise 0. Sie fließen NICHT in die
+  // Kostenformel ein; erscheinen Werte über 0, muss die Formel angepasst werden (das Dashboard weist darauf hin).
+  const tokensCacheLesen = Math.max(0, Math.round(claudeAntwort.usage?.cache_read_input_tokens ?? 0));
+  const tokensCacheSchreiben = Math.max(0, Math.round(claudeAntwort.usage?.cache_creation_input_tokens ?? 0));
   const kosten = Math.ceil(tokensEin * MIKRO_USD_JE_EINGABE_TOKEN + tokensAus * MIKRO_USD_JE_AUSGABE_TOKEN);
 
   const gespeichert = await protokollieren({
@@ -523,6 +552,12 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
     tokens_aus: tokensAus,
     kosten_mikro_usd: kosten,
     antwortzeit_ms: Date.now() - start,
+    modell: MODELL,
+    anweisung_version: ANWEISUNG_VERSION,
+    seite,
+    geraet,
+    tokens_cache_lesen: Math.min(tokensCacheLesen, 200000),
+    tokens_cache_schreiben: Math.min(tokensCacheSchreiben, 200000),
   });
   if (!gespeichert) {
     // Schreiben abgelehnt (z. B. Prüfregel der Datenbank): Zeile ohne Texte festhalten, nur Status ins Log
