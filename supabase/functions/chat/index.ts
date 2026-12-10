@@ -44,6 +44,11 @@ const DB_TIMEOUT_MS = 6000;
 // Mengenbremse (E43). Gezählt wird aus chat_protokoll.
 const GRENZE_JE_GESPRAECH = 10;        // beantwortete Anfragen je Gespräch in 10 Minuten
 const GRENZE_GESAMT_MINUTE = 60;       // Anfragen an Claude pro Minute, alle zusammen
+// Stunde und Tag gelten für ALLE zusammen und lassen sich nicht durch wechselnde Gesprächsnummern umgehen
+// (die wählt der Aufrufer selbst). Sie deckeln den Schaden bei Missbrauch: 1.500 Antworten am Tag kosten
+// bei rund 0,035 Cent je Antwort etwa 50 Cent. Für den Demo-Shop reicht das locker (OWASP LLM06).
+const GRENZE_GESAMT_STUNDE = 300;
+const GRENZE_GESAMT_TAG = 1500;
 const GRENZE_ABLEHNUNGEN_MINUTE = 10;  // Ablehnungs-Zeilen pro Minute ins Protokoll (gegen Füllen der Tabelle)
 
 // Preise Haiku 5.5 für Prompts bis 100.000 Tokens, Stand 09.12.2026 laut
@@ -404,16 +409,18 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
 
   // 4) Mengenbremse (E43): aus dem Protokoll gezählt
   try {
-    const vorMinute = new Date(Date.now() - 60_000).toISOString();
-    const vorZehnMinuten = new Date(Date.now() - 600_000).toISOString();
-    const [gesamt, jeGespraech] = await Promise.all([
-      zaehlen(`status=in.(ok,claude_fehler)&erstellt_am=gte.${encodeURIComponent(vorMinute)}`, dienstSchluessel),
-      zaehlen(
-        `gespraech_id=eq.${gespraechId}&status=in.(ok,claude_fehler)&erstellt_am=gte.${encodeURIComponent(vorZehnMinuten)}`,
-        dienstSchluessel,
-      ),
+    const vor = (ms: number) => encodeURIComponent(new Date(Date.now() - ms).toISOString());
+    const zaehlFilter = "status=in.(ok,claude_fehler)";
+    const [gesamt, stunde, tag, jeGespraech] = await Promise.all([
+      zaehlen(`${zaehlFilter}&erstellt_am=gte.${vor(60_000)}`, dienstSchluessel),
+      zaehlen(`${zaehlFilter}&erstellt_am=gte.${vor(3_600_000)}`, dienstSchluessel),
+      zaehlen(`${zaehlFilter}&erstellt_am=gte.${vor(86_400_000)}`, dienstSchluessel),
+      zaehlen(`gespraech_id=eq.${gespraechId}&${zaehlFilter}&erstellt_am=gte.${vor(600_000)}`, dienstSchluessel),
     ]);
-    if (gesamt >= GRENZE_GESAMT_MINUTE || jeGespraech >= GRENZE_JE_GESPRAECH) {
+    if (
+      gesamt >= GRENZE_GESAMT_MINUTE || stunde >= GRENZE_GESAMT_STUNDE ||
+      tag >= GRENZE_GESAMT_TAG || jeGespraech >= GRENZE_JE_GESPRAECH
+    ) {
       await ablehnungProtokollieren(gespraechId, "zu_viele_anfragen", start);
       return jsonAntwort({ fehler: MELDUNG.zu_viele_anfragen }, 429, cors);
     }
