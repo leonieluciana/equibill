@@ -57,18 +57,73 @@ const MIKRO_USD_JE_AUSGABE_TOKEN = 0.5;
 const KONTAKT = "kontakt@example.de";
 
 // Links zu Produktseiten: fest im Code, nie von der KI erzeugt (sonst könnte eine Prompt-Injection beliebige
-// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt (Tippfehler wie „tournament planer“ sind erlaubt).
+// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt.
 // Die Pfade sind relativ zur Website; das Chatfenster setzt sie zusammen und prüft sie noch einmal.
-const PRODUKT_LINKS: { name: string; muster: RegExp; pfad: string }[] = [
-  { name: "EquiBill Manage", muster: /equibill\s*manage|\bmanage\b|software|abrechnungs|tarif|professional|\bbasic\b/i, pfad: "software.html" },
-  { name: "Tournament Planner", muster: /tou?r+n\w*\s*plan\w*|torun\w*|turnierplan\w*|\bplann?er\b/i, pfad: "produkte/tournament-planner.html" },
-  { name: "Rider Portfolio", muster: /rider\s*portf\w*|reiter\s*-?\s*portf\w*|sponsorenportf\w*/i, pfad: "produkte/rider-portfolio.html" },
-  { name: "Horse Portfolio", muster: /horse\s*portf\w*|pferde\s*-?\s*portf\w*|verkaufsportf\w*/i, pfad: "produkte/horse-portfolio.html" },
-  { name: "Social Media Kit", muster: /social\s*media\s*(kit|vorlage\w*)|designvorlagen/i, pfad: "produkte/social-media-kit.html" },
-  { name: "Equestrian Business Kit", muster: /equestrian\s*business\s*kit|business\s*-?\s*kit|business-vorlagen/i, pfad: "produkte/equestrian-business-kit.html" },
+//
+// Unscharfes Vergleichen (Tippfehler erlaubt): Die Frage wird in Wörter zerlegt (klein, ohne Umlaute und
+// Satzzeichen). Zusätzlich werden bis zu drei benachbarte Wörter zusammengeschrieben („tournament planer“ →
+// „tournamentplaner“). Jedes Stück wird mit den Schlüsselwörtern des Produkts verglichen; erlaubt sind
+// wenige falsche, fehlende, überzählige oder vertauschte Buchstaben (Abstand nach Damerau-Levenshtein).
+// Kurze Wörter müssen genau stimmen, damit „planen“ nicht „planer“ trifft. Eine Zahl hinter dem Schlüsselwort
+// ersetzt die Regel für dieses Wort.
+const PRODUKT_LINKS: { name: string; pfad: string; woerter: [string, number?][] }[] = [
+  { name: "EquiBill Manage", pfad: "software.html", woerter: [
+      ["equibillmanage"], ["manage"], ["manager"], ["software"], ["abrechnung"], ["abrechnungssoftware"],
+      ["rechnungssoftware"], ["tarif"], ["tarife"], ["professional"], ["basic"]] },
+  { name: "Tournament Planner", pfad: "produkte/tournament-planner.html", woerter: [
+      ["tournament"], ["tournamentplanner"], ["turnierplaner"], ["turnierplanner"], ["planner", 0], ["planer", 0]] },
+  { name: "Rider Portfolio", pfad: "produkte/rider-portfolio.html", woerter: [
+      ["riderportfolio"], ["reiterportfolio"], ["sponsorenportfolio"]] },
+  { name: "Horse Portfolio", pfad: "produkte/horse-portfolio.html", woerter: [
+      ["horseportfolio"], ["pferdeportfolio"], ["pferdportfolio"], ["verkaufsportfolio"]] },
+  { name: "Social Media Kit", pfad: "produkte/social-media-kit.html", woerter: [
+      ["socialmediakit"], ["socialmedia"], ["socialmediavorlagen"], ["designvorlagen"], ["instagramvorlagen"]] },
+  { name: "Equestrian Business Kit", pfad: "produkte/equestrian-business-kit.html", woerter: [
+      ["equestrianbusinesskit"], ["equestrianbusiness"], ["businesskit"], ["businessvorlagen"]] },
 ];
+
+function wortzerlegung(text: string): string[] {
+  return text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .split(/[^a-z0-9]+/).filter((w) => w !== "").slice(0, 60);
+}
+
+// Abstand mit Einfügen, Löschen, Ersetzen und Vertauschen zweier Nachbarn; bricht früh ab, wenn die
+// Längen schon zu weit auseinanderliegen.
+function textabstand(a: string, b: string, grenze: number): number {
+  if (Math.abs(a.length - b.length) > grenze) return grenze + 1;
+  const d: number[][] = [];
+  for (let i = 0; i <= a.length; i++) d[i] = [i];
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const kosten = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + kosten);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[a.length][b.length];
+}
+
+function erlaubteFehler(wort: string): number {
+  return wort.length <= 5 ? 0 : wort.length <= 8 ? 1 : 2;
+}
+
 function produktLinks(frage: string): { name: string; pfad: string }[] {
-  return PRODUKT_LINKS.filter((p) => p.muster.test(frage)).slice(0, 3).map((p) => ({ name: p.name, pfad: p.pfad }));
+  const w = wortzerlegung(frage);
+  const stuecke: string[] = w.slice();
+  for (let i = 0; i < w.length - 1; i++) {
+    stuecke.push(w[i] + w[i + 1]);
+    if (i < w.length - 2) stuecke.push(w[i] + w[i + 1] + w[i + 2]);
+  }
+  return PRODUKT_LINKS
+    .filter((p) => p.woerter.some(([wort, fehler]) => {
+      const grenze = fehler === undefined ? erlaubteFehler(wort) : fehler;
+      return stuecke.some((x) => textabstand(x, wort, grenze) <= grenze);
+    }))
+    .slice(0, 3)
+    .map((p) => ({ name: p.name, pfad: p.pfad }));
 }
 
 // Systemanweisung aus chatbot-regeln.md, Abschnitt 2. Nichts Geheimes darin.
