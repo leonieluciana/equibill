@@ -74,46 +74,62 @@
          Das Bild ist KI-generiert und trägt die Kennzeichnung direkt am Bild (CLAUDE.md Kap. 16). -->
     <section class="hero hero--story" aria-labelledby="ue-titel">
       <div class="hero__stage">
-        <figure class="photo hero__photo"><img src="assets/images/fotos/ueber-uns-ki-geschwister-stall.webp" alt="Drei Frauen in Reitkleidung unterhalten sich in einer alten Stallgasse, eine lehnt an der Boxentür, in der ein Pferd steht" width="1672" height="941"><figcaption>Symbolbild · KI-generiert</figcaption></figure>
+        <figure class="photo hero__photo"><img src="assets/images/fotos/ueber-uns-ki-geschwister-stall.webp" alt="Drei Frauen in Reitkleidung unterhalten sich in einer alten Stallgasse, eine lehnt an der Boxentür, in der ein Pferd steht" width="1672" height="941"><figcaption>KI-generiert</figcaption></figure>
         <div class="hero__text">
           <p class="hero__eyebrow label">Über uns</p>
           <h1 id="ue-titel">Wie EquiBill <em>entstanden ist</em></h1>
-          <p class="hero__lead">Ich bin Leonie. Das ist die Geschichte, wie aus meinem Alltag mit meinen Schwestern die Idee für EquiBill wurde.</p>
+          <p class="hero__lead">So wurde aus meinem Alltag mit meinen Schwestern die Idee für EquiBill.</p>
         </div>
       </div>
     </section>
+
+    <!-- Drei gleich aufgebaute Collagen (hell, dunkel, hell), css/style.css Abschnitt 28b. Zierwörter sind aria-hidden.
+         Alle Bilder sind KI-generiert und am Bild gekennzeichnet (CLAUDE.md Kap. 16). -->
 
     <!-- 1) Ausgangspunkt: die Abrechnung. Das Statement leuchtet beim Scrollen Wort für Wort auf (js/app.js 4b). -->
-    <section class="section story story--open" aria-labelledby="ue-abrechnung">
-      <div class="story__text">
-        <span class="label label--accent">N° 01 · Die Abrechnung</span>
-        <h2 class="story__statement" id="ue-abrechnung">Die Idee für EquiBill entstand bei der Abrechnung mit meiner Schwester.</h2>
-        <div class="story__body">
-          <p>Wenn im Stall und auf Turnieren viel los war, blieb wenig Zeit, Informationen zusammenzutragen und den Überblick zu behalten. Dabei habe ich erlebt, wie schwierig es dann ist, Informationen auszutauschen und nichts aus den Augen zu verlieren.</p>
-          <p>Ich wollte wissen, ob wir uns das mit einer App leichter machen können.</p>
+    <section class="section collage" aria-labelledby="ue-abrechnung">
+      <div class="collage__panel">
+        <span class="collage__vertical" aria-hidden="true">The Idea</span>
+        <div class="collage__text">
+          <span class="label label--accent">N° 01 · Die Abrechnung</span>
+          <h2 class="story__statement" id="ue-abrechnung">Die Idee für EquiBill entstand bei der Abrechnung mit meiner Schwester.</h2>
+          <div class="story__body">
+            <p>Wenn im Stall und auf Turnieren viel los war, blieb wenig Zeit, Informationen auszutauschen und den Überblick zu behalten. Ich wollte wissen, ob wir uns das mit einer App leichter machen können.</p>
+          </div>
         </div>
+        <figure class="photo collage__big"><img src="assets/images/fotos/kategorie-tools-ki-sattelkammer.webp" alt="Hände ordnen Unterlagen und ein Notizbuch auf einem Tisch in der Sattelkammer" width="1024" height="1536" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
       </div>
-      <figure class="photo story__photo"><img src="assets/images/fotos/kategorie-tools-ki-sattelkammer.webp" alt="Hände ordnen Unterlagen und ein Notizbuch auf einem Tisch in der Sattelkammer" width="1024" height="1536" loading="lazy"><figcaption>Symbolbild · KI-generiert</figcaption></figure>
     </section>
 
-    <!-- 2) Entwurf und Perspektiven der Schwestern (anonym, keine Mitgründerinnen). Dunkles Band wie Hero und Fuß: Ink mit Blush. -->
-    <section class="section story story--dark" aria-labelledby="ue-entwurf">
-      <div class="section-head"><span class="label">N° 02</span><h2 id="ue-entwurf">Vom Alltag zum Entwurf</h2></div>
-      <div class="story__body">
-        <p class="story__intro">Daraus entstand die Idee für eine App, mit der wir Abrechnung und Datenaustausch digital organisieren können.</p>
-        <p>Angefangen habe ich mit Designideen und ersten Entwürfen für die Oberfläche. Parallel habe ich im Alltag gesammelt, welche Informationen wir brauchen und an welchen Stellen uns eine App konkret Arbeit abnehmen könnte.</p>
-        <p>Meine beiden Schwestern geben der Idee jeweils einen anderen Blick. Mit der einen teile ich den Arbeitsalltag, aus dem die Abrechnung stammt. Die andere ist im internationalen Reitsport tätig. Durch sie kommt die Perspektive des professionellen Turnieralltags hinzu.</p>
+    <!-- 2) Entwurf und Perspektiven der Schwestern (anonym, keine Mitgründerinnen) -->
+    <section class="section collage collage--dark" aria-labelledby="ue-entwurf">
+      <div class="collage__panel">
+        <span class="collage__vertical" aria-hidden="true">Together</span>
+        <div class="collage__text">
+          <div class="section-head"><span class="label">N° 02</span><h2 id="ue-entwurf">Vom Alltag zum Entwurf</h2></div>
+          <div class="story__body">
+            <p class="story__intro">Daraus entstand die Idee für eine App, mit der wir Abrechnung und Datenaustausch digital organisieren.</p>
+            <p>Ich habe mit Designideen und ersten Entwürfen für die Oberfläche begonnen und im Alltag gesammelt, was wir brauchen und wo uns eine App Arbeit abnehmen könnte.</p>
+            <p>Meine Schwestern geben der Idee jeweils einen anderen Blick: Mit der einen teile ich den Arbeitsalltag, aus dem die Abrechnung stammt, die andere ist im internationalen Reitsport tätig und bringt den professionellen Turnieralltag ein.</p>
+          </div>
+        </div>
+        <figure class="photo collage__big"><img src="assets/images/fotos/intro-ki-reiterin-laptop.webp" alt="Reiterin sitzt im Stallbüro am Laptop, neben ihr Sattel und Helm" width="819" height="1024" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
+        <figure class="photo collage__small"><img src="assets/images/fotos/kategorie-software-ki-smartphone.webp" alt="Reiterin mit Smartphone in der Stallgasse" width="1024" height="1536" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
       </div>
     </section>
 
     <!-- 3) Warum weiter, mit Weg zur Produktseite -->
-    <section class="section story" aria-labelledby="ue-weiter">
-      <div class="section-head"><span class="label label--accent">N° 03</span><h2 id="ue-weiter">Warum ich weitermache</h2></div>
-      <div class="story__body">
-        <p>Auch von anderen Reiterinnen und Reitern habe ich von ähnlichen Problemen gehört. Dadurch wurde mir klar, dass der Bedarf über unsere eigene Abrechnung hinausgeht.</p>
-        <p class="story__intro">Deshalb habe ich die Idee weiterverfolgt. Daraus ist EquiBill Manage geworden.</p>
-        <a class="btn story__cta" href="software.html">EquiBill Manage entdecken</a>
-        <p class="story__demo label">Fiktives Unternehmen · Weiterbildungsprojekt</p>
+    <section class="section collage" aria-labelledby="ue-weiter">
+      <div class="collage__panel">
+        <span class="collage__vertical" aria-hidden="true">Why</span>
+        <div class="collage__text">
+          <div class="section-head"><span class="label label--accent">N° 03</span><h2 id="ue-weiter">Warum ich weitermache</h2></div>
+          <div class="story__body">
+            <p>Von anderen Reiterinnen und Reitern habe ich Ähnliches gehört. Da wurde mir klar: Der Bedarf geht über unsere eigene Abrechnung hinaus. Deshalb habe ich die Idee weiterverfolgt, und daraus ist EquiBill Manage geworden.</p>
+            <a class="btn story__cta" href="software.html">EquiBill Manage entdecken</a>
+          </div>
+        </div>
+        <figure class="photo collage__big"><img src="assets/images/fotos/kategorie-design-ki-reiterin-pferd.webp" alt="Reiterin lehnt ihren Kopf an den Kopf ihres Pferdes" width="1672" height="941" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
       </div>
     </section>
   </main>

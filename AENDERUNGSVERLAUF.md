@@ -310,3 +310,5 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Neu: `ueber-uns-ki-geschwister-stall.webp` (KI-generiert, S/W), Nachweis in BILDLISTE.md (Nr. 39), bildnachweis.html (N° 26), BILDNACHWEIS.txt, `bilder_aufbereiten.py`
 - Anbieter ChatGPT (OpenAI) und Prompt in BILDLISTE.md eingetragen
 - Geändert (später am Tag): Über uns auf drei Abschnitte verdichtet (Text unverändert), Unterschrift „Leonie“ entfernt, Button im letzten Abschnitt
+- Geändert: Manage-Funktionskarten auf der Startseite ohne horizontalen Scroll-Pin (kompaktes Raster, `app.js` 4d entfernt); Mockup-Hinweis im Manage-Bereich und „Mockup“-Hinweise an Bildern entfernt; Bildhinweise überall 7 px, dezenterer Hintergrund; CLAUDE.md Kap. 6 nachgezogen
+- Geändert: Startseite, „Markeneinführung“ und „So funktioniert’s“ im Collage-Baustein wie „Über uns“ (senkrechte Wörter „Focus“ und „Workflow“, KI-Bilder gekennzeichnet); Hinweis „Fiktives Unternehmen · Weiterbildungsprojekt“ im Abschnitt „Über EquiBill“ entfernt

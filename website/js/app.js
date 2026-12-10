@@ -774,7 +774,7 @@
   if (!reduceMotion && 'IntersectionObserver' in window) {
     var revealTargets = document.querySelectorAll(
       '.section-head p, .intro__body, .intro__photo, .catnav__item, .product, .manage__intro, .manage__device, .manage__benefit, .manage__stage, ' +
-      '.step, .teaser__item, .about__photo, .about p, .story__body p, .story__photo, .story__cta, .faq__list details, .tarif, ' +
+      '.step, .teaser__item, .about__photo, .about p, .story__body p, .collage__big, .collage__small, .story__cta, .faq__list details, .tarif, ' +
       '.swp-pains li, .swp-feature, .swp-tabs, .swp-status, .demo, .swp-cases__photo, .swp-case, .compare'
     );
     // Geschwister in einer Reihe nacheinander einblenden (gestaffelt, max. 4 Stufen)
@@ -877,41 +877,8 @@
     invoiceObserver.observe(invoice);
   }
 
-  /* 4d) Horizontal Scrolling (ab 900 px): Beim Herunterscrollen wandern die Funktionskarten
-     nach links. Der Bereich wird so hoch gemacht, wie das Band breit ist; darin klebt eine
-     Bühne (CSS „position: sticky“), deren Band per transform verschoben wird.
-     Auf dem Handy bleibt das Band normal wischbar (kein Umlenken der Scroll-Richtung). */
-  var hScroller = document.querySelector('[data-hscroll]');
-  if (hScroller && !reduceMotion) {
-    var hTrack = hScroller.querySelector('[data-hscroll-track]');
-    var hSticky = hTrack.parentElement;
-    var hDistance = 0, hTicking = false;
-    var hQuery = window.matchMedia('(min-width: 900px)'); // ab hier horizontal, darunter wischbar
-
-    function hLayout() {
-      var active = hQuery.matches;
-      hScroller.classList.toggle('is-hscroll', active);
-      if (!active) { hScroller.style.removeProperty('height'); hTrack.style.removeProperty('transform'); return; }
-      hDistance = Math.max(0, hTrack.scrollWidth - hSticky.clientWidth);
-      // Höhe = sichtbare Bühne + Weg, den das Band zurücklegt
-      hScroller.style.height = (hSticky.offsetHeight + hDistance) + 'px';
-      hUpdate();
-    }
-    function hUpdate() {
-      hTicking = false;
-      if (!hScroller.classList.contains('is-hscroll')) { return; }
-      var rect = hScroller.getBoundingClientRect();
-      var stickyTop = parseFloat(getComputedStyle(hSticky).top) || 0;
-      var progress = Math.min(1, Math.max(0, (stickyTop - rect.top) / Math.max(1, hDistance)));
-      hTrack.style.transform = 'translateX(' + (-progress * hDistance) + 'px)';
-    }
-    window.addEventListener('scroll', function () {
-      if (!hTicking) { hTicking = true; window.requestAnimationFrame(hUpdate); }
-    }, { passive: true });
-    window.addEventListener('resize', hLayout);
-    hQuery.addEventListener('change', hLayout);
-    hLayout();
-  }
+  /* 4d) (entfällt seit 10.12.2026) Horizontal Scrolling der Manage-Funktionskarten: Die Karten stehen jetzt ohne Scroll-Pin
+     als kompaktes Raster (CSS), auf dem Handy bleibt das Band wischbar. */
 
   /* 4e) Magnetic Buttons: Buttons folgen der Maus ein kleines Stück (nur mit Maus, nicht auf Touch).
      Verschoben wird per CSS-Eigenschaft „translate“, damit andere Effekte nicht gestört werden. */

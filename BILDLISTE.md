@@ -38,9 +38,9 @@ Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung de
 | 19 | horse-portfolio-ki-flatlay.webp | KI: Exposé „Dein Pferd“: Titelseite, Steckbrief, Abstammung, Kontakt (Packshot-Serie) | Shop, Produktseite Horse Portfolio | ✅ KI-generiert, gekennzeichnet |
 | 20 | social-media-kit-ki-flatlay.webp | KI: Beitrags- und Story-Vorlagen, eine auf Smartphone (Packshot-Serie) | Shop, Produktseite Social Media Kit | ✅ KI-generiert, gekennzeichnet |
 | 21 | business-kit-ki-flatlay.webp | KI: Briefbogen, Angebot, Kostenübersicht, Checkliste in Ledermappe (Packshot-Serie) | Shop, Produktseite Equestrian Business Kit | ✅ KI-generiert, gekennzeichnet |
-| 23 | kategorie-software-ki-smartphone.webp | KI: Reiterin mit Smartphone in der Stallgasse (S/W-Kategorieserie) | Shop, Kategorie Software | ✅ KI-generiert, gekennzeichnet |
+| 23 | kategorie-software-ki-smartphone.webp | KI: Reiterin mit Smartphone in der Stallgasse (S/W-Kategorieserie) | Shop, Kategorie Software; Über uns, Abschnitt 02 (kleines Bild, Alt-Text „Reiterin mit Smartphone in der Stallgasse“) | ✅ KI-generiert, gekennzeichnet |
 | 24 | kategorie-tools-ki-sattelkammer.webp | KI: Hände ordnen Unterlagen in der Sattelkammer (S/W-Kategorieserie) | Shop, Kategorie Business Tools; Über uns, Abschnitt 01 (seit 10.12.2026, Alt-Text dort: „Hände ordnen Unterlagen und ein Notizbuch auf einem Tisch in der Sattelkammer“) | ✅ KI-generiert, gekennzeichnet |
-| 25 | kategorie-design-ki-reiterin-pferd.webp | KI: Reiterin lehnt den Kopf an ihr Pferd (S/W-Kategorieserie) | Shop, Kategorie Marketing & Design | ✅ KI-generiert, gekennzeichnet |
+| 25 | kategorie-design-ki-reiterin-pferd.webp | KI: Reiterin lehnt den Kopf an ihr Pferd (S/W-Kategorieserie) | Shop, Kategorie Marketing & Design; Über uns, Abschnitt 03 (Alt-Text „Reiterin lehnt ihren Kopf an den Kopf ihres Pferdes“) | ✅ KI-generiert, gekennzeichnet |
 | 26 | tournament-planner-ki-galerie-1.webp | KI: Kostenkalkulation je Turnier (Detail) (Galerie) | Produktseite Tournament Planner | ✅ KI-generiert, gekennzeichnet |
 | 27 | tournament-planner-ki-galerie-2.webp | KI: Saisonplan 2027 auf Tablet (Galerie) | Produktseite Tournament Planner | ✅ KI-generiert, gekennzeichnet |
 | 28 | rider-portfolio-ki-galerie-1.webp | KI: Profilseite „Dein Name“ (Detail) (Galerie) | Produktseite Rider Portfolio | ✅ KI-generiert, gekennzeichnet |
@@ -52,7 +52,7 @@ Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung de
 | 34 | horse-portfolio-ki-galerie-1.webp | KI: Steckbrief mit Abstammung (Detail) (Galerie) | Produktseite Horse Portfolio | ✅ KI-generiert, gekennzeichnet |
 | 35 | social-media-kit-ki-galerie-2.webp | KI: Story „Turnier Wochenende“ auf Smartphone (Galerie) | Produktseite Social Media Kit | ✅ KI-generiert, gekennzeichnet |
 | 22 | manage-laptop-ki-flatlay.webp | KI: Laptop frontal mit leerem Bildschirm, Lederhandschuh (Packshot-Serie) | Shop, Produktkarte EquiBill Manage (Display: HTML-Oberfläche) | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
-| 38 | intro-ki-reiterin-laptop.webp | KI: Reiterin am Laptop im Stallbüro (S/W) | Startseite, Markeneinführung (animiert) | ✅ KI-generiert, gekennzeichnet |
+| 38 | intro-ki-reiterin-laptop.webp | KI: Reiterin am Laptop im Stallbüro (S/W) | Startseite, Markeneinführung (animiert); Über uns, Abschnitt 02 (großes Bild, Alt-Text wie Startseite) | ✅ KI-generiert, gekennzeichnet |
 | 36 | intro-ki-reiterin-stallbogen.webp | KI: Reiterin führt ihr Pferd durch den Stallbogen (S/W) | – (ersetzt durch Nr. 38, Runde 22) | ✅ archiviert |
 | 37 | manage-laptop-ki-freigestellt.webp | KI: Laptop frontal, freigestellt (S/W), Display mit HTML-Oberfläche | Software, Hero | ✅ KI-generiert, gekennzeichnet „KI-generiert · Mockup“ |
 | 15 | business-kit-ki-laptop.webp | KI: Business Kit-Finanzübersicht auf Laptop (farbig) | – (ersetzt durch Serie Nr. 17–21, Runde 11) | ✅ archiviert |

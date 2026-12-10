@@ -90,10 +90,10 @@ a{color:inherit;text-decoration:none}
 .photo::before{content:"";position:absolute;inset:0;background-image:var(--gr);opacity:.45;mix-blend-mode:multiply;z-index:1}
 .photo figcaption{position:absolute;left:8px;bottom:8px;z-index:3;max-width:84%}
 /* Bildkennzeichnung („Symbolbild · Foto: …“, „KI-generiert“, „Mockup“) – EINE Gestaltung für alle Bilder:
-   klein, normale Schreibweise, kein heller Balken. Halbtransparentes Ink mit Weichzeichner als Unterlage,
-   Deckkraft .62 hält Ivory-Text auch auf hellem Bildgrund bei mind. 4,5:1 (WCAG AA). Pflicht laut Kap. 16. */
-.photo figcaption,.catnav__img figcaption,.product__note{font:400 9px/1.25 var(--sans);letter-spacing:.03em;text-transform:none;
-  color:var(--ivory);background:rgba(21,18,19,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:2px 6px;border-radius:8px}
+   klein (7 px, Entscheidung 10.12.2026), normale Schreibweise, kein heller Balken. Halbtransparentes Ink mit Weichzeichner als Unterlage,
+   Deckkraft .5 (seit 10.12.2026, vorher .62) – auf hellem Bildgrund bitte prüfen (Ziel mind. 4,5:1, WCAG AA). Pflicht laut Kap. 16. */
+.photo figcaption,.catnav__img figcaption,.product__note{font:400 7px/1.25 var(--sans);letter-spacing:.03em;text-transform:none;
+  color:var(--ivory);background:rgba(21,18,19,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:1px 5px;border-radius:8px}
 
 /* 4) Header ------------------------------------------------------------------ */
 .site-header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px var(--pad);background:rgba(243,239,232,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(21,18,19,.12)}
@@ -341,14 +341,16 @@ a{color:inherit;text-decoration:none}
 /* Funktionen: Horizontal-Band ------------------------------------------------------- */
 /* Handy/Standard: Karten nebeneinander, mit dem Finger wischbar (Scroll-Snap) */
 .manage__features{list-style:none;margin:0;padding:0 0 6px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
-.manage__features li{flex:0 0 min(82%,420px);scroll-snap-align:start;border:1px solid rgba(243,239,232,.35);border-radius:22px;padding:28px 26px 30px;display:grid;gap:10px;align-content:start;min-height:240px}
+.manage__features li{flex:0 0 min(82%,420px);scroll-snap-align:start;border:1px solid rgba(243,239,232,.35);border-radius:22px;padding:22px 22px 24px;display:grid;gap:8px;align-content:start;min-height:0}
 .manage__features .label{opacity:.75}
-.manage__features b{font:italic 400 clamp(30px,3.4vw,46px)/1 var(--serif)}
-.manage__features li>span:last-child{opacity:.88;font-size:16px;max-width:32ch}
-/* Desktop mit JavaScript: Bühne klebt unter dem Header, Band wird beim Scrollen verschoben */
-.manage__scroller.is-hscroll .manage__sticky{position:sticky;top:64px;height:calc(100svh - 64px);display:flex;align-items:center;overflow:hidden}
-.manage__scroller.is-hscroll .manage__features{overflow:visible;scroll-snap-type:none;gap:24px;padding:0;will-change:transform}
-.manage__scroller.is-hscroll .manage__features li{flex:0 0 clamp(340px,38vw,560px);min-height:min(56vh,440px);padding:40px 38px}
+.manage__features b{font:italic 400 clamp(26px,2.4vw,34px)/1.05 var(--serif)}
+.manage__features li>span:last-child{opacity:.88;font-size:15px;max-width:32ch}
+/* Funktionskarten (seit 10.12.2026 ohne Scroll-Pin): kompakt, ab 900 px 2 × 2, ab 1180 px vier in einer Reihe; auf dem Handy wischbar */
+@media(min-width:900px){
+  .manage__features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;scroll-snap-type:none;gap:20px;padding:0}
+  .manage__features li{flex:none;min-height:0;padding:24px 24px 26px}
+}
+@media(min-width:1180px){.manage__features{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 
 /* 9) Startseite Software-first: Manage-Ergänzungen, Markeneinführung, Ablauf, Shop-Teaser, Abschluss
@@ -366,7 +368,6 @@ a{color:inherit;text-decoration:none}
 .manage__gains b{font:500 16px/1.3 var(--sans)}
 .manage__gains span{opacity:.88;font-size:15px;max-width:44ch}
 /* Gebündelter Transparenzhinweis am Ende des Manage-Bereichs */
-.manage__disclaimer{grid-column:1/-1;margin:0;font-size:13px;opacity:.75}
 
 /* Markeneinführung: großes Statement links, Text rechts unten */
 .intro{display:grid;gap:clamp(24px,4vw,60px)}
@@ -408,20 +409,13 @@ a{color:inherit;text-decoration:none}
 @keyframes intro-drift{from{translate:0 -4%}to{translate:0 4%}}
 @media(min-width:900px){.intro__photo{max-width:520px}}
 
-/* So funktioniert's: drei Schritte als versetzte Treppe (Desktop), Liste mit Haarlinien (Handy) */
-.steps{background:#ebe5db}
-.steps__list{list-style:none;margin:0;padding:0;display:grid}
-.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;padding:28px 0 30px;border-top:1px solid var(--ink)}
-.step__num{grid-row:span 2;font:italic 400 clamp(56px,8vw,120px)/.8 var(--serif);color:var(--ox)}
-.step h3{margin:0;font:400 clamp(30px,3.4vw,48px)/var(--lh-title) var(--serif);letter-spacing:-.02em}
-.step p{margin:0;max-width:34ch;opacity:.85}
-@media(min-width:900px){
-  .steps__list{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);align-items:start}
-  .step{grid-template-columns:1fr}
-  .step__num{grid-row:auto;margin-bottom:22px}
-  .step:nth-child(2){margin-top:clamp(60px,7vw,110px)}
-  .step:nth-child(3){margin-top:clamp(120px,14vw,220px)}
-}
+/* So funktioniert's: drei Schritte als kompakte Liste im Collage-Baustein (Abschnitt 28b, seit 10.12.2026) */
+.collage__steps{list-style:none;margin:clamp(20px,3vw,32px) 0 0;padding:0;display:grid;max-width:46ch}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 20px;padding:18px 0 20px;border-top:1px solid rgba(21,18,19,.35)}
+.step__num{grid-row:span 2;font:italic 400 clamp(40px,4vw,56px)/.9 var(--serif);color:var(--ox)}
+.step h3{margin:0;font:400 clamp(24px,2.2vw,30px)/var(--lh-title) var(--serif);letter-spacing:-.01em}
+.step p{margin:0;font-size:15px;opacity:.85}
+@media(min-width:860px){.step p{font-size:14px}}
 
 /* Shop-Teaser: zwei Produkte, asymmetrisch versetzt (kein Kachelraster) */
 .teaser__grid{display:grid;gap:48px}
@@ -435,13 +429,15 @@ a{color:inherit;text-decoration:none}
 .teaser__price small{font:500 9.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.65}
 .teaser__item h3{margin:0;font:400 clamp(30px,3.4vw,46px)/var(--lh-title) var(--serif);letter-spacing:-.02em}
 .teaser__item>p:last-child{margin:0;opacity:.8;max-width:40ch}
+.teaser__cta .btn{background:var(--ox);border-color:var(--ox)}   /* rot (Oxblood), Hover wird dunkel */
+.teaser__cta .btn:hover{background:var(--ink);border-color:var(--ink)}
 .teaser__cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:clamp(40px,5vw,70px)}
 /* Desktop: Überschrift und CTA links (4 Spalten), zwei kleinere Produkte rechts (8 Spalten), zweites versetzt.
    Bewusst kleiner als der Manage-Bereich: der Shop ist Ergänzung, nicht Hauptangebot. */
 @media(min-width:900px){
   .teaser{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);grid-template-rows:auto 1fr;gap:0 clamp(40px,6vw,100px)}
   .teaser .section-head{grid-column:1;grid-row:1}
-  .teaser__cta{grid-column:1;grid-row:2;align-self:end;margin-top:30px}
+  .teaser__cta{grid-column:1;grid-row:2;align-self:start;margin-top:0}   /* direkt unter dem Fließtext */
   .teaser__grid{grid-column:2;grid-row:1 / span 2;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,48px);align-items:start}
   .teaser__item:nth-child(2){margin-top:clamp(60px,8vw,140px)}
   .teaser__item:nth-child(2) .teaser__img{aspect-ratio:4/5}
@@ -560,7 +556,6 @@ a{color:inherit;text-decoration:none}
 .about__photo{aspect-ratio:4/5;background:linear-gradient(190deg,#cfc6ba,#6c6258)}
 .about h2{margin:10px 0 var(--gap-title);font:italic 400 clamp(40px,5.4vw,76px)/var(--lh-title) var(--serif);letter-spacing:-.025em}
 .about p{max-width:50ch;margin:0 0 14px;opacity:.85}
-.about .about__demo{margin-top:26px;font:500 11px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.6}
 @media(min-width:860px){.about{grid-template-columns:5fr 6fr;gap:clamp(30px,6vw,90px)}}
 
 /* 11) FAQ ------------------------------------------------------------------------------------- */
@@ -1557,37 +1552,52 @@ textarea.chat__kinput{resize:vertical;min-height:90px}
 .konto__positionen li{font-size:15px;overflow-wrap:anywhere}
 
 /* 28) Über uns (ueber-uns.html, Variante A „Maison“): Entstehungsgeschichte, emotional gestaltet ---------------------------
-   Hero = Cinematic Hero (Abschnitt 5) mit querformatigem Foto; danach große Statements, die beim Scrollen Wort für Wort aufleuchten
-   (js/app.js 4b), ein dunkles Band (Ink/Blush wie Hero und Fuß) für die Schwestern und ein Abschluss mit Button. */
+   Hero = Cinematic Hero (Abschnitt 5) mit querformatigem Foto. Danach drei gleich aufgebaute „Collagen“ (hell, dunkel, hell):
+   Fläche mit Abstand zum Rand, Text links, Bild(er) ragen über die rechte Kante, ein senkrechtes Zierwort
+   (aria-hidden). Der Eröffnungssatz leuchtet beim Scrollen Wort für Wort auf (js/app.js 4b). */
 .hero--story .hero__lead{max-width:40ch;font:italic 400 clamp(20px,2.2vw,26px)/1.35 var(--serif)}
 .hero--story .hero__photo>img{object-position:50% 40%}
 @media(min-width:900px){
   /* querformatiges Foto: breiter als im Startseiten-Hero, damit die drei Personen ganz im Bild bleiben */
   .hero--story .hero__photo{width:78%}
 }
-.story{padding-top:clamp(44px,6vw,84px);padding-bottom:clamp(44px,6vw,84px)}
-.story + .story{border-top:1px solid var(--line)}
-.story .section-head h2{font:italic 400 clamp(34px,4.4vw,58px)/var(--lh-title) var(--serif);letter-spacing:-.02em}
 .story__body{max-width:60ch}
 .story__body p{margin:0 0 16px;font-size:16px;line-height:1.6}
 @media(min-width:860px){.story__body p{font-size:14px;line-height:1.65}}   /* Desktop 14 px, Handy 16 px (Wunsch 10.12.2026) */
 .story__body .story__intro{font:italic 400 clamp(24px,2.6vw,34px)/1.3 var(--serif)}
-/* Eröffnung: ein großes Statement über die ganze Breite, Text darunter eingerückt */
-.story--open{padding-top:clamp(56px,8vw,110px)}
-.story__statement{margin:14px 0 clamp(22px,3vw,40px);max-width:16ch;font:italic 400 clamp(34px,4.6vw,68px)/1.06 var(--serif);letter-spacing:-.03em}
-.story--open{display:grid;gap:clamp(28px,4vw,48px);align-items:center}
-.story--open .story__body{max-width:52ch}
-.story__photo{aspect-ratio:4/5;background:#cfc6ba}
-.story__photo>img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
-/* Dunkles Band: Akzent auf Dunkel = Blush */
-.story--dark{background:var(--ink);color:var(--ivory)}
-.story--dark + .story{border-top:0}
-.story--dark .label--accent,.story--dark .label{color:var(--blush)}
-.story--dark :focus-visible{outline-color:var(--blush)}
+.story__statement{margin:14px 0 clamp(18px,2.4vw,30px);font:italic 400 clamp(32px,3.4vw,50px)/1.1 var(--serif);letter-spacing:-.02em}
 .story__cta{margin-top:12px}
-.story__demo{margin:22px 0 0;opacity:.6}
+
+/* 28b) Collage: Fläche mit überlappenden Bildern und einem senkrechten Zierwort. Ab 860 px absolut platziert (Bilder ragen über die
+   rechte Kante), darunter einfach untereinander ohne Zierwörter. Hell = warme Fläche wie „Über EquiBill“ auf der Startseite,
+   dunkel = Ink mit Blush (wie Hero und Fuß). */
+.collage{padding-top:clamp(20px,3vw,40px);padding-bottom:clamp(20px,3vw,40px);overflow-x:clip}
+.collage__panel{position:relative;background:#ebe5db;color:var(--ink);padding:clamp(28px,6vw,48px) clamp(20px,5vw,40px);display:grid;gap:28px}
+.collage--dark .collage__panel{background:var(--ink);color:var(--ivory)}
+.collage--dark .label{color:var(--blush)}
+.collage--dark :focus-visible{outline-color:var(--blush)}
+.collage .section-head h2{margin:10px 0 0;font:italic 400 clamp(34px,4.4vw,58px)/var(--lh-title) var(--serif);letter-spacing:-.02em}
+.collage__vertical,.collage__small{display:none}
+.collage__big{aspect-ratio:4/5;background:#cfc6ba}
+.collage--dark .collage__big{background:#3a3231}
+.collage__big figcaption{left:auto;right:8px}   /* Kennzeichnung unten rechts, damit das kleine Bild sie nicht verdeckt */
+.collage__big>img{width:100%;height:100%;object-fit:cover;object-position:62% 40%;display:block}
 @media(min-width:860px){
-  .story--open{grid-template-columns:7fr 4fr;gap:clamp(40px,7vw,110px)}
-  .story:not(.story--open){display:grid;grid-template-columns:5fr 6fr;gap:clamp(30px,6vw,90px);align-items:start}
-  .story:not(.story--open) .section-head{position:sticky;top:90px}  /* Überschrift bleibt beim Lesen stehen */
+  /* Raster: schmale Spalte für das senkrechte Wort, Text, Bild (ragt rechts über die Kante). Die Höhe ergibt sich aus Text und Bild. */
+  .collage__panel{display:grid;grid-template-columns:minmax(56px,9%) minmax(0,1fr) minmax(0,34%);gap:clamp(24px,4vw,64px);align-items:center;
+    margin-right:calc(var(--pad) * .8);padding:clamp(36px,5vw,64px) 0 clamp(36px,5vw,64px) 3%}
+  .collage__vertical{display:block;align-self:start;justify-self:center;writing-mode:vertical-rl;transform:rotate(180deg);
+    font:400 clamp(36px,4.2vw,64px)/1 var(--serif);letter-spacing:.02em;text-transform:uppercase;color:var(--ox)}
+  .collage--dark .collage__vertical{color:var(--blush)}
+  .collage__big{margin-right:calc(var(--pad) * -.8)}
+  .collage__small{display:block;position:absolute;right:24%;bottom:7%;width:13%;aspect-ratio:2/3;background:#3a3231;box-shadow:0 20px 50px rgba(0,0,0,.35);z-index:2}
+  .collage__small>img{width:100%;height:100%;object-fit:cover;display:block}
+}
+
+/* 28c) Collage mit Bild links, das nach oben und links aus der Fläche ragt („Über EquiBill“ auf der Startseite, seit 10.12.2026).
+   Mobil: Bild oben in der Fläche, ohne Überstand. Die Fläche nutzt den Abstand nach oben, den das Bild überragt. */
+@media(min-width:860px){
+  .collage--lift{padding-top:clamp(96px,12vw,180px)}
+  .collage--lift .collage__panel{grid-template-columns:minmax(0,36%) minmax(0,1fr);margin-right:0;margin-left:calc(var(--pad) * .8);padding:clamp(36px,5vw,64px) 3% clamp(36px,5vw,64px) 0;align-items:start}
+  .collage--lift .collage__big{margin-right:0;margin-left:calc(var(--pad) * -.8);margin-top:calc(clamp(96px,12vw,180px) * -1)}
 }
