@@ -2949,6 +2949,56 @@
       chatZaehler.textContent = Array.from(chatEingabe.value).length + ' / ' + CHAT_MAX_ZEICHEN;
     }
 
+    /* Schnellantworten (Tag 54, Bonus): feste Buttons unter der Begrüßung. Die Texte stehen hier im Code, nie von
+       der KI. Ein Klick schickt den Text wie eine getippte Frage durch dieselbe Funktion (gleiche Prüfungen, Mengenbremse,
+       Protokoll). Der letzte Button öffnet das Kontaktformular direkt (das erzeugt nur die Website, Schutz vor
+       Prompt-Injection). Beim ersten Absenden verschwinden die Buttons. */
+    var CHAT_SCHNELLFRAGEN = [
+      'Was kann EquiBill Manage?',
+      'Welcher Tarif passt zu mir?',
+      'Wie funktioniert der Widerruf?',
+      'Wie kann ich bezahlen?'
+    ];
+    var CHAT_MENSCH_TEXT = 'Ich möchte mit einem Menschen sprechen';
+    var chatSchnellBox = null;
+
+    function chatSchnellEntfernen() {
+      if (chatSchnellBox && chatSchnellBox.parentNode) { chatSchnellBox.parentNode.removeChild(chatSchnellBox); }
+      chatSchnellBox = null;
+    }
+
+    function chatSchnellZeigen() {
+      var box = document.createElement('div');
+      box.className = 'chat__quick';
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', 'Vorschläge für Fragen');
+      CHAT_SCHNELLFRAGEN.forEach(function (text) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chat__quickbtn';
+        b.textContent = text;
+        b.addEventListener('click', function () {
+          if (chatBeschaeftigt) { return; }
+          chatEingabe.value = text;
+          chatFrageSenden();
+        });
+        box.appendChild(b);
+      });
+      var mensch = document.createElement('button');
+      mensch.type = 'button';
+      mensch.className = 'chat__quickbtn chat__quickbtn--mensch';
+      mensch.textContent = CHAT_MENSCH_TEXT;
+      mensch.addEventListener('click', function () {
+        chatSchnellEntfernen();
+        chatNachricht('user', CHAT_MENSCH_TEXT);
+        chatNachricht('bot', 'Gern. Schreib uns kurz, worum es geht, wir melden uns.');
+        kontaktZeigen();
+      });
+      box.appendChild(mensch);
+      chatLog.appendChild(box);
+      chatSchnellBox = box;
+    }
+
     // Nach „Verstanden“: Hinweis weg, Verlauf und Eingabe da
     function chatFreischalten() {
       chatHinweis.hidden = true;
@@ -2956,6 +3006,7 @@
       chatFormular.hidden = false;
       if (!chatLog.firstChild) {
         chatNachricht('bot', 'Hallo! Ich bin die KI von EquiBill. Frag mich etwas zu Produkten, Preisen, Lieferung, Widerruf oder Konto.');
+        chatSchnellZeigen();
       }
     }
 
@@ -2987,6 +3038,7 @@
         return;
       }
 
+      chatSchnellEntfernen();
       chatNachricht('user', frage);
       chatEingabe.value = '';
       chatZaehlerAktualisieren();
