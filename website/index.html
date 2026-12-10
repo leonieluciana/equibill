@@ -32,12 +32,12 @@
   <!-- KOPF: identisch auf allen Seiten (Pfade je Ebene anpassen, siehe CLAUDE.md Kap. 14) -->
   <header class="site-header">
     <nav class="nav-desktop label" aria-label="Hauptnavigation">
-      <a href="software.html">Software</a><a href="shop.html">Shop</a><a href="#ueber-uns">Über uns</a>
+      <a href="software.html">Software</a><a href="shop.html">Shop</a><a href="ueber-uns.html">Über uns</a>
     </nav>
     <details class="nav-mobile label">
       <summary>Menü</summary>
       <nav class="nav-mobile__panel" aria-label="Hauptnavigation mobil">
-        <a href="software.html">Software</a><a href="shop.html">Shop</a><a href="#ueber-uns">Über uns</a>
+        <a href="software.html">Software</a><a href="shop.html">Shop</a><a href="ueber-uns.html">Über uns</a>
       </nav>
     </details>
     <!-- Logo: SVG inline, damit css/style.css die Buchstaben einzeln animieren kann (Quelle: assets/images/logo/equibill-logo-inline.svg) -->
@@ -88,16 +88,20 @@
     </section>
 
     <!-- 2) MARKENEINFÜHRUNG: was EquiBill ist, für wen, welches Problem -->
-    <section class="section intro" aria-labelledby="intro-titel">
-      <div class="section-head intro__head">
-        <span class="label label--accent">EquiBill</span>
-        <h2 id="intro-titel">Du machst den Sport. Wir vereinfachen das Business dahinter.</h2>
-      </div>
-      <div class="intro__body">
-        <!-- Animiertes Foto: öffnet sich beim Hineinscrollen von unten (js/app.js 4a, CSS „Markeneinführung“) -->
-        <figure class="photo intro__photo"><img src="assets/images/fotos/intro-ki-reiterin-laptop.webp" alt="Reiterin sitzt im Stallbüro am Laptop, neben ihr Sattel und Helm" width="819" height="1024" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
-        <p class="intro__lead">EquiBill entwickelt Software für den professionellen Pferdesport.</p>
-        <p>Wer vom Pferdesport lebt, führt nebenbei ein Unternehmen. Leistungen, Kosten und Belege landen oft abends auf Zetteln und in Tabellen. Genau dort setzen wir an.</p>
+    <section class="section collage" aria-labelledby="intro-titel">
+      <div class="collage__panel">
+        <span class="collage__vertical" aria-hidden="true">Focus</span>
+        <div class="collage__text">
+          <div class="section-head">
+            <span class="label label--accent">EquiBill</span>
+            <h2 id="intro-titel">Du machst den Sport. Wir vereinfachen das Business dahinter.</h2>
+          </div>
+          <div class="story__body">
+            <p class="story__intro">EquiBill entwickelt Software für den professionellen Pferdesport.</p>
+            <p>Wer vom Pferdesport lebt, führt nebenbei ein Unternehmen. Leistungen, Kosten und Belege landen oft abends auf Zetteln und in Tabellen. Genau dort setzen wir an.</p>
+          </div>
+        </div>
+        <figure class="photo collage__big"><img src="assets/images/fotos/intro-ki-reiterin-laptop.webp" alt="Reiterin sitzt im Stallbüro am Laptop, neben ihr Sattel und Helm" width="819" height="1024" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
       </div>
     </section>
 
@@ -184,10 +188,10 @@
         </div>
       </div>
 
-      <!-- Funktionen: auf großen Bildschirmen beim Scrollen horizontal (js/app.js), auf dem Handy wischbar -->
-      <div class="manage__scroller" data-hscroll>
+      <!-- Funktionen: ab 900 px als kompaktes Raster, auf dem Handy wischbar -->
+      <div class="manage__scroller">
         <div class="manage__sticky">
-          <ul class="manage__features" data-hscroll-track>
+          <ul class="manage__features">
             <li><span class="label">Funktion 1/4</span><b>Pferde und Kunden</b><span>Stammdaten, Besitzer und individuelle Preise an einem Ort.</span></li>
             <li><span class="label">Funktion 2/4</span><b>Kosten</b><span>Beritt-, Turnier-, Tierarzt- und Transportkosten erfassen.</span></li>
             <li><span class="label">Funktion 3/4</span><b>Rechnungen</b><span>Monatsabrechnung und Einzelrechnungen als PDF, mit Status und Historie.</span></li>
@@ -196,20 +200,26 @@
         </div>
       </div>
       <!-- Ein gebündelter Transparenzhinweis für den ganzen Bereich -->
-      <p class="manage__disclaimer">Interface und Rechnung sind Mockups mit fiktiven Daten. EquiBill Manage ist ein Konzept und in dieser Demo nicht nutzbar.</p>
     </section>
 
-    <!-- 4) SO FUNKTIONIERT'S: drei Schritte als versetzte „Treppe“ mit Haarlinie -->
-    <section class="section steps" aria-labelledby="steps-titel">
-      <div class="section-head">
-        <span class="label label--accent">So funktioniert’s</span>
-        <h2 id="steps-titel">Drei Schritte vom Stall zur Rechnung</h2>
+    <!-- 4) SO FUNKTIONIERT'S: drei Schritte im Collage-Baustein (wie „Über uns“, css/style.css Abschnitt 28b):
+         Fläche mit senkrechtem Wort, Schritte als Liste, Bild ragt über die Kante. Das Bild ist KI-generiert und gekennzeichnet. -->
+    <section class="section collage" aria-labelledby="steps-titel">
+      <div class="collage__panel">
+        <span class="collage__vertical" aria-hidden="true">Workflow</span>
+        <div class="collage__text">
+          <div class="section-head">
+            <span class="label label--accent">So funktioniert’s</span>
+            <h2 id="steps-titel">Drei Schritte vom Stall zur Rechnung</h2>
+          </div>
+          <ol class="collage__steps">
+            <li class="step"><span class="step__num">01</span><h3>Erfassen</h3><p>Beritt, Training, Turniere, Tierarzt und Transport direkt nach dem Termin eintragen.</p></li>
+            <li class="step"><span class="step__num">02</span><h3>Verwalten</h3><p>Jede Leistung und jede Ausgabe ist einem Pferd und seinem Besitzer zugeordnet.</p></li>
+            <li class="step"><span class="step__num">03</span><h3>Abrechnen</h3><p>Am Monatsende entsteht aus den Einträgen die Rechnung als PDF.</p></li>
+          </ol>
+        </div>
+        <figure class="photo collage__big"><img src="assets/images/fotos/kategorie-software-ki-smartphone.webp" alt="Reiterin mit Smartphone in der Stallgasse" width="1024" height="1536" loading="lazy"><figcaption>KI-generiert</figcaption></figure>
       </div>
-      <ol class="steps__list">
-        <li class="step"><span class="step__num">01</span><h3>Erfassen</h3><p>Beritt, Training, Turniere, Tierarzt und Transport direkt nach dem Termin eintragen.</p></li>
-        <li class="step"><span class="step__num">02</span><h3>Verwalten</h3><p>Jede Leistung und jede Ausgabe ist einem Pferd und seinem Besitzer zugeordnet.</p></li>
-        <li class="step"><span class="step__num">03</span><h3>Abrechnen</h3><p>Am Monatsende entsteht aus den Einträgen die Rechnung als PDF.</p></li>
-      </ol>
     </section>
 
     <!-- 5) SHOP-TEASER: nur zwei ergänzende Produkte, kein Filter, keine Beschreibungslisten -->
@@ -234,7 +244,7 @@
               <span class="tpl__row tpl__row--total"><span></span><span>Saison gesamt</span><span></span><span>560 €</span><span>980 €</span><span>1.540 €</span></span>
             </span>
           </span>
-          <span class="product__note">Mockup</span></a>
+          </a>
           <p class="teaser__meta"><span class="label label--accent">Business Tools</span><span class="teaser__price" data-produkt="Tournament Planner"><span data-preis-betrag>29&nbsp;€</span> <small>Demo-Preis</small></span></p>
           <h3><a class="product__link" href="produkte/tournament-planner.html">Tournament Planner</a></h3>
           <p>Saisonplan und Kostenkalkulation je Turnier als Tabellenvorlage.</p>
@@ -253,7 +263,7 @@
               <span class="rpf__cta">Sponsoring anfragen</span>
             </span>
           </span>
-          <span class="product__note">Mockup</span></a>
+          </a>
           <p class="teaser__meta"><span class="label label--accent">Marketing &amp; Design</span><span class="teaser__price" data-produkt="Rider Portfolio"><span data-preis-betrag>49&nbsp;€</span> <small>Demo-Preis</small></span></p>
           <h3><a class="product__link" href="produkte/rider-portfolio.html">Rider Portfolio</a></h3>
           <p>Canva-Vorlage für deinen Auftritt bei Sponsoren und Partnern.</p>
@@ -265,15 +275,20 @@
     </section>
 
     <!-- 6) ÜBER EQUIBILL: Markengeschichte (fiktives Unternehmen; Ursprung laut PROJECT_BRIEFING.md Kap. 4) -->
-    <section class="section about" id="ueber-uns" aria-labelledby="about-titel">
-      <figure class="photo about__photo"><img src="assets/images/fotos/ueber-uns-reiterin-zaun.webp" alt="Reiterin im Schritt an einem Holzzaun entlang, von hinten gesehen" width="1200" height="1500" loading="lazy"><figcaption>Symbolbild · Foto: Philippe Oursel / Unsplash</figcaption></figure>
-      <div>
-        <span class="label label--accent">Über EquiBill</span>
-        <h2 id="about-titel">Aus dem Pferdesport. Für den Pferdesport.</h2>
-        <p class="about__vision">EquiBill beginnt nicht am Schreibtisch, sondern im Stall.</p>
-        <p>Am Anfang stand der Alltag einer selbstständigen Springreiterin: tagsüber Beritt, Training und Turniere, abends Belege, Listen und Rechnungen für jedes Pferd und jeden Besitzer. Aus diesem Alltag entstand ein erstes Werkzeug für die eigene Abrechnung und die Idee hinter EquiBill.</p>
-        <p>Heute entwickeln wir Software für alle, die vom Pferdesport leben: Berufsreiter, Bereiter, Trainer und Pferdebetriebe. Unser Anspruch ist einfach: Die Arbeit mit dem Pferd gehört in den Mittelpunkt, nicht die Verwaltung.</p>
-        <p class="about__demo">Fiktives Unternehmen · Weiterbildungsprojekt</p>
+    <section class="section collage collage--lift" id="ueber-uns" aria-labelledby="about-titel">
+      <div class="collage__panel">
+        <figure class="photo collage__big"><img src="assets/images/fotos/ueber-uns-reiterin-zaun.webp" alt="Reiterin im Schritt an einem Holzzaun entlang, von hinten gesehen" width="1200" height="1500" loading="lazy"><figcaption>Symbolbild · Foto: Philippe Oursel / Unsplash</figcaption></figure>
+        <div class="collage__text">
+          <div class="section-head">
+            <span class="label label--accent">Über EquiBill</span>
+            <h2 id="about-titel">Aus dem Pferdesport. Für den Pferdesport.</h2>
+          </div>
+          <div class="story__body">
+            <p class="story__intro">EquiBill beginnt nicht am Schreibtisch, sondern im Stall.</p>
+            <p>Am Anfang stand der Alltag einer selbstständigen Springreiterin: tagsüber Beritt, Training und Turniere, abends Belege, Listen und Rechnungen für jedes Pferd und jeden Besitzer. Aus diesem Alltag entstand ein erstes Werkzeug für die eigene Abrechnung und die Idee hinter EquiBill.</p>
+            <p>Heute entwickeln wir Software für alle, die vom Pferdesport leben: Berufsreiter, Bereiter, Trainer und Pferdebetriebe. Unser Anspruch ist einfach: Die Arbeit mit dem Pferd gehört in den Mittelpunkt, nicht die Verwaltung.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -305,7 +320,7 @@
     <div class="site-footer__cols label">
       <div><h2>Software</h2><ul><li><a href="software.html">EquiBill Manage</a></li><li><a href="software.html#funktionen">Funktionen</a></li><li><a href="software.html#tarife">Tarife</a></li></ul></div>
       <div><h2>Shop</h2><ul><li><a href="shop.html">Alle Produkte</a></li><li><a href="shop.html?kategorie=tools#produkte">Business Tools</a></li><li><a href="shop.html?kategorie=design#produkte">Marketing &amp; Design</a></li></ul></div>
-      <div><h2>EquiBill</h2><ul><li><a href="#ueber-uns">Über uns</a></li><li><a href="#faq">FAQ</a></li><li><a href="impressum.html">Impressum</a></li><li><a href="agb.html">AGB</a></li><li><a href="widerruf.html">Widerruf</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button type="button" class="footer-button" data-consent-oeffnen hidden>Datenschutz-Einstellungen</button></li><li><a href="bildnachweis.html">Bildnachweis</a></li></ul></div>
+      <div><h2>EquiBill</h2><ul><li><a href="ueber-uns.html">Über uns</a></li><li><a href="#faq">FAQ</a></li><li><a href="impressum.html">Impressum</a></li><li><a href="agb.html">AGB</a></li><li><a href="widerruf.html">Widerruf</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button type="button" class="footer-button" data-consent-oeffnen hidden>Datenschutz-Einstellungen</button></li><li><a href="bildnachweis.html">Bildnachweis</a></li></ul></div>
       <div><h2>Über diese Demo</h2><p class="demo-box">EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.</p></div>
     </div>
     <p class="site-footer__legal">Canva ist eine Marke der jeweiligen Inhaberin. EquiBill steht in keiner Verbindung zu Canva. Fotos: Unsplash (Unsplash-Lizenz) und KI-generierte Bilder (ChatGPT), alle Symbolbilder; <a href="bildnachweis.html">Bildnachweis</a>.</p>
