@@ -44,6 +44,11 @@ const DB_TIMEOUT_MS = 6000;
 // Mengenbremse (E43). Gezählt wird aus chat_protokoll.
 const GRENZE_JE_GESPRAECH = 10;        // beantwortete Anfragen je Gespräch in 10 Minuten
 const GRENZE_GESAMT_MINUTE = 60;       // Anfragen an Claude pro Minute, alle zusammen
+// Stunde und Tag gelten für ALLE zusammen und lassen sich nicht durch wechselnde Gesprächsnummern umgehen
+// (die wählt der Aufrufer selbst). Sie deckeln den Schaden bei Missbrauch: 1.500 Antworten am Tag kosten
+// bei rund 0,035 Cent je Antwort etwa 50 Cent. Für den Demo-Shop reicht das locker (OWASP LLM06).
+const GRENZE_GESAMT_STUNDE = 300;
+const GRENZE_GESAMT_TAG = 1500;
 const GRENZE_ABLEHNUNGEN_MINUTE = 10;  // Ablehnungs-Zeilen pro Minute ins Protokoll (gegen Füllen der Tabelle)
 
 // Preise Haiku 5.5 für Prompts bis 100.000 Tokens, Stand 09.12.2026 laut
@@ -57,18 +62,87 @@ const MIKRO_USD_JE_AUSGABE_TOKEN = 0.5;
 const KONTAKT = "kontakt@example.de";
 
 // Links zu Produktseiten: fest im Code, nie von der KI erzeugt (sonst könnte eine Prompt-Injection beliebige
-// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt (Tippfehler wie „tournament planer“ sind erlaubt).
+// Links in den Chat schmuggeln). Verlinkt wird nur, wenn die FRAGE der Besucherin das Produkt nennt.
 // Die Pfade sind relativ zur Website; das Chatfenster setzt sie zusammen und prüft sie noch einmal.
-const PRODUKT_LINKS: { name: string; muster: RegExp; pfad: string }[] = [
-  { name: "EquiBill Manage", muster: /equibill\s*manage|\bmanage\b|software|abrechnungs|tarif|professional|\bbasic\b/i, pfad: "software.html" },
-  { name: "Tournament Planner", muster: /tourn\w*\s*plan\w*|turnierplan\w*/i, pfad: "produkte/tournament-planner.html" },
-  { name: "Rider Portfolio", muster: /rider\s*portf\w*|reiter\s*-?\s*portf\w*|sponsorenportf\w*/i, pfad: "produkte/rider-portfolio.html" },
-  { name: "Horse Portfolio", muster: /horse\s*portf\w*|pferde\s*-?\s*portf\w*|verkaufsportf\w*/i, pfad: "produkte/horse-portfolio.html" },
-  { name: "Social Media Kit", muster: /social\s*media\s*(kit|vorlage\w*)|designvorlagen/i, pfad: "produkte/social-media-kit.html" },
-  { name: "Equestrian Business Kit", muster: /equestrian\s*business\s*kit|business\s*-?\s*kit|business-vorlagen/i, pfad: "produkte/equestrian-business-kit.html" },
+//
+// Unscharfes Vergleichen (Tippfehler erlaubt): Die Frage wird in Wörter zerlegt (klein, ohne Umlaute und
+// Satzzeichen). Zusätzlich werden bis zu drei benachbarte Wörter zusammengeschrieben („tournament planer“ →
+// „tournamentplaner“). Jedes Stück wird mit den Schlüsselwörtern des Produkts verglichen; erlaubt sind
+// wenige falsche, fehlende, überzählige oder vertauschte Buchstaben (Abstand nach Damerau-Levenshtein).
+// Kurze Wörter müssen genau stimmen, damit „planen“ nicht „planer“ trifft; lange Wörter vertragen mehr Fehler.
+// Eine Zahl hinter dem Schlüsselwort ersetzt die Regel für dieses Wort. Vertauschte Ziffern zählen wie vertauschte Buchstaben.
+const PRODUKT_LINKS: { name: string; pfad: string; woerter: [string, number?][] }[] = [
+  { name: "EquiBill Manage", pfad: "software.html", woerter: [
+      ["equibillmanage"], ["manage"], ["manager"], ["software"], ["abrechnung"], ["abrechnungssoftware"],
+      ["rechnungssoftware"], ["tarif"], ["tarife"], ["professional"], ["basic"]] },
+  { name: "Tournament Planner", pfad: "produkte/tournament-planner.html", woerter: [
+      ["tournament"], ["tournamentplanner"], ["turnierplaner"], ["turnierplanner"], ["planner", 0], ["planer", 0]] },
+  { name: "Rider Portfolio", pfad: "produkte/rider-portfolio.html", woerter: [
+      ["riderportfolio"], ["reiterportfolio"], ["sponsorenportfolio"]] },
+  { name: "Horse Portfolio", pfad: "produkte/horse-portfolio.html", woerter: [
+      ["horseportfolio"], ["pferdeportfolio"], ["pferdportfolio"], ["verkaufsportfolio"]] },
+  { name: "Social Media Kit", pfad: "produkte/social-media-kit.html", woerter: [
+      ["socialmediakit"], ["socialmedia"], ["socialmediavorlagen"], ["designvorlagen"], ["instagramvorlagen"]] },
+  { name: "Equestrian Business Kit", pfad: "produkte/equestrian-business-kit.html", woerter: [
+      ["equestrianbusinesskit"], ["equestrianbusiness"], ["businesskit"], ["businessvorlagen"]] },
 ];
-function produktLinks(frage: string): { name: string; pfad: string }[] {
-  return PRODUKT_LINKS.filter((p) => p.muster.test(frage)).slice(0, 3).map((p) => ({ name: p.name, pfad: p.pfad }));
+
+function wortzerlegung(text: string): string[] {
+  return text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .split(/[^a-z0-9]+/).filter((w) => w !== "").slice(0, 60);
+}
+
+// Abstand mit Einfügen, Löschen, Ersetzen und Vertauschen zweier Nachbarn; bricht früh ab, wenn die
+// Längen schon zu weit auseinanderliegen.
+function textabstand(a: string, b: string, grenze: number): number {
+  if (Math.abs(a.length - b.length) > grenze) return grenze + 1;
+  const d: number[][] = [];
+  for (let i = 0; i <= a.length; i++) d[i] = [i];
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const kosten = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + kosten);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[a.length][b.length];
+}
+
+function erlaubteFehler(wort: string): number {
+  return wort.length <= 5 ? 0 : wort.length <= 8 ? 1 : wort.length <= 12 ? 2 : 3;
+}
+
+// Kleinster Abstand eines Produkts zur Frage: 0 = genau getroffen, 1 oder mehr = mit Tippfehler, 99 = nicht getroffen.
+function besterAbstand(p: { woerter: [string, number?][] }, stuecke: string[]): number {
+  let best = 99;
+  for (const [wort, fehler] of p.woerter) {
+    const grenze = fehler === undefined ? erlaubteFehler(wort) : fehler;
+    for (const x of stuecke) {
+      const d = textabstand(x, wort, grenze);
+      if (d <= grenze && d < best) best = d;
+    }
+  }
+  return best;
+}
+
+// Genau getroffene Produkte bekommen einen Link („… ansehen“). Bei Tippfehlern ist das Produkt nur ein
+// Vorschlag („Meintest du …?“): vorschlag = true. Genaue Treffer stehen vorn, höchstens drei insgesamt.
+function produktLinks(frage: string): { name: string; pfad: string; vorschlag: boolean }[] {
+  const w = wortzerlegung(frage);
+  const stuecke: string[] = w.slice();
+  for (let i = 0; i < w.length - 1; i++) {
+    stuecke.push(w[i] + w[i + 1]);
+    if (i < w.length - 2) stuecke.push(w[i] + w[i + 1] + w[i + 2]);
+  }
+  return PRODUKT_LINKS
+    .map((p) => ({ p, d: besterAbstand(p, stuecke) }))
+    .filter((x) => x.d < 99)
+    .sort((x, y) => x.d - y.d)
+    .slice(0, 3)
+    .map((x) => ({ name: x.p.name, pfad: x.p.pfad, vorschlag: x.d > 0 }));
 }
 
 // Systemanweisung aus chatbot-regeln.md, Abschnitt 2. Nichts Geheimes darin.
@@ -335,16 +409,18 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
 
   // 4) Mengenbremse (E43): aus dem Protokoll gezählt
   try {
-    const vorMinute = new Date(Date.now() - 60_000).toISOString();
-    const vorZehnMinuten = new Date(Date.now() - 600_000).toISOString();
-    const [gesamt, jeGespraech] = await Promise.all([
-      zaehlen(`status=in.(ok,claude_fehler)&erstellt_am=gte.${encodeURIComponent(vorMinute)}`, dienstSchluessel),
-      zaehlen(
-        `gespraech_id=eq.${gespraechId}&status=in.(ok,claude_fehler)&erstellt_am=gte.${encodeURIComponent(vorZehnMinuten)}`,
-        dienstSchluessel,
-      ),
+    const vor = (ms: number) => encodeURIComponent(new Date(Date.now() - ms).toISOString());
+    const zaehlFilter = "status=in.(ok,claude_fehler)";
+    const [gesamt, stunde, tag, jeGespraech] = await Promise.all([
+      zaehlen(`${zaehlFilter}&erstellt_am=gte.${vor(60_000)}`, dienstSchluessel),
+      zaehlen(`${zaehlFilter}&erstellt_am=gte.${vor(3_600_000)}`, dienstSchluessel),
+      zaehlen(`${zaehlFilter}&erstellt_am=gte.${vor(86_400_000)}`, dienstSchluessel),
+      zaehlen(`gespraech_id=eq.${gespraechId}&${zaehlFilter}&erstellt_am=gte.${vor(600_000)}`, dienstSchluessel),
     ]);
-    if (gesamt >= GRENZE_GESAMT_MINUTE || jeGespraech >= GRENZE_JE_GESPRAECH) {
+    if (
+      gesamt >= GRENZE_GESAMT_MINUTE || stunde >= GRENZE_GESAMT_STUNDE ||
+      tag >= GRENZE_GESAMT_TAG || jeGespraech >= GRENZE_JE_GESPRAECH
+    ) {
       await ablehnungProtokollieren(gespraechId, "zu_viele_anfragen", start);
       return jsonAntwort({ fehler: MELDUNG.zu_viele_anfragen }, 429, cors);
     }
