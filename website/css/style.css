@@ -1540,3 +1540,10 @@ textarea.chat__kinput{resize:vertical;min-height:90px}
 .theme-noir .chat__khaken a,.theme-noir .chat__kfehler,.theme-noir .chat__klink:hover{color:var(--blush)}
 .theme-noir .chat__khaken input{accent-color:var(--blush)}
 .theme-noir .chat__kfeld [aria-invalid="true"],.theme-noir .chat__khaken [aria-invalid="true"]{outline-color:var(--blush)}
+
+/* 26) Antwortvorschlag im Admin (Tag 54, Bonus 2, js/app.js 10d): Knopf, Textfeld zum Bearbeiten und Hinweis */
+.anfrage__vorschlag{display:grid;gap:8px;justify-items:start;width:100%;margin-top:6px}
+.anfrage__entwurf{display:grid;gap:8px;justify-items:start;width:100%}
+.anfrage__entwurf label{font:500 10.5px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(21,18,19,.78)}
+.anfrage__entwurf textarea{width:100%;max-width:66ch;min-height:160px;padding:12px 14px;border:1px solid rgba(21,18,19,.4);border-radius:10px;background:#fff;color:var(--ink);font:400 16px/1.5 var(--sans);resize:vertical}
+.anfrage__entwurf textarea:hover{border-color:var(--ink)}

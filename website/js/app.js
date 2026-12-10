@@ -2365,6 +2365,82 @@
           }, function () { knopf.disabled = false; fehler.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
       });
       li.appendChild(knopf); li.appendChild(fehler);
+
+      /* Antwortvorschlag (Tag 54, Bonus 2): Ein Klick fragt die Funktion „antwortvorschlag“. Sie prüft selbst, ob ein
+         Admin fragt, und schickt NUR das Anliegen (ohne Name, E-Mail, Bestellnummer) an Claude. Der Vorschlag erscheint
+         in einem Textfeld zum Bearbeiten. Nichts wird gesendet und nichts gespeichert; der Text lebt nur in dieser Seite. */
+      var vBox = document.createElement('div');
+      vBox.className = 'anfrage__vorschlag';
+      var vKnopf = document.createElement('button');
+      vKnopf.type = 'button';
+      vKnopf.className = 'textlink';
+      vKnopf.textContent = 'Antwortvorschlag erstellen';
+      var vStatus = document.createElement('p');
+      vStatus.className = 'konto__status';
+      vStatus.setAttribute('role', 'status');
+      var vFeld = document.createElement('div');
+      vFeld.className = 'anfrage__entwurf';
+      vFeld.hidden = true;
+      var vLabel = document.createElement('label');
+      var vId = 'anfrage-entwurf-' + a.anfrage_id;
+      vLabel.setAttribute('for', vId);
+      vLabel.textContent = 'Antwortvorschlag (KI-generiert, bitte prüfen und bearbeiten)';
+      var vText = document.createElement('textarea');
+      vText.id = vId;
+      vText.rows = 8;
+      vText.maxLength = 2000;
+      var vHinweis = document.createElement('p');
+      vHinweis.className = 'field__hint';
+      vHinweis.textContent = 'Nichts wird gesendet oder gespeichert. Zum Verschicken den Text kopieren. An die KI ging nur das Anliegen, ohne Name und E-Mail.';
+      var vKopieren = document.createElement('button');
+      vKopieren.type = 'button';
+      vKopieren.className = 'textlink';
+      vKopieren.textContent = 'Text kopieren';
+      vKopieren.addEventListener('click', function () {
+        if (!(navigator.clipboard && navigator.clipboard.writeText)) { vStatus.textContent = 'Kopieren geht in diesem Browser nicht. Bitte den Text markieren und selbst kopieren.'; return; }
+        navigator.clipboard.writeText(vText.value).then(function () { showToast('Text kopiert'); },
+          function () { vStatus.textContent = 'Kopieren ist nicht gelungen. Bitte den Text markieren und selbst kopieren.'; });
+      });
+      vFeld.appendChild(vLabel); vFeld.appendChild(vText); vFeld.appendChild(vHinweis); vFeld.appendChild(vKopieren);
+
+      vKnopf.addEventListener('click', function () {
+        var konfig = window.EQUIBILL_SUPABASE;
+        if (!konfig || !aDb) { vStatus.textContent = 'Keine Verbindung zur Datenbank.'; return; }
+        // Der laufende Vorschlag soll nicht versehentlich überschrieben werden, wenn schon bearbeitet wurde
+        if (!vFeld.hidden && vText.value && !window.confirm('Der bisherige Text wird durch einen neuen Vorschlag ersetzt. Fortfahren?')) { return; }
+        vKnopf.disabled = true;
+        vStatus.textContent = 'Der Vorschlag wird erstellt …';
+        aDb.auth.getSession().then(function (s) {
+          var sitzung = s.data && s.data.session;
+          if (!sitzung) { throw new Error('keine Sitzung'); }
+          return window.fetch(konfig.url + '/functions/v1/antwortvorschlag', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': konfig.publishableKey,
+              'Authorization': 'Bearer ' + sitzung.access_token
+            },
+            body: JSON.stringify({ anfrage_id: a.anfrage_id })
+          });
+        }).then(function (antwort) {
+          return antwort.json().catch(function () { return {}; });
+        }).then(function (daten) {
+          vKnopf.disabled = false;
+          if (daten && typeof daten.vorschlag === 'string' && daten.vorschlag) {
+            vText.value = daten.vorschlag;   // value, nie innerHTML
+            vFeld.hidden = false;
+            vStatus.textContent = 'Vorschlag erstellt. Bitte prüfen und bearbeiten.';
+            vText.focus();
+          } else {
+            vStatus.textContent = (daten && typeof daten.fehler === 'string' && daten.fehler) ? daten.fehler : 'Der Vorschlag konnte nicht erstellt werden. Bitte später erneut versuchen.';
+          }
+        }).catch(function () {
+          vKnopf.disabled = false;
+          vStatus.textContent = 'Der Vorschlag konnte nicht erstellt werden. Bitte später erneut versuchen.';
+        });
+      });
+      vBox.appendChild(vKnopf); vBox.appendChild(vStatus); vBox.appendChild(vFeld);
+      li.appendChild(vBox);
       return li;
     };
 
@@ -2799,7 +2875,7 @@
 
       var info = document.createElement('p');
       info.className = 'chat__kinfo';
-      info.textContent = 'Dieses Formular geht nicht an die KI. Nur erfundene Testdaten eingeben: EquiBill ist fiktiv, es antwortet niemand wirklich.';
+      info.textContent = 'Dieses Formular geht nicht automatisch an die KI. Nur das Anliegen, ohne Name und E-Mail, kann später beim Bearbeiten durch uns für einen Antwortvorschlag an Anthropic gehen. Nur erfundene Testdaten eingeben: EquiBill ist fiktiv, es antwortet niemand wirklich.';
       form.appendChild(info);
 
       var fName = kontaktEingabe(80);

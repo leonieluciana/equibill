@@ -482,7 +482,7 @@ erDiagram
           <li><b>PK</b> <code>anfrage_id</code> (<code>BIGINT</code>) · <b>kein FK</b>: steht bewusst für sich (E51).</li>
           <li>Felder: Name, E-Mail, Anliegen (Pflicht), Bestellnummer (optional, nur ein Textfeld, <b>nicht</b> gegen <code>bestellungen</code> geprüft). Kein Telefon, keine Anschrift, kein Gesprächsverlauf.</li>
           <li><code>status</code> ist <code>neu</code> oder <code>erledigt</code>; „erledigt“ nur mit <code>erledigt_am</code>, „neu“ nur ohne (Prüfregel).</li>
-          <li>Das Formular erzeugt die Website, nicht die KI, und es geht <b>nicht an die KI</b>. Eingetragen wird nur von der Funktion <code>chat</code> (Mengenbremse: 3 je Gespräch und Stunde, 20 insgesamt).</li>
+          <li>Das Formular erzeugt die Website, nicht die KI, und es geht <b>nicht automatisch an die KI</b> (nur beim Antwortvorschlag der Verwaltung geht der Text des Anliegens, ohne Name und E-Mail, an Claude; nichts davon wird gespeichert). Eingetragen wird nur von der Funktion <code>chat</code> (Mengenbremse: 3 je Gespräch und Stunde, 20 insgesamt).</li>
           <li>Lesen und den Status ändern darf nur der Admin (Recht <b>und</b> Zugriffsregel); kein Löschrecht. Ein Löschauftrag entfernt erledigte Anfragen nach <b>30 Tagen</b>, offene nach <b>90 Tagen</b>.</li>
         </ul>
       </article>
