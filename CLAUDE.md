@@ -110,7 +110,7 @@ Alle Werte stammen aus den Designstudien und sind die **vorläufige Basis**. Kon
 5. **Shop-Teaser „Mehr als Software“:** nur Tournament Planner und Rider Portfolio, kein Filter, keine Beschreibungslisten; CTA „Alle Produkte entdecken“ (→ `shop.html`). Bewusst kleiner als der Manage-Bereich.
 6. **Über EquiBill:** emotionale Markengeschichte unter „Aus dem Pferdesport. Für den Pferdesport.“ (Ursprung laut Briefing Kap. 4), editorial mit Foto.
 7. **FAQ:** kompakt, zu Software und ergänzenden Produkten.
-8. **Abschluss-CTA und Fuß:** erneuter Fokus auf EquiBill Manage; Fuß mit Pflichtangaben (Platzhalter) und Demo-Hinweis.
+8. **Fuß:** mit Pflichtangaben (Platzhalter) und Demo-Hinweis. Der frühere Abschluss-CTA „Weniger Büro. Mehr Pferd.“ entfällt auf der Startseite (Entscheidung 10.12.2026); er bleibt auf `software.html`.
 
 Entfallen von der Startseite: eigenständiger Sortimentsbereich, vollständige Produktübersicht mit Filter, Bereich „Vorteile“ (redundant).
 
@@ -275,7 +275,7 @@ Grundlage: Handout „Bilder auf Websites“ (Tag 46, Stand 30.11.2026, keine Re
 - **Dateinamen:** kurz, beschreibend, klein, Bindestriche, keine Umlaute oder Leerzeichen (`horse-portfolio-stall.webp`); KI-Bilder mit `ki` im Namen.
 - **Einbau:** jedes `<img>` mit `width` und `height` (tatsächliche Pixelmaße der Datei), `loading="lazy"` **nur** unterhalb des ersten sichtbaren Bereichs (nicht beim Hero der Startseite und nicht beim Produktbild oben auf Produktseiten; bei Unsicherheit nachmessen). Geräte-Mockup (`.shot--serie`; `.shot--laptop` und `.shot--phone` entfallen seit 30.11.2026): Seitenverhältnis `--ar` und Display-Position in `css/style.css` an den Bildausschnitt anpassen.
 - **Alternativtext (Handout 6.1):** Bedeutung statt wörtlicher Beschreibung, das Wichtigste zuerst, bei Produktbildern Produktname vorn („Tournament Planner, Symbolbild: …“), ohne „Bild von“/„Foto von“, ohne Füllwörter wie „Schwarz-Weiß“, keine Suchbegriff-Listen. Schmuckbilder und Bilder in `aria-hidden`-Flächen: `alt=""`.
-- **Kennzeichnung am Bild:** Fotos „Symbolbild“ (bei Personenfotos mit Fotograf), KI-Bilder „KI-generiert“, gezeichnete Oberflächen „Mockup“.
+- **Kennzeichnung am Bild (geändert 10.12.2026):** Unsplash-Fotos tragen **keinen** Hinweis am Bild; Fotograf, Quelle und „Symbolbild“ stehen nur auf `bildnachweis.html` (Entscheidung der Teilnehmerin; Unsplash verlangt keine Namensnennung). Weiterhin am Bild: KI-Bilder „KI-generiert“ (7 px, kurz), gezeichnete Oberflächen „Mockup“.
 - **Nachweis:** jedes Bild in `BILDLISTE.md` (Angaben nach Handout 7.1: Datei, Seite, Quelle, Urheber, Lizenz, Bedingungen, Änderungen, Alternativtext, abgerufen am; bei KI-Bildern zusätzlich Anbieter, Tarif, Datum, Bedingungen) **und** auf `bildnachweis.html` (was, wer, woher, Lizenz, verändert?). `BILDNACHWEIS.txt` als Kurzfassung mitführen. Pflicht bei CC BY: Titel, Urheber, Quelle, Lizenz, Änderungen (TASL). Bildseite und Lizenzseite beim Download als PDF in `bilder-original/` sichern.
 - **Nicht mehr genutzte Bilder** nicht löschen, sondern in einen datierten Ordner in `_archiv/` verschieben (`git mv`), Bildliste nachführen.
 - **Prüfung bei Bildänderungen:** alle Bilder erscheinen, nichts springt beim Laden, jeder Alternativtext passt, Kennzeichnung sichtbar, Mockups deckungsgleich, kein horizontales Scrollen bei 320/390/768/1440 px, Konsole ohne Fehler.
