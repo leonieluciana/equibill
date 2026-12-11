@@ -322,3 +322,13 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geändert: `konto.html`: Link auf die Datenschutzerklärung im Formular „Konto anlegen“
 - Neu: Regel „Datenschutzerklärung aktuell halten“ in CLAUDE.md Kap. 10 (Sicherheit); Kap. 9 angepasst
 - Geprüft: Impressum und Datenschutz im Fuß aller 17 Seiten verlinkt. Nicht committet.
+
+## 11.12.2026 – Bodoni-Schrift kräftiger (Rückmeldung „zu dünn“)
+- Geändert: `website/css/style.css`: `--opsz-display` von 40 auf 28, Gewicht 500 für große und mittlere Bodoni-Überschriften, Preise, Schritt-Nummern und Produktnamen (Abschnitt 18 erweitert, neuer Nachtrag Abschnitt 29 am Dateiende wegen der Kurzschreibweise `font:`); Laufweite der größten Titel von bis zu −0,045 em auf −0,02 em; `.page-head__title` Mindestgröße 56 → 48 px (sonst „Bildnachweis“ bei 320 px zu breit); `.section-head h2` mit `overflow-wrap:anywhere` (langes Wort „Muster-Widerrufsformular“).
+- Neu: `pruefung-bodoni-lesbarkeit.md` (Prüfung, Messung, Variantenvergleich A–D; gewählt: Variante C).
+- Geprüft im Browser: 16 Seiten bei 320/390/768/1440 px, alle großen Titel mit opsz 28 und Gewicht 500; kein horizontales Scrollen außer `impressum.html` bei 320 px (324 px, bestand schon vorher). Nicht geprüft: echte Geräte. Nicht committet.
+- Nachtrag: Startseite, Manage-Bereich: Textspalte ab 900 px von 5fr auf 6fr verbreitert (Mockup 7fr, Abstand etwas kleiner), `max-width` der Überschrift „Aus erfassten Leistungen wird eine Rechnung.“ von 16ch auf 24ch; sie läuft jetzt ab 390 px über zwei Zeilen (320 px: drei). Kein horizontales Scrollen.
+- Nachtrag: Startseite, Markeneinführung: Absatz „EquiBill entwickelt Software für den professionellen Pferdesport.“ entfernt (zu viel Text); der Fließtext rückt nach oben. Nicht committet.
+- Nachtrag: Startseite, Markeneinführung: Schaltfläche „Produkte entdecken“ (→ shop.html) unter dem Fließtext; CSS `.story__cta`. Nicht committet.
+- Nachtrag: Wortmarke (Logo, alle 17 Seiten) kräftiger: Buchstaben behalten eine Kontur in Textfarbe (`--eb-w` 9, `style.css` Abschnitt Logo, neue Animation `eb-fill-letter`); Signet unverändert. Nicht committet.
+- Nachtrag: Logo im Fuß aller 17 Seiten kurz entfernt und auf Wunsch wieder eingesetzt (Stand wie zuvor, CSS `.footer-logo` wiederhergestellt). Nicht committet.
