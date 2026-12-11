@@ -314,3 +314,11 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geändert: Startseite, „Markeneinführung“ und „So funktioniert’s“ im Collage-Baustein wie „Über uns“ (senkrechte Wörter „Focus“ und „Workflow“, KI-Bilder gekennzeichnet); Hinweis „Fiktives Unternehmen · Weiterbildungsprojekt“ im Abschnitt „Über EquiBill“ entfernt
 - Geändert: Hinweise „Symbolbild · Foto: … / Unsplash“ an allen Unsplash-Fotos entfernt (Nachweis nur noch auf bildnachweis.html); CLAUDE.md Kap. 16 angepasst
 - Geändert: Abschluss-CTA (rosa Block „Weniger Büro. Mehr Pferd.“) von der Startseite entfernt (bleibt auf software.html); „Demo-Preis“ überall kleiner (8–9 px) und als Zeile unter dem Preis; Abstand Preis/Buttons im Manage-Bereich größer; CLAUDE.md Kap. 7 angepasst
+
+## 11.12.2026 – Tag 55: Rechtstexte
+
+- Geändert: `datenschutz.html` (Stand 11.12.2026): Verantwortlicher als Platzhalter; neue Absätze „Musst du Angaben machen? Entscheidet eine Maschine?“ und „Dein Widerspruchsrecht“ (Art. 21); Drittland und Absicherung je Anbieter (GitHub, Supabase, Anthropic, laut Anbieter, nicht rechtlich geprüft); Anthropic-Frist (in der Regel 30 Tage, kein Training); Anmeldeprotokoll beim Login-Dienst; „Meine Bestellungen“; KI-Hinweis nach Art. 50 KI-VO
+- Geändert: `impressum.html`, `agb.html`, `widerruf.html`: Platzhalter in eckigen Klammern statt „Erika Mustermann“ und Musterdaten; Stand Impressum 11.12.2026
+- Geändert: `konto.html`: Link auf die Datenschutzerklärung im Formular „Konto anlegen“
+- Neu: Regel „Datenschutzerklärung aktuell halten“ in CLAUDE.md Kap. 10 (Sicherheit); Kap. 9 angepasst
+- Geprüft: Impressum und Datenschutz im Fuß aller 17 Seiten verlinkt. Nicht committet.
