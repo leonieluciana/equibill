@@ -1603,6 +1603,54 @@
     }
   }
 
+  /* ---------- 8d) Einstellungen im Fuß (CMS light, Baustein D, datenmodell.md Kap. 6.15 und 22.16) ----------
+     Nur auf Seiten mit <body data-banner> (die ohnehin schon Daten aus Supabase laden, E79). Gelesen werden die drei festen
+     Einstellungen aus der Tabelle einstellungen: demo_hinweis ersetzt den Text im Fuß, kontakt_email und fuss_zusatz werden als
+     zusätzliche Zeilen vor dem Bildhinweis eingefügt. Jeder Wert wird hier noch einmal mit den Regeln der Datenbank geprüft; ist er
+     ungültig oder kommt keine Antwort, bleibt das HTML stehen (Rückfall). Nur textContent; mailto: nur bei gültiger Adresse.
+     Es wird nichts im Browser gespeichert. */
+  if (document.body.hasAttribute('data-banner')) {
+    var einDb = dbVerbindung();   // gemeinsames Verbindungsobjekt (Abschnitt 8·0)
+    var einFuss = document.querySelector('.site-footer');
+    var einMailRegel = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+    if (einDb && einFuss) {
+      var einAbbruch = new AbortController();
+      var einUhr = setTimeout(function () { einAbbruch.abort(); }, 8000);
+      einDb.from('einstellungen').select('schluessel, wert').abortSignal(einAbbruch.signal).then(function (antwort) {
+        clearTimeout(einUhr);
+        if (antwort.error || !Array.isArray(antwort.data)) { return; }   // Rückfall: HTML bleibt
+        var werte = {};
+        antwort.data.forEach(function (z) { if (z && typeof z.schluessel === 'string' && typeof z.wert === 'string') { werte[z.schluessel] = z.wert; } });
+
+        var demo = werte.demo_hinweis;
+        if (typeof demo === 'string' && demo.length >= 40 && demo.length <= 400 && demo === demo.trim() && !/[<>\r\n]/.test(demo) && /fiktiv/i.test(demo) && /demo/i.test(demo)) {
+          einFuss.querySelectorAll('.demo-box').forEach(function (d) { d.textContent = demo; });
+        }
+        var vorher = einFuss.querySelector('.site-footer__legal');
+        var zeileEinfuegen = function (p) { if (vorher) { vorher.parentNode.insertBefore(p, vorher); } else { einFuss.appendChild(p); } };
+
+        var mail = werte.kontakt_email;
+        if (typeof mail === 'string' && mail.length > 0 && mail.length <= 120 && einMailRegel.test(mail)) {
+          var pk = document.createElement('p');
+          pk.className = 'site-footer__kontakt';
+          pk.appendChild(document.createTextNode('Kontakt: '));
+          var link = document.createElement('a');
+          link.href = 'mailto:' + mail;
+          link.textContent = mail;
+          pk.appendChild(link);
+          zeileEinfuegen(pk);
+        }
+        var zusatz = werte.fuss_zusatz;
+        if (typeof zusatz === 'string' && zusatz.length >= 3 && zusatz.length <= 160 && zusatz === zusatz.trim() && !/[<>\r\n]/.test(zusatz)) {
+          var pz = document.createElement('p');
+          pz.className = 'site-footer__zusatz';
+          pz.textContent = zusatz;
+          zeileEinfuegen(pz);
+        }
+      }, function () { clearTimeout(einUhr); /* keine Antwort: HTML bleibt */ });
+    }
+  }
+
   /* ---------- 9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth, CLAUDE.md Kap. 18) ----------
      9a) Auf JEDER Seite: Der Link rechts im Kopf heißt „Anmelden“ oder, mit Anmeldung, „Mein Konto“.
      9b) Nur auf konto.html: drei Bereiche (data-konto-bereich="anmelden" | "registrieren" | "konto").
@@ -2201,6 +2249,7 @@
         aAnfragenLaden();    // Tab „Anfragen“ (10d) im Hintergrund füllen
         aBannerLaden();      // Tab „Banner“ (10e) im Hintergrund füllen
         aFaqLaden();         // Tab „FAQ“ (10f) im Hintergrund füllen
+        aEinstellungenLaden();   // Tab „Einstellungen“ (10g) im Hintergrund füllen
       }, aFehler);
     };
 
@@ -3189,6 +3238,88 @@
           showToast(faqBearbeiten === null ? 'Frage angelegt' : 'Frage gespeichert');
           faqFormLeeren();
           aFaqLaden();
+        }, function () { knopfSpeichern.disabled = false; formStatus.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
+      });
+    }
+
+    /* 10g) Tab „Einstellungen“ (CMS light, Baustein D, datenmodell.md Kap. 6.15 und 22.16)
+       Drei feste Einstellungen (Demo-Hinweis, Kontakt-E-Mail, Zusatzzeile im Fuß). Die Zeilen gibt es schon, hier wird nur der Wert
+       geändert; eintragen oder löschen kann niemand. Die Datenbank prüft jeden Wert selbst (Prüfregel je Schlüssel); die Prüfung hier
+       ist nur eine freundliche Vorab-Meldung. Nach dem Schreiben wird je Einstellung geprüft, ob genau EINE Zeile geändert wurde.
+       Alle Texte mit textContent / value, nie innerHTML. */
+    var einBereich = adminSeite.querySelector('#adm-einstellungen');
+    var einForm = einBereich ? einBereich.querySelector('[data-einst-form]') : null;
+    var EIN_SCHLUESSEL = ['demo_hinweis', 'kontakt_email', 'fuss_zusatz'];
+    var EIN_MAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;   // wie die Prüfregel der Datenbank
+    // der Text, den alle Seiten im HTML tragen (Rückfall); derselbe Wortlaut steht als Startwert in seed.sql
+    var EIN_URSPRUNG = 'EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.';
+
+    var einFeld = function (name) { return einForm.querySelector('[data-ef="' + name + '"]'); };
+
+    var einPruefen = function () {
+      var fehler = {};
+      var demo = einFeld('demo_hinweis').value.trim();
+      var mail = einFeld('kontakt_email').value.trim();
+      var zusatz = einFeld('fuss_zusatz').value.trim();
+      if (demo.length < 40 || demo.length > 400) { fehler.demo_hinweis = 'Bitte 40 bis 400 Zeichen eingeben. Der Demo-Hinweis darf nicht leer sein.'; }
+      else if (/[<>\r\n]/.test(demo)) { fehler.demo_hinweis = 'Bitte nur Text in einer Zeile, ohne spitze Klammern.'; }
+      else if (!/fiktiv/i.test(demo) || !/demo/i.test(demo)) { fehler.demo_hinweis = 'Der Demo-Hinweis muss die Wörter „fiktiv“ und „Demo“ enthalten.'; }
+      if (mail && (mail.length > 120 || !EIN_MAIL.test(mail))) { fehler.kontakt_email = 'Bitte eine gültige E-Mail-Adresse eingeben (z. B. kontakt@example.de) oder das Feld leer lassen.'; }
+      if (zusatz && (zusatz.length < 3 || zusatz.length > 160 || /[<>\r\n]/.test(zusatz))) {
+        fehler.fuss_zusatz = 'Bitte 3 bis 160 Zeichen in einer Zeile, ohne spitze Klammern, oder das Feld leer lassen.';
+      }
+      var namen = Object.keys(fehler);
+      einForm.querySelectorAll('[data-ef-fehler]').forEach(function (p) { p.textContent = fehler[p.getAttribute('data-ef-fehler')] || ''; });
+      einForm.querySelectorAll('[data-ef]').forEach(function (e) {
+        if (fehler[e.getAttribute('data-ef')]) { e.setAttribute('aria-invalid', 'true'); } else { e.removeAttribute('aria-invalid'); }
+      });
+      if (namen.length) { einFeld(namen[0]).focus(); return null; }
+      return { demo_hinweis: demo, kontakt_email: mail, fuss_zusatz: zusatz };
+    };
+
+    var aEinstellungenLaden = function () {
+      if (!einBereich || !aDb) { return; }
+      var status = einBereich.querySelector('[data-einst-status]');
+      status.textContent = 'Einstellungen werden geladen …';
+      aDb.from('einstellungen').select('schluessel, wert').then(function (r) {
+        if (r.error || !Array.isArray(r.data)) { status.textContent = 'Die Einstellungen konnten nicht geladen werden. Bist du als Admin angemeldet?'; return; }
+        r.data.forEach(function (z) {
+          if (EIN_SCHLUESSEL.indexOf(z.schluessel) !== -1 && typeof z.wert === 'string') { einFeld(z.schluessel).value = z.wert; }
+        });
+        status.textContent = r.data.length === 3 ? '' : 'Es fehlen Einstellungen (' + r.data.length + ' von 3 vorhanden). Bitte die Startdaten aus seed.sql prüfen.';
+      }, function () { status.textContent = 'Die Einstellungen konnten nicht geladen werden. Bitte später erneut versuchen.'; });
+    };
+
+    if (einBereich && einForm) {
+      einBereich.querySelector('[data-einst-ursprung]').addEventListener('click', function () {
+        einFeld('demo_hinweis').value = EIN_URSPRUNG;
+        einFeld('demo_hinweis').focus();
+      });
+      einForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!aDb) { return; }
+        var werte = einPruefen();
+        if (!werte) { return; }
+        var knopfSpeichern = einBereich.querySelector('[data-einst-speichern]');
+        var formStatus = einBereich.querySelector('[data-einst-formstatus]');
+        knopfSpeichern.disabled = true;
+        formStatus.textContent = 'Wird gespeichert …';
+        // je Einstellung ein Update (nur die Spalte wert), jedes mit .select(): so lässt sich prüfen, dass genau eine Zeile geändert wurde
+        Promise.all(EIN_SCHLUESSEL.map(function (schluessel) {
+          return aDb.from('einstellungen').update({ wert: werte[schluessel] }).eq('schluessel', schluessel).select('schluessel');
+        })).then(function (antworten) {
+          knopfSpeichern.disabled = false;
+          var schlecht = antworten.filter(function (r) { return r.error || !Array.isArray(r.data) || r.data.length !== 1; });
+          if (schlecht.length) {
+            if (schlecht[0].error && window.console) { console.warn('EquiBill Verwaltung:', schlecht[0].error.code, schlecht[0].error.message); }
+            formStatus.textContent = (schlecht[0].error && schlecht[0].error.code === '23514')
+              ? 'Nicht vollständig gespeichert: Ein Feld erfüllt die Regeln der Datenbank nicht. Bitte Eingaben prüfen.'
+              : 'Nicht vollständig gespeichert: Die Datenbank hat nicht jede Zeile geändert. Bist du noch als Admin angemeldet?';
+            aEinstellungenLaden();
+            return;
+          }
+          formStatus.textContent = '';
+          showToast('Einstellungen gespeichert');
         }, function () { knopfSpeichern.disabled = false; formStatus.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
       });
     }

@@ -2815,3 +2815,109 @@ grant  select on public.faq_sichtbar to   anon, authenticated;
 revoke all    on public.faq_sichtbar from service_role;
 
 commit;
+
+
+-- =====================================================================
+-- 18. EINSTELLUNGEN (datenmodell.md Version 1.13, E75–E80, Kap. 6.15 und 22.16)
+-- =====================================================================
+-- CMS light, Baustein D: Drei feste Einstellungen für den Fuß der Website
+-- (Demo-Hinweis, Kontakt-E-Mail, Zusatzzeile). Alle Werte sind öffentlich
+-- lesbar (E77). Eintragen und Löschen kann NIEMAND (nur die Startdaten in
+-- seed.sql legen die drei Zeilen an); der Admin ändert nur die Spalte wert.
+-- Nur NEUE Tabelle, Funktion: keine vorhandene Tabelle, Spalte, Regel oder
+-- Zeile wird angefasst. Wiederholbar. Kein drop table, kein truncate, kein
+-- Cron-Auftrag. Zwei Schlösser: Rechte (18.2) und Row Level Security (18.3).
+
+begin;
+
+-- 18.1 Tabelle (Kap. 6.15, Ä64)
+create table if not exists public.einstellungen (
+  schluessel   text        primary key,
+  wert         text        not null,
+  geaendert_am timestamptz not null default now(),
+
+  -- feste Liste der Schlüssel (E76)
+  constraint einstellungen_schluessel
+    check (schluessel in ('demo_hinweis', 'kontakt_email', 'fuss_zusatz')),
+
+  -- Regel je Schlüssel (E77, E78). Unbekannter Schlüssel = false.
+  --   demo_hinweis  : 40 bis 400 Zeichen, einzeilig, keine spitzen Klammern, ohne
+  --                   Leerraum am Rand, enthält „fiktiv“ und „demo“ (Pflichtangabe,
+  --                   CLAUDE.md Kap. 9); nie leer
+  --   kontakt_email : leer ODER eine E-Mail-Adresse (höchstens 120 Zeichen, genau ein @)
+  --   fuss_zusatz   : leer ODER 3 bis 160 Zeichen, einzeilig, keine spitzen Klammern
+  constraint einstellungen_wert
+    check (
+      case schluessel
+        when 'demo_hinweis' then
+          char_length(wert) between 40 and 400
+          and wert = btrim(wert)
+          and wert !~ '[\n\r<>]'
+          and wert ~* 'fiktiv'
+          and wert ~* 'demo'
+        when 'kontakt_email' then
+          wert = ''
+          or (char_length(wert) <= 120
+              and wert ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
+        when 'fuss_zusatz' then
+          wert = ''
+          or (char_length(wert) between 3 and 160
+              and wert = btrim(wert)
+              and wert !~ '[\n\r<>]')
+        else false
+      end)
+);
+
+-- 18.1b Zeitpunkt der letzten Änderung setzt die Datenbank (nicht der Browser).
+create or replace function public.einstellungen_geaendert_setzen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.geaendert_am := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.einstellungen_geaendert_setzen() from public, anon, authenticated;
+
+drop trigger if exists einstellungen_geaendert on public.einstellungen;
+create trigger einstellungen_geaendert
+  before update on public.einstellungen
+  for each row
+  execute function public.einstellungen_geaendert_setzen();
+
+-- 18.2 Schloss 1 – Rechte (Ä65, E77)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   anon, authenticated   lesen
+--   authenticated         NUR die Spalte wert ändern (die Regel in 18.3 lässt nur den
+--                         Admin durch); KEIN Recht zum Eintragen oder Löschen
+--   service_role          nichts
+revoke all on table public.einstellungen from public, anon, authenticated;
+revoke all on table public.einstellungen from service_role;
+grant select on public.einstellungen to anon, authenticated;
+grant update (wert) on public.einstellungen to authenticated;
+
+-- 18.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Lesen darf jeder (alle Werte sind öffentlich, E77). Ändern nur der Admin.
+-- Es gibt KEINE Regel zum Eintragen oder Löschen: beides ist doppelt verboten
+-- (kein Recht, keine Regel).
+alter table public.einstellungen enable row level security;
+
+drop policy if exists "Einstellungen alle lesen" on public.einstellungen;
+create policy "Einstellungen alle lesen"
+  on public.einstellungen
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Einstellungen Admin ändert" on public.einstellungen;
+create policy "Einstellungen Admin ändert"
+  on public.einstellungen
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+commit;

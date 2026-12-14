@@ -21,7 +21,7 @@
 
   <!-- ========== Einstieg ========== -->
   <section class="hero">
-    <p class="label">N° 00 · Datenmodell Shop · Version 1.12 · Stand 14.12.2026</p>
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.13 · Stand 14.12.2026</p>
     <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
     <p class="lead">Diese Seite erklärt das Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
     <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage; seit 1.4 auch „Kasse begonnen“ (<code>begin_checkout</code>), seit 1.5 rechnet die Kennzahl „Ansicht → Warenkorb“ je Besuch. Seit 1.6 protokolliert <code>chat_protokoll</code> den KI-Chat (seit 1.8 mit Kosten-Dashboard), seit 1.9 speichert die eigenständige Tabelle <code>kontaktanfragen</code> Anfragen aus dem Chat-Kontaktformular (erledigt 30 Tage, offen 90 Tage; nur der Admin liest). Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
@@ -95,6 +95,7 @@ erDiagram
     %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
     %% seit 1.10: banner steht ebenfalls bewusst ohne Beziehung (E57)
     %% seit 1.12: faq_eintraege steht ebenfalls bewusst ohne Beziehung (E69)
+    %% seit 1.13: einstellungen steht ebenfalls bewusst ohne Beziehung (E75)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -216,6 +217,12 @@ erDiagram
         int sortierung "0 bis 9999, Default 100"
         boolean sichtbar "Default false"
         timestamptz erstellt_am "Default now"
+        timestamptz geaendert_am "Trigger"
+    }
+
+    einstellungen {
+        text schluessel PK "demo_hinweis, kontakt_email, fuss_zusatz"
+        text wert "Regel je Schluessel"
         timestamptz geaendert_am "Trigger"
     }
 
@@ -541,6 +548,17 @@ erDiagram
           <li>Eintragen, ändern und löschen darf nur der Admin (Recht <b>und</b> Zugriffsregel), nur die redaktionellen Spalten.</li>
         </ul>
       </article>
+      <article class="karte">
+        <p class="karte__nr">15 · 3 Spalten</p>
+        <h4><code>einstellungen</code></h4>
+        <p>Drei feste Texte im Fuß der Website, die der Admin in der Verwaltung pflegt (seit 1.13, CMS light, Baustein D).</p>
+        <ul>
+          <li><b>PK</b> <code>schluessel</code> (<code>TEXT</code>) · <b>kein FK</b>: steht bewusst für sich (E75). Keine Personendaten. <b>Alle Werte sind öffentlich lesbar</b>, deshalb nie Schlüssel oder Passwörter (E77).</li>
+          <li>Feste Schlüssel: <code>demo_hinweis</code> (40 bis 400 Zeichen, muss „fiktiv“ und „Demo“ enthalten, nie leer), <code>kontakt_email</code> (leer oder gültige Adresse), <code>fuss_zusatz</code> (leer oder 3 bis 160 Zeichen) (E76, E78).</li>
+          <li>Lesen dürfen alle; <b>ändern</b> darf nur der Admin und nur die Spalte <code>wert</code>; <b>eintragen und löschen kann niemand</b> (kein Recht, keine Regel). Die Zeilen entstehen einmal aus den Startdaten.</li>
+          <li>Wirkt nur auf Seiten mit Datenbankzugriff (E79); der Chat und seine Adresse bleiben davon getrennt.</li>
+        </ul>
+      </article>
     </div>
   </section>
 
@@ -574,7 +592,7 @@ erDiagram
         </tbody>
       </table>
     </div>
-    <p><b>Ohne Beziehung:</b> <code>ereignisse</code>, <code>chat_protokoll</code>, <code>kontaktanfragen</code>, <code>banner</code> und <code>faq_eintraege</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
+    <p><b>Ohne Beziehung:</b> <code>ereignisse</code>, <code>chat_protokoll</code>, <code>kontaktanfragen</code>, <code>banner</code>, <code>faq_eintraege</code> und <code>einstellungen</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
   </section>
 
   <!-- ========== 5 Rollen ========== -->
@@ -600,6 +618,7 @@ erDiagram
           <tr><td><code>kontaktanfragen</code> (seit 1.9)</td><td>nichts</td><td>nichts (die Zugriffsregel lässt 0 Zeilen durch)</td><td>lesen und nur <code>status</code> und <code>erledigt_am</code> ändern; nie löschen; eingetragen nur von der Funktion <code>chat</code></td></tr>
           <tr><td><code>banner</code> (seit 1.10)</td><td>nur aktuelle Zeilen lesen (Zugriffsregel); über die Sicht <code>banner_aktuell</code> höchstens eine</td><td>wie Besucher</td><td>alle lesen, eintragen, ändern (nur redaktionelle Spalten) und löschen</td></tr>
           <tr><td><code>faq_eintraege</code> (seit 1.12)</td><td>nur sichtbare Zeilen lesen (Zugriffsregel); über die Sicht <code>faq_sichtbar</code></td><td>wie Besucher</td><td>alle lesen, eintragen, ändern (nur redaktionelle Spalten) und löschen</td></tr>
+          <tr><td><code>einstellungen</code> (seit 1.13)</td><td>alle 3 Zeilen lesen</td><td>wie Besucher</td><td>alle lesen und <b>nur</b> die Spalte <code>wert</code> ändern; eintragen und löschen nie</td></tr>
           <tr><td>Funktion <code>statistik_auswerten</code> (seit 1.3)</td><td>nichts</td><td>aufrufen, erhält aber nur „kein Zugriff“</td><td>aufrufen, erhält die Kennzahlen</td></tr>
         </tbody>
       </table>
@@ -650,7 +669,7 @@ erDiagram
 </main>
 
 <footer class="fuss">
-  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.12 (14.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.13 (14.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
   <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung und keine Zahlung. Diese Seite selbst zählt nichts und setzt keine Statistik ein. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
 </footer>
 

@@ -108,6 +108,7 @@
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-banner" aria-controls="adm-banner" aria-selected="false" tabindex="-1">Banner</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-faq" aria-controls="adm-faq" aria-selected="false" tabindex="-1">FAQ</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-einstellungen" aria-controls="adm-einstellungen" aria-selected="false" tabindex="-1">Einstellungen</button>
         </div>
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
@@ -442,6 +443,37 @@
             <div class="banner-form__aktionen banner-form__breit">
               <button class="btn" type="submit" data-faq-speichern>Speichern</button>
               <button class="textlink" type="button" data-faq-abbrechen hidden>Abbrechen</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="verwaltung__bereich" id="adm-einstellungen" role="tabpanel" aria-labelledby="tab-adm-einstellungen" hidden>
+          <h2 class="checkout__title" id="adm-einstellungen-titel">Einstel<em>lungen</em></h2>
+          <p class="verwaltung__intro">Drei feste Texte im <strong>Fuß</strong> der Website. Sie wirken nur auf der Startseite, der Software-Seite, dem Shop und den Produktseiten. Auf den übrigen Seiten (Impressum, Datenschutz, AGB, Widerruf, Über uns, Bildnachweis, Warenkorb, Konto) bleibt der Fuß, wie er im HTML steht, dort steht also weiter der <strong>ursprüngliche</strong> Demo-Hinweis. Alle Werte sind öffentlich: bitte nie Passwörter, Schlüssel oder persönliche Daten eintragen. Neue Einstellungen kann man hier nicht anlegen.</p>
+          <p class="konto__status" role="status" aria-live="polite" data-einst-status></p>
+          <form class="banner-form" data-einst-form novalidate aria-label="Einstellungen">
+            <div class="field banner-form__breit">
+              <label for="einst-demo">Demo-Hinweis (Pflichtangabe)</label>
+              <textarea id="einst-demo" rows="4" maxlength="400" data-ef="demo_hinweis" aria-describedby="einst-demo-hinweis einst-demo-fehler"></textarea>
+              <p class="field__hint" id="einst-demo-hinweis">40 bis 400 Zeichen, eine Zeile, muss die Wörter „fiktiv“ und „Demo“ enthalten, darf nie leer sein. Er ist eine Pflichtangabe der Weiterbildung und muss deutlich sagen, dass es sich um ein fiktives Unternehmen mit Demo-Preisen ohne echte Bestellung und Zahlung handelt.</p>
+              <p class="field__error" id="einst-demo-fehler" data-ef-fehler="demo_hinweis"></p>
+              <button class="textlink" type="button" data-einst-ursprung>Ursprünglichen Text einsetzen</button>
+            </div>
+            <div class="field">
+              <label for="einst-email">Kontakt-E-Mail (optional)</label>
+              <input type="text" id="einst-email" maxlength="120" autocomplete="off" spellcheck="false" inputmode="email" data-ef="kontakt_email" aria-describedby="einst-email-hinweis einst-email-fehler">
+              <p class="field__hint" id="einst-email-hinweis">Erscheint als Zeile „Kontakt: …“ im Fuß. Leer lassen = nichts anzeigen. Nur eine erfundene Beispieladresse.</p>
+              <p class="field__error" id="einst-email-fehler" data-ef-fehler="kontakt_email"></p>
+            </div>
+            <div class="field">
+              <label for="einst-zusatz">Zusatzzeile im Fuß (optional)</label>
+              <input type="text" id="einst-zusatz" maxlength="160" autocomplete="off" data-ef="fuss_zusatz" aria-describedby="einst-zusatz-hinweis einst-zusatz-fehler">
+              <p class="field__hint" id="einst-zusatz-hinweis">3 bis 160 Zeichen, eine Zeile, nur Text. Leer lassen = nichts anzeigen.</p>
+              <p class="field__error" id="einst-zusatz-fehler" data-ef-fehler="fuss_zusatz"></p>
+            </div>
+            <p class="konto__status banner-form__breit" role="status" aria-live="polite" data-einst-formstatus></p>
+            <div class="banner-form__aktionen banner-form__breit">
+              <button class="btn" type="submit" data-einst-speichern>Speichern</button>
             </div>
           </form>
         </section>

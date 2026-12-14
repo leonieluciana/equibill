@@ -875,3 +875,280 @@ union all select 'mit Link (4)', count(*)::text from public.faq_eintraege where 
 union all select 'sortierung startseite (10-50)', min(sortierung) || '-' || max(sortierung) from public.faq_eintraege where seite = 'startseite'
 union all select 'sortierung software (10-100)', min(sortierung) || '-' || max(sortierung) from public.faq_eintraege where seite = 'software'
 order by 1;
+
+
+
+-- =====================================================================
+-- BAUSTEIN D: EINSTELLUNGEN (schema.sql Teil 18 + seed.sql Einstellungen-Startdaten,
+-- datenmodell.md 1.13, E75–E80)
+-- Status: am 14.12.2026 ausgeführt, 18V, 18A, 18B, 18C, 18D bestanden (datenmodell.md,
+-- Kap. 21, Version 1.13).
+-- Reihenfolge: 1. Test 18V (VORHER) ausführen und die Zeile notieren
+--              2. schema.sql Teil 18 ausführen
+--              3. Test 18V (NACHHER) ausführen: alle Spalten außer
+--                 „tabelle_einstellungen“ GLEICH
+--              4. seed.sql, Abschnitt Einstellungen-Startdaten, ausführen
+--              5. Tests 18A, 18D (nur lesen), dann 18B und 18C
+-- Rolle bei allen: postgres. 18B und 18C melden ihr Ergebnis als rote
+-- Fehlermeldung und lassen keine Daten zurück.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- TEST 18V · Rolle: postgres · nur LESEN · VORHER und NACHHER
+-- Erwartet: vorher ist „tabelle_einstellungen“ leer (NULL), nachher
+-- „einstellungen“. Alle anderen Spalten vor und nach Teil 18 gleich.
+-- ---------------------------------------------------------------------
+select
+  to_regclass('public.einstellungen')::text as tabelle_einstellungen,
+  (select count(*) from public.produkte)    as produkte,
+  (select sum(preis_cent) from public.produkte) as preissumme,
+  (select md5(string_agg(concat_ws('|', produkt_id, name, coalesce(beschreibung, ''), preis_cent,
+                           kategorie_id, produktart, abrechnungsart,
+                           coalesce(abrechnungsintervall, ''), verfuegbar),
+                 ',' order by produkt_id)) from public.produkte) as pruefsumme,
+  (select count(*) from public.bestellungen)       as bestellungen,
+  (select count(*) from public.bestellpositionen)  as positionen,
+  (select count(*) from public.banner)             as banner,
+  (select count(*) from public.faq_eintraege)      as faq;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 18A · Rolle: postgres · nur LESEN · eine Tabelle (nach Teil 18)
+-- Erwartet (nach „pruefung“ sortiert):
+--   spalte 01 schluessel  text null:NO · 02 wert text null:NO ·
+--     03 geaendert_am timestamp with time zone default now() null:NO
+--   regel einstellungen_schluessel und einstellungen_wert (je ein CHECK)
+--   pk einstellungen_pkey
+--   rls an: true · zugriffsregeln: 2
+--   recht-tabelle anon SELECT · authenticated SELECT (sonst keine Zeile:
+--     KEIN INSERT, KEIN DELETE, KEIN UPDATE auf Tabellenebene, nichts für
+--     service_role)
+--   recht-spalte authenticated UPDATE wert (nur diese eine Zeile; keine
+--     INSERT-Spaltenrechte, kein UPDATE für schluessel und geaendert_am)
+-- ---------------------------------------------------------------------
+select 'spalte ' || lpad(ordinal_position::text, 2, '0') || ' ' || column_name as pruefung,
+       data_type || ' default ' || coalesce(column_default, '-') || ' null:' || is_nullable as ergebnis
+from information_schema.columns
+where table_schema = 'public' and table_name = 'einstellungen'
+union all
+select 'regel ' || conname, pg_get_constraintdef(oid)
+from pg_constraint
+where conrelid = 'public.einstellungen'::regclass and contype in ('c', 'p')
+union all
+select 'rls an', relrowsecurity::text from pg_class where oid = 'public.einstellungen'::regclass
+union all
+select 'zugriffsregeln', count(*)::text from pg_policies
+where schemaname = 'public' and tablename = 'einstellungen'
+union all
+select 'recht-tabelle ' || grantee || ' ' || privilege_type, 'ja'
+from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'einstellungen'
+  and grantee in ('anon', 'authenticated', 'service_role', 'public')
+union all
+select 'recht-spalte ' || grantee || ' ' || privilege_type || ' ' || column_name, 'ja'
+from information_schema.column_privileges
+where table_schema = 'public' and table_name = 'einstellungen'
+  and grantee in ('anon', 'authenticated', 'service_role', 'public')
+  and privilege_type in ('INSERT', 'UPDATE')
+order by 1;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 18B · Rolle: postgres; wechselt selbst zu anon, Kunde und Admin
+-- „Kunde“ ist eine erfundene Konto-Nummer (angemeldet, nicht Admin); „Admin“
+-- ist das echte Admin-Konto. Es werden keine Namen oder Adressen ausgegeben.
+-- Alles wird zurückgerollt. Erwartet: G1–G15 alle „ok“.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r      text := E'TESTERGEBNIS 18B (Start als ' || current_user || E')\n';
+  adm    uuid;
+  kunde  uuid := gen_random_uuid();
+  n      integer;
+begin
+  select konto_id into adm from public.kunden where rolle = 'admin' and konto_id is not null limit 1;
+  if adm is null then
+    raise exception 'Kein Admin-Konto gefunden: Test nicht möglich';
+  end if;
+
+  -- ===== Besucher (anon) =====
+  set local role anon;
+  begin
+    select count(*) into n from public.einstellungen;
+    r := r || case when n = 3 then E'G1 Besucher liest alle 3 Einstellungen: ok\n'
+                   else 'G1 FEHLER, Besucher sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'G1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.einstellungen set wert = 'geändert von anon';
+    r := r || E'G2 anon Ändern: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G2 anon Ändern verboten: ok\n';
+            when others then r := r || 'G2 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.einstellungen (schluessel, wert) values ('fuss_zusatz', 'doppelt');
+    r := r || E'G3 anon Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G3 anon Eintragen verboten: ok\n';
+            when others then r := r || 'G3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.einstellungen;
+    r := r || E'G4 anon Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G4 anon Löschen verboten: ok\n';
+            when others then r := r || 'G4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== angemeldeter Kunde (nicht Admin) =====
+  perform set_config('request.jwt.claim.sub', kunde::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', kunde::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.einstellungen;
+    r := r || case when n = 3 then E'G5 Kunde liest alle 3 Einstellungen: ok\n'
+                   else 'G5 FEHLER, Kunde sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'G5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.einstellungen set wert = 'geändert vom Kunden';
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'G6 Kunde ändert 0 Einstellungen: ok\n'
+                   else 'G6 FEHLER, Kunde änderte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'G6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.einstellungen (schluessel, wert) values ('fuss_zusatz', 'doppelt');
+    r := r || E'G7 Kunde Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G7 Kunde Eintragen verboten: ok\n';
+            when others then r := r || 'G7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.einstellungen;
+    r := r || E'G8 Kunde Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G8 Kunde Löschen verboten: ok\n';
+            when others then r := r || 'G8 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== Admin =====
+  perform set_config('request.jwt.claim.sub', adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.einstellungen;
+    r := r || case when n = 3 then E'G9 Admin liest alle 3 Einstellungen: ok\n'
+                   else 'G9 FEHLER, Admin sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'G9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.einstellungen set wert = 'Testzeile im Fuß' where schluessel = 'fuss_zusatz';
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'G10 Admin ändert genau 1 Einstellung: ok\n'
+                   else 'G10 FEHLER, ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'G10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.einstellungen (schluessel, wert) values ('fuss_zusatz', 'doppelt');
+    r := r || E'G11 Admin Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G11 Admin Eintragen verboten: ok\n';
+            when others then r := r || 'G11 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.einstellungen where schluessel = 'fuss_zusatz';
+    r := r || E'G12 Admin Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G12 Admin Löschen verboten: ok\n';
+            when others then r := r || 'G12 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.einstellungen set schluessel = 'andere' where schluessel = 'fuss_zusatz';
+    r := r || E'G13 Admin ändert den Schlüssel: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G13 Admin kann den Schlüssel nicht ändern: ok\n';
+            when others then r := r || 'G13 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.einstellungen set geaendert_am = now() - interval '1 year' where schluessel = 'fuss_zusatz';
+    r := r || E'G14 Admin ändert geaendert_am: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'G14 Admin kann geaendert_am nicht ändern: ok\n';
+            when others then r := r || 'G14 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.einstellungen set wert = '' where schluessel = 'demo_hinweis';
+    r := r || E'G15 Admin leert den Demo-Hinweis: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'G15 Admin kann den Demo-Hinweis nicht leeren: ok\n';
+            when others then r := r || 'G15 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 18C · Rolle: postgres · Prüfregeln (rückgängig)
+-- Erwartet: jede Zeile endet auf „ok“ (…abgelehnt oder …angenommen).
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r text := E'TESTERGEBNIS 18C (Start als ' || current_user || E')\n';
+  f record;
+  stmt text;
+begin
+  for f in
+    select * from (values
+      ('H1 Demo-Hinweis leer', 'upd', 'demo_hinweis', '', 'fail'),
+      ('H2 Demo-Hinweis zu kurz (unter 40)', 'upd', 'demo_hinweis', 'Fiktives Demo-Unternehmen.', 'fail'),
+      ('H3 Demo-Hinweis ohne „fiktiv“', 'upd', 'demo_hinweis', 'Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung.', 'fail'),
+      ('H4 Demo-Hinweis ohne „Demo“', 'upd', 'demo_hinweis', 'EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt, es gibt keine echte Bestellung.', 'fail'),
+      ('H5 Demo-Hinweis mit spitzer Klammer', 'upd', 'demo_hinweis', 'EquiBill ist ein <b>fiktives</b> Unternehmen, alle Preise sind Demo-Preise.', 'fail'),
+      ('H6 Demo-Hinweis zu lang (402)', 'upd', 'demo_hinweis', 'fiktiv Demo ' || repeat('a', 390), 'fail'),
+      ('H7 Demo-Hinweis mit Zeilenumbruch', 'upd', 'demo_hinweis', E'EquiBill ist ein fiktives Unternehmen.\nAlle Preise sind Demo-Preise.', 'fail'),
+      ('H8 Demo-Hinweis mit Leerzeichen am Ende', 'upd', 'demo_hinweis', 'EquiBill ist ein fiktives Unternehmen, alle Preise sind Demo-Preise. ', 'fail'),
+      ('H9 Demo-Hinweis gültig geändert', 'upd', 'demo_hinweis', 'Fiktives Demo-Unternehmen aus einem Weiterbildungsprojekt, keine echte Bestellung.', 'ok'),
+      ('H10 Demo-Hinweis, Groß- und Kleinschreibung egal', 'upd', 'demo_hinweis', 'Dies ist ein FIKTIVES Unternehmen, alle Preise sind DEMO-Preise.', 'ok'),
+      ('I1 E-Mail ohne @', 'upd', 'kontakt_email', 'kontakt', 'fail'),
+      ('I2 E-Mail mit Leerzeichen', 'upd', 'kontakt_email', 'a b@example.de', 'fail'),
+      ('I3 E-Mail mit zwei @ nebeneinander', 'upd', 'kontakt_email', 'a@@example.de', 'fail'),
+      ('I4 E-Mail ohne Punkt in der Domain', 'upd', 'kontakt_email', 'a@example', 'fail'),
+      ('I5 E-Mail mit zwei @', 'upd', 'kontakt_email', 'a@b@example.de', 'fail'),
+      ('I6 E-Mail zu lang (über 120)', 'upd', 'kontakt_email', repeat('a', 120) || '@example.de', 'fail'),
+      ('I7 E-Mail mit spitzen Klammern', 'upd', 'kontakt_email', '<a@example.de>', 'fail'),
+      ('I8 E-Mail mit „mailto:“', 'upd', 'kontakt_email', 'mailto:a@example.de', 'fail'),
+      ('I9 E-Mail leer', 'upd', 'kontakt_email', '', 'ok'),
+      ('I10 E-Mail gültig', 'upd', 'kontakt_email', 'kontakt@example.de', 'ok'),
+      ('J1 Zusatzzeile zu kurz (2)', 'upd', 'fuss_zusatz', 'ab', 'fail'),
+      ('J2 Zusatzzeile zu lang (161)', 'upd', 'fuss_zusatz', repeat('a', 161), 'fail'),
+      ('J3 Zusatzzeile mit spitzer Klammer', 'upd', 'fuss_zusatz', 'Hinweis <script>', 'fail'),
+      ('J4 Zusatzzeile mit Zeilenumbruch', 'upd', 'fuss_zusatz', E'Zeile eins\nZeile zwei', 'fail'),
+      ('J5 Zusatzzeile mit Leerzeichen am Ende', 'upd', 'fuss_zusatz', 'Sommerpause ', 'fail'),
+      ('J6 Zusatzzeile leer', 'upd', 'fuss_zusatz', '', 'ok'),
+      ('J7 Zusatzzeile gültig', 'upd', 'fuss_zusatz', 'Sommerpause bis 10. Januar.', 'ok'),
+      ('K1 unbekannter Schlüssel (Eintragen)', 'ins', 'unbekannt', 'irgendein Wert', 'fail'),
+      ('K2 doppelter Schlüssel (Eintragen)', 'ins', 'fuss_zusatz', 'doppelt', 'fail'),
+      ('K3 Schlüssel umbenennen', 'key', 'fuss_zusatz', 'andere', 'fail')
+    ) as v(label, art, schluessel, wert, erwartet)
+  loop
+    begin
+      stmt := case f.art
+        when 'upd' then format('update public.einstellungen set wert = %L where schluessel = %L', f.wert, f.schluessel)
+        when 'ins' then format('insert into public.einstellungen (schluessel, wert) values (%L, %L)', f.schluessel, f.wert)
+        else format('update public.einstellungen set schluessel = %L where schluessel = %L', f.wert, f.schluessel)
+      end;
+      execute stmt;
+      if f.erwartet = 'ok' then r := r || f.label || E': angenommen: ok\n';
+      else r := r || f.label || E': FEHLER, wurde angenommen\n'; end if;
+    exception
+      when check_violation or not_null_violation or unique_violation then
+        if f.erwartet = 'fail' then r := r || f.label || E': abgelehnt: ok\n';
+        else r := r || f.label || E': FEHLER, wurde abgelehnt\n'; end if;
+      when others then
+        r := r || f.label || ': anderer Fehler: ' || sqlerrm || E'\n';
+    end;
+  end loop;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 18D · Rolle: postgres · nur LESEN · Startdaten (nach seed.sql)
+-- Erwartet: gesamt 3 · demo_hinweis gleich dem Text aus dem HTML (Wahrheitswert
+-- true) · kontakt_email leer (Länge 0) · fuss_zusatz leer (Länge 0) · alle drei
+-- Schlüssel vorhanden · keine spitze Klammer.
+-- ---------------------------------------------------------------------
+select 'gesamt (3)' as pruefung, count(*)::text as ergebnis from public.einstellungen
+union all select 'demo_hinweis gleich HTML-Text (true)',
+  (wert = 'EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.')::text
+  from public.einstellungen where schluessel = 'demo_hinweis'
+union all select 'kontakt_email Länge (0)', char_length(wert)::text from public.einstellungen where schluessel = 'kontakt_email'
+union all select 'fuss_zusatz Länge (0)', char_length(wert)::text from public.einstellungen where schluessel = 'fuss_zusatz'
+union all select 'Schlüssel vorhanden (3)', count(*)::text from public.einstellungen where schluessel in ('demo_hinweis', 'kontakt_email', 'fuss_zusatz')
+union all select 'mit spitzer Klammer (0)', count(*)::text from public.einstellungen where wert ~ '[<>]'
+order by 1;

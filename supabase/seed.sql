@@ -108,3 +108,23 @@ where not exists (
 );
 
 commit;
+
+
+-- =====================================================================
+-- EINSTELLUNGEN-STARTDATEN (datenmodell.md Version 1.13, E80, schema.sql Teil 18)
+-- =====================================================================
+-- Die drei festen Zeilen. demo_hinweis = der bisherige Text aus dem HTML
+-- (auf allen Seiten gleich); kontakt_email und fuss_zusatz starten leer
+-- (= nichts wird angezeigt). Nur ERSTELLEN: ist eine Zeile schon da, passiert
+-- nichts (kein Überschreiben eines vom Admin geänderten Werts).
+-- Voraussetzung: schema.sql Teil 18 wurde ausgeführt.
+
+begin;
+
+insert into public.einstellungen (schluessel, wert) values
+  ('demo_hinweis', 'EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.'),
+  ('kontakt_email', ''),
+  ('fuss_zusatz', '')
+on conflict (schluessel) do nothing;
+
+commit;

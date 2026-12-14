@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.12 · Stand 14.12.2026 (CMS light, Baustein C: FAQ-Verwaltung, neue Tabelle `faq_eintraege`, Kap. 6.14, 22.15; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.11 vom 14.12.2026 (CMS light, Baustein A: Produktfelder, drei neue Spalten in `produkte`, Kap. 6.2, 22.14; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.10 vom 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.13 · Stand 14.12.2026 (CMS light, Baustein D: Einstellungen, neue Tabelle `einstellungen`, Kap. 6.15, 22.16; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.12 vom 14.12.2026 (CMS light, Baustein C: FAQ-Verwaltung, neue Tabelle `faq_eintraege`, Kap. 6.14, 22.15; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.11 vom 14.12.2026 (CMS light, Baustein A: Produktfelder, drei neue Spalten in `produkte`, Kap. 6.2, 22.14; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.10 vom 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -44,7 +44,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Stand | 14.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 110 Spalten (seit 1.11, vorher 107), davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung; seit 1.12 (geplant) die Tabelle `faq_eintraege` mit 10 Spalten (E69), ebenfalls ohne Verbindung |
+| Umfang | 9 Shop-Tabellen mit 110 Spalten (seit 1.11, vorher 107), davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung; seit 1.12 die Tabelle `faq_eintraege` mit 10 Spalten (E69), ebenfalls ohne Verbindung; seit 1.13 (geplant) die Tabelle `einstellungen` mit 3 Spalten (E75), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -104,6 +104,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
 | 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit; seit 1.8 auch Modell, Anweisungsfassung, Seite, Geräteart, Cache-Tokens), 30 Tage | 16 | `chat_id` |
 | 12 | `kontaktanfragen` (seit 1.9) | Chatbot: Kontaktanfragen von Besuchern, die einen Menschen sprechen möchten (Name, E-Mail, Anliegen, Status), erledigt 30 Tage, offen 90 Tage | 9 | `anfrage_id` |
+| 15 | `einstellungen` (seit 1.13) | CMS light: drei feste Einstellungen für den Fuß (Demo-Hinweis, Kontakt-E-Mail, Zusatzzeile); Schlüssel und Wert | 3 | `schluessel` |
 | 14 | `faq_eintraege` (seit 1.12) | CMS light: häufige Fragen der Startseite und der Software-Seite (Frage, Antwort als Text, optional ein Link, Reihenfolge, sichtbar) | 10 | `faq_id` |
 | 13 | `banner` (seit 1.10) | CMS light: ein zeitgesteuerter Hinweisstreifen oben auf Start-, Software-, Shop- und Produktseiten (Text, optional Link, Design, Zeitraum, aktiv) | 11 | `banner_id` |
 
@@ -428,6 +429,26 @@ Zweck: Der Admin pflegt die häufigen Fragen der **Startseite** und der **Softwa
 
 **Bewusst nicht in der Tabelle:** HTML, Bilder, mehrere Links, Kategorien, Personendaten, Zugangsdaten. Die FAQ „Werden Daten von mir gespeichert?“ steht **nicht** in der Tabelle, sondern fest im HTML der Startseite (E73).
 
+### 6.15 `einstellungen` (seit 1.13, CMS light, Baustein D)
+
+Zweck: Der Admin pflegt **drei feste Einstellungen** für den Fuß der Website (E75, E76). Eine Zeile = **eine Einstellung** (Schlüssel und Wert). Die Zeilen werden einmal angelegt (Startdaten); über die Website lässt sich **nichts eintragen oder löschen**, nur der Wert ändern. Die Tabelle hat keine Verbindung zu anderen Tabellen. **Alle Werte sind öffentlich lesbar** (sie erscheinen im Fuß); deshalb steht hier nie ein Schlüssel, ein Passwort, eine Zugangsdaten- oder Personenangabe (E77).
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `schluessel` | `TEXT` | PK | Pflicht, NOT NULL, CHECK in (`demo_hinweis`, `kontakt_email`, `fuss_zusatz`) | `fuss_zusatz` | feste Liste; neue Einstellungen brauchen eine neue Freigabe und eine neue Version dieses Dokuments (E76) |
+| `wert` | `TEXT` | – | Pflicht, NOT NULL, Regel je Schlüssel (siehe unten) | `Sommerpause bis 10. Januar.` | der angezeigte Text; nur Text, kein HTML; leerer Text = nichts anzeigen (nur bei `kontakt_email` und `fuss_zusatz`) |
+| `geaendert_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()`, bei jeder Änderung per Trigger neu gesetzt | `2026-12-14 12:00:00+01` | Zeitpunkt der letzten Änderung |
+
+**Regeln je Schlüssel** (Prüfregel in der Datenbank, E77, E78):
+
+| Schlüssel | Wirkung auf der Website | Regel für `wert` | Startwert |
+|---|---|---|---|
+| `demo_hinweis` | ersetzt den Absatz „Über diese Demo“ im Fuß (Pflichtangabe, `CLAUDE.md` Kap. 9) | 40 bis 400 Zeichen, **enthält die Wörter „fiktiv“ und „Demo“** (Groß- und Kleinschreibung egal), einzeilig, keine spitzen Klammern, nie leer | der bisherige Text aus dem HTML |
+| `kontakt_email` | neue Zeile „Kontakt: …“ im Fuß, als `mailto:`-Link | leer **oder** eine E-Mail-Adresse (höchstens 120 Zeichen, nur Buchstaben, Ziffern und `._%+-@`, genau ein `@`, Punkt in der Domain) | leer (nichts angezeigt) |
+| `fuss_zusatz` | optionale kurze Zeile im Fuß (z. B. Hinweis oder Pause) | leer **oder** 3 bis 160 Zeichen, einzeilig, keine spitzen Klammern | leer (nichts angezeigt) |
+
+**Bewusst nicht in der Tabelle:** Schlüssel (API, Supabase), Passwörter, Zugangsdaten, Personendaten, HTML, Rechtstexte (Impressum, Datenschutz, AGB, Widerruf), der Bildhinweis im Fuß, die Chat-Adresse (E79).
+
 ---
 
 ---
@@ -533,6 +554,7 @@ erDiagram
     %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
     %% seit 1.10: banner steht ebenfalls bewusst ohne Beziehung (E57)
     %% seit 1.12: faq_eintraege steht ebenfalls bewusst ohne Beziehung (E69)
+    %% seit 1.13: einstellungen steht ebenfalls bewusst ohne Beziehung (E75)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -654,6 +676,12 @@ erDiagram
         int sortierung "0 bis 9999, Default 100"
         boolean sichtbar "Default false"
         timestamptz erstellt_am "Default now"
+        timestamptz geaendert_am "Trigger"
+    }
+
+    einstellungen {
+        text schluessel PK "demo_hinweis, kontakt_email, fuss_zusatz"
+        text wert "Regel je Schluessel"
         timestamptz geaendert_am "Trigger"
     }
 
@@ -879,6 +907,12 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E72 | **Nur Text, optional ein Link:** `frage` einzeilig, `antwort` mit Absätzen; kein HTML, keine spitzen Klammern (Prüfregel), Ausgabe nur mit `textContent`; ein Link mit Beschriftung, Ziel nur relativ oder `https://` (Format wie beim Banner, Prüfung in der Datenbank **und** im Browser), externe Links mit `rel="noopener"`. **Preise und Zahlen im Antworttext sind redaktioneller Text und ziehen nicht automatisch nach** (die Verwaltung weist darauf hin; maßgeblich sind die Preise aus der Datenbank) | Schutz vor XSS (Prinzip der festen Liste wie E52, E60); Inline-Links im Fließtext entfallen bewusst, dafür steht der Link unter der Antwort |
 | E73 | **Fest im HTML bleibt:** die FAQ „Werden Daten von mir gespeichert?“ der Startseite (Markierung `data-faq-fest`). Sie wird weder aus der Datenbank überschrieben noch angezeigt, damit sie nicht von `datenschutz.html`, Einwilligungshinweis und Chat-Hinweis abweichen kann (Regel „Datenschutzerklärung aktuell halten“, `CLAUDE.md` Kap. 10). **Rückfall:** Ohne JavaScript, ohne Antwort der Datenbank oder wenn für die Seite **keine** sichtbare Zeile vorhanden ist, bleibt das HTML unverändert stehen. Gibt es sichtbare Zeilen, ersetzen sie die übrigen HTML-Fragen; die festen stehen danach | Ein leeres FAQ ist keine sinnvolle Seite; daher lässt sich über die Tabelle nie alles ausblenden (Grenze der Verwaltung, in der Verwaltung benannt) |
 | E74 | **Datenschutz und Start:** keine Personendaten, kein Browser-Speicher, keine Einwilligung nötig; die Startseite und die Software-Seite laden schon heute Daten aus Supabase (Preise, E62), es entsteht **kein neuer Datenfluss**. `datenschutz.html` nennt die FAQ im Absatz zu Preisen, Verfügbarkeit und Banner, danach Stand-Datum. **Startdaten:** 15 Fragen (5 Startseite, 10 Software) werden aus dem HTML nach `supabase/seed.sql` übernommen; Inline-Links wandern in den Link unter der Antwort, Wortlaut sonst unverändert (Abgleich Zeile für Zeile). Der Seed läuft **einmal** (Abgleich über `seite` und `frage`) | `CLAUDE.md` Kap. 10; `konzept-cms-light.md` Kap. 6 |
+| E75 | **Einstellungen als eigenständige Tabelle `einstellungen`** (CMS light, 1.13), ohne Fremdschlüssel; 3 Spalten (Kap. 6.15). Keine vorhandene Tabelle wird geändert | Gleiche Linie wie E57 und E69 |
+| E76 | **Drei feste Schlüssel statt freier Einstellungen:** `demo_hinweis`, `kontakt_email`, `fuss_zusatz` (Prüfregel auf `schluessel`). Die Zeilen entstehen einmal aus den Startdaten; **Admin und Website können nichts eintragen oder löschen, nur `wert` ändern.** Ein neuer Schlüssel braucht eine neue Version dieses Dokuments | Kein Ablageort für beliebige Inhalte: so kann hier nie ein Schlüssel oder ein Passwort landen, und es gibt kein Löschen, das eine Pflichtzeile entfernt |
+| E77 | **Alle Werte sind öffentlich lesbar** (Besucher und Angemeldete dürfen lesen, es gibt keine Zeile, die nicht öffentlich sein dürfte). Eintragen und löschen darf niemand; **ändern darf nur der Admin und nur die Spalte `wert`** (Recht **und** Zugriffsregel). Die Prüfregel der Datenbank gilt je Schlüssel (6.15); Text nur mit `textContent`, `mailto:` nur nach Formatprüfung im Browser | Zwei Schlösser (22.4); `konzept-cms-light.md` Kap. 3: Einstellungen enthalten nie Schlüssel oder Zugangsdaten (`CLAUDE.md` Kap. 10) |
+| E78 | **Demo-Hinweis ist änderbar (Entscheidung der Teilnehmerin, 14.12.2026), aber geschützt:** nie leer, 40 bis 400 Zeichen und enthält „fiktiv“ und „Demo“ (Prüfregel). Das HTML bleibt der Rückfall (ohne JavaScript, ohne Antwort der Datenbank oder bei ungültigem Wert) | Der Demo-Hinweis ist Pflichtangabe der Weiterbildung (`CLAUDE.md` Kap. 9). Die Wortprüfung ist eine Schutzplanke gegen versehentliches Entfernen, kein Beweis, dass der Text ausreicht; die Teilnehmerin bleibt verantwortlich |
+| E79 | **Wo es wirkt:** nur auf Seiten mit Datenbankzugriff (Startseite, Software-Seite, Shop-Seite, Produktseiten, erkennbar an `<body data-banner>`, E62). Auf Rechtsseiten, Über uns, Bildnachweis, Warenkorb, Konto und Verwaltung bleibt der Fuß aus dem HTML (**dort ist der Demo-Hinweis dann der ursprüngliche Text**); sie lösen keine neue Anfrage aus. **Chat und Chat-Adresse bleiben getrennt:** `kontakt@example.de` steht weiter nur in der Funktion `chat`, in `chatbot-regeln.md` und in `datenschutz.html`, nie in dieser Tabelle | Kein neuer Datenfluss (E62); keine Möglichkeit, über ein Inhaltsfeld die KI zu beeinflussen (wie E69) |
+| E80 | **Datenschutz:** keine Personendaten, kein Browser-Speicher, keine Einwilligung nötig. `datenschutz.html` nennt den Fuß im Absatz zu Preisen, Banner und FAQ, danach Stand-Datum. **Startdaten:** `demo_hinweis` = bisheriger Text aus dem HTML (Abgleich Zeichen für Zeichen), `kontakt_email` und `fuss_zusatz` leer; die Startdaten laufen einmal (`on conflict do nothing`) | `CLAUDE.md` Kap. 10 |
 
 ---
 
@@ -1455,6 +1489,30 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
+### Version 1.13 (14.12.2026, CMS light, Baustein D: Einstellungen)
+
+**Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 18, `seed.sql`, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: Kontakt-E-Mail und Fuß-Zusatzzeile, Demo-Hinweis ebenfalls änderbar, Wirkung nur auf Seiten mit Datenbankzugriff, Chat bleibt getrennt.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä64 | Neue Tabelle `einstellungen` mit 3 Spalten, Prüfregel je Schlüssel und Trigger für `geaendert_am` (Kap. 6.15) | neue Tabelle, ohne Auswirkung auf vorhandene Tabellen | E75, E76, E77 |
+| Ä65 | Rechte und Zugriffsregeln: alle lesen, nur der Admin ändert nur `wert`, niemand trägt ein oder löscht; `service_role` nichts (22.16) | neue Rechte | E77 |
+| Ä66 | Startdaten: drei Zeilen (Demo-Hinweis aus dem HTML, Kontakt-E-Mail und Zusatzzeile leer) | Daten | E80 |
+| Ä67 | Verwaltung: neuer Tab „Einstellungen“ (drei Felder mit Vorab-Prüfung) | Website | E77, E78 |
+| Ä68 | Website: Demo-Hinweis ersetzt, Kontakt und Zusatzzeile werden im Fuß ergänzt, nur auf Seiten mit `data-banner`; HTML als Rückfall | Website | E78, E79 |
+| Ä69 | ER-Diagramm (Kap. 10) um `einstellungen` ergänzt, ohne Beziehung; HTML-Ansicht nachziehen; `datenschutz.html` ergänzen und Stand-Datum setzen | Dokumentation | E80 |
+
+**Status: Datenbankteil (Ä64–Ä66) am 14.12.2026 umgesetzt (`schema.sql` Teil 18 und Einstellungen-Startdaten in `seed.sql`, je im SQL Editor ohne Fehlermeldung) und getestet. Verwaltung, Website und HTML-Ansicht (Ä67–Ä69) ebenfalls am 14.12.2026 umgesetzt.**
+
+**Prüfung Verwaltung und Website (14.12.2026):** Tab „Einstellungen“ ohne Login nur als Layout geprüft (1024 px, Knopf „Ursprünglichen Text einsetzen“ setzt den 242 Zeichen langen Originaltext ein, kein horizontales Scrollen, Konsole ohne Fehler). Startseite: Anfrage an `einstellungen` mit Status 200, Demo-Hinweis unverändert, Kontakt- und Zusatzzeile erscheinen nicht (Startwerte leer, wie vorgesehen). **Gestaltung von Kontakt- und Zusatzzeile nur mit von Hand eingesetzten Werten geprüft** (nicht über den Code-Pfad). **Nicht geprüft:** Speichern im Admin gegen die Datenbank, Anzeige mit echten Werten aus der Datenbank, Verhalten bei Datenbankausfall (nur im Code), 320, 768 und 1440 px.
+
+**Tests (14.12.2026, `supabase/tests_cms.sql`, Rolle postgres; 18B und 18C melden ihr Ergebnis als rote Fehlermeldung und lassen keine Daten zurück):**
+- **18V** (Vorher/Nachher): vorher `tabelle_einstellungen` NULL, 8 Produkte, Preissumme 32941, Prüfsumme `9fc860b9cec22aeb5f5f3cf6bdf5667c`, 17 Bestellungen, 36 Positionen, 2 Banner, 15 FAQ (Bildschirmfoto, alle acht Werte); nachher laut Teilnehmerin „alle gleich“ (Nachher-Zeile nicht als Bild vorgelegt).
+- **18A** (nur lesen): von der Teilnehmerin als „Tabelle ok“ gemeldet (Spalten, Regeln, RLS, 2 Zugriffsregeln, Rechte; Ausgabe nicht im Wortlaut vorgelegt).
+- **18D** (Startdaten): von der Teilnehmerin als „passt“ gemeldet (3 Zeilen, Demo-Hinweis gleich dem HTML-Text, die beiden anderen leer; Ausgabe nicht im Wortlaut vorgelegt).
+- **18B** (Besucher, Kunde, Admin): von der Teilnehmerin als bestanden gemeldet, G1–G15 alle „ok“: alle lesen 3 Zeilen; Besucher und Kunde ändern 0 Zeilen und können nicht eintragen oder löschen; Admin ändert genau 1 Zeile, kann **nicht** eintragen, **nicht** löschen, `schluessel` und `geaendert_am` nicht ändern und den Demo-Hinweis nicht leeren. Ausgabe nicht im Wortlaut vorgelegt.
+- **18C** (Prüfregeln): von der Teilnehmerin als bestanden gemeldet, H1–H8, I1–I8, J1–J5, K1–K3 abgelehnt; H9, H10, I9, I10, J6, J7 angenommen. Ausgabe nicht im Wortlaut vorgelegt.
+
 ### Version 1.12 (14.12.2026, CMS light, Baustein C: FAQ-Verwaltung)
 
 **Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 17, `seed.sql`, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: Antwort als Text mit optional einem Link, Datenschutz-FAQ bleibt fest im HTML, FAQ auf Startseite und Software-Seite.
@@ -1907,3 +1965,25 @@ Grundlage: `konzept-cms-light.md`. Die Website liest die FAQ **nur** aus der Sic
 | Daten | nur erfundene Demo-Texte (Startdaten aus dem HTML, E74) |
 
 **Geplante Tests** (`supabase/tests_cms.sql`, Reihe 17, als `anon`, als `authenticated` ohne und mit Rolle `admin`; rückgängig gemacht): **17V** Vorher/Nachher (nichts Vorhandenes verändert) · **17A** Struktur, Prüfregeln, Rechte, Sicht (nur lesen) · **17B** Besucher sieht nur sichtbare Zeilen, Entwurf unsichtbar (Gegenprobe) · Besucher und Kunde können nicht eintragen, ändern, löschen · Admin kann eintragen, ändern, löschen · **17C** zu kurze und zu lange Frage und Antwort, spitze Klammern, Zeilenumbruch in der Frage, unbekannte Seite, Link mit `javascript:`, `http://`, `..` und Link ohne Linktext, Sortierung −1 und 10000 werden abgelehnt · **17D** Startdaten: 15 Zeilen (5 und 10), keine doppelten Paare aus `seite` und `frage`, keine spitzen Klammern.
+
+### 22.16 Einstellungen: Tabelle `einstellungen` (seit 1.13, CMS light, Baustein D)
+
+Grundlage: `konzept-cms-light.md`. Die Website liest die Einstellungen **direkt aus der Tabelle** (Spalten `schluessel`, `wert`; höchstens drei Zeilen). Es gibt keine Sicht, weil jede Zeile bewusst öffentlich ist (E77).
+
+| Rolle | `select` | `insert` | `update` | `delete` |
+|---|---|---|---|---|
+| `anon` (Besucher) | alle Zeilen | nein | nein | nein |
+| `authenticated` (Kunde) | alle Zeilen | nein | nein | nein |
+| `authenticated` mit Rolle `admin` | alle Zeilen | **nein** | nur Spalte `wert` | **nein** |
+| `service_role` | nein | nein | nein | nein |
+
+| Thema | Regel |
+|---|---|
+| Zwei Schlösser | Rechte (`grant`) **und** Zugriffsregeln (RLS), Admin-Prüfung über `public.ist_admin()` (22.6); Lesen für alle, Ändern nur für den Admin; **kein** Recht und keine Regel zum Eintragen oder Löschen |
+| Schlüssel | feste Liste in der Prüfregel (E76); der Primärschlüssel verhindert doppelte Zeilen |
+| Prüfung des Werts | je Schlüssel eine Prüfregel (6.15, E77, E78); der Demo-Hinweis muss „fiktiv“ und „Demo“ enthalten und darf nicht leer sein |
+| Anzeigen | nur mit `textContent`; `mailto:` nur nach erneuter Prüfung des E-Mail-Formats im Browser; bei ungültigem Wert bleibt das HTML (E78) |
+| Datenschutz | keine Personendaten, Absatz in `datenschutz.html` ergänzen (E80) |
+| Daten | nur erfundene Demo-Texte; Kontakt-E-Mail nur eine erfundene Beispieladresse |
+
+**Geplante Tests** (`supabase/tests_cms.sql`, Reihe 18, als `anon`, als `authenticated` ohne und mit Rolle `admin`; rückgängig gemacht): **18V** Vorher/Nachher (nichts Vorhandenes verändert) · **18A** Struktur, Prüfregeln, Rechte, Zugriffsregeln (nur lesen) · **18B** Besucher und Kunde lesen alle drei Zeilen, ändern 0 Zeilen, tragen nicht ein, löschen 0 Zeilen · Admin ändert genau 1 Zeile (nur `wert`), kann nicht eintragen, nicht löschen, `schluessel` und `geaendert_am` nicht ändern · **18C** Prüfregeln: Demo-Hinweis leer, zu kurz, ohne „fiktiv“, ohne „Demo“, mit spitzer Klammer, zu lang, mit Zeilenumbruch werden abgelehnt; E-Mail ohne `@`, mit Leerzeichen, mit zwei `@`, ohne Punkt, zu lang abgelehnt; leere E-Mail und leere Zusatzzeile angenommen; unbekannter Schlüssel abgelehnt · **18D** Startdaten: genau 3 Zeilen, Demo-Hinweis gleich dem HTML-Text, die beiden anderen leer.
