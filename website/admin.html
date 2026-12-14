@@ -106,6 +106,7 @@
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-statistik" aria-controls="adm-statistik" aria-selected="false" tabindex="-1">Statistik</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-chat" aria-controls="adm-chat" aria-selected="false" tabindex="-1">Chatbot</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-banner" aria-controls="adm-banner" aria-selected="false" tabindex="-1">Banner</button>
         </div>
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
@@ -316,6 +317,77 @@
           </div>
           <p class="konto__status" role="status" aria-live="polite" data-anfragen-status></p>
           <ul class="verwaltung__produkte anfragen" data-anfragen-liste aria-label="Kontaktanfragen"></ul>
+        </section>
+
+        <!-- Banner (CMS light, Baustein B, datenmodell.md Kap. 6.13/22.13): ein Hinweisstreifen oben auf Start-, Software-,
+             Shop- und Produktseiten. Ob er öffentlich erscheint, entscheidet die Datenbank (aktiv + Zeitraum + Priorität);
+             diese Seite pflegt nur die Einträge. Texte nur mit textContent, nie innerHTML. -->
+        <section class="verwaltung__bereich" id="adm-banner" role="tabpanel" aria-labelledby="tab-adm-banner" hidden>
+          <h2 class="checkout__title" id="adm-banner-titel">Ban<em>ner</em></h2>
+          <p class="verwaltung__intro">Ein kurzer Hinweisstreifen oben auf der Startseite, der Software-Seite, dem Shop und den Produktseiten. Es erscheint immer nur <strong>ein</strong> Banner: das aktive im richtigen Zeitraum mit der höchsten Priorität, bei Gleichstand das neuere. Der Streifen lässt sich nicht wegklicken. Alles sind erfundene Demo-Texte.</p>
+          <p class="konto__status" role="status" aria-live="polite" data-banner-status></p>
+          <ul class="verwaltung__produkte banner-liste" data-banner-liste aria-label="Banner"></ul>
+
+          <h3 class="verwaltung__name banner-form__titel" id="banner-form-titel" data-banner-formtitel>Neues Banner</h3>
+          <form class="banner-form" data-banner-form novalidate aria-labelledby="banner-form-titel">
+            <div class="field banner-form__breit">
+              <label for="banner-text">Text</label>
+              <input type="text" id="banner-text" maxlength="120" autocomplete="off" data-bf="text" aria-describedby="banner-text-hinweis banner-text-fehler">
+              <p class="field__hint" id="banner-text-hinweis">5 bis 120 Zeichen, nur Text (kein HTML, keine spitzen Klammern).</p>
+              <p class="field__error" id="banner-text-fehler" data-bf-fehler="text"></p>
+            </div>
+            <div class="field">
+              <label for="banner-linktext">Linktext (optional)</label>
+              <input type="text" id="banner-linktext" maxlength="40" autocomplete="off" data-bf="linktext" aria-describedby="banner-linktext-fehler">
+              <p class="field__error" id="banner-linktext-fehler" data-bf-fehler="linktext"></p>
+            </div>
+            <div class="field">
+              <label for="banner-linkziel">Link-Ziel (optional)</label>
+              <input type="text" id="banner-linkziel" maxlength="200" autocomplete="off" spellcheck="false" data-bf="linkziel" aria-describedby="banner-linkziel-hinweis banner-linkziel-fehler">
+              <p class="field__hint" id="banner-linkziel-hinweis">Eine Seite dieser Website (z.&nbsp;B. <code>shop.html?kategorie=design#produkte</code>) oder eine Adresse mit <code>https://</code>. Linktext und Ziel gehören zusammen.</p>
+              <p class="field__error" id="banner-linkziel-fehler" data-bf-fehler="linkziel"></p>
+            </div>
+            <div class="field">
+              <label for="banner-design">Design</label>
+              <select id="banner-design" data-bf="design">
+                <option value="ink">Dunkel (Ink)</option>
+                <option value="oxblood">Akzent (Oxblood)</option>
+                <option value="blush">Hell (Blush)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="banner-prio">Priorität (0 bis 100)</label>
+              <input type="number" id="banner-prio" min="0" max="100" step="1" inputmode="numeric" data-bf="prio" aria-describedby="banner-prio-fehler">
+              <p class="field__error" id="banner-prio-fehler" data-bf-fehler="prio"></p>
+            </div>
+            <div class="field">
+              <label for="banner-start">Start</label>
+              <input type="datetime-local" id="banner-start" data-bf="start" aria-describedby="banner-start-fehler">
+              <p class="field__error" id="banner-start-fehler" data-bf-fehler="start"></p>
+            </div>
+            <div class="field">
+              <label for="banner-ende">Ende (optional)</label>
+              <input type="datetime-local" id="banner-ende" data-bf="ende" aria-describedby="banner-ende-fehler">
+              <p class="field__error" id="banner-ende-fehler" data-bf-fehler="ende"></p>
+            </div>
+            <label class="check banner-form__breit">
+              <input type="checkbox" data-bf="aktiv">
+              <span>Aktiv (ohne Häkchen ist das Banner ein Entwurf und nie öffentlich sichtbar)</span>
+            </label>
+
+            <div class="banner-form__breit">
+              <p class="label">Vorschau</p>
+              <div class="banner-leiste banner-leiste--ink" data-banner-vorschau>
+                <p class="banner-leiste__text"><span data-banner-vorschau-satz></span> <span class="banner-leiste__link" data-banner-vorschau-link></span></p>
+              </div>
+            </div>
+
+            <p class="konto__status banner-form__breit" role="status" aria-live="polite" data-banner-formstatus></p>
+            <div class="banner-form__aktionen banner-form__breit">
+              <button class="btn" type="submit" data-banner-speichern>Speichern</button>
+              <button class="textlink" type="button" data-banner-abbrechen hidden>Abbrechen</button>
+            </div>
+          </form>
         </section>
       </div>
 

@@ -1626,3 +1626,31 @@ textarea.chat__kinput{resize:vertical;min-height:90px}
   font-variation-settings:"opsz" var(--opsz-display);font-weight:500}
 /* Lange Wörter in Überschriften (z. B. „Muster-Widerrufsformular“) dürfen bei 320 px umbrechen */
 .section-head h2{overflow-wrap:anywhere}
+
+/* 30) Banner (CMS light, Baustein B, datenmodell.md Kap. 6.13): Hinweisstreifen oben auf Start-, Software-, Shop- und
+   Produktseiten (js/app.js, Abschnitt Banner) und Tab „Banner“ in der Verwaltung (admin.html, js/app.js 10e).
+   Drei feste Designs, unabhängig vom Seitenthema (Maison/Noir): Ink auf Ivory 16,25:1, Ivory auf Oxblood 10,25:1,
+   Ink auf Blush 12,04:1 (CLAUDE.md Kap. 6). Eine Zeile hoch auf großen Bildschirmen, bricht auf dem Handy um; nicht schließbar.
+   Fehlt der Text oder die Datenbank antwortet nicht, wird der Streifen gar nicht erst erzeugt. */
+.banner-leiste{padding:10px 20px;text-align:center;font:400 14px/1.45 var(--sans);border-bottom:1px solid var(--smoke)}
+.banner-leiste__text{margin:0;max-width:var(--max,1240px);margin-inline:auto;overflow-wrap:anywhere}
+.banner-leiste--ink{background:var(--ink);color:var(--ivory)}
+.banner-leiste--oxblood{background:var(--ox);color:var(--ivory)}
+.banner-leiste--blush{background:var(--blush);color:var(--ink)}
+.banner-leiste__link{margin-left:.4em;font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.banner-leiste__link:empty{display:none}
+a.banner-leiste__link:hover{text-decoration-thickness:2px}
+a.banner-leiste__link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+
+/* Verwaltung: Formular und Liste */
+.banner-form{display:grid;gap:18px 24px;max-width:760px;margin-top:14px}
+.banner-form .field,.banner-form .check{grid-column:auto}
+.banner-form .banner-form__breit{grid-column:1/-1}
+.banner-form .banner-leiste{border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.banner-form__titel{margin:44px 0 0}
+.banner-form__aktionen,.banner-eintrag__aktionen{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.banner-eintrag{display:grid;gap:8px;justify-items:start}
+.banner-eintrag p{margin:0}
+@media (min-width:700px){
+  .banner-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

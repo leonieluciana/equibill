@@ -6,6 +6,7 @@
    11) Einwilligung Statistik: Hinweis, Entscheidung speichern, Widerruf über „Datenschutz-Einstellungen“
    12) Statistik: sechs Ereignisse (mit Bonus begin_checkout sieben) an die Tabelle ereignisse senden – nur nach dem Ja
    13) Chat: Fragen an die Supabase-Funktion „chat“ (Tag 53), nur nach „Verstanden“
+   8b) Banner: Hinweisstreifen oben auf Start-, Software-, Shop- und Produktseiten (CMS light, aus der Sicht banner_aktuell)
    Jeder Teil prüft, ob seine Elemente auf der aktuellen Seite vorkommen.
    Ohne JavaScript bleibt alles nutzbar: das Menü ist ein <details>-Element,
    alle Produkte sind sichtbar. */
@@ -1449,6 +1450,65 @@
     }
   }
 
+  /* ---------- 8b) Banner (CMS light, Baustein B, datenmodell.md Kap. 6.13 und 22.13) ----------
+     Ein Hinweisstreifen über dem Seitenkopf. Er erscheint NUR auf Seiten mit <body data-banner> (Startseite, Software, Shop,
+     Produktseiten): Das sind die Seiten, die ohnehin schon Preise aus der Datenbank laden (E62), es entsteht also kein neuer
+     Datenfluss. Die Website liest nur die Sicht banner_aktuell; ob ein Banner „aktuell“ ist (aktiv, Zeitraum, Priorität),
+     entscheidet die Datenbank, nicht der Browser. Antwortet sie nicht oder gibt es kein Banner, wird nichts angezeigt.
+     Sicherheit: Text nur mit textContent; Link nur mit Muster wie in der Datenbank (relativ oder https), sonst ohne Link;
+     Design nur aus der festen Liste. Es wird nichts im Browser gespeichert; der Streifen lässt sich nicht schließen. */
+  if (document.body && document.body.hasAttribute('data-banner')) {
+    var bnrKopf = document.querySelector('.site-header');
+    var bnrDb = dbVerbindung();
+    var BNR_DESIGNS = ['ink', 'oxblood', 'blush'];
+    var BNR_LINK_REL = /^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$/;
+    var BNR_LINK_HTTPS = /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(\/[A-Za-z0-9._~/?#=&%+-]*)?$/;
+    var BNR_WARTEZEIT_MS = 8000;
+
+    if (bnrKopf && bnrDb) {
+      var bnrAbbruch = new AbortController();
+      var bnrUhr = setTimeout(function () { bnrAbbruch.abort(); }, BNR_WARTEZEIT_MS);
+      bnrDb
+        .from('banner_aktuell')
+        .select('text, link_text, link_ziel, design')
+        .limit(1)
+        .abortSignal(bnrAbbruch.signal)
+        .then(function (antwort) {
+          clearTimeout(bnrUhr);
+          if (antwort.error || !Array.isArray(antwort.data) || antwort.data.length !== 1) { return; }
+          var b = antwort.data[0];
+          if (!b || typeof b.text !== 'string' || !b.text.trim()) { return; }
+
+          var leiste = document.createElement('div');
+          leiste.className = 'banner-leiste banner-leiste--' + (BNR_DESIGNS.indexOf(b.design) !== -1 ? b.design : 'ink');
+          leiste.setAttribute('role', 'region');
+          leiste.setAttribute('aria-label', 'Hinweis von EquiBill');
+          var absatz = document.createElement('p');
+          absatz.className = 'banner-leiste__text';
+          var satz = document.createElement('span');
+          satz.textContent = b.text;
+          absatz.appendChild(satz);
+
+          var ziel = typeof b.link_ziel === 'string' ? b.link_ziel : '';
+          var linkText = typeof b.link_text === 'string' ? b.link_text.trim() : '';
+          var istRelativ = ziel.length <= 200 && ziel.indexOf('..') === -1 && BNR_LINK_REL.test(ziel);
+          var istHttps = ziel.length <= 200 && BNR_LINK_HTTPS.test(ziel);
+          if (linkText && (istRelativ || istHttps)) {
+            var link = document.createElement('a');
+            link.className = 'banner-leiste__link';
+            // Unterseiten in produkte/ liegen eine Ebene tiefer (CLAUDE.md Kap. 14)
+            link.href = istRelativ && /\/produkte\/[^/]*$/.test(location.pathname) ? '../' + ziel : ziel;
+            if (istHttps) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+            link.textContent = linkText;
+            absatz.appendChild(document.createTextNode(' '));
+            absatz.appendChild(link);
+          }
+          leiste.appendChild(absatz);
+          bnrKopf.parentNode.insertBefore(leiste, bnrKopf);
+        }, function () { clearTimeout(bnrUhr); /* keine Antwort: kein Banner, die Seite bleibt unverändert */ });
+    }
+  }
+
   /* ---------- 9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth, CLAUDE.md Kap. 18) ----------
      9a) Auf JEDER Seite: Der Link rechts im Kopf heißt „Anmelden“ oder, mit Anmeldung, „Mein Konto“.
      9b) Nur auf konto.html: drei Bereiche (data-konto-bereich="anmelden" | "registrieren" | "konto").
@@ -2015,6 +2075,7 @@
         aStatistikLaden();   // Tab „Statistik“ (10b) im Hintergrund füllen
         aChatLaden();        // Tab „Chatbot“ (10c) im Hintergrund füllen
         aAnfragenLaden();    // Tab „Anfragen“ (10d) im Hintergrund füllen
+        aBannerLaden();      // Tab „Banner“ (10e) im Hintergrund füllen
       }, aFehler);
     };
 
@@ -2522,6 +2583,266 @@
         });
       });
       kBereich.querySelector('[data-anfragen-neu]').addEventListener('click', aAnfragenLaden);
+    }
+
+    /* 10e) Tab „Banner“ (CMS light, Baustein B, datenmodell.md Kap. 6.13 und 22.13)
+       Liest und schreibt die Tabelle banner mit dem Login des Admins: Die Datenbank lässt nur den Admin durch
+       (Rechte + Zugriffsregeln) und prüft jedes Feld selbst; die Prüfung hier ist nur eine freundliche Vorab-Meldung.
+       Wie bei den Produkten wird nach jedem Schreiben geprüft, ob genau EINE Zeile geändert wurde.
+       Welches Banner Besucher sehen, entscheidet die Datenbank (Sicht banner_aktuell). Die Statusangabe in der Liste
+       („Wird angezeigt“ usw.) ist nur eine Anzeige für den Admin. Alle Texte mit textContent, nie innerHTML. */
+    var banBereich = adminSeite.querySelector('#adm-banner');
+    var banForm = banBereich ? banBereich.querySelector('[data-banner-form]') : null;
+    var banBearbeiten = null;   // banner_id des Eintrags, der gerade bearbeitet wird; null = neues Banner
+    var banDatum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+    var BAN_LINK_REL = /^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$/;   // wie die Prüfregel der Datenbank
+    var BAN_LINK_HTTPS = /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(\/[A-Za-z0-9._~/?#=&%+-]*)?$/;
+    var BAN_DESIGNS = { ink: 'Dunkel', oxblood: 'Akzent', blush: 'Hell' };
+
+    var banFeld = function (name) { return banForm.querySelector('[data-bf="' + name + '"]'); };
+    var banLokal = function (iso) {   // ISO-Zeit der Datenbank → Wert für <input type="datetime-local"> (Ortszeit)
+      var d = new Date(iso);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    };
+
+    var banVorschau = function () {
+      var leiste = banBereich.querySelector('[data-banner-vorschau]');
+      var design = banFeld('design').value;
+      leiste.className = 'banner-leiste banner-leiste--' + (BAN_DESIGNS[design] ? design : 'ink');
+      var text = banFeld('text').value.trim();
+      banBereich.querySelector('[data-banner-vorschau-satz]').textContent = text || 'Hier erscheint dein Text.';
+      banBereich.querySelector('[data-banner-vorschau-link]').textContent = banFeld('linktext').value.trim();
+    };
+
+    var banFormLeeren = function () {
+      banBearbeiten = null;
+      banFeld('text').value = '';
+      banFeld('linktext').value = '';
+      banFeld('linkziel').value = '';
+      banFeld('design').value = 'ink';
+      banFeld('prio').value = '0';
+      banFeld('start').value = banLokal(new Date().toISOString());
+      banFeld('ende').value = '';
+      banFeld('aktiv').checked = false;
+      banForm.querySelectorAll('[data-bf-fehler]').forEach(function (p) { p.textContent = ''; });
+      banForm.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
+      banBereich.querySelector('[data-banner-formtitel]').textContent = 'Neues Banner';
+      banBereich.querySelector('[data-banner-abbrechen]').hidden = true;
+      banBereich.querySelector('[data-banner-formstatus]').textContent = '';
+      banVorschau();
+    };
+
+    // Vorab-Prüfung mit den gleichen Regeln wie die Datenbank; liefert die Werte für die Abfrage oder null
+    var banPruefen = function () {
+      var fehler = {};
+      var text = banFeld('text').value.trim();
+      var linkText = banFeld('linktext').value.trim();
+      var linkZiel = banFeld('linkziel').value.trim();
+      var prio = banFeld('prio').value.trim();
+      var start = banFeld('start').value;
+      var ende = banFeld('ende').value;
+
+      if (text.length < 5 || text.length > 120) { fehler.text = 'Bitte 5 bis 120 Zeichen eingeben.'; }
+      else if (/[<>\r\n]/.test(text)) { fehler.text = 'Bitte nur Text ohne spitze Klammern und Zeilenumbruch.'; }
+      if (linkText && (linkText.length < 2 || linkText.length > 40 || /[<>\r\n]/.test(linkText))) {
+        fehler.linktext = 'Bitte 2 bis 40 Zeichen, ohne spitze Klammern.';
+      }
+      if (linkZiel && !(linkZiel.length <= 200 && linkZiel.indexOf('..') === -1 && (BAN_LINK_REL.test(linkZiel) || BAN_LINK_HTTPS.test(linkZiel)))) {
+        fehler.linkziel = 'Nur eine Seite dieser Website (kleingeschrieben, endet auf .html) oder eine Adresse mit https://.';
+      }
+      if (!fehler.linktext && !fehler.linkziel && (!!linkText !== !!linkZiel)) {
+        if (linkText) { fehler.linkziel = 'Zum Linktext fehlt das Link-Ziel.'; } else { fehler.linktext = 'Zum Link-Ziel fehlt der Linktext.'; }
+      }
+      if (!/^\d{1,3}$/.test(prio) || Number(prio) > 100) { fehler.prio = 'Bitte eine ganze Zahl von 0 bis 100.'; }
+      if (!start || isNaN(new Date(start).getTime())) { fehler.start = 'Bitte einen Start angeben.'; }
+      if (ende && isNaN(new Date(ende).getTime())) { fehler.ende = 'Bitte ein gültiges Ende angeben.'; }
+      else if (ende && start && new Date(ende).getTime() <= new Date(start).getTime()) { fehler.ende = 'Das Ende muss nach dem Start liegen.'; }
+
+      var namen = Object.keys(fehler);
+      banForm.querySelectorAll('[data-bf-fehler]').forEach(function (p) { p.textContent = fehler[p.getAttribute('data-bf-fehler')] || ''; });
+      banForm.querySelectorAll('[data-bf]').forEach(function (e) {
+        if (fehler[e.getAttribute('data-bf')]) { e.setAttribute('aria-invalid', 'true'); } else { e.removeAttribute('aria-invalid'); }
+      });
+      if (namen.length) { banFeld(namen[0]).focus(); return null; }
+      return {
+        text: text,
+        link_text: linkText || null,
+        link_ziel: linkZiel || null,
+        design: BAN_DESIGNS[banFeld('design').value] ? banFeld('design').value : 'ink',
+        prioritaet: Number(prio),
+        start_am: new Date(start).toISOString(),
+        ende_am: ende ? new Date(ende).toISOString() : null,
+        aktiv: banFeld('aktiv').checked
+      };
+    };
+
+    // Zustand eines Eintrags für die Liste (nur Anzeige; die Datenbank entscheidet selbst)
+    var banStatus = function (b, gewinnerId) {
+      var jetzt = Date.now();
+      var start = new Date(b.start_am).getTime();
+      var ende = b.ende_am ? new Date(b.ende_am).getTime() : null;
+      if (!b.aktiv) { return 'Entwurf (nicht öffentlich)'; }
+      if (start > jetzt) { return 'Geplant ab ' + banDatum.format(new Date(b.start_am)); }
+      if (ende !== null && ende <= jetzt) { return 'Abgelaufen'; }
+      return b.banner_id === gewinnerId ? 'Wird angezeigt' : 'Aktuell, aber verdeckt (niedrigere Priorität)';
+    };
+
+    var banZeile = function (b, gewinnerId) {
+      var li = document.createElement('li');
+      li.className = 'verwaltung__produkt banner-eintrag';
+      var kopf = document.createElement('div');
+      kopf.className = 'verwaltung__kopf';
+      var name = document.createElement('h3');
+      name.className = 'verwaltung__name';
+      name.textContent = b.text;
+      var meta = document.createElement('p');
+      meta.className = 'label';
+      meta.textContent = banStatus(b, gewinnerId);
+      kopf.appendChild(name); kopf.appendChild(meta);
+      li.appendChild(kopf);
+
+      var zeilen = [
+        'Design: ' + (BAN_DESIGNS[b.design] || b.design) + ' · Priorität ' + b.prioritaet,
+        'Zeitraum: ab ' + banDatum.format(new Date(b.start_am)) + (b.ende_am ? ' bis ' + banDatum.format(new Date(b.ende_am)) : ', ohne Ende')
+      ];
+      if (b.link_ziel) { zeilen.push('Link: „' + b.link_text + '“ → ' + b.link_ziel); }   // nur Text, kein anklickbarer Link
+      zeilen.forEach(function (t) {
+        var p = document.createElement('p');
+        p.className = 'anfrage__zeile';
+        p.textContent = t;
+        li.appendChild(p);
+      });
+
+      var aktionen = document.createElement('div');
+      aktionen.className = 'banner-eintrag__aktionen';
+      var meldung = document.createElement('p');
+      meldung.className = 'konto__status';
+      meldung.setAttribute('role', 'status');
+
+      var knopf = function (beschriftung, tun) {
+        var k = document.createElement('button');
+        k.type = 'button';
+        k.className = 'textlink';
+        k.textContent = beschriftung;
+        k.addEventListener('click', function () { tun(k); });
+        aktionen.appendChild(k);
+        return k;
+      };
+      // Schreiben immer mit .select(): so lässt sich prüfen, dass genau eine Zeile geändert wurde
+      var geschafft = function (k, toast) {
+        return function (r) {
+          k.disabled = false;
+          if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+            if (r.error && window.console) { console.warn('EquiBill Verwaltung:', r.error.code, r.error.message); }
+            meldung.textContent = 'Nicht gespeichert: Die Datenbank hat keine Zeile geändert. Bist du noch als Admin angemeldet?';
+            return;
+          }
+          showToast(toast);
+          aBannerLaden();
+        };
+      };
+      var fehlgeschlagen = function (k) { return function () { k.disabled = false; meldung.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; }; };
+
+      knopf('Bearbeiten', function () {
+        banBearbeiten = b.banner_id;
+        banFeld('text').value = b.text;
+        banFeld('linktext').value = b.link_text || '';
+        banFeld('linkziel').value = b.link_ziel || '';
+        banFeld('design').value = BAN_DESIGNS[b.design] ? b.design : 'ink';
+        banFeld('prio').value = String(b.prioritaet);
+        banFeld('start').value = banLokal(b.start_am);
+        banFeld('ende').value = b.ende_am ? banLokal(b.ende_am) : '';
+        banFeld('aktiv').checked = !!b.aktiv;
+        banForm.querySelectorAll('[data-bf-fehler]').forEach(function (p) { p.textContent = ''; });
+        banForm.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
+        banBereich.querySelector('[data-banner-formtitel]').textContent = 'Banner bearbeiten';
+        banBereich.querySelector('[data-banner-abbrechen]').hidden = false;
+        banBereich.querySelector('[data-banner-formstatus]').textContent = '';
+        banVorschau();
+        banFeld('text').focus();
+        banForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      knopf(b.aktiv ? 'Ausschalten (Entwurf)' : 'Einschalten', function (k) {
+        k.disabled = true;
+        meldung.textContent = '';
+        aDb.from('banner').update({ aktiv: !b.aktiv }).eq('banner_id', b.banner_id).select('banner_id')
+          .then(geschafft(k, b.aktiv ? 'Banner ausgeschaltet' : 'Banner eingeschaltet'), fehlgeschlagen(k));
+      });
+      knopf('Löschen', function (k) {
+        if (!window.confirm('Dieses Banner endgültig löschen? Das lässt sich nicht rückgängig machen.\n\n' + b.text)) { return; }
+        k.disabled = true;
+        meldung.textContent = '';
+        aDb.from('banner').delete().eq('banner_id', b.banner_id).select('banner_id')
+          .then(function (r) {
+            if (banBearbeiten === b.banner_id) { banFormLeeren(); }
+            geschafft(k, 'Banner gelöscht')(r);
+          }, fehlgeschlagen(k));
+      });
+      li.appendChild(aktionen); li.appendChild(meldung);
+      return li;
+    };
+
+    var aBannerLaden = function () {
+      if (!banBereich || !aDb) { return; }
+      var status = banBereich.querySelector('[data-banner-status]');
+      var liste = banBereich.querySelector('[data-banner-liste]');
+      status.textContent = 'Banner werden geladen …';
+      aDb.from('banner')
+        .select('banner_id, text, link_text, link_ziel, design, prioritaet, start_am, ende_am, aktiv, geaendert_am')
+        .order('banner_id', { ascending: false })
+        .limit(100)
+        .then(function (r) {
+          if (r.error || !Array.isArray(r.data)) {
+            status.textContent = 'Die Banner konnten nicht geladen werden. Bist du als Admin angemeldet?';
+            liste.textContent = '';
+            return;
+          }
+          // Gewinner nach den Regeln der Sicht banner_aktuell: aktuell, dann höchste Priorität, dann neuester Eintrag
+          var jetzt = Date.now();
+          var gewinner = null;
+          r.data.forEach(function (b) {
+            var aktuell = b.aktiv && new Date(b.start_am).getTime() <= jetzt && (!b.ende_am || new Date(b.ende_am).getTime() > jetzt);
+            if (aktuell && (!gewinner || b.prioritaet > gewinner.prioritaet || (b.prioritaet === gewinner.prioritaet && b.banner_id > gewinner.banner_id))) { gewinner = b; }
+          });
+          liste.textContent = '';
+          r.data.forEach(function (b) { liste.appendChild(banZeile(b, gewinner ? gewinner.banner_id : null)); });
+          status.textContent = r.data.length
+            ? r.data.length + ' Banner' + (gewinner ? '. Gerade angezeigt wird: „' + gewinner.text + '“.' : '. Gerade wird keines angezeigt.')
+            : 'Noch keine Banner. Lege unten das erste an.';
+        }, function () { status.textContent = 'Die Banner konnten nicht geladen werden. Bitte später erneut versuchen.'; });
+    };
+
+    if (banBereich && banForm) {
+      banFormLeeren();
+      banForm.addEventListener('input', banVorschau);
+      banForm.addEventListener('change', banVorschau);
+      banBereich.querySelector('[data-banner-abbrechen]').addEventListener('click', banFormLeeren);
+      banForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!aDb) { return; }
+        var werte = banPruefen();
+        if (!werte) { return; }
+        var knopfSpeichern = banBereich.querySelector('[data-banner-speichern]');
+        var formStatus = banBereich.querySelector('[data-banner-formstatus]');
+        knopfSpeichern.disabled = true;
+        formStatus.textContent = 'Wird gespeichert …';
+        var abfrage = banBearbeiten === null
+          ? aDb.from('banner').insert(werte).select('banner_id')
+          : aDb.from('banner').update(werte).eq('banner_id', banBearbeiten).select('banner_id');
+        abfrage.then(function (r) {
+          knopfSpeichern.disabled = false;
+          if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+            if (r.error && window.console) { console.warn('EquiBill Verwaltung:', r.error.code, r.error.message); }
+            formStatus.textContent = (r.error && r.error.code === '23514')
+              ? 'Nicht gespeichert: Ein Feld erfüllt die Regeln der Datenbank nicht. Bitte Eingaben prüfen.'
+              : 'Nicht gespeichert: Die Datenbank hat keine Zeile geändert. Bist du noch als Admin angemeldet?';
+            return;
+          }
+          showToast(banBearbeiten === null ? 'Banner angelegt' : 'Banner gespeichert');
+          banFormLeeren();
+          aBannerLaden();
+        }, function () { knopfSpeichern.disabled = false; formStatus.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
+      });
     }
 
     if (!aDb) {

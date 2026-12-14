@@ -21,7 +21,7 @@
 
   <!-- ========== Einstieg ========== -->
   <section class="hero">
-    <p class="label">N° 00 · Datenmodell Shop · Version 1.9 · Stand 10.12.2026</p>
+    <p class="label">N° 00 · Datenmodell Shop · Version 1.10 · Stand 14.12.2026</p>
     <h1>Wie die Daten des <em>Shops</em> zusammenhängen.</h1>
     <p class="lead">Diese Seite erklärt das Datenmodell des EquiBill-Shops auf einen Blick: welche Tabellen es gibt, wofür sie da sind und wie sie miteinander verbunden sind. Sie richtet sich an neue Teammitglieder, externe Entwickler und Partner.</p>
     <p class="hinweis"><strong>Teilweise umgesetzt, nur erfundene Daten.</strong> EquiBill ist ein fiktives Unternehmen (Weiterbildungsprojekt). Seit Version 1.1 laufen 5 der 9 Tabellen (<code>kategorien</code>, <code>produkte</code>, <code>kunden</code>, <code>bestellungen</code>, <code>bestellpositionen</code>) als Datenbank bei Supabase in Frankfurt; die übrigen 4 sind geplant. Seit Version 1.2 entstehen Bestellungen (als Gast oder mit Konto) nur über die Datenbankfunktion <code>bestellung_anlegen</code>. Seit Version 1.3 zählt die eigenständige Tabelle <code>ereignisse</code> die Nutzung des Shops, nur nach Einwilligung, ohne Personenbezug und für 30 Tage; seit 1.4 auch „Kasse begonnen“ (<code>begin_checkout</code>), seit 1.5 rechnet die Kennzahl „Ansicht → Warenkorb“ je Besuch. Seit 1.6 protokolliert <code>chat_protokoll</code> den KI-Chat (seit 1.8 mit Kosten-Dashboard), seit 1.9 speichert die eigenständige Tabelle <code>kontaktanfragen</code> Anfragen aus dem Chat-Kontaktformular (erledigt 30 Tage, offen 90 Tage; nur der Admin liest). Keine Zahlungsabwicklung, keine echten Kundendaten. Passwörter verwaltet nur der Login-Dienst von Supabase, nie diese Tabellen.</p>
@@ -93,6 +93,7 @@ erDiagram
     %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
     %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
     %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
+    %% seit 1.10: banner steht ebenfalls bewusst ohne Beziehung (E57)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -185,6 +186,20 @@ erDiagram
         text bestellnummer "optional, nur Freitext"
         text status "neu oder erledigt"
         timestamptz erledigt_am "nur bei erledigt"
+    }
+
+    banner {
+        int banner_id PK "automatisch"
+        text text "Pflicht, 5 bis 120"
+        text link_text "optional, 2 bis 40"
+        text link_ziel "optional, relativ oder https"
+        text design "ink, oxblood oder blush"
+        int prioritaet "0 bis 100"
+        timestamptz start_am "Default now"
+        timestamptz ende_am "optional, nach Start"
+        boolean aktiv "Default false"
+        timestamptz erstellt_am "Default now"
+        timestamptz geaendert_am "Trigger"
     }
 
     bestellungen {
@@ -486,6 +501,17 @@ erDiagram
           <li>Lesen und den Status ändern darf nur der Admin (Recht <b>und</b> Zugriffsregel); kein Löschrecht. Ein Löschauftrag entfernt erledigte Anfragen nach <b>30 Tagen</b>, offene nach <b>90 Tagen</b>.</li>
         </ul>
       </article>
+      <article class="karte">
+        <p class="karte__nr">13 · 11 Spalten</p>
+        <h4><code>banner</code></h4>
+        <p>Ein kurzer Hinweisstreifen oben auf Start-, Software-, Shop- und Produktseiten, den der Admin in der Verwaltung pflegt (seit 1.10, CMS light, Baustein B).</p>
+        <ul>
+          <li><b>PK</b> <code>banner_id</code> (<code>INTEGER</code>) · <b>kein FK</b>: steht bewusst für sich (E57). Keine Personendaten.</li>
+          <li>Felder: Text (5 bis 120 Zeichen, kein HTML), optional Linktext und Link-Ziel (nur relativ oder <code>https://</code>, nur zusammen), Design (<code>ink</code>, <code>oxblood</code>, <code>blush</code>), Priorität 0 bis 100, Start, optional Ende, <code>aktiv</code> (Standard <code>false</code> = Entwurf).</li>
+          <li>Besucher sehen höchstens <b>ein</b> Banner: aktiv, Start erreicht, Ende nicht überschritten (die Datenbank prüft das bei jeder Anfrage mit <code>now()</code>); höhere Priorität gewinnt, bei Gleichstand das neuere. Die Website liest nur die Sicht <code>banner_aktuell</code> (E58, E59).</li>
+          <li>Lesen dürfen alle nur aktuelle Zeilen; eintragen, ändern und löschen darf nur der Admin (Recht <b>und</b> Zugriffsregel), und nur die redaktionellen Spalten (E61).</li>
+        </ul>
+      </article>
     </div>
   </section>
 
@@ -519,7 +545,7 @@ erDiagram
         </tbody>
       </table>
     </div>
-    <p><b>Ohne Beziehung:</b> <code>ereignisse</code>, <code>chat_protokoll</code> und <code>kontaktanfragen</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
+    <p><b>Ohne Beziehung:</b> <code>ereignisse</code>, <code>chat_protokoll</code>, <code>kontaktanfragen</code> und <code>banner</code> haben bewusst keine Linie. Eine Verbindung zu <code>kunden</code> oder <code>bestellungen</code> würde aus der Statistik ein Nutzerprofil machen; ein Fremdschlüssel auf <code>produkte</code> würde Sortimentsänderungen an Statistikdaten binden (<code>datenmodell.md</code>, E27).</p>
   </section>
 
   <!-- ========== 5 Rollen ========== -->
@@ -543,6 +569,7 @@ erDiagram
           <tr><td><code>ereignisse</code> (seit 1.3)</td><td>eintragen (nur Spalten <code>ereignis</code> bis <code>artikel</code>)</td><td>eintragen (wie Besucher)</td><td>lesen und löschen; die Website des Admins sendet nichts</td></tr>
           <tr><td><code>chat_protokoll</code> (seit 1.6)</td><td>nichts</td><td>nichts</td><td>nichts über die Website; schreibt nur die Funktion <code>chat</code>, liest nur das Dashboard</td></tr>
           <tr><td><code>kontaktanfragen</code> (seit 1.9)</td><td>nichts</td><td>nichts (die Zugriffsregel lässt 0 Zeilen durch)</td><td>lesen und nur <code>status</code> und <code>erledigt_am</code> ändern; nie löschen; eingetragen nur von der Funktion <code>chat</code></td></tr>
+          <tr><td><code>banner</code> (seit 1.10)</td><td>nur aktuelle Zeilen lesen (Zugriffsregel); über die Sicht <code>banner_aktuell</code> höchstens eine</td><td>wie Besucher</td><td>alle lesen, eintragen, ändern (nur redaktionelle Spalten) und löschen</td></tr>
           <tr><td>Funktion <code>statistik_auswerten</code> (seit 1.3)</td><td>nichts</td><td>aufrufen, erhält aber nur „kein Zugriff“</td><td>aufrufen, erhält die Kennzahlen</td></tr>
         </tbody>
       </table>
@@ -593,7 +620,7 @@ erDiagram
 </main>
 
 <footer class="fuss">
-  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.9 (10.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
+  <p><b>Quelle:</b> <code>datenmodell.md</code>, Version 1.10 (14.12.2026). Bei Abweichungen gilt <code>datenmodell.md</code>.</p>
   <p><b>Über diese Seite:</b> EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Daten sind erfunden; die Datenbank bei Supabase enthält nur erfundene Produkt- und Testdaten, es gibt keine echte Bestellung und keine Zahlung. Diese Seite selbst zählt nichts und setzt keine Statistik ein. Das Diagramm zeichnet die Bibliothek Mermaid (MIT-Lizenz), die beim Öffnen von cdn.jsdelivr.net geladen wird. Schriften: Bodoni Moda und Inter, SIL Open Font License 1.1 (<a href="fonts/LIZENZ.txt">Lizenz</a>).</p>
 </footer>
 

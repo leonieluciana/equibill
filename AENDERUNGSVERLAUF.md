@@ -358,3 +358,12 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Neu: `supabase/beschreibungen.sql` (ändert nur die Spalte `beschreibung` von 8 Produkten auf die bisherigen HTML-Texte; mehrfach ausführbar). `supabase/seed.sql`: Texte angeglichen. **Muss im SQL Editor ausgeführt werden, bevor der Stand gepusht wird**, sonst zeigt der Live-Shop die kürzeren alten Datenbank-Texte.
 - Geändert: `website/datenschutz.html` (Abschnitt „Demo-Preise, Verfügbarkeit und Beschreibungen“, Widerspruchsabsatz, Stand 14.12.2026); `CLAUDE.md` Kap. 14 und 18, Stand-Zeile.
 - Geprüft im Browser (127.0.0.1, wegen Zwischenspeicher): Shop (6 Karten) und Produktseite zeigen die Datenbank-Texte, Preise und Knöpfe unverändert, Konsole ohne Fehler. Nicht getestet: Ausfall der Datenbank mit Beschreibung (Rückfall nur im Code geprüft), Texte nach Ausführen der SQL-Datei.
+
+## 14.12.2026 – CMS light, Baustein B: Banner
+- Anlass: Prüfung eines „Mini-CMS“-Prompts; für EquiBill auf einen kleinen Kern verkleinert (`konzept-cms-light.md`, Bausteine A bis E). Umgesetzt ist nur Baustein B (Banner). Entscheidungen der Teilnehmerin: genau ein Banner, nicht schließbar, drei feste Farben, Kurztext mit optionalem Link.
+- Neu: `datenmodell.md` Version 1.10 (Tabelle `banner`, E57–E63, Ä44–Ä49, Kap. 6.13, 22.13); `supabase/schema.sql` Teil 15 (Tabelle, Trigger, Rechte, Zugriffsregeln, Sicht `banner_aktuell`; im SQL Editor ausgeführt); `supabase/tests_cms.sql` (15A–15D, von der Teilnehmerin als bestanden gemeldet).
+- Neu: Tab „Banner“ in `website/admin.html` und `website/js/app.js` Abschnitt 10e (anlegen, bearbeiten, ein-/ausschalten, löschen mit Rückfrage, Live-Vorschau, Vorab-Prüfung wie die Datenbank); `website/js/app.js` Abschnitt 8b (Streifen aus der Sicht `banner_aktuell`); `website/css/style.css` Abschnitt 30.
+- Geändert: `<body data-banner>` in `index.html`, `shop.html`, `software.html` und 5 Produktseiten. `website/datenschutz.html` (Absatz zu Preisen und Hinweisstreifen, Startseite ergänzt, Stand 14.12.2026), `dokumentation/datenmodell/index.html` (Version 1.10), `CLAUDE.md` (Kap. 18, Stand).
+- Datenschutz: kein neuer Datenfluss (nur Seiten, die schon Preise aus Supabase laden), keine Personendaten, nichts im Browser-Speicher.
+- Geprüft: siehe datenmodell.md Kap. 21, Version 1.10. Nicht geprüft: Ausschalten, Bearbeiten, Löschen gegen die Datenbank, Software-, Shop- und übrige Produktseiten einzeln, Ablauf des Zeitraums, Ausfall der Datenbank.
+- Commits: Datenbankstand `12bef53`; Rest noch offen.
