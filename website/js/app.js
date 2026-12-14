@@ -755,12 +755,14 @@
   var laptop = document.querySelector('[data-laptop]');
   if (laptop && !reduceMotion) {
     var lTicking = false;
+    var scrollHint = document.querySelector('[data-scrollhint]');  // Pfeil im Hero, blendet aus, sobald der Laptop erscheint
     function lUpdate() {
       lTicking = false;
       var p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
       var vis = Math.min(1, p / 0.2);                                  // Einblenden
       var o = Math.min(1, Math.max(0, (p - 0.15) / 0.85));            // Aufklappen
       laptop.style.setProperty('--vis', vis.toFixed(3));
+      if (scrollHint) { scrollHint.style.setProperty('--hint', (1 - vis).toFixed(3)); scrollHint.style.pointerEvents = vis > 0.5 ? 'none' : ''; }
       laptop.style.setProperty('--open', (1 - Math.pow(1 - o, 3)).toFixed(3)); // schnell los, sanft am Ende
     }
     window.addEventListener('scroll', function () {

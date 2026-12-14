@@ -97,6 +97,8 @@
           <figcaption class="swp-note">KI-generiert</figcaption>
         </figure>
       </div>
+      <!-- Scroll-Pfeil: füllt die Lücke, solange der Laptop noch ausgeblendet ist (js/app.js 6e blendet ihn beim Scrollen aus) -->
+      <a class="swp-scrollhint" href="#demo" data-scrollhint aria-label="Nach unten scrollen zur Demo"><span aria-hidden="true"></span></a>
     </section>
 
     <!-- 2) INTERAKTIVE DEMO (seit Runde 18 direkt unter dem Hero): echte, anklickbare Mini-App (js/app.js 6c).
@@ -237,84 +239,89 @@
         <p>Funktionsumfang als Konzept. Alle Abbildungen sind Mockups mit fiktiven Daten; der Hinweis an jeder Funktion zeigt, ab welchem Tarif sie geplant ist.</p>
       </div>
 
-      <!-- 01 Dashboard: Text links, Mockup rechts -->
-      <article class="swp-feature" aria-labelledby="f1-titel">
-        <div class="swp-feature__text">
-          <span class="swp-feature__num">N° 01</span>
-          <h3 id="f1-titel">Dashboard und Finanzübersicht</h3>
-          <p>Umsatz, weiterberechnete Kosten und offene Beträge des Monats auf einer Seite. Der Verlauf zeigt, wie sich dein Betrieb über das Jahr entwickelt.</p>
-          <p class="swp-tier">Basic: einfaches Dashboard · ab Professional: erweiterte Auswertungen</p>
-        </div>
-        <div class="ui" data-play role="img" aria-label="Mockup Finanzübersicht mit fiktiven Werten: Einnahmen 6.240 Euro, weiterberechnete Kosten 1.385,50 Euro, offene Posten 1.245 Euro, Monatsverlauf und Anteile nach Bereich">
-          <div class="ui__win" aria-hidden="true">
-            <div class="ui__top"><b>Finanzen</b><span>November 2026</span></div>
-            <div class="ui__kpis">
-              <div><small>Einnahmen</small><b>6.240,00 €</b></div>
-              <div><small>Weiterberechnet</small><b>1.385,50 €</b></div>
-              <div><small>Offene Posten</small><b class="is-accent">1.245,00 €</b></div>
-            </div>
-            <div class="ui__split">
-              <div class="ui__bars">
-                <small>Einnahmen Jun–Nov</small>
-                <div class="ui__bars-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="ui__bars-axis"><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span></div>
-              </div>
-              <div class="ui__shares">
-                <small>Nach Bereich</small>
-                <p><span>Beritt</span><i></i><em>62 %</em></p>
-                <p><span>Turniere</span><i></i><em>21 %</em></p>
-                <p><span>Training</span><i></i><em>17 %</em></p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 02 Pferde und Kunden: Mockup links, Text rechts (gespiegelt) -->
-      <article class="swp-feature swp-feature--flip" aria-labelledby="f2-titel">
-        <div class="swp-feature__text">
-          <span class="swp-feature__num">N° 02</span>
-          <h3 id="f2-titel">Pferde- und Kundenverwaltung</h3>
-          <p>Jedes Pferd mit Besitzer, Vereinbarung und individuellen Preisen. Was einmal hinterlegt ist, rechnet EquiBill bei jedem Eintrag mit, ohne Nachschlagen.</p>
-          <p class="swp-tier">In allen Tarifen · Basic bis 5, Professional bis 25 Pferde</p>
-        </div>
-        <div class="ui" role="img" aria-label="Mockup Pferdeprofil mit fiktiven Daten: Quintus, Besitzerin A. Muster, Vereinbarung Beritt 620 Euro pro Monat, Training 60 Euro je Einheit, letzte Einträge">
-          <div class="ui__win ui__win--horse" aria-hidden="true">
-            <div class="ui__list">
-              <small>Pferde · 8</small>
-              <span class="is-active">Quintus</span><span>Lavinia</span><span>Fiora</span><span>Aurelio</span><span>Bellini</span><span class="ui__more">+ 3 weitere</span>
-            </div>
-            <div class="ui__profile">
-              <div class="ui__profile-head">
-                <span class="ui__avatar">Q</span>
-                <div><b>Quintus</b><small>Wallach · 9 Jahre · Springen</small></div>
-                <em class="ui__pill">Aktiv</em>
-              </div>
-              <dl class="ui__facts">
-                <div><dt>Besitzerin</dt><dd>A. Muster</dd></div>
-                <div><dt>Beritt</dt><dd>620,00 € / Monat</dd></div>
-                <div><dt>Training</dt><dd>60,00 € / Einheit</dd></div>
-                <div><dt>Zusatzkosten</dt><dd>werden weiterberechnet</dd></div>
-              </dl>
-              <small>Historie</small>
-              <div class="ui__row"><span>24.11.</span><span>Nenngeld S*</span><span>85,00 €</span></div>
-              <div class="ui__row"><span>21.11.</span><span>Training</span><span>60,00 €</span></div>
-              <div class="ui__row"><span>01.11.</span><span>Beritt November</span><span>620,00 €</span></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 03–05 Tabs: „Vom Eintrag zur Rechnung“ (ohne JavaScript stehen alle drei untereinander) -->
+      <!-- 01–06 Tabs: alle Funktionen in einer Leiste (ohne JavaScript stehen alle sechs untereinander) -->
       <div class="swp-tabs" data-tabs>
         <div class="swp-tabs__head">
-          <span class="label label--accent">Vom Eintrag zur Rechnung</span>
-          <div class="swp-tabs__list" role="tablist" aria-label="Funktionen vom Eintrag zur Rechnung" data-tablist hidden>
-            <button class="swp-tabs__tab" type="button" role="tab" id="tab-erfassen" aria-controls="panel-erfassen" aria-selected="true"><span>03</span>Erfassen</button>
+          <span class="label label--accent">Funktion wählen</span>
+          <div class="swp-tabs__list" role="tablist" aria-label="Funktionen von EquiBill Manage" data-tablist hidden>
+            <button class="swp-tabs__tab" type="button" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true"><span>01</span>Dashboard</button>
+            <button class="swp-tabs__tab" type="button" role="tab" id="tab-verwaltung" aria-controls="panel-verwaltung" aria-selected="false" tabindex="-1"><span>02</span>Verwaltung</button>
+            <button class="swp-tabs__tab" type="button" role="tab" id="tab-erfassen" aria-controls="panel-erfassen" aria-selected="false" tabindex="-1"><span>03</span>Erfassen</button>
             <button class="swp-tabs__tab" type="button" role="tab" id="tab-turniere" aria-controls="panel-turniere" aria-selected="false" tabindex="-1"><span>04</span>Turniere</button>
             <button class="swp-tabs__tab" type="button" role="tab" id="tab-abrechnung" aria-controls="panel-abrechnung" aria-selected="false" tabindex="-1"><span>05</span>Abrechnen</button>
+            <button class="swp-tabs__tab" type="button" role="tab" id="tab-status" aria-controls="panel-status" aria-selected="false" tabindex="-1"><span>06</span>Status</button>
           </div>
         </div>
+
+        <!-- 01 Dashboard: Text links, Mockup rechts -->
+        <article class="swp-tabs__panel" role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard f1-titel" tabindex="0">
+          <div class="swp-feature__text">
+            <span class="swp-feature__num">N° 01</span>
+            <h3 id="f1-titel">Dashboard und Finanzübersicht</h3>
+            <p>Umsatz, weiterberechnete Kosten und offene Beträge des Monats auf einer Seite. Der Verlauf zeigt, wie sich dein Betrieb über das Jahr entwickelt.</p>
+            <p class="swp-tier">Basic: einfaches Dashboard · ab Professional: erweiterte Auswertungen</p>
+          </div>
+          <div class="ui" data-play role="img" aria-label="Mockup Finanzübersicht mit fiktiven Werten: Einnahmen 6.240 Euro, weiterberechnete Kosten 1.385,50 Euro, offene Posten 1.245 Euro, Monatsverlauf und Anteile nach Bereich">
+            <div class="ui__win" aria-hidden="true">
+              <div class="ui__top"><b>Finanzen</b><span>November 2026</span></div>
+              <div class="ui__kpis">
+                <div><small>Einnahmen</small><b>6.240,00 €</b></div>
+                <div><small>Weiterberechnet</small><b>1.385,50 €</b></div>
+                <div><small>Offene Posten</small><b class="is-accent">1.245,00 €</b></div>
+              </div>
+              <div class="ui__split">
+                <div class="ui__bars">
+                  <small>Einnahmen Jun–Nov</small>
+                  <div class="ui__bars-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="ui__bars-axis"><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span></div>
+                </div>
+                <div class="ui__shares">
+                  <small>Nach Bereich</small>
+                  <p><span>Beritt</span><i></i><em>62 %</em></p>
+                  <p><span>Turniere</span><i></i><em>21 %</em></p>
+                  <p><span>Training</span><i></i><em>17 %</em></p>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+        </article>
+
+        <!-- 02 Pferde und Kunden: Mockup links, Text rechts (gespiegelt) -->
+        <article class="swp-tabs__panel swp-tabs__panel--flip" role="tabpanel" id="panel-verwaltung" aria-labelledby="tab-verwaltung f2-titel" tabindex="0">
+          <div class="swp-feature__text">
+            <span class="swp-feature__num">N° 02</span>
+            <h3 id="f2-titel">Pferde- und Kundenverwaltung</h3>
+            <p>Jedes Pferd mit Besitzer, Vereinbarung und individuellen Preisen. Was einmal hinterlegt ist, rechnet EquiBill bei jedem Eintrag mit, ohne Nachschlagen.</p>
+            <p class="swp-tier">In allen Tarifen · Basic bis 5, Professional bis 25 Pferde</p>
+          </div>
+          <div class="ui" role="img" aria-label="Mockup Pferdeprofil mit fiktiven Daten: Quintus, Besitzerin A. Muster, Vereinbarung Beritt 620 Euro pro Monat, Training 60 Euro je Einheit, letzte Einträge">
+            <div class="ui__win ui__win--horse" aria-hidden="true">
+              <div class="ui__list">
+                <small>Pferde · 8</small>
+                <span class="is-active">Quintus</span><span>Lavinia</span><span>Fiora</span><span>Aurelio</span><span>Bellini</span><span class="ui__more">+ 3 weitere</span>
+              </div>
+              <div class="ui__profile">
+                <div class="ui__profile-head">
+                  <span class="ui__avatar">Q</span>
+                  <div><b>Quintus</b><small>Wallach · 9 Jahre · Springen</small></div>
+                  <em class="ui__pill">Aktiv</em>
+                </div>
+                <dl class="ui__facts">
+                  <div><dt>Besitzerin</dt><dd>A. Muster</dd></div>
+                  <div><dt>Beritt</dt><dd>620,00 € / Monat</dd></div>
+                  <div><dt>Training</dt><dd>60,00 € / Einheit</dd></div>
+                  <div><dt>Zusatzkosten</dt><dd>werden weiterberechnet</dd></div>
+                </dl>
+                <small>Historie</small>
+                <div class="ui__row"><span>24.11.</span><span>Nenngeld S*</span><span>85,00 €</span></div>
+                <div class="ui__row"><span>21.11.</span><span>Training</span><span>60,00 €</span></div>
+                <div class="ui__row"><span>01.11.</span><span>Beritt November</span><span>620,00 €</span></div>
+              </div>
+            </div>
+          </div>
+      
+        </article>
 
         <article class="swp-tabs__panel" role="tabpanel" id="panel-erfassen" aria-labelledby="tab-erfassen f3-titel" tabindex="0">
           <div class="swp-feature__text">
@@ -384,35 +391,37 @@
             </div>
           </div>
         </article>
-      </div>
 
-      <!-- 06 Rechnungsstatus: breite Statusliste; zwei Rechnungen wechseln animiert auf „Bezahlt“ -->
-      <article class="swp-status" aria-labelledby="f6-titel">
-        <div class="swp-status__text">
-          <div>
-            <span class="swp-feature__num">N° 06</span>
-            <h3 id="f6-titel">Rechnungsstatus und offene Posten</h3>
-          </div>
-          <div>
-          <p>Entwurf, offen, bezahlt, überfällig: Du siehst jederzeit, welche Rechnung wo steht und was noch aussteht. Zahlungserinnerungen ab Professional.</p>
-          <p class="swp-tier">In allen Tarifen · Zahlungserinnerungen ab Professional</p>
-          </div>
-        </div>
-        <div class="ui ui--wide" data-play role="img" aria-label="Mockup Rechnungsliste mit fiktiven Daten: sechs Rechnungen mit Status, zwei wechseln auf bezahlt, offene Posten sinken auf 1.245 Euro">
-          <div class="ui__win" aria-hidden="true">
-            <div class="ui__top"><b>Rechnungen</b><span>Offene Posten <strong class="ui__count" data-count-from="229000" data-count-to="124500">1.245,00 €</strong></span></div>
-            <div class="ui__status">
-              <p class="ui__th"><span>Nr.</span><span>Kunde</span><span>Fällig</span><span>Betrag</span><span>Status</span></p>
-              <p><span>2026-0038</span><span>A. Muster</span><span>15.11.</span><span>600,00 €</span><span><em class="st st--late">Überfällig</em></span></p>
-              <p><span>2026-0039</span><span>Hof Beispiel</span><span>20.11.</span><span>1.380,00 €</span><span><em class="st st--paid">Bezahlt</em></span></p>
-              <p class="is-switch is-switch--1"><span>2026-0040</span><span>T. Beispiel</span><span>25.11.</span><span>410,00 €</span><span><em class="st st--switch"><b>Offen</b><b>Bezahlt</b></em></span></p>
-              <p class="is-switch is-switch--2"><span>2026-0041</span><span>L. Beispiel</span><span>28.11.</span><span>635,00 €</span><span><em class="st st--switch"><b>Offen</b><b>Bezahlt</b></em></span></p>
-              <p><span>2026-0042</span><span>M. Muster</span><span>05.12.</span><span>340,00 €</span><span><em class="st st--open">Offen</em></span></p>
-              <p><span>2026-0043</span><span>K. Beispiel</span><span>10.12.</span><span>305,00 €</span><span><em class="st st--open">Offen</em></span></p>
+        <!-- 06 Rechnungsstatus: breite Statusliste; zwei Rechnungen wechseln animiert auf „Bezahlt“ -->
+        <article class="swp-tabs__panel swp-tabs__panel--wide" role="tabpanel" id="panel-status" aria-labelledby="tab-status f6-titel" tabindex="0">
+          <div class="swp-status__text">
+            <div>
+              <span class="swp-feature__num">N° 06</span>
+              <h3 id="f6-titel">Rechnungsstatus und offene Posten</h3>
+            </div>
+            <div>
+            <p>Entwurf, offen, bezahlt, überfällig: Du siehst jederzeit, welche Rechnung wo steht und was noch aussteht. Zahlungserinnerungen ab Professional.</p>
+            <p class="swp-tier">In allen Tarifen · Zahlungserinnerungen ab Professional</p>
             </div>
           </div>
-        </div>
-      </article>
+          <div class="ui ui--wide" data-play role="img" aria-label="Mockup Rechnungsliste mit fiktiven Daten: sechs Rechnungen mit Status, zwei wechseln auf bezahlt, offene Posten sinken auf 1.245 Euro">
+            <div class="ui__win" aria-hidden="true">
+              <div class="ui__top"><b>Rechnungen</b><span>Offene Posten <strong class="ui__count" data-count-from="229000" data-count-to="124500">1.245,00 €</strong></span></div>
+              <div class="ui__status">
+                <p class="ui__th"><span>Nr.</span><span>Kunde</span><span>Fällig</span><span>Betrag</span><span>Status</span></p>
+                <p><span>2026-0038</span><span>A. Muster</span><span>15.11.</span><span>600,00 €</span><span><em class="st st--late">Überfällig</em></span></p>
+                <p><span>2026-0039</span><span>Hof Beispiel</span><span>20.11.</span><span>1.380,00 €</span><span><em class="st st--paid">Bezahlt</em></span></p>
+                <p class="is-switch is-switch--1"><span>2026-0040</span><span>T. Beispiel</span><span>25.11.</span><span>410,00 €</span><span><em class="st st--switch"><b>Offen</b><b>Bezahlt</b></em></span></p>
+                <p class="is-switch is-switch--2"><span>2026-0041</span><span>L. Beispiel</span><span>28.11.</span><span>635,00 €</span><span><em class="st st--switch"><b>Offen</b><b>Bezahlt</b></em></span></p>
+                <p><span>2026-0042</span><span>M. Muster</span><span>05.12.</span><span>340,00 €</span><span><em class="st st--open">Offen</em></span></p>
+                <p><span>2026-0043</span><span>K. Beispiel</span><span>10.12.</span><span>305,00 €</span><span><em class="st st--open">Offen</em></span></p>
+              </div>
+            </div>
+          </div>
+      
+        </article>
+      </div>
+
     </section>
 
     <!-- 5) ZIELGRUPPEN UND ANWENDUNGSFÄLLE: erfundene Alltagsszenen, keine Kundenberichte -->
