@@ -1329,6 +1329,11 @@
      Auszeichnung im HTML (Entscheidungen C-1 bis C-3, 02.12.2026):
        data-produkt="Tournament Planner"  am Abschnitt eines Produkts; der Name ist der Schlüssel
                                           und muss genau wie in der Datenbank geschrieben sein
+                                          (der Name kommt also aus der Datenbank: stimmt er nicht, gilt
+                                          das Produkt als nicht verfügbar)
+       data-beschreibung                  am Absatz mit der Kurzbeschreibung (Shop-Karte: .product__desc,
+                                          Produktseite: .pdp__lead); die Datenbank überschreibt den Text
+                                          (seit 14.12.2026, Checkliste Tag 56)
        <span data-preis-betrag>29 €</span> der Betrag, den die Datenbank überschreibt
        <data value="2900" data-cart-price> der Preis für den Warenkorb (Kap. 15), ebenfalls überschrieben
      Ablauf:
@@ -1401,6 +1406,14 @@
           betraege.forEach(function (b) { b.textContent = dbEuro(zeile.brutto_cent); });
           if (cartPreis) { cartPreis.setAttribute('value', String(zeile.brutto_cent)); }
           knoepfe.forEach(function (k) { k.disabled = false; });
+          // Kurzbeschreibung aus der Datenbank (nur mit Markierung data-beschreibung; Tag 56).
+          // Nur ein nicht leerer Text bis 300 Zeichen wird übernommen, sonst bleibt der HTML-Text stehen.
+          if (typeof zeile.beschreibung === 'string') {
+            var beschreibung = zeile.beschreibung.trim();
+            if (beschreibung !== '' && beschreibung.length <= 300) {
+              stelle.querySelectorAll('[data-beschreibung]').forEach(function (b) { b.textContent = beschreibung; });
+            }
+          }
           stelle.classList.remove('is-nicht-verfuegbar');
         } else {
           // Besucher bekommen nicht verfügbare Produkte gar nicht geliefert (Zugriffsregel):
@@ -1420,7 +1433,7 @@
       var uhr = setTimeout(function () { abbruch.abort(); }, DB_WARTEZEIT_MS);
       db
         .from('shop_produkte')
-        .select('name, brutto_cent, verfuegbar')
+        .select('name, beschreibung, brutto_cent, verfuegbar')
         .abortSignal(abbruch.signal)
         .then(function (antwort) {
           clearTimeout(uhr);

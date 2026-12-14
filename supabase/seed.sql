@@ -54,14 +54,14 @@ select
 from (
   values
     -- name                             beschreibung                                 netto  slug        art         abrechnung      intervall  bild
-    ('EquiBill Manage – Basic',        'Abrechnungs- und Verwaltungssoftware',     1597, 'software', 'software', 'subscription', 'monthly', 'assets/images/fotos/manage-laptop-ki-flatlay.webp'),
-    ('EquiBill Manage – Professional', 'Abrechnungs- und Verwaltungssoftware',     3277, 'software', 'software', 'subscription', 'monthly', 'assets/images/fotos/manage-laptop-ki-flatlay.webp'),
-    ('EquiBill Manage – Business',     'Abrechnungs- und Verwaltungssoftware',     6639, 'software', 'software', 'subscription', 'monthly', 'assets/images/fotos/manage-laptop-ki-flatlay.webp'),
-    ('Tournament Planner',             'Turnierplanung und Kostenkalkulation',     2437, 'tools',    'download', 'one_time',     null,      'assets/images/fotos/tournament-planner-ki-flatlay.webp'),
-    ('Rider Portfolio',                'Digitales Reiter- und Sponsorenportfolio', 4118, 'design',   'download', 'one_time',     null,      'assets/images/fotos/rider-portfolio-ki-flatlay.webp'),
-    ('Horse Portfolio',                'Digitales Pferde- und Verkaufsportfolio',  3277, 'design',   'download', 'one_time',     null,      'assets/images/fotos/horse-portfolio-ki-flatlay.webp'),
-    ('Social Media Kit',               'Professionelle Designvorlagen für Reiter', 3277, 'design',   'download', 'one_time',     null,      'assets/images/fotos/social-media-kit-ki-flatlay.webp'),
-    ('Equestrian Business Kit',        'Digitale Business-Vorlagen',               8319, 'tools',    'download', 'one_time',     null,      'assets/images/fotos/business-kit-ki-flatlay.webp')
+    ('EquiBill Manage – Basic',        'Verwaltungs- und Abrechnungssoftware für Berufsreiter und Pferdebetriebe.', 1597, 'software', 'software', 'subscription', 'monthly', 'assets/images/fotos/manage-laptop-ki-flatlay.webp'),
+    ('EquiBill Manage – Professional', 'Verwaltungs- und Abrechnungssoftware für Berufsreiter und Pferdebetriebe.', 3277, 'software', 'software', 'subscription', 'monthly', 'assets/images/fotos/manage-laptop-ki-flatlay.webp'),
+    ('EquiBill Manage – Business',     'Verwaltungs- und Abrechnungssoftware für Berufsreiter und Pferdebetriebe.', 6639, 'software', 'software', 'subscription', 'monthly', 'assets/images/fotos/manage-laptop-ki-flatlay.webp'),
+    ('Tournament Planner',             'Digitale Vorlage für Turnierplanung und Kostenkalkulation.', 2437, 'tools',    'download', 'one_time',     null,      'assets/images/fotos/tournament-planner-ki-flatlay.webp'),
+    ('Rider Portfolio',                'Canva-Vorlage für Reiter- und Sponsorenpräsentationen.', 4118, 'design',   'download', 'one_time',     null,      'assets/images/fotos/rider-portfolio-ki-flatlay.webp'),
+    ('Horse Portfolio',                'Canva-Vorlage für Pferdeverkaufsexposés.', 3277, 'design',   'download', 'one_time',     null,      'assets/images/fotos/horse-portfolio-ki-flatlay.webp'),
+    ('Social Media Kit',               'Designvorlagen für den Social-Media-Auftritt von Reitern.', 3277, 'design',   'download', 'one_time',     null,      'assets/images/fotos/social-media-kit-ki-flatlay.webp'),
+    ('Equestrian Business Kit',        'Digitale Vorlagen für die Betriebsorganisation.', 8319, 'tools',    'download', 'one_time',     null,      'assets/images/fotos/business-kit-ki-flatlay.webp')
 ) as p (name, beschreibung, preis_cent, slug, produktart, abrechnungsart, abrechnungsintervall, produktbild)
 join public.kategorien k on k.slug = p.slug
 where not exists (                -- schon vorhanden: nicht noch einmal anlegen
