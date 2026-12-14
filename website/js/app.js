@@ -1415,6 +1415,21 @@
               stelle.querySelectorAll('[data-beschreibung]').forEach(function (b) { b.textContent = beschreibung; });
             }
           }
+          // Marken „Neu“ und „Bestseller“ (CMS light, Baustein A, E67): nur die beiden festen Texte, nur bei genau true;
+          // sie hängen als Kurztext an die Kategorie-Zeile (Shop-Karte und Produktseite). Nie Freitext aus der Datenbank.
+          var markenOrt = stelle.querySelector('.product__meta .label, .pdp__meta .label');
+          if (markenOrt) {
+            markenOrt.querySelectorAll('.produkt-marke').forEach(function (m) { m.remove(); });
+            [['ist_neu', 'Neu'], ['ist_bestseller', 'Bestseller']].forEach(function (m) {
+              if (zeile[m[0]] === true) {
+                var marke = document.createElement('span');
+                marke.className = 'produkt-marke';
+                marke.textContent = m[1];
+                markenOrt.appendChild(document.createTextNode(' '));
+                markenOrt.appendChild(marke);
+              }
+            });
+          }
           stelle.classList.remove('is-nicht-verfuegbar');
         } else {
           // Besucher bekommen nicht verfügbare Produkte gar nicht geliefert (Zugriffsregel):
@@ -1422,6 +1437,21 @@
           betraege.forEach(function (b) { b.textContent = 'derzeit nicht verfügbar'; });
           stelle.classList.add('is-nicht-verfuegbar');
         }
+      });
+
+      // Reihenfolge im Shop (Baustein A, E66): Karten in der Liste „.products“ nach der Zahl aus der Datenbank ordnen
+      // (kleiner = weiter vorn, bei Gleichstand bleibt die Reihenfolge aus dem HTML). Ungültige oder fehlende Zahl = 100.
+      // Gilt nur für die Shop-Seite; Software-Tarife und Startseite bleiben, wie sie im HTML stehen.
+      document.querySelectorAll('.products').forEach(function (liste) {
+        var karten = Array.prototype.filter.call(liste.children, function (k) { return k.hasAttribute('data-produkt'); });
+        if (karten.length < 2) { return; }
+        var rang = function (k) {
+          var z = nachName[k.getAttribute('data-produkt')];
+          return z && Number.isInteger(z.sortierung) && z.sortierung >= 0 && z.sortierung <= 9999 ? z.sortierung : 100;
+        };
+        var geordnet = karten.map(function (k, i) { return { k: k, i: i, r: rang(k) }; })
+          .sort(function (a, b) { return (a.r - b.r) || (a.i - b.i); });
+        geordnet.forEach(function (e) { liste.appendChild(e.k); });
       });
     };
 
@@ -1434,7 +1464,7 @@
       var uhr = setTimeout(function () { abbruch.abort(); }, DB_WARTEZEIT_MS);
       db
         .from('shop_produkte')
-        .select('name, beschreibung, brutto_cent, verfuegbar')
+        .select('name, beschreibung, brutto_cent, verfuegbar, sortierung, ist_neu, ist_bestseller')
         .abortSignal(abbruch.signal)
         .then(function (antwort) {
           clearTimeout(uhr);
@@ -1965,6 +1995,9 @@
       var brutto = feld('brutto');
       var fehler = feld('fehler');
       var shop = feld('verfuegbar');
+      var reihenfolge = feld('sortierung');   // Produktfelder (CMS light, Baustein A, datenmodell.md Kap. 6.2)
+      var neu = feld('neu');
+      var bestseller = feld('bestseller');
       var knopf = zeile.querySelector('[type="submit"]');
       var id = 'adm-' + p.produkt_id;
 
@@ -1977,6 +2010,18 @@
       preis.setAttribute('aria-describedby', brutto.id + ' ' + fehler.id);
       preis.value = aCentAlsText(p.preis_cent);
       shop.checked = p.verfuegbar === true;
+      feld('sortierung-label').setAttribute('for', id + '-sortierung');
+      reihenfolge.id = id + '-sortierung';
+      reihenfolge.setAttribute('aria-describedby', fehler.id);
+      reihenfolge.value = String(typeof p.sortierung === 'number' ? p.sortierung : 100);
+      neu.checked = p.ist_neu === true;
+      bestseller.checked = p.ist_bestseller === true;
+      // Archiviert = nicht im Shop sichtbar (E65): nur eine Anzeige, die Datenbank blendet das Produkt aus
+      var archivMarke = function (sichtbar) {
+        zeile.classList.toggle('is-archiviert', !sichtbar);
+        feld('status').textContent = sichtbar ? '' : 'Archiviert (nicht im Shop)';
+      };
+      archivMarke(shop.checked);
       knopf.setAttribute('aria-label', 'Speichern: ' + p.name);
       aBruttoLaden(p.produkt_id, brutto);
 
@@ -1991,11 +2036,20 @@
           preis.focus();
           return;
         }
+        // Reihenfolge: ganze Zahl 0 bis 9999 (gleiche Grenzen wie die Prüfregel der Datenbank)
+        reihenfolge.removeAttribute('aria-invalid');
+        var sortText = reihenfolge.value.trim();
+        if (!/^\d{1,4}$/.test(sortText)) {
+          reihenfolge.setAttribute('aria-invalid', 'true');
+          fehler.textContent = 'Bitte für die Reihenfolge eine ganze Zahl von 0 bis 9999 eingeben.';
+          reihenfolge.focus();
+          return;
+        }
         knopf.disabled = true;
         aDb.from('produkte')
-          .update({ preis_cent: cent, verfuegbar: shop.checked })
+          .update({ preis_cent: cent, verfuegbar: shop.checked, sortierung: Number(sortText), ist_neu: neu.checked, ist_bestseller: bestseller.checked })
           .eq('produkt_id', p.produkt_id)
-          .select('produkt_id, preis_cent, verfuegbar')   // gibt die tatsächlich geänderten Zeilen zurück
+          .select('produkt_id, preis_cent, verfuegbar, sortierung, ist_neu, ist_bestseller')   // gibt die tatsächlich geänderten Zeilen zurück
           .then(function (antwort) {
             knopf.disabled = false;
             if (antwort.error || !Array.isArray(antwort.data) || antwort.data.length !== 1) {
@@ -2005,6 +2059,10 @@
             }
             preis.value = aCentAlsText(antwort.data[0].preis_cent);
             shop.checked = antwort.data[0].verfuegbar === true;
+            reihenfolge.value = String(antwort.data[0].sortierung);
+            neu.checked = antwort.data[0].ist_neu === true;
+            bestseller.checked = antwort.data[0].ist_bestseller === true;
+            archivMarke(shop.checked);
             aBruttoLaden(p.produkt_id, brutto);
             showToast('Gespeichert: ' + p.name);
           }, function (f) {
@@ -2018,7 +2076,9 @@
     var aLaden = function () {
       aSetStatus('Die Verwaltung wird geladen …');
       Promise.all([
-        aDb.from('produkte').select('produkt_id, name, preis_cent, verfuegbar, kategorien(name)').order('produkt_id'),
+        // Sichtbare zuerst, archivierte (nicht im Shop) am Ende; dann nach Reihenfolge im Shop
+        aDb.from('produkte').select('produkt_id, name, preis_cent, verfuegbar, sortierung, ist_neu, ist_bestseller, kategorien(name)')
+          .order('verfuegbar', { ascending: false }).order('sortierung').order('produkt_id'),
         aDb.from('kunden').select('kunden_id, vorname, nachname, ort, rolle, konto_id').order('kunden_id'),
         // Bestellungen (Bonus): Anzahl der Positionen zählt die Datenbank; Gast = Kunde ohne Login-Konto
         aDb.from('bestellungen')

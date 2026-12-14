@@ -1654,3 +1654,21 @@ a.banner-leiste__link:focus-visible{outline:2px solid currentColor;outline-offse
 @media (min-width:700px){
   .banner-form{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* 31) Produktfelder im Admin (CMS light, Baustein A, js/app.js Abschnitt 10): Reihenfolge, Marken „Neu“/„Bestseller“, archivierte
+   Produkte abgesetzt. Auf großen Bildschirmen steht die zweite Zeile (Zusatzfelder) unter dem Preis, „Speichern“ bleibt oben rechts. */
+.verwaltung__zusatz{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end}
+.verwaltung__zusatz .field{width:auto}
+.verwaltung__zusatz .field input{max-width:140px;font-variant-numeric:tabular-nums}
+.verwaltung__status:empty{display:none}
+.verwaltung__produkt.is-archiviert .verwaltung__name{opacity:.55}
+.verwaltung__produkt.is-archiviert .verwaltung__status{color:var(--ox)}
+@media(min-width:900px){
+  .verwaltung__form .verwaltung__zusatz{grid-column:1/-1;grid-row:2}
+  .verwaltung__form .btn{grid-column:4;grid-row:1}
+}
+
+/* 31b) Marken „Neu“ und „Bestseller“ (js/app.js Abschnitt 8): kleine Kapseln hinter der Kategorie auf Shop-Karte und Produktseite.
+   Ink auf Blush (12,04:1), auf Noir-Seiten ebenso, damit der Kontrast in beiden Varianten gleich bleibt. */
+.produkt-marke{display:inline-block;margin-left:4px;padding:3px 8px;border-radius:99px;background:var(--blush);color:var(--ink);
+  font:500 9.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;vertical-align:middle}

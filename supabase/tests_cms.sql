@@ -343,3 +343,227 @@ where tgrelid = 'public.banner'::regclass and not tgisinternal;
 select relname, reloptions
 from pg_class
 where oid = 'public.banner_aktuell'::regclass;
+
+
+-- =====================================================================
+-- BAUSTEIN A: PRODUKTFELDER (schema.sql Teil 16, datenmodell.md 1.11, E64–E68)
+-- Status: am 14.12.2026 ausgeführt, 16V, 16A, 16B, 16C bestanden (datenmodell.md,
+-- Kap. 21, Version 1.11).
+-- Reihenfolge: 1. Test 16V (VORHER) ausführen und die Zeile notieren
+--              2. schema.sql Teil 16 ausführen
+--              3. Test 16V (NACHHER) ausführen: Zeile muss GLEICH sein
+--              4. Tests 16A, 16B, 16C
+-- Rolle bei allen: postgres. 16B und 16C melden ihr Ergebnis als rote
+-- Fehlermeldung und lassen keine Daten zurück.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- TEST 16V · Rolle: postgres · nur LESEN · VORHER und NACHHER
+-- Beweist, dass Teil 16 vorhandene Produkte, Preise und Bestellungen
+-- nicht verändert. Erwartet: vor und nach Teil 16 stehen in allen fünf
+-- Spalten dieselben Werte (die Prüfsumme umfasst Name, Beschreibung,
+-- Preis, Kategorie, Art, Abrechnung und „verfuegbar“, NICHT die neuen
+-- Spalten).
+-- ---------------------------------------------------------------------
+select
+  count(*)        as produkte,
+  sum(preis_cent) as preissumme,
+  md5(string_agg(concat_ws('|', produkt_id, name, coalesce(beschreibung, ''), preis_cent,
+                           kategorie_id, produktart, abrechnungsart,
+                           coalesce(abrechnungsintervall, ''), verfuegbar),
+                 ',' order by produkt_id)) as pruefsumme,
+  (select count(*) from public.bestellungen)       as bestellungen,
+  (select count(*) from public.bestellpositionen)  as positionen
+from public.produkte;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 16A · Rolle: postgres · nur LESEN · eine Tabelle
+-- Erwartet (Zeile für Zeile, sortiert nach „pruefung“):
+--   spalte ist_bestseller   boolean default false null:NO
+--   spalte ist_neu          boolean default false null:NO
+--   spalte sortierung       integer default 100 null:NO
+--   regel produkte_sortierung_bereich   CHECK ((sortierung >= 0) AND (sortierung <= 9999))
+--   sicht-spalte 12/13/14   sortierung, ist_neu, ist_bestseller (hinten)
+--   recht INSERT authenticated … und recht UPDATE authenticated … für die
+--     drei Spalten; KEINE Zeile „recht … anon …“
+--   produkt 0010 … bis 0060: die 8 Produkte in der Reihenfolge Basic 10,
+--     Professional 11, Business 12, Tournament Planner 20, Rider Portfolio 30,
+--     Horse Portfolio 40, Social Media Kit 50, Equestrian Business Kit 60,
+--     jeweils neu=false best=false (Ausnahme: im Admin schon geändert)
+-- ---------------------------------------------------------------------
+select 'spalte ' || column_name as pruefung,
+       data_type || ' default ' || coalesce(column_default, '-') || ' null:' || is_nullable as ergebnis
+from information_schema.columns
+where table_schema = 'public' and table_name = 'produkte'
+  and column_name in ('sortierung', 'ist_neu', 'ist_bestseller')
+union all
+select 'regel ' || conname, pg_get_constraintdef(oid)
+from pg_constraint
+where conrelid = 'public.produkte'::regclass and conname = 'produkte_sortierung_bereich'
+union all
+select 'sicht-spalte ' || lpad(ordinal_position::text, 2, '0'), column_name
+from information_schema.columns
+where table_schema = 'public' and table_name = 'shop_produkte' and ordinal_position >= 12
+union all
+select 'recht ' || privilege_type || ' ' || grantee || ' ' || column_name, 'ja'
+from information_schema.column_privileges
+where table_schema = 'public' and table_name = 'produkte'
+  and column_name in ('sortierung', 'ist_neu', 'ist_bestseller')
+  and grantee in ('anon', 'authenticated')
+  and privilege_type in ('INSERT', 'UPDATE')
+union all
+select 'produkt ' || lpad(sortierung::text, 4, '0') || ' ' || name,
+       'neu=' || ist_neu || ' best=' || ist_bestseller || ' shop=' || verfuegbar
+from public.produkte
+order by 1;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 16B · Rolle: postgres; wechselt selbst zu anon, Kunde und Admin
+-- „Kunde“ ist eine erfundene Konto-Nummer (angemeldet, nicht Admin);
+-- „Admin“ ist das echte Admin-Konto. Es werden keine Namen oder Adressen
+-- ausgegeben. „Social Media Kit“ wird NUR im Test ausgeblendet
+-- (archiviert) und mit dem Test zurückgerollt.
+-- Erwartet: C1–C12 alle „ok“.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r      text := E'TESTERGEBNIS 16B (Start als ' || current_user || E')\n';
+  adm    uuid;
+  kunde  uuid := gen_random_uuid();
+  n      integer;
+  n_verf integer;
+begin
+  select konto_id into adm from public.kunden where rolle = 'admin' and konto_id is not null limit 1;
+  if adm is null then
+    raise exception 'Kein Admin-Konto gefunden: Test nicht möglich';
+  end if;
+
+  update public.produkte set verfuegbar = false where name = 'Social Media Kit';   -- archiviert, nur im Test
+  select count(*) into n_verf from public.produkte where verfuegbar;
+
+  -- ===== Besucher (anon) =====
+  set local role anon;
+  begin
+    select count(*) into n from public.shop_produkte;
+    r := r || case when n = n_verf then E'C1 Besucher sieht über die Sicht genau die verfügbaren Produkte: ok\n'
+                   else 'C1 FEHLER, Besucher sieht ' || n || ' statt ' || n_verf || E'\n' end;
+  exception when others then r := r || 'C1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.shop_produkte where name = 'Social Media Kit';
+    r := r || case when n = 0 then E'C2 Archiviertes Produkt ist für Besucher unsichtbar: ok\n'
+                   else 'C2 FEHLER, Besucher sieht das archivierte Produkt' || E'\n' end;
+  exception when others then r := r || 'C2 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.shop_produkte where sortierung is null or ist_neu is null or ist_bestseller is null;
+    r := r || case when n = 0 then E'C3 Neue Spalten sind nie leer: ok\n'
+                   else 'C3 FEHLER, ' || n || E' Zeilen mit leeren neuen Spalten\n' end;
+  exception when others then r := r || 'C3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.produkte set ist_neu = true;
+    r := r || E'C4 anon Ändern: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'C4 anon Ändern verboten: ok\n';
+            when others then r := r || 'C4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== angemeldeter Kunde (nicht Admin) =====
+  perform set_config('request.jwt.claim.sub', kunde::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', kunde::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    update public.produkte set ist_neu = true, ist_bestseller = true;
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'C5 Kunde ändert Kennzeichen bei 0 Produkten: ok\n'
+                   else 'C5 FEHLER, Kunde änderte ' || n || E' Produkte\n' end;
+  exception when others then r := r || 'C5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.produkte set sortierung = 1;
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'C6 Kunde ändert Sortierung bei 0 Produkten: ok\n'
+                   else 'C6 FEHLER, Kunde änderte ' || n || E' Produkte\n' end;
+  exception when others then r := r || 'C6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.shop_produkte;
+    r := r || case when n = n_verf then E'C7 Kunde sieht nur verfügbare Produkte: ok\n'
+                   else 'C7 FEHLER, Kunde sieht ' || n || ' statt ' || n_verf || E'\n' end;
+  exception when others then r := r || 'C7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== Admin =====
+  perform set_config('request.jwt.claim.sub', adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.shop_produkte where name = 'Social Media Kit';
+    r := r || case when n = 1 then E'C8 Admin sieht auch das archivierte Produkt: ok\n'
+                   else 'C8 FEHLER, Admin sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'C8 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.produkte set ist_neu = true, ist_bestseller = true, sortierung = 5
+    where name = 'Tournament Planner';
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'C9 Admin ändert genau 1 Produkt (Neu, Bestseller, Sortierung): ok\n'
+                   else 'C9 FEHLER, Admin änderte ' || n || E' Produkte\n' end;
+  exception when others then r := r || 'C9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.shop_produkte
+    where name = 'Tournament Planner' and ist_neu and ist_bestseller and sortierung = 5;
+    r := r || case when n = 1 then E'C10 Die Sicht zeigt die neuen Werte: ok\n'
+                   else 'C10 FEHLER, Sicht zeigt ' || n || E' passende Zeilen\n' end;
+  exception when others then r := r || 'C10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.produkte set sortierung = -1 where name = 'Tournament Planner';
+    r := r || E'C11 Sortierung −1: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'C11 Sortierung −1 abgelehnt: ok\n';
+            when others then r := r || 'C11 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.produkte set sortierung = 10000 where name = 'Tournament Planner';
+    r := r || E'C12 Sortierung 10000: FEHLER, wurde angenommen\n';
+  exception when check_violation then r := r || E'C12 Sortierung 10000 abgelehnt: ok\n';
+            when others then r := r || 'C12 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 16C · Rolle: postgres · Prüfregeln der neuen Spalten
+-- Erwartet: jede Zeile endet auf „ok“. Wird mit dem Test zurückgerollt.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r text := E'TESTERGEBNIS 16C (Start als ' || current_user || E')\n';
+  f record;
+begin
+  for f in
+    select * from (values
+      ('D1 Sortierung −1',            $q$update public.produkte set sortierung = -1 where name = 'Tournament Planner'$q$, 'fail'),
+      ('D2 Sortierung 10000',         $q$update public.produkte set sortierung = 10000 where name = 'Tournament Planner'$q$, 'fail'),
+      ('D3 Sortierung leer (NULL)',   $q$update public.produkte set sortierung = null where name = 'Tournament Planner'$q$, 'fail'),
+      ('D4 ist_neu leer (NULL)',      $q$update public.produkte set ist_neu = null where name = 'Tournament Planner'$q$, 'fail'),
+      ('D5 ist_bestseller leer (NULL)', $q$update public.produkte set ist_bestseller = null where name = 'Tournament Planner'$q$, 'fail'),
+      ('D6 Sortierung 0',             $q$update public.produkte set sortierung = 0 where name = 'Tournament Planner'$q$, 'ok'),
+      ('D7 Sortierung 9999',          $q$update public.produkte set sortierung = 9999 where name = 'Tournament Planner'$q$, 'ok'),
+      ('D8 beide Kennzeichen zugleich', $q$update public.produkte set ist_neu = true, ist_bestseller = true where name = 'Tournament Planner'$q$, 'ok')
+    ) as v(label, stmt, erwartet)
+  loop
+    begin
+      execute f.stmt;
+      if f.erwartet = 'ok' then r := r || f.label || E': angenommen: ok\n';
+      else r := r || f.label || E': FEHLER, wurde angenommen\n'; end if;
+    exception
+      when check_violation or not_null_violation then
+        if f.erwartet = 'fail' then r := r || f.label || E': abgelehnt: ok\n';
+        else r := r || f.label || E': FEHLER, wurde abgelehnt\n'; end if;
+      when others then
+        r := r || f.label || ': anderer Fehler: ' || sqlerrm || E'\n';
+    end;
+  end loop;
+
+  raise exception '%', r;
+end $test$;
+rollback;

@@ -367,3 +367,10 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Datenschutz: kein neuer Datenfluss (nur Seiten, die schon Preise aus Supabase laden), keine Personendaten, nichts im Browser-Speicher.
 - Geprüft: siehe datenmodell.md Kap. 21, Version 1.10. Nicht geprüft: Ausschalten, Bearbeiten, Löschen gegen die Datenbank, Software-, Shop- und übrige Produktseiten einzeln, Ablauf des Zeitraums, Ausfall der Datenbank.
 - Commits: Datenbankstand `12bef53`; Rest noch offen.
+
+## 14.12.2026 – CMS light, Baustein A: Produktfelder
+- Anlass: zweiter Baustein aus `konzept-cms-light.md`. Entscheidungen der Teilnehmerin: Archivieren ohne neue Spalte (= „im Shop sichtbar“ aus), Sortierung nur für die Shop-Seite, Marken „Neu“ und „Bestseller“ auf Shop-Karte und Produktseite.
+- Neu: `datenmodell.md` Version 1.11 (drei Spalten in `produkte`, E64–E68, Ä50–Ä56, Kap. 6.2, 22.14); `supabase/schema.sql` Teil 16 (Spalten `sortierung`, `ist_neu`, `ist_bestseller`, Prüfregel, Spaltenrechte, Sicht `shop_produkte` hinten erweitert, einmalige Vorbelegung der Reihenfolge; im SQL Editor ausgeführt); `supabase/tests_cms.sql` Tests 16V, 16A, 16B, 16C (von der Teilnehmerin als bestanden gemeldet; 16V bewies vor und nach Teil 16 gleiche Produkte, Preise und Bestellungen).
+- Geändert: `website/admin.html` (Vorlage der Produktzeile: Reihenfolge, Marken, „im Shop sichtbar“, Anzeige „Archiviert“), `website/js/app.js` (Abschnitt 10: Felder lesen, prüfen, speichern, sichtbare zuerst und archivierte am Ende; Abschnitt 8: Karten im Shop nach Reihenfolge ordnen, Marken setzen), `website/css/style.css` (Abschnitt 31 und 31b), `dokumentation/datenmodell/index.html` (Version 1.11, 110 Spalten), `CLAUDE.md` (Kap. 14, 18, Stand).
+- Datenschutz: keine Änderung nötig (keine Personendaten, kein neuer Dienst, kein Browser-Speicher).
+- Nicht geprüft: Speichern im Admin gegen die Datenbank, Umsortieren und Marken mit echten Werten, 320 px, Ausfall der Datenbank. Offen: Commit.

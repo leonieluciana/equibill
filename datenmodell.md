@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.10 · Stand 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.11 · Stand 14.12.2026 (CMS light, Baustein A: Produktfelder, drei neue Spalten in `produkte`, Kap. 6.2, 22.14; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.10 vom 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -44,7 +44,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Stand | 14.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung |
+| Umfang | 9 Shop-Tabellen mit 110 Spalten (seit 1.11, vorher 107), davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -92,7 +92,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | Nr. | Tabelle | Zweck | Spalten | Primärschlüssel |
 |---:|---|---|---:|---|
 | 1 | `kategorien` | Gliederung und Darstellung des Sortiments | 8 | `kategorie_id` |
-| 2 | `produkte` | allgemeines Angebot: Downloads und Software | 12 | `produkt_id` |
+| 2 | `produkte` | allgemeines Angebot: Downloads und Software (seit 1.11 mit Sortierung und Kennzeichen „Neu“ und „Bestseller“) | 15 | `produkt_id` |
 | 3 | `kunden` | **aktuelle** Kundendaten | 14 | `kunden_id` |
 | 4 | `bestellungen` | ein Einkauf inkl. Rechnungsanschrift zum Kaufzeitpunkt | 17 | `bestell_id` |
 | 5 | `bestellpositionen` | einzelne Produkte einer Bestellung inkl. historischer Preise | 14 | `positions_id` |
@@ -100,7 +100,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 7 | `produktversionen` | veröffentlichte Versionen eines digitalen Produkts | 7 | `produktversion_id` |
 | 8 | `produktdateien` | Dateien innerhalb einer Produktversion | 7 | `datei_id` |
 | 9 | `abonnements` | individuell vereinbarte Software-Verträge | 15 | `abonnement_id` |
-| | **Summe Shop** | | **107** | |
+| | **Summe Shop** | | **110** | |
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
 | 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit; seit 1.8 auch Modell, Anweisungsfassung, Seite, Geräteart, Cache-Tokens), 30 Tage | 16 | `chat_id` |
 | 12 | `kontaktanfragen` (seit 1.9) | Chatbot: Kontaktanfragen von Besuchern, die einen Menschen sprechen möchten (Name, E-Mail, Anliegen, Status), erledigt 30 Tage, offen 90 Tage | 9 | `anfrage_id` |
@@ -152,6 +152,11 @@ Zweck: allgemeines Angebot aller digitalen Produkte und Softwareangebote. Dateie
 | `verfuegbar` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` | `true` | im Shop kaufbar; neue Produkte sind zunächst deaktiviert |
 | `produktbild` | `TEXT` | – | optional, NULL | `assets/images/fotos/tournament-planner-ki-flatlay.webp` | relativer Bildpfad |
 | `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-10-01 09:00:00+02` | Zeitpunkt der Anlage |
+| `sortierung` | `INTEGER` | – | Pflicht, NOT NULL, DEFAULT 100, CHECK `sortierung BETWEEN 0 AND 9999` (seit 1.11) | `20` | Reihenfolge auf der Shop-Seite: kleiner = weiter vorn; bei Gleichstand entscheidet `produkt_id` (E66) |
+| `ist_neu` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` (seit 1.11) | `true` | zeigt die Marke „Neu“ auf Shop-Karte und Produktseite (E67) |
+| `ist_bestseller` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` (seit 1.11) | `false` | zeigt die Marke „Bestseller“; beide Kennzeichen zugleich sind möglich (E67) |
+
+**Archivieren** ist kein eigenes Feld: Ein Produkt wird archiviert, indem `verfuegbar` auf `false` gesetzt wird (E65). Bestellungen, Positionen und Preise vergangener Käufe bleiben unverändert (Kap. 16).
 
 ### 6.3 `kunden`
 
@@ -532,6 +537,9 @@ erDiagram
         boolean verfuegbar "Default false"
         text produktbild "optional"
         timestamptz erstellt_am "Default now"
+        int sortierung "Default 100, 0 bis 9999"
+        boolean ist_neu "Default false"
+        boolean ist_bestseller "Default false"
     }
 
     kunden {
@@ -826,6 +834,11 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E61 | **Rechte:** Besucher und Angemeldete dürfen lesen (`select`), die Zugriffsregel lässt nur **aktuelle** Banner durch; der Admin liest, trägt ein, ändert und **löscht** (`ist_admin()`); `service_role` nichts. Löschen ist hier erlaubt, weil Banner keine Kaufdaten sind (E57); die Verwaltung fragt vorher nach | Zwei Schlösser (22.4): Recht **und** Regel. Kap. 16 (keine Löschung von Kaufdaten) bleibt unberührt |
 | E62 | **Wo er erscheint:** nur auf Seiten, die ohnehin schon Daten aus Supabase laden (Startseite, Software-Seite, Shop-Seite, Produktseiten). Nicht auf Über uns, Rechtsseiten, Bildnachweis, Warenkorb, Konto und Verwaltung. Ohne JavaScript oder ohne Antwort der Datenbank erscheint **kein** Banner | Kein neuer Datenfluss zu Supabase: die genannten Seiten fragen schon heute Preise ab (`datenschutz.html`, Abschnitt zu Preisen und Verfügbarkeit). Auf Rechtsseiten würde sonst bereits das Öffnen eine neue Verbindung auslösen |
 | E63 | **Datenschutz:** keine Personendaten, kein Browser-Speicher, keine Einwilligung nötig (Datenfluss wie bei den Preisen). `datenschutz.html` nennt den Banner im Absatz zu Preisen und Verfügbarkeit, danach Stand-Datum (Regel „Datenschutzerklärung aktuell halten“) | `CLAUDE.md` Kap. 10 |
+| E64 | **Produktfelder als drei neue Spalten in `produkte`, keine neue Tabelle:** `sortierung`, `ist_neu`, `ist_bestseller` (Kap. 6.2). Kein paralleles Datenmodell; vorhandene Spalten, Regeln und Zeilen bleiben unverändert (Baustein A, `konzept-cms-light.md`) | Die Felder beschreiben das Produkt selbst und werden mit ihm geändert; eine Zusatztabelle bräuchte einen Fremdschlüssel ohne Nutzen |
+| E65 | **Archivieren = `verfuegbar = false`, keine Spalte `archiviert`** (Entscheidung der Teilnehmerin, 14.12.2026). Im Admin heißt der Schalter „im Shop sichtbar“; ausgeblendete Produkte stehen optisch getrennt. Gelöscht wird nie (Kap. 16) | `verfuegbar` blendet Produkte schon aus (Zugriffsregel „Verfügbare Produkte lesen“) und lässt Bestellungen und Preise vergangener Käufe unberührt; ein zweiter Schalter mit gleicher Wirkung wäre doppelt und könnte widersprüchlich stehen |
+| E66 | **Sortierung nur für die Shop-Seite** (Entscheidung der Teilnehmerin): ganze Zahl 0 bis 9999, kleiner = weiter vorn, bei Gleichstand kleinere `produkt_id`; Standard 100 (neue Produkte stehen hinten). Die Website ordnet die Karten auf `shop.html` nach der Sicht neu; Startseiten-Teaser, Software-Seite und Tarife bleiben unverändert. Vorbelegung der 8 vorhandenen Produkte nach heutiger Reihenfolge (Manage Basic 10, Professional 11, Business 12, Tournament Planner 20, Rider Portfolio 30, Horse Portfolio 40, Social Media Kit 50, Equestrian Business Kit 60), nur dort, wo noch der Standardwert 100 steht | Das beschlossene Startseitenkonzept (Teaser: Tournament Planner und Rider Portfolio) bleibt unberührt; ohne Antwort der Datenbank gilt die Reihenfolge im HTML als Rückfall |
+| E67 | **Kennzeichen „Neu“ und „Bestseller“:** zwei Ja/Nein-Felder, beide zugleich möglich; Marke auf Shop-Karte und Produktseite (Entscheidung der Teilnehmerin). Rein redaktionell: keine Wirkung auf Preis, Bestellung oder Statistik. Der Text der Marke steht fest im Code, nie als Freitext aus der Datenbank | Feste Liste statt freiem Text (Schutz vor Code-Einschleusung, einheitliche Darstellung); nichts erfinden: ob etwas „Bestseller“ ist, entscheidet die Redaktion, die Datenbank behauptet es nicht aus Verkaufszahlen |
+| E68 | **Rechte und Sicht:** `grant insert` und `grant update` für `authenticated` um die drei Spalten ergänzt (die Zugriffsregeln, nur der Admin, bleiben unverändert); die Sicht `shop_produkte` bekommt die drei Spalten **hinten** angefügt (kein Umbenennen oder Entfernen). Jede Anzeige läuft weiter über die Sicht, Besucher sehen weiter nur verfügbare Produkte | Zwei Schlösser (22.4); `create or replace view` erlaubt nur Spalten am Ende |
 
 ---
 
@@ -951,6 +964,8 @@ Hinweis: Ob und wie lange Rechnungsdaten aufbewahrt werden müssen, ist eine rec
 | `kategorien` | `sichtbar` | `false` | neue Kategorie unsichtbar |
 | `kategorien` | `sortierreihenfolge` | `0` | |
 | `produkte` | `verfuegbar` | `false` | neues Produkt deaktiviert |
+| `produkte` | `sortierung` | `100` | neues Produkt steht am Ende des Shops (seit 1.11) |
+| `produkte` | `ist_neu`, `ist_bestseller` | `false` | ohne Kennzeichen (seit 1.11) |
 | `produktversionen` | `aktiv` | `false` | neue Version nicht im Verkauf |
 | `produktdateien` | `aktiv` | `false` | neue Datei nicht freigegeben |
 | `bestellungen` | `bestellstatus` | `created` | |
@@ -1400,6 +1415,30 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
+### Version 1.11 (14.12.2026, CMS light, Baustein A: Produktfelder)
+
+**Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 16, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: Archivieren ohne neue Spalte, Sortierung nur für den Shop, Kennzeichen auf Shop-Karte und Produktseite.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä50 | `produkte`: drei neue Spalten `sortierung`, `ist_neu`, `ist_bestseller` mit Standardwerten und Prüfregel (Kap. 6.2); Spaltenzahl Shop 107 → 110 | neue Spalten (`add column if not exists`), nicht destruktiv | E64 |
+| Ä51 | Spaltenrechte `insert`/`update` für `authenticated` um die drei Spalten ergänzt (22.14) | Rechte, additiv | E68 |
+| Ä52 | Sicht `shop_produkte` um die drei Spalten hinten ergänzt (22.7, 22.14) | Sicht (`create or replace`) | E68 |
+| Ä53 | Einmalige Vorbelegung `sortierung` der 8 vorhandenen Produkte (nur wo noch 100) | Datenänderung, ohne Löschen | E66 |
+| Ä54 | Verwaltung: Felder Sortierung, „Neu“, „Bestseller“ je Produkt; Schalter „im Shop sichtbar“ (= archiviert, wenn aus) | Website | E65–E67 |
+| Ä55 | Website: Shop-Karten nach Sortierung, Marken „Neu“/„Bestseller“ auf Shop-Karte und Produktseite | Website | E66, E67 |
+| Ä56 | ER-Diagramm (Kap. 10), Standardwerte (Kap. 14), Sicht (22.7), HTML-Ansicht nachziehen | Dokumentation | E64–E68 |
+
+Nicht destruktiv: keine Spalte, Tabelle, Regel oder Zeile wird entfernt; nur Ä53 setzt einmalig Werte in der neuen Spalte. **Status: Datenbankteil (Ä50–Ä53) am 14.12.2026 umgesetzt (`schema.sql` Teil 16, im SQL Editor ohne Fehlermeldung) und getestet. Verwaltung, Website und HTML-Ansicht (Ä54–Ä56) ebenfalls am 14.12.2026 umgesetzt.**
+
+**Prüfung Verwaltung und Website (14.12.2026):** Admin-Zeile (Reihenfolge, Marken, „im Shop sichtbar“, Anzeige „Archiviert“) ohne Login nur als Layout geprüft (Vorlage von Hand eingesetzt, 1024 px). Shop-Seite: Reihenfolge entspricht der Datenbank (10 bis 60 = bisherige Reihenfolge), keine Marken, Konsole ohne Fehler. **Nicht geprüft:** Speichern im Admin gegen die Datenbank, Umsortieren und Marken im Shop und auf den Produktseiten mit echten Werten, Kontrast und Umbruch der Marken bei 320 px, Ausfall der Datenbank (Rückfall: HTML-Reihenfolge, keine Marken, nur im Code geprüft).
+
+**Tests (14.12.2026, `supabase/tests_cms.sql`, Rolle postgres; 16B und 16C melden ihr Ergebnis als rote Fehlermeldung und lassen keine Daten zurück):**
+- **16V** (Vorher/Nachher, Bildschirmfoto): vor Teil 16 8 Produkte, Preissumme 32941, Prüfsumme `9fc860b9cec22aeb5f5f3cf6bdf5667c`, 17 Bestellungen, 36 Positionen; nach Teil 16 laut Teilnehmerin „alle gleich“ (Nachher-Zeile nicht als Bild vorgelegt). Damit sind Namen, Beschreibungen, Preise, Kategorien, Arten, Abrechnung und „verfuegbar“ der Produkte sowie Bestellungen und Positionen unverändert.
+- **16A** (nur lesen, Bildschirmfotos, 22 Zeilen): die 8 Produkte mit Sortierung 10, 11, 12, 20, 30, 40, 50, 60, alle `neu=false best=false shop=true`; sechs Spaltenrechte `INSERT`/`UPDATE` für `authenticated`, kein Recht für `anon`; Prüfregel `produkte_sortierung_bereich` (0 bis 9999); Sicht mit den neuen Spalten an Position 13 bis 15 (`verfuegbar` ist Position 12); Spalten `boolean default false null:NO` bzw. `integer default 100 null:NO`. (Die Erwartung im Testkopf nannte irrtümlich Position 12 bis 14; die Ausgabe ist richtig.)
+- **16B** (Besucher, Kunde, Admin): von der Teilnehmerin als bestanden gemeldet, C1–C12 alle „ok“: Besucher sieht über die Sicht nur verfügbare Produkte, ein archiviertes nicht, neue Spalten nie leer, Ändern verboten; Kunde ändert Kennzeichen und Sortierung bei 0 Produkten; Admin sieht auch das archivierte Produkt, ändert genau 1 Produkt, die Sicht zeigt die neuen Werte; Sortierung −1 und 10000 abgelehnt. Ausgabe nicht im Wortlaut vorgelegt.
+- **16C** (Prüfregeln): von der Teilnehmerin als bestanden gemeldet, D1–D5 abgelehnt, D6–D8 angenommen, alle „ok“. Ausgabe nicht im Wortlaut vorgelegt.
+
 ### Version 1.10 (14.12.2026, CMS light, Baustein B: Banner)
 
 **Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 15, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: genau ein Banner, nicht schließbar, drei feste Farben, Kurztext mit optionalem Link.
@@ -1630,6 +1669,7 @@ Die Website liest Produkte **nicht** direkt aus `produkte`, sondern aus der Sich
 | Spalte | Herkunft |
 |---|---|
 | `produkt_id`, `name`, `beschreibung`, `produktart`, `abrechnungsart`, `abrechnungsintervall`, `verfuegbar` | aus `produkte` |
+| `sortierung`, `ist_neu`, `ist_bestseller` (seit 1.11, hinten angefügt) | aus `produkte` |
 | `kategorie_slug` | aus `kategorien.slug` (z. B. `tools`) |
 | `netto_cent` | `produkte.preis_cent` |
 | `mwst_satz` | fest `19.00` |
@@ -1765,3 +1805,18 @@ Grundlage: `konzept-cms-light.md`. Die Website liest den Banner **nur** aus der 
 | Daten | nur erfundene Demo-Texte |
 
 **Letzter Check vor dem Ausführen** (Test als `anon`, als `authenticated` ohne und mit Rolle `admin`): Besucher sieht nur ein aktuelles Banner · `aktiv = false`, `start_am` in der Zukunft und `ende_am` in der Vergangenheit sind für Besucher unsichtbar (3 Gegenproben) · Priorität und Gleichstand wählen den richtigen Banner · Besucher und Kunde können nicht eintragen, ändern, löschen (0 Zeilen bzw. Fehler) · Admin kann eintragen, ändern, löschen · zu kurzer und zu langer Text, Link mit `javascript:`, `http://`, `..` und Link ohne Linktext werden abgelehnt · `ende_am` vor `start_am` und unbekanntes Design werden abgelehnt · keine Testdaten bleiben zurück (Tests rückgängig, `supabase/tests_cms.sql`).
+
+### 22.14 Produktfelder: drei Spalten in `produkte` (seit 1.11, CMS light, Baustein A)
+
+Grundlage: `konzept-cms-light.md`. Die Zugriffsregeln von `produkte` bleiben **unverändert** (Besucher: verfügbare Produkte lesen; Admin: alle lesen, anlegen, ändern; niemand löscht). Neu sind nur die Spaltenrechte und die Spalten der Sicht.
+
+| Thema | Regel |
+|---|---|
+| Spaltenrechte | `grant insert` und `grant update` für `authenticated` auf `sortierung`, `ist_neu`, `ist_bestseller` (zusätzlich zu den bisherigen Spalten); ohne die Zugriffsregel „Admin ändert Produkte“ ändert ein Kunde 0 Zeilen |
+| Sicht | `shop_produkte` bekommt `sortierung`, `ist_neu`, `ist_bestseller` hinten angefügt; die Website sortiert danach (E66) |
+| Anzeige | Marken „Neu“ und „Bestseller“ nur auf Shop-Karte und Produktseite, Text fest im Code (E67) |
+| Archivieren | `verfuegbar = false` (E65) |
+| Vorbelegung | einmalig, nur wo `sortierung` noch 100 ist (E66); wiederholbar |
+| Datenschutz | keine Personendaten, kein neuer Dienst, kein Browser-Speicher: keine Änderung an `datenschutz.html` nötig |
+
+**Letzter Check vor dem Ausführen** (Test als `anon`, als `authenticated` ohne und mit Rolle `admin`): Besucher sieht die neuen Spalten über die Sicht nur bei verfügbaren Produkten · Besucher und Kunde ändern 0 Zeilen und bekommen bei Spaltenänderung ohne Regel einen Fehler bzw. 0 Zeilen · Admin ändert `sortierung`, `ist_neu`, `ist_bestseller` · `sortierung` −1 und 10000 werden abgelehnt · NULL in den neuen Spalten wird abgelehnt · vorhandene Produkte, Preise und Bestellungen sind unverändert (Zeilenzahl, Preise vor und nach) · keine Testdaten bleiben zurück (`supabase/tests_cms.sql`, Tests 16A bis 16D).

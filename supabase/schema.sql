@@ -2560,3 +2560,94 @@ revoke all    on public.banner_aktuell from public, anon, authenticated;
 grant  select on public.banner_aktuell to   anon, authenticated;
 
 commit;
+
+
+-- =====================================================================
+-- 16. PRODUKTFELDER (datenmodell.md Version 1.11, E64–E68, Kap. 6.2 und 22.14)
+-- =====================================================================
+-- CMS light, Baustein A: drei neue Spalten in produkte.
+--   sortierung       Reihenfolge im Shop (kleiner = weiter vorn, Standard 100)
+--   ist_neu          Marke „Neu“ auf Shop-Karte und Produktseite
+--   ist_bestseller   Marke „Bestseller“ (redaktionell, keine Verkaufszahl)
+-- Archivieren ist KEINE neue Spalte: verfuegbar = false (E65).
+-- Nicht destruktiv: nur Spalten HINZUFÜGEN (add column if not exists),
+-- Rechte ergänzen, Sicht hinten erweitern, einmalig die neue Spalte
+-- sortierung vorbelegen. Kein drop, kein delete, keine vorhandene Spalte,
+-- Regel oder Zeile (Preise, Namen, Bestellungen) wird geändert.
+-- Die Zugriffsregeln (RLS) von produkte bleiben unverändert. Wiederholbar.
+
+begin;
+
+-- 16.1 Spalten (Kap. 6.2, Ä50). Bestehende Zeilen bekommen die Standardwerte.
+alter table public.produkte add column if not exists sortierung      integer not null default 100;
+alter table public.produkte add column if not exists ist_neu         boolean not null default false;
+alter table public.produkte add column if not exists ist_bestseller  boolean not null default false;
+
+-- Prüfregel nur anlegen, wenn es sie noch nicht gibt (wiederholbar)
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conname = 'produkte_sortierung_bereich'
+                   and conrelid = 'public.produkte'::regclass) then
+    alter table public.produkte
+      add constraint produkte_sortierung_bereich
+      check (sortierung between 0 and 9999);
+  end if;
+end $$;
+
+-- 16.2 Rechte (Ä51, E68): die drei Spalten zu den bisherigen ergänzen.
+-- Welche ZEILEN geändert werden dürfen, regelt weiter allein die Zugriffsregel
+-- „Admin ändert Produkte“ (ein Kunde ändert 0 Zeilen).
+grant insert (sortierung, ist_neu, ist_bestseller) on public.produkte to authenticated;
+grant update (sortierung, ist_neu, ist_bestseller) on public.produkte to authenticated;
+
+-- 16.3 Sicht (Ä52, E68): Spalten nur HINTEN anfügen (create or replace view
+-- erlaubt kein Umbenennen oder Entfernen). Alle bisherigen Spalten
+-- bleiben unverändert; security_invoker bleibt an.
+create or replace view public.shop_produkte
+with (security_invoker = true)
+as
+select
+  p.produkt_id,
+  p.name,
+  p.beschreibung,
+  k.slug                                                      as kategorie_slug,
+  p.produktart,
+  p.abrechnungsart,
+  p.abrechnungsintervall,
+  p.preis_cent                                                as netto_cent,
+  19.00::numeric(5, 2)                                        as mwst_satz,
+  round(p.preis_cent * (100 + 19.00) / 100)::integer          as brutto_cent,
+  (round(p.preis_cent * (100 + 19.00) / 100) - p.preis_cent)::integer as steuer_cent,
+  p.verfuegbar,
+  p.sortierung,
+  p.ist_neu,
+  p.ist_bestseller
+from public.produkte p
+join public.kategorien k on k.kategorie_id = p.kategorie_id;
+
+-- Rechte der Sicht wie bisher (erst entziehen, dann Lesen)
+revoke all    on public.shop_produkte from anon, authenticated;
+grant  select on public.shop_produkte to   anon, authenticated;
+
+-- 16.4 Einmalige Vorbelegung der Reihenfolge (Ä53, E66)
+-- Nur dort, wo noch der Standardwert 100 steht: Eine später im Admin
+-- geänderte Reihenfolge wird bei einem zweiten Lauf NICHT überschrieben.
+-- Das ändert ausschließlich die neue Spalte sortierung.
+update public.produkte p
+set    sortierung = v.reihenfolge
+from (
+  values
+    ('EquiBill Manage – Basic',        10),
+    ('EquiBill Manage – Professional', 11),
+    ('EquiBill Manage – Business',     12),
+    ('Tournament Planner',             20),
+    ('Rider Portfolio',                30),
+    ('Horse Portfolio',                40),
+    ('Social Media Kit',               50),
+    ('Equestrian Business Kit',        60)
+) as v (name, reihenfolge)
+where p.name = v.name
+  and p.sortierung = 100;
+
+commit;

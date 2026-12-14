@@ -111,7 +111,7 @@
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
           <h2 class="checkout__title" id="adm-produkte-titel">Produkte</h2>
-          <p class="verwaltung__intro">Preis <strong>netto</strong> in Euro eintragen. Den Bruttopreis mit 19&nbsp;% MwSt. rechnet die Datenbank. „Im Shop“ blendet das Produkt auf der Website ein oder aus. Alle Preise sind Demo-Preise.</p>
+          <p class="verwaltung__intro">Preis <strong>netto</strong> in Euro eintragen. Den Bruttopreis mit 19&nbsp;% MwSt. rechnet die Datenbank. „Im Shop sichtbar“ blendet das Produkt auf der Website ein oder aus; ohne Häkchen gilt es als <strong>archiviert</strong> (Bestellungen und Preise vergangener Käufe bleiben erhalten, gelöscht wird nie). Die <strong>Reihenfolge</strong> gilt nur für die Shop-Seite: kleiner heißt weiter vorn. „Neu“ und „Bestseller“ sind Marken auf Shop-Karte und Produktseite; ob etwas Bestseller ist, entscheidest du, die Datenbank behauptet es nicht. Alle Preise sind Demo-Preise.</p>
           <ul class="verwaltung__produkte" data-admin-produkte aria-label="Produkte"></ul>
         </section>
 
@@ -398,6 +398,7 @@
             <div class="verwaltung__kopf">
               <h3 class="verwaltung__name" data-feld="name"></h3>
               <span class="label" data-feld="kategorie"></span>
+              <span class="label verwaltung__status" data-feld="status"></span>
             </div>
             <div class="field verwaltung__preis">
               <label data-feld="preis-label">Preis netto (€)</label>
@@ -407,8 +408,23 @@
             </div>
             <label class="check verwaltung__shop">
               <input type="checkbox" data-feld="verfuegbar">
-              <span>im Shop</span>
+              <span>im Shop sichtbar</span>
             </label>
+            <div class="verwaltung__zusatz">
+              <div class="field">
+                <label data-feld="sortierung-label">Reihenfolge im Shop</label>
+                <input type="number" min="0" max="9999" step="1" inputmode="numeric" autocomplete="off" data-feld="sortierung">
+                <p class="field__hint">0 bis 9999, kleiner = weiter vorn</p>
+              </div>
+              <label class="check verwaltung__shop">
+                <input type="checkbox" data-feld="neu">
+                <span>Marke „Neu“</span>
+              </label>
+              <label class="check verwaltung__shop">
+                <input type="checkbox" data-feld="bestseller">
+                <span>Marke „Bestseller“</span>
+              </label>
+            </div>
             <button class="btn" type="submit">Speichern</button>
           </form>
         </li>
