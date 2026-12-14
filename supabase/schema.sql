@@ -2389,3 +2389,535 @@ select cron.schedule(
 );
 
 commit;
+
+
+-- =====================================================================
+-- 15. BANNER (datenmodell.md Version 1.10, E57–E63, Kap. 6.13 und 22.13)
+-- =====================================================================
+-- CMS light, Baustein B: Ein kurzer Hinweisstreifen, den der Admin in der
+-- Verwaltung pflegt. Besucher sehen höchstens EIN aktuelles Banner.
+-- „Aktuell“ heißt: aktiv UND Start erreicht UND Ende nicht überschritten.
+-- Das prüft die Datenbank bei jeder Anfrage mit now() (E59), nicht der Browser.
+-- Nur NEUE Tabelle, Funktion und Sicht: keine vorhandene Tabelle, Spalte,
+-- Regel oder Zeile wird angefasst. Wiederholbar. Kein drop table, kein
+-- truncate, kein Cron-Auftrag. Zwei Schlösser: Rechte (15.2) und Row Level
+-- Security (15.3).
+
+begin;
+
+-- 15.1 Tabelle (Kap. 6.13, Ä44)
+create table if not exists public.banner (
+  banner_id    integer     generated always as identity primary key,
+  text         text        not null,
+  link_text    text,
+  link_ziel    text,
+  design       text        not null default 'ink',
+  prioritaet   integer     not null default 0,
+  start_am     timestamptz not null default now(),
+  ende_am      timestamptz,
+  aktiv        boolean     not null default false,   -- false = Entwurf, nie öffentlich (E59)
+  erstellt_am  timestamptz not null default now(),
+  geaendert_am timestamptz not null default now(),
+
+  -- nur Text: 5 bis 120 Zeichen, ohne Leerraum am Rand, ohne Zeilenumbruch
+  -- und ohne spitze Klammern (zusätzliche Sicherheit, ausgegeben wird ohnehin
+  -- nur mit textContent, E60)
+  constraint banner_text_laenge
+    check (char_length(text) between 5 and 120
+           and text = btrim(text)
+           and text !~ '[\n\r<>]'),
+  constraint banner_link_text_laenge
+    check (link_text is null
+           or (char_length(link_text) between 2 and 40
+               and link_text = btrim(link_text)
+               and link_text !~ '[\n\r<>]')),
+  -- Ziel nur relativ (kleine Buchstaben, Ziffern, / _ . -, endet auf .html,
+  -- optional ?Teil und #Anker, nie „..“) oder https://… (E60).
+  -- Nicht erlaubt: javascript:, data:, http://, //host, Leerzeichen.
+  constraint banner_link_ziel_format
+    check (link_ziel is null
+           or (char_length(link_ziel) between 1 and 200
+               and link_ziel !~ '\.\.'
+               and (link_ziel ~ '^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$'
+                    or link_ziel ~ '^https://[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(/[A-Za-z0-9._~/?#=&%+-]*)?$'))),
+  -- Linktext und Ziel gehören zusammen
+  constraint banner_link_paar
+    check ((link_text is null) = (link_ziel is null)),
+  constraint banner_design
+    check (design in ('ink', 'oxblood', 'blush')),
+  constraint banner_prioritaet
+    check (prioritaet between 0 and 100),
+  constraint banner_zeitraum
+    check (ende_am is null or ende_am > start_am)
+);
+
+-- 15.1b Zeitpunkt der letzten Änderung wird bei jeder Änderung von der
+-- Datenbank gesetzt (nicht vom Browser). search_path leer = sicher.
+create or replace function public.banner_geaendert_setzen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.geaendert_am := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.banner_geaendert_setzen() from public, anon, authenticated;
+
+drop trigger if exists banner_geaendert on public.banner;
+create trigger banner_geaendert
+  before update on public.banner
+  for each row
+  execute function public.banner_geaendert_setzen();
+
+-- 15.2 Schloss 1 – Rechte (Ä45, E61)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   anon, authenticated   lesen (die Regeln in 15.3 filtern die Zeilen)
+--   authenticated         eintragen, ändern, löschen – die Regeln lassen
+--                         nur den Admin durch; eintragen und ändern nur
+--                         die redaktionellen Spalten, nie banner_id,
+--                         erstellt_am oder geaendert_am
+--   service_role          nichts (die Funktionen brauchen den Banner nicht)
+revoke all on table public.banner from public, anon, authenticated;
+revoke all on table public.banner from service_role;
+grant select on public.banner to anon, authenticated;
+grant insert (text, link_text, link_ziel, design, prioritaet, start_am, ende_am, aktiv)
+  on public.banner to authenticated;
+grant update (text, link_text, link_ziel, design, prioritaet, start_am, ende_am, aktiv)
+  on public.banner to authenticated;
+grant delete on public.banner to authenticated;
+
+-- 15.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Eingeschaltet. Besucher und Kunden sehen NUR aktuelle Zeilen und ändern
+-- nichts (blockierte Änderungen melden bei update/delete keinen Fehler,
+-- sondern ändern 0 Zeilen; ein verbotenes insert meldet einen Fehler).
+-- Der Admin darf alles. Mehrere Regeln gelten zusammen mit „oder“.
+-- (select ...) um den Aufruf: wird nur einmal je Abfrage ausgewertet.
+alter table public.banner enable row level security;
+
+drop policy if exists "Banner Besucher sehen aktuelle" on public.banner;
+create policy "Banner Besucher sehen aktuelle"
+  on public.banner
+  for select
+  to anon, authenticated
+  using (aktiv
+         and start_am <= now()
+         and (ende_am is null or ende_am > now()));
+
+drop policy if exists "Banner Admin liest alle" on public.banner;
+create policy "Banner Admin liest alle"
+  on public.banner
+  for select
+  to authenticated
+  using ((select public.ist_admin()));
+
+drop policy if exists "Banner Admin trägt ein" on public.banner;
+create policy "Banner Admin trägt ein"
+  on public.banner
+  for insert
+  to authenticated
+  with check ((select public.ist_admin()));
+
+drop policy if exists "Banner Admin ändert" on public.banner;
+create policy "Banner Admin ändert"
+  on public.banner
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+drop policy if exists "Banner Admin löscht" on public.banner;
+create policy "Banner Admin löscht"
+  on public.banner
+  for delete
+  to authenticated
+  using ((select public.ist_admin()));
+
+-- 15.4 Sicht für die Website (Ä46, E58, E59)
+-- Höchstens eine Zeile und nur vier Spalten. Läuft mit den Rechten der
+-- fragenden Person (security_invoker), die Regel aus 15.3 gilt also; die
+-- Bedingung steht hier noch einmal, damit auch der Admin über die Sicht
+-- nur das aktuelle Banner bekommt. Priorität gewinnt, bei Gleichstand der
+-- neuere Eintrag. create or replace view: wiederholbar.
+create or replace view public.banner_aktuell
+with (security_invoker = true)
+as
+select
+  b.text,
+  b.link_text,
+  b.link_ziel,
+  b.design
+from public.banner b
+where b.aktiv
+  and b.start_am <= now()
+  and (b.ende_am is null or b.ende_am > now())
+order by b.prioritaet desc, b.banner_id desc
+limit 1;
+
+revoke all    on public.banner_aktuell from public, anon, authenticated;
+grant  select on public.banner_aktuell to   anon, authenticated;
+
+commit;
+
+
+-- =====================================================================
+-- 16. PRODUKTFELDER (datenmodell.md Version 1.11, E64–E68, Kap. 6.2 und 22.14)
+-- =====================================================================
+-- CMS light, Baustein A: drei neue Spalten in produkte.
+--   sortierung       Reihenfolge im Shop (kleiner = weiter vorn, Standard 100)
+--   ist_neu          Marke „Neu“ auf Shop-Karte und Produktseite
+--   ist_bestseller   Marke „Bestseller“ (redaktionell, keine Verkaufszahl)
+-- Archivieren ist KEINE neue Spalte: verfuegbar = false (E65).
+-- Nicht destruktiv: nur Spalten HINZUFÜGEN (add column if not exists),
+-- Rechte ergänzen, Sicht hinten erweitern, einmalig die neue Spalte
+-- sortierung vorbelegen. Kein drop, kein delete, keine vorhandene Spalte,
+-- Regel oder Zeile (Preise, Namen, Bestellungen) wird geändert.
+-- Die Zugriffsregeln (RLS) von produkte bleiben unverändert. Wiederholbar.
+
+begin;
+
+-- 16.1 Spalten (Kap. 6.2, Ä50). Bestehende Zeilen bekommen die Standardwerte.
+alter table public.produkte add column if not exists sortierung      integer not null default 100;
+alter table public.produkte add column if not exists ist_neu         boolean not null default false;
+alter table public.produkte add column if not exists ist_bestseller  boolean not null default false;
+
+-- Prüfregel nur anlegen, wenn es sie noch nicht gibt (wiederholbar)
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conname = 'produkte_sortierung_bereich'
+                   and conrelid = 'public.produkte'::regclass) then
+    alter table public.produkte
+      add constraint produkte_sortierung_bereich
+      check (sortierung between 0 and 9999);
+  end if;
+end $$;
+
+-- 16.2 Rechte (Ä51, E68): die drei Spalten zu den bisherigen ergänzen.
+-- Welche ZEILEN geändert werden dürfen, regelt weiter allein die Zugriffsregel
+-- „Admin ändert Produkte“ (ein Kunde ändert 0 Zeilen).
+grant insert (sortierung, ist_neu, ist_bestseller) on public.produkte to authenticated;
+grant update (sortierung, ist_neu, ist_bestseller) on public.produkte to authenticated;
+
+-- 16.3 Sicht (Ä52, E68): Spalten nur HINTEN anfügen (create or replace view
+-- erlaubt kein Umbenennen oder Entfernen). Alle bisherigen Spalten
+-- bleiben unverändert; security_invoker bleibt an.
+create or replace view public.shop_produkte
+with (security_invoker = true)
+as
+select
+  p.produkt_id,
+  p.name,
+  p.beschreibung,
+  k.slug                                                      as kategorie_slug,
+  p.produktart,
+  p.abrechnungsart,
+  p.abrechnungsintervall,
+  p.preis_cent                                                as netto_cent,
+  19.00::numeric(5, 2)                                        as mwst_satz,
+  round(p.preis_cent * (100 + 19.00) / 100)::integer          as brutto_cent,
+  (round(p.preis_cent * (100 + 19.00) / 100) - p.preis_cent)::integer as steuer_cent,
+  p.verfuegbar,
+  p.sortierung,
+  p.ist_neu,
+  p.ist_bestseller
+from public.produkte p
+join public.kategorien k on k.kategorie_id = p.kategorie_id;
+
+-- Rechte der Sicht wie bisher (erst entziehen, dann Lesen)
+revoke all    on public.shop_produkte from anon, authenticated;
+grant  select on public.shop_produkte to   anon, authenticated;
+
+-- 16.4 Einmalige Vorbelegung der Reihenfolge (Ä53, E66)
+-- Nur dort, wo noch der Standardwert 100 steht: Eine später im Admin
+-- geänderte Reihenfolge wird bei einem zweiten Lauf NICHT überschrieben.
+-- Das ändert ausschließlich die neue Spalte sortierung.
+update public.produkte p
+set    sortierung = v.reihenfolge
+from (
+  values
+    ('EquiBill Manage – Basic',        10),
+    ('EquiBill Manage – Professional', 11),
+    ('EquiBill Manage – Business',     12),
+    ('Tournament Planner',             20),
+    ('Rider Portfolio',                30),
+    ('Horse Portfolio',                40),
+    ('Social Media Kit',               50),
+    ('Equestrian Business Kit',        60)
+) as v (name, reihenfolge)
+where p.name = v.name
+  and p.sortierung = 100;
+
+commit;
+
+
+-- =====================================================================
+-- 17. FAQ (datenmodell.md Version 1.12, E69–E74, Kap. 6.14 und 22.15)
+-- =====================================================================
+-- CMS light, Baustein C: Die häufigen Fragen von Startseite und
+-- Software-Seite pflegt der Admin in der Verwaltung. Besucher sehen nur
+-- Zeilen mit sichtbar = true (E71).
+-- Nur NEUE Tabelle, Funktion und Sicht: keine vorhandene Tabelle, Spalte,
+-- Regel oder Zeile wird angefasst. Wiederholbar. Kein drop table, kein
+-- truncate, kein Cron-Auftrag. Zwei Schlösser: Rechte (17.2) und Row Level
+-- Security (17.3). Die Startdaten stehen in seed.sql (nach diesem Teil).
+
+begin;
+
+-- 17.1 Tabelle (Kap. 6.14, Ä57)
+create table if not exists public.faq_eintraege (
+  faq_id       integer     generated always as identity primary key,
+  seite        text        not null,
+  frage        text        not null,
+  antwort      text        not null,
+  link_text    text,
+  link_ziel    text,
+  sortierung   integer     not null default 100,
+  sichtbar     boolean     not null default false,   -- false = Entwurf, nie öffentlich (E71)
+  erstellt_am  timestamptz not null default now(),
+  geaendert_am timestamptz not null default now(),
+
+  -- feste Liste der Seiten (E70)
+  constraint faq_seite
+    check (seite in ('startseite', 'software')),
+  -- Frage: einzeilig, 5 bis 200 Zeichen, ohne Leerraum am Rand, ohne spitze Klammern
+  constraint faq_frage_laenge
+    check (char_length(frage) between 5 and 200
+           and frage = btrim(frage)
+           and frage !~ '[\n\r<>]'),
+  -- Antwort: 5 bis 1000 Zeichen, Absätze (Zeilenumbruch) erlaubt, keine spitzen
+  -- Klammern (zusätzliche Sicherheit, ausgegeben wird nur mit textContent, E72)
+  constraint faq_antwort_laenge
+    check (char_length(antwort) between 5 and 1000
+           and antwort = btrim(antwort)
+           and antwort !~ '[<>]'),
+  constraint faq_link_text_laenge
+    check (link_text is null
+           or (char_length(link_text) between 2 and 40
+               and link_text = btrim(link_text)
+               and link_text !~ '[\n\r<>]')),
+  -- Ziel nur relativ (kleine Buchstaben, Ziffern, / _ . -, endet auf .html,
+  -- optional ?Teil und #Anker, nie „..“) oder https://… – wie beim Banner (E72).
+  constraint faq_link_ziel_format
+    check (link_ziel is null
+           or (char_length(link_ziel) between 1 and 200
+               and link_ziel !~ '\.\.'
+               and (link_ziel ~ '^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$'
+                    or link_ziel ~ '^https://[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(/[A-Za-z0-9._~/?#=&%+-]*)?$'))),
+  constraint faq_link_paar
+    check ((link_text is null) = (link_ziel is null)),
+  constraint faq_sortierung
+    check (sortierung between 0 and 9999)
+);
+
+-- 17.1b Zeitpunkt der letzten Änderung setzt die Datenbank (nicht der Browser).
+create or replace function public.faq_geaendert_setzen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.geaendert_am := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.faq_geaendert_setzen() from public, anon, authenticated;
+
+drop trigger if exists faq_geaendert on public.faq_eintraege;
+create trigger faq_geaendert
+  before update on public.faq_eintraege
+  for each row
+  execute function public.faq_geaendert_setzen();
+
+-- 17.2 Schloss 1 – Rechte (Ä58, E71)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   anon, authenticated   lesen (die Regeln in 17.3 filtern die Zeilen)
+--   authenticated         eintragen, ändern, löschen – die Regeln lassen nur
+--                         den Admin durch; eintragen und ändern nur die
+--                         redaktionellen Spalten, nie faq_id, erstellt_am
+--                         oder geaendert_am
+--   service_role          nichts
+revoke all on table public.faq_eintraege from public, anon, authenticated;
+revoke all on table public.faq_eintraege from service_role;
+grant select on public.faq_eintraege to anon, authenticated;
+grant insert (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar)
+  on public.faq_eintraege to authenticated;
+grant update (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar)
+  on public.faq_eintraege to authenticated;
+grant delete on public.faq_eintraege to authenticated;
+
+-- 17.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Besucher und Kunden sehen NUR sichtbare Zeilen und ändern nichts (blockierte
+-- Änderungen melden bei update/delete keinen Fehler, sondern ändern 0 Zeilen;
+-- ein verbotenes insert meldet einen Fehler). Der Admin darf alles.
+alter table public.faq_eintraege enable row level security;
+
+drop policy if exists "FAQ Besucher sehen sichtbare" on public.faq_eintraege;
+create policy "FAQ Besucher sehen sichtbare"
+  on public.faq_eintraege
+  for select
+  to anon, authenticated
+  using (sichtbar);
+
+drop policy if exists "FAQ Admin liest alle" on public.faq_eintraege;
+create policy "FAQ Admin liest alle"
+  on public.faq_eintraege
+  for select
+  to authenticated
+  using ((select public.ist_admin()));
+
+drop policy if exists "FAQ Admin trägt ein" on public.faq_eintraege;
+create policy "FAQ Admin trägt ein"
+  on public.faq_eintraege
+  for insert
+  to authenticated
+  with check ((select public.ist_admin()));
+
+drop policy if exists "FAQ Admin ändert" on public.faq_eintraege;
+create policy "FAQ Admin ändert"
+  on public.faq_eintraege
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+drop policy if exists "FAQ Admin löscht" on public.faq_eintraege;
+create policy "FAQ Admin löscht"
+  on public.faq_eintraege
+  for delete
+  to authenticated
+  using ((select public.ist_admin()));
+
+-- 17.4 Sicht für die Website (Ä59, E70, E71)
+-- Fünf Spalten, nur sichtbare Zeilen, sortiert nach Seite, Reihenfolge und
+-- Nummer. Läuft mit den Rechten der fragenden Person (security_invoker);
+-- die Bedingung steht hier noch einmal, damit auch der Admin über die Sicht
+-- nur Sichtbares bekommt. create or replace view: wiederholbar.
+create or replace view public.faq_sichtbar
+with (security_invoker = true)
+as
+select
+  f.seite,
+  f.frage,
+  f.antwort,
+  f.link_text,
+  f.link_ziel
+from public.faq_eintraege f
+where f.sichtbar
+order by f.seite, f.sortierung, f.faq_id;
+
+revoke all    on public.faq_sichtbar from public, anon, authenticated;
+grant  select on public.faq_sichtbar to   anon, authenticated;
+-- service_role bekommt von Supabase standardmäßig Reste (REFERENCES, TRIGGER, TRUNCATE) auf neue Sichten; hier ausdrücklich entzogen (22.15: service_role nichts)
+revoke all    on public.faq_sichtbar from service_role;
+
+commit;
+
+
+-- =====================================================================
+-- 18. EINSTELLUNGEN (datenmodell.md Version 1.13, E75–E80, Kap. 6.15 und 22.16)
+-- =====================================================================
+-- CMS light, Baustein D: Drei feste Einstellungen für den Fuß der Website
+-- (Demo-Hinweis, Kontakt-E-Mail, Zusatzzeile). Alle Werte sind öffentlich
+-- lesbar (E77). Eintragen und Löschen kann NIEMAND (nur die Startdaten in
+-- seed.sql legen die drei Zeilen an); der Admin ändert nur die Spalte wert.
+-- Nur NEUE Tabelle, Funktion: keine vorhandene Tabelle, Spalte, Regel oder
+-- Zeile wird angefasst. Wiederholbar. Kein drop table, kein truncate, kein
+-- Cron-Auftrag. Zwei Schlösser: Rechte (18.2) und Row Level Security (18.3).
+
+begin;
+
+-- 18.1 Tabelle (Kap. 6.15, Ä64)
+create table if not exists public.einstellungen (
+  schluessel   text        primary key,
+  wert         text        not null,
+  geaendert_am timestamptz not null default now(),
+
+  -- feste Liste der Schlüssel (E76)
+  constraint einstellungen_schluessel
+    check (schluessel in ('demo_hinweis', 'kontakt_email', 'fuss_zusatz')),
+
+  -- Regel je Schlüssel (E77, E78). Unbekannter Schlüssel = false.
+  --   demo_hinweis  : 40 bis 400 Zeichen, einzeilig, keine spitzen Klammern, ohne
+  --                   Leerraum am Rand, enthält „fiktiv“ und „demo“ (Pflichtangabe,
+  --                   CLAUDE.md Kap. 9); nie leer
+  --   kontakt_email : leer ODER eine E-Mail-Adresse (höchstens 120 Zeichen, genau ein @)
+  --   fuss_zusatz   : leer ODER 3 bis 160 Zeichen, einzeilig, keine spitzen Klammern
+  constraint einstellungen_wert
+    check (
+      case schluessel
+        when 'demo_hinweis' then
+          char_length(wert) between 40 and 400
+          and wert = btrim(wert)
+          and wert !~ '[\n\r<>]'
+          and wert ~* 'fiktiv'
+          and wert ~* 'demo'
+        when 'kontakt_email' then
+          wert = ''
+          or (char_length(wert) <= 120
+              and wert ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
+        when 'fuss_zusatz' then
+          wert = ''
+          or (char_length(wert) between 3 and 160
+              and wert = btrim(wert)
+              and wert !~ '[\n\r<>]')
+        else false
+      end)
+);
+
+-- 18.1b Zeitpunkt der letzten Änderung setzt die Datenbank (nicht der Browser).
+create or replace function public.einstellungen_geaendert_setzen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.geaendert_am := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.einstellungen_geaendert_setzen() from public, anon, authenticated;
+
+drop trigger if exists einstellungen_geaendert on public.einstellungen;
+create trigger einstellungen_geaendert
+  before update on public.einstellungen
+  for each row
+  execute function public.einstellungen_geaendert_setzen();
+
+-- 18.2 Schloss 1 – Rechte (Ä65, E77)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   anon, authenticated   lesen
+--   authenticated         NUR die Spalte wert ändern (die Regel in 18.3 lässt nur den
+--                         Admin durch); KEIN Recht zum Eintragen oder Löschen
+--   service_role          nichts
+revoke all on table public.einstellungen from public, anon, authenticated;
+revoke all on table public.einstellungen from service_role;
+grant select on public.einstellungen to anon, authenticated;
+grant update (wert) on public.einstellungen to authenticated;
+
+-- 18.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Lesen darf jeder (alle Werte sind öffentlich, E77). Ändern nur der Admin.
+-- Es gibt KEINE Regel zum Eintragen oder Löschen: beides ist doppelt verboten
+-- (kein Recht, keine Regel).
+alter table public.einstellungen enable row level security;
+
+drop policy if exists "Einstellungen alle lesen" on public.einstellungen;
+create policy "Einstellungen alle lesen"
+  on public.einstellungen
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Einstellungen Admin ändert" on public.einstellungen;
+create policy "Einstellungen Admin ändert"
+  on public.einstellungen
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+commit;

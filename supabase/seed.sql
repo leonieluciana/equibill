@@ -69,3 +69,62 @@ where not exists (                -- schon vorhanden: nicht noch einmal anlegen
 );
 
 commit;
+
+
+-- =====================================================================
+-- FAQ-STARTDATEN (datenmodell.md Version 1.12, E74, schema.sql Teil 17)
+-- =====================================================================
+-- 15 Fragen aus dem HTML (5 Startseite, 10 Software-Seite), Wortlaut
+-- unverändert; Inline-Links stehen jetzt im Link unter der Antwort. Die FAQ
+-- „Werden Daten von mir gespeichert?“ bleibt fest im HTML (E73) und ist
+-- nicht dabei. Nur ERSTELLEN: schon vorhandene Paare aus Seite und Frage
+-- werden nicht noch einmal angelegt, nichts wird gelöscht oder überschrieben.
+-- Voraussetzung: schema.sql Teil 17 wurde ausgeführt. Läuft EINMAL; hat der
+-- Admin eine Frage umformuliert, würde ein zweiter Lauf sie neu anlegen.
+
+begin;
+
+insert into public.faq_eintraege (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar)
+select v.seite, v.frage, v.antwort, v.link_text, v.link_ziel, v.sortierung, true
+from (values
+  ('startseite', 'Was ist EquiBill Manage?', 'Eine Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pferdebetriebe: Pferde, Kunden und Kosten erfassen, Rechnungen als PDF erstellen, offene Posten im Blick behalten.', null, null, 10),
+  ('startseite', 'Was kostet EquiBill Manage?', 'Geplant sind drei Tarife: Basic 19 €/Monat, Professional 39 €/Monat und Business 79 €/Monat (Demo-Preise). Der Vergleich steht auf der Software-Seite.', 'Zum Tarifvergleich', 'software.html#tarife', 20),
+  ('startseite', 'Kann ich EquiBill Manage schon nutzen?', 'Nein. EquiBill Manage ist in dieser Demo ein Konzept. Abbildungen und die Beispielrechnung sind Mockups mit fiktiven Werten.', null, null, 30),
+  ('startseite', 'Brauche ich Manage, um Vorlagen aus dem Shop zu nutzen?', 'Nein. Die Vorlagen im Shop sind einzeln erhältlich. Rider Portfolio, Horse Portfolio und Social Media Kit sind für Canva gedacht; EquiBill steht in keiner Verbindung zu Canva.', null, null, 40),
+  ('startseite', 'Kann ich die Produkte tatsächlich kaufen?', 'Nein. EquiBill ist ein fiktives Unternehmen. Der Warenkorb ist eine Demonstration; es gibt keine echte Bestellung und keine Zahlung.', null, null, 50),
+  ('software', 'Was genau ist EquiBill Manage?', 'Eine Verwaltungs- und Abrechnungssoftware für den Pferdesport: Pferde, Besitzer und Kunden verwalten, Leistungen und Kosten erfassen, Monatsrechnungen als PDF erstellen und offene Posten im Blick behalten.', null, null, 10),
+  ('software', 'Brauche ich Vorkenntnisse in Buchhaltung?', 'Das Konzept setzt auf Begriffe aus dem Stallalltag: Pferd, Besitzer, Beritt, Turnier. Buchhaltungswissen soll nicht nötig sein. Steuerliche Fragen ersetzt EquiBill nicht.', null, null, 20),
+  ('software', 'Wie verwalte ich Pferde, Besitzer und individuelle Preise?', 'Jedes Pferd bekommt ein Profil mit Besitzer und Vereinbarung, zum Beispiel Beritt pro Monat und Training pro Einheit. Diese Preise werden beim Erfassen automatisch vorgeschlagen und bleiben änderbar.', null, null, 30),
+  ('software', 'Wie funktioniert die Monatsabrechnung?', 'Alle Einträge eines Monats werden pro Besitzer zu einer Rechnung zusammengefasst. Du prüfst sie, gibst sie frei und erhältst ein PDF. In der interaktiven Demo kannst du das Prinzip ausprobieren.', 'Zur interaktiven Demo', 'software.html#demo', 40),
+  ('software', 'Kann ich Turnierkosten an Besitzer weiterberechnen?', 'Ja, das ist im Tarif Professional und Business geplant: Nenngelder, Transport und Boxenmiete werden pro Start erfasst und beim Monatsabschluss dem Besitzer zugeordnet.', null, null, 50),
+  ('software', 'Welcher Tarif passt zu mir, und kann ich wechseln?', 'Grob: Basic für einen kleinen Bestand bis 5 Pferde, Professional für mehrere Kunden und Turniere, Business für Betriebe mit Team. Die Bedingungen für einen Tarifwechsel sind noch nicht festgelegt.', null, null, 60),
+  ('software', 'Gibt es eine Testphase?', 'Das ist noch nicht entschieden. In dieser Demo kannst du die interaktive Demo ausprobieren.', 'Zur interaktiven Demo', 'software.html#demo', 70),
+  ('software', 'Auf welchen Geräten läuft EquiBill Manage?', 'Geplant ist eine webbasierte Software für den Browser auf Computer und Tablet.', null, null, 80),
+  ('software', 'Wie ist der aktuelle Entwicklungsstand?', 'EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. EquiBill Manage ist ein Konzept: Die Abbildungen sind Mockups, die interaktive Demo läuft nur in deinem Browser und speichert nichts. Preise sind Demo-Preise; es gibt keine Bestellung, keine Registrierung und keine Zahlung.', null, null, 90),
+  ('software', 'Gibt es neben der Software noch etwas?', 'Ja, ergänzend gibt es digitale Vorlagen für Turnierplanung, Auftritt und Büro, einzeln erhältlich im Shop.', 'Zum Shop', 'shop.html', 100)
+) as v(seite, frage, antwort, link_text, link_ziel, sortierung)
+where not exists (
+  select 1 from public.faq_eintraege f where f.seite = v.seite and f.frage = v.frage
+);
+
+commit;
+
+
+-- =====================================================================
+-- EINSTELLUNGEN-STARTDATEN (datenmodell.md Version 1.13, E80, schema.sql Teil 18)
+-- =====================================================================
+-- Die drei festen Zeilen. demo_hinweis = der bisherige Text aus dem HTML
+-- (auf allen Seiten gleich); kontakt_email und fuss_zusatz starten leer
+-- (= nichts wird angezeigt). Nur ERSTELLEN: ist eine Zeile schon da, passiert
+-- nichts (kein Überschreiben eines vom Admin geänderten Werts).
+-- Voraussetzung: schema.sql Teil 18 wurde ausgeführt.
+
+begin;
+
+insert into public.einstellungen (schluessel, wert) values
+  ('demo_hinweis', 'EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.'),
+  ('kontakt_email', ''),
+  ('fuss_zusatz', '')
+on conflict (schluessel) do nothing;
+
+commit;

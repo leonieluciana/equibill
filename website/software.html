@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <!-- data-statistik-produkt: Produktname für das Ereignis „Produkt angesehen“ (view_item, js/app.js Abschnitt 12) -->
-<body class="theme-noir" data-statistik-produkt="EquiBill Manage">
+<body data-banner class="theme-noir" data-statistik-produkt="EquiBill Manage">
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
   <!-- EINWILLIGUNG STATISTIK: identisch auf allen Seiten (Pfad je Ebene). Ohne JavaScript bleibt der Hinweis verborgen und es wird
@@ -558,7 +558,7 @@
     <!-- 7) FAQ zur Software -->
     <section class="section faq" id="faq-software" aria-labelledby="faq-titel">
       <div class="section-head"><span class="label label--accent">FAQ</span><h2 id="faq-titel">Fragen zu EquiBill Manage</h2></div>
-      <div class="faq__list">
+      <div class="faq__list" data-faq-seite="software">
         <details><summary>Was genau ist EquiBill Manage?</summary><p>Eine Verwaltungs- und Abrechnungssoftware für den Pferdesport: Pferde, Besitzer und Kunden verwalten, Leistungen und Kosten erfassen, Monatsrechnungen als PDF erstellen und offene Posten im Blick behalten.</p></details>
         <details><summary>Brauche ich Vorkenntnisse in Buchhaltung?</summary><p>Das Konzept setzt auf Begriffe aus dem Stallalltag: Pferd, Besitzer, Beritt, Turnier. Buchhaltungswissen soll nicht nötig sein. Steuerliche Fragen ersetzt EquiBill nicht.</p></details>
         <details><summary>Wie verwalte ich Pferde, Besitzer und individuelle Preise?</summary><p>Jedes Pferd bekommt ein Profil mit Besitzer und Vereinbarung, zum Beispiel Beritt pro Monat und Training pro Einheit. Diese Preise werden beim Erfassen automatisch vorgeschlagen und bleiben änderbar.</p></details>
@@ -611,9 +611,8 @@
         <button type="button" class="chat__close" data-chat-close aria-label="Chat schließen">&times;</button>
       </div>
       <div class="chat__notice" data-chat-notice>
-        <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren.</p>
-        <p>Gib <strong>keine persönlichen Daten</strong> ein: keinen Namen, keine E-Mail-Adresse, keine Telefonnummer, keine Anschrift, keine Zahlungsdaten.</p>
-        <p>Deine Fragen und die Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> in unserer Datenbank bei Supabase in Frankfurt gespeichert, danach gelöscht. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Dazu speichern wir, auf welcher Seite du fragst und ob du am Handy oder am Computer bist. Möchtest du einen Menschen sprechen, zeigt der Chat ein Kontaktformular: Es geht nicht automatisch an die KI und wird erst nach deinem Häkchen gespeichert (erledigte Anfragen 30&nbsp;Tage, offene 90&nbsp;Tage). Nur das Anliegen, ohne Name und E-Mail, kann später beim Bearbeiten durch uns für einen Antwortvorschlag an Anthropic gehen. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
+        <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren. Gib bitte <strong>keine persönlichen Daten</strong> ein (Name, E-Mail, Telefon, Anschrift, Zahlungsdaten).</p>
+        <p>Fragen und Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> bei Supabase in Frankfurt gespeichert, dazu die Seite und ob du am Handy oder Computer bist. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Infos zum Kontaktformular stehen direkt im Formular. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
         <button type="button" class="btn chat__ok" data-chat-ok>Verstanden</button>
       </div>
       <div class="chat__log" role="log" aria-live="polite" aria-label="Chat-Verlauf" tabindex="0" data-chat-log hidden></div>
