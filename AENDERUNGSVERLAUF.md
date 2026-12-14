@@ -333,3 +333,7 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Nachtrag: Wortmarke (Logo, alle 17 Seiten) kräftiger: Buchstaben behalten eine Kontur in Textfarbe (`--eb-w` 9, `style.css` Abschnitt Logo, neue Animation `eb-fill-letter`); Signet unverändert. Nicht committet.
 - Nachtrag: Logo im Fuß aller 17 Seiten kurz entfernt und auf Wunsch wieder eingesetzt (Stand wie zuvor, CSS `.footer-logo` wiederhergestellt). Nicht committet.
 - Nachtrag: `datenschutz.html` (Stand 11.12.2026): Anthropic-Vertragspartner bei EU-Konto ist Anthropic Ireland, Limited (statt Anthropic PBC); Daten werden in den USA gespeichert, abgesichert durch Standardvertragsklauseln (Abschnitte „Was wohin geht“ und „Empfänger und deine Rechte“). Quelle: Commercial Terms und DPA von anthropic.com; Angabe des Anbieters, nicht rechtlich geprüft. Nicht committet.
+
+## 14.12.2026 – Tag 56: Checkliste „Shop-Übersicht“, Schritt 1
+- Geändert: `website/shop.html`: Preishinweis an allen 6 Produktkarten von „Demo-Preis“ auf „inkl. MwSt., zzgl. Versand · Demo-Preis“ (gleiche Formulierung wie auf den Produktseiten). Grund: Checkliste Bereich 2 verlangt MwSt.- und Versandhinweis bei den Preisen.
+- Geprüft im Browser (localhost): 320/390/768/1440 px kein horizontales Scrollen, Hinweis bricht bei 320 px in zwei Zeilen um, Konsole ohne Fehler.
