@@ -342,3 +342,9 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Ursache: Die Überschrift „Verbraucherstreitbeilegung“ (`.legal__body h3`) ist ein so langes Wort, dass es bei 320 px nicht in die Spalte passte (306 px Text in 284 px Platz); die Seite war dadurch 324 px breit.
 - Geändert: `website/css/style.css`: `.legal__body h3` mit `overflow-wrap:break-word;hyphens:auto` (gleiche Lösung wie `.credits__title`).
 - Geprüft im Browser bei 320 px: `impressum.html`, `datenschutz.html`, `agb.html`, `widerruf.html` ohne horizontales Scrollen (Seitenbreite 320 px).
+
+## 14.12.2026 – Tag 56: Checkliste, Schritt 3 (Kontrastmessung)
+- Messung im Browser (Skript: echte Textfarbe gegen echten Hintergrund inkl. Transparenz, WCAG-Formel; normaler Text mind. 4,5:1, großer Text mind. 3:1) auf 10 Seiten: Startseite, Software, Shop, Produktseite, Warenkorb, Über uns, Konto, Bildnachweis, Datenschutz, Impressum. Seiten mit Fließtext, Menü, Formularen und Rechtstexten ohne Befund.
+- Geändert: `website/css/style.css`: Unterlage der Bildkennzeichnung „KI-generiert“ (`.product__note`, `.photo figcaption`) von Deckkraft .5 auf .65. Grund: auf weißem Bildgrund nur 3,06:1, jetzt mind. 5,05:1 (berechnet).
+- Kein Befund (begründet): Wort-für-Wort-Überschriften (`.word`, Zwischenstand 16 % Deckkraft, am Ende volle Deckkraft, ohne JS/bei „Bewegung reduzieren“ sofort voll); gezeichnete Mockups und der Zettel „Notiz“ (Bildmotive, `aria-hidden`); deaktivierte „−“-Schaltfläche im Warenkorb (bei WCAG ausgenommen).
+- Nicht gemessen: `admin.html` (Anmeldung nötig), Bildkennzeichnung auf echten Fotos pixelgenau (nur Worst Case „weißer Bildgrund“ berechnet).

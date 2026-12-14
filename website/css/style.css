@@ -95,9 +95,9 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .photo figcaption{position:absolute;left:8px;bottom:8px;z-index:3;max-width:84%}
 /* Bildkennzeichnung („Symbolbild · Foto: …“, „KI-generiert“, „Mockup“) – EINE Gestaltung für alle Bilder:
    klein (7 px, Entscheidung 10.12.2026), normale Schreibweise, kein heller Balken. Halbtransparentes Ink mit Weichzeichner als Unterlage,
-   Deckkraft .5 (seit 10.12.2026, vorher .62) – auf hellem Bildgrund bitte prüfen (Ziel mind. 4,5:1, WCAG AA). Pflicht laut Kap. 16. */
+   Deckkraft .65 (14.12.2026, Kontrastmessung Tag 56: bei .5 nur 3,06:1 auf weißem Bildgrund; bei .65 mind. 5,05:1 auch auf Weiß, WCAG AA). Pflicht laut Kap. 16. */
 .photo figcaption,.catnav__img figcaption,.product__note{font:400 7px/1.25 var(--sans);letter-spacing:.03em;text-transform:none;
-  color:var(--ivory);background:rgba(21,18,19,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:1px 5px;border-radius:8px}
+  color:var(--ivory);background:rgba(21,18,19,.65);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:1px 5px;border-radius:8px}
 
 /* 4) Header ------------------------------------------------------------------ */
 .site-header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px var(--pad);background:rgba(243,239,232,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(21,18,19,.12)}
