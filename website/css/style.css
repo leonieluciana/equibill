@@ -1356,7 +1356,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .legal .section-head h2 em{color:var(--accent)}
 .legal .section-head a{border-bottom:1px solid currentColor}
 .legal__body{max-width:72ch}
-.legal__body h3{margin:clamp(30px,4vw,44px) 0 0;font:400 clamp(24px,2.6vw,30px)/var(--lh-title) var(--serif)}
+.legal__body h3{margin:clamp(30px,4vw,44px) 0 0;font:400 clamp(24px,2.6vw,30px)/var(--lh-title) var(--serif);overflow-wrap:break-word;hyphens:auto}  /* lange Wörter („Verbraucherstreitbeilegung“) brechen bei 320 px um */
 .legal__body h3:first-child{margin-top:0}
 .legal__body p{margin:14px 0 0}
 .legal__body code{font-size:.9em;overflow-wrap:anywhere}

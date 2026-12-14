@@ -337,3 +337,8 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 ## 14.12.2026 – Tag 56: Checkliste „Shop-Übersicht“, Schritt 1
 - Geändert: `website/shop.html`: Preishinweis an allen 6 Produktkarten von „Demo-Preis“ auf „inkl. MwSt., zzgl. Versand · Demo-Preis“ (gleiche Formulierung wie auf den Produktseiten). Grund: Checkliste Bereich 2 verlangt MwSt.- und Versandhinweis bei den Preisen.
 - Geprüft im Browser (localhost): 320/390/768/1440 px kein horizontales Scrollen, Hinweis bricht bei 320 px in zwei Zeilen um, Konsole ohne Fehler.
+
+## 14.12.2026 – Tag 56: Checkliste, Schritt 2 (Impressum bei 320 px)
+- Ursache: Die Überschrift „Verbraucherstreitbeilegung“ (`.legal__body h3`) ist ein so langes Wort, dass es bei 320 px nicht in die Spalte passte (306 px Text in 284 px Platz); die Seite war dadurch 324 px breit.
+- Geändert: `website/css/style.css`: `.legal__body h3` mit `overflow-wrap:break-word;hyphens:auto` (gleiche Lösung wie `.credits__title`).
+- Geprüft im Browser bei 320 px: `impressum.html`, `datenschutz.html`, `agb.html`, `widerruf.html` ohne horizontales Scrollen (Seitenbreite 320 px).
