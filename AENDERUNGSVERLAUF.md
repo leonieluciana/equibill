@@ -348,3 +348,12 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geändert: `website/css/style.css`: Unterlage der Bildkennzeichnung „KI-generiert“ (`.product__note`, `.photo figcaption`) von Deckkraft .5 auf .65. Grund: auf weißem Bildgrund nur 3,06:1, jetzt mind. 5,05:1 (berechnet).
 - Kein Befund (begründet): Wort-für-Wort-Überschriften (`.word`, Zwischenstand 16 % Deckkraft, am Ende volle Deckkraft, ohne JS/bei „Bewegung reduzieren“ sofort voll); gezeichnete Mockups und der Zettel „Notiz“ (Bildmotive, `aria-hidden`); deaktivierte „−“-Schaltfläche im Warenkorb (bei WCAG ausgenommen).
 - Nicht gemessen: `admin.html` (Anmeldung nötig), Bildkennzeichnung auf echten Fotos pixelgenau (nur Worst Case „weißer Bildgrund“ berechnet).
+
+## 14.12.2026 – Tag 56: Beschreibung der Produkte aus der Datenbank
+- Anlass: Checkliste Bereich 2: „Name, Preis und Texte der Produkte kommen aus deiner Datenbank“. Bisher kamen nur Preis und Verfügbarkeit aus Supabase.
+- Geändert: `website/js/app.js` Abschnitt 8: liest zusätzlich `beschreibung` aus der Sicht `shop_produkte` und setzt sie (nur mit `textContent`, nicht leer, höchstens 300 Zeichen) in Elemente mit `data-beschreibung`. Rückfall: der HTML-Text bleibt, wenn die Datenbank nicht antwortet oder das Produkt fehlt.
+- Geändert: `website/shop.html` (6 × `.product__desc`) und `website/produkte/*.html` (5 × `.pdp__lead`) mit Attribut `data-beschreibung`.
+- Name: bleibt der Schlüssel zur Datenbank (`data-produkt`); stimmt er nicht, gilt das Produkt als „derzeit nicht verfügbar“. Name und Preis auf den Seiten sind damit an die Datenbank gebunden, der Anzeigename wird nicht überschrieben (Shop-Karte „EquiBill Manage“ heißt in der Datenbank „… – Basic/Professional/Business“).
+- Neu: `supabase/beschreibungen.sql` (ändert nur die Spalte `beschreibung` von 8 Produkten auf die bisherigen HTML-Texte; mehrfach ausführbar). `supabase/seed.sql`: Texte angeglichen. **Muss im SQL Editor ausgeführt werden, bevor der Stand gepusht wird**, sonst zeigt der Live-Shop die kürzeren alten Datenbank-Texte.
+- Geändert: `website/datenschutz.html` (Abschnitt „Demo-Preise, Verfügbarkeit und Beschreibungen“, Widerspruchsabsatz, Stand 14.12.2026); `CLAUDE.md` Kap. 14 und 18, Stand-Zeile.
+- Geprüft im Browser (127.0.0.1, wegen Zwischenspeicher): Shop (6 Karten) und Produktseite zeigen die Datenbank-Texte, Preise und Knöpfe unverändert, Konsole ohne Fehler. Nicht getestet: Ausfall der Datenbank mit Beschreibung (Rückfall nur im Code geprüft), Texte nach Ausführen der SQL-Datei.
