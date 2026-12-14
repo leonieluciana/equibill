@@ -1,0 +1,345 @@
+-- =====================================================================
+-- EquiBill – Tests für das CMS light, Baustein B: Banner (schema.sql Teil 15)
+-- Stand: 14.12.2026 · Grundlage: datenmodell.md, Version 1.10 (E57–E63)
+-- Status: am 14.12.2026 ausgeführt, 15A–15D bestanden (datenmodell.md, Kap. 21,
+-- Version 1.10). Vorher Teil 15 in schema.sql im SQL Editor ausführen.
+--
+-- WIE: Supabase > SQL Editor. Jeden Test einzeln einfügen und „Run“
+-- drücken. Rolle unten rechts neben „Run“: bei allen Tests hier postgres
+-- (die Tests wechseln selbst zu anon, Kunde und Admin).
+--
+-- Jeder Test meldet sein Ergebnis absichtlich als rote Fehlermeldung.
+-- Dadurch wird alles rückgängig gemacht: Es bleiben KEINE Testdaten und
+-- vorhandene Banner bleiben unverändert (Test 15D ändert nichts, nur lesen).
+-- Nur erfundene Texte.
+--
+-- ERWARTET: Jede Zeile des Ergebnisses endet auf „ok“. Steht irgendwo
+-- „FEHLER“, ist ein Schloss offen oder eine Regel zu weit: NICHT
+-- weitermachen, sondern Claude die Ausgabe zeigen.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- TEST 15A · Rolle: postgres; wechselt selbst zu anon
+-- Prüft, welches Banner Besucher sehen (Sicht banner_aktuell) und was sie
+-- NICHT dürfen. Vorhandene Banner werden nur innerhalb des Tests
+-- abgeschaltet (wird mit dem Test rückgängig gemacht).
+-- Erwartet: Besucher sehen nur aktuelle Zeilen (Entwurf, Zukunft,
+-- abgelaufen unsichtbar) · die Sicht liefert genau eines: höhere Priorität
+-- gewinnt, bei Gleichstand das neuere · anon darf nicht eintragen, ändern,
+-- löschen · der Trigger setzt „geaendert_am“.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r  text := E'TESTERGEBNIS 15A (Start als ' || current_user || E')\n';
+  n  integer;
+  t  text;
+  g  timestamptz;
+  id1 integer;
+begin
+  update public.banner set aktiv = false;   -- nur im Test, wird zurückgerollt
+
+  insert into public.banner (text, prioritaet, aktiv, start_am)
+    values ('Aktuell niedrig', 1, true, now() - interval '1 hour') returning banner_id into id1;
+  insert into public.banner (text, aktiv)
+    values ('Entwurf nicht aktiv', false);
+  insert into public.banner (text, aktiv, start_am)
+    values ('Zukunft Banner', true, now() + interval '1 day');
+  insert into public.banner (text, aktiv, start_am, ende_am)
+    values ('Abgelaufen Banner', true, now() - interval '2 days', now() - interval '1 day');
+  insert into public.banner (text, prioritaet, aktiv, start_am)
+    values ('Gleichstand Alt', 5, true, now() - interval '1 hour');
+  insert into public.banner (text, prioritaet, aktiv, start_am)
+    values ('Gleichstand Neu', 5, true, now() - interval '1 hour');
+
+  -- ===== Besucher (anon) =====
+  set local role anon;
+  begin
+    select count(*) into n from public.banner;
+    r := r || case when n = 3 then E'A1 anon sieht in der Tabelle genau die 3 aktuellen Zeilen: ok\n'
+                   else 'A1 FEHLER, anon sieht ' || n || E' Zeilen (erwartet 3)\n' end;
+  exception when others then r := r || 'A1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.banner where text in ('Entwurf nicht aktiv', 'Zukunft Banner', 'Abgelaufen Banner');
+    r := r || case when n = 0 then E'A2 Entwurf, Zukunft und abgelaufen sind unsichtbar: ok\n'
+                   else 'A2 FEHLER, anon sieht ' || n || E' unzulässige Zeilen\n' end;
+  exception when others then r := r || 'A2 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*), min(text) into n, t from public.banner_aktuell;
+    r := r || case when n = 1 and t = 'Gleichstand Neu' then E'A3 Sicht liefert 1 Zeile, bei Gleichstand das neuere: ok\n'
+                   else 'A3 FEHLER, Sicht liefert ' || n || ' Zeilen, Text ' || coalesce(t, 'NULL') || E'\n' end;
+  exception when others then r := r || 'A3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.banner (text) values ('Hallo Welt Test');
+    r := r || E'A4 anon Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'A4 anon Eintragen verboten: ok\n';
+            when others then r := r || 'A4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.banner set text = 'Gehackt Banner';
+    r := r || E'A5 anon Ändern: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'A5 anon Ändern verboten: ok\n';
+            when others then r := r || 'A5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.banner;
+    r := r || E'A6 anon Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'A6 anon Löschen verboten: ok\n';
+            when others then r := r || 'A6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== Priorität und Ersatz, als postgres geändert, als anon gelesen =====
+  update public.banner set aktiv = false where text = 'Gleichstand Neu';
+  set local role anon;
+  select min(text) into t from public.banner_aktuell;
+  r := r || case when t = 'Gleichstand Alt' then E'A7 ohne „Neu“ gewinnt „Alt“: ok\n'
+                 else 'A7 FEHLER, Sicht zeigt ' || coalesce(t, 'NULL') || E'\n' end;
+  reset role;
+
+  update public.banner set prioritaet = 50 where banner_id = id1;
+  set local role anon;
+  select min(text) into t from public.banner_aktuell;
+  r := r || case when t = 'Aktuell niedrig' then E'A8 höhere Priorität (50) gewinnt: ok\n'
+                 else 'A8 FEHLER, Sicht zeigt ' || coalesce(t, 'NULL') || E'\n' end;
+  reset role;
+
+  update public.banner set ende_am = now() + interval '1 hour' where banner_id = id1;
+  set local role anon;
+  select count(*) into n from public.banner_aktuell where text = 'Aktuell niedrig';
+  r := r || case when n = 1 then E'A9 Ende in der Zukunft: noch sichtbar: ok\n'
+                 else 'A9 FEHLER, Banner mit Ende in der Zukunft fehlt' || E'\n' end;
+  reset role;
+
+  -- ===== Trigger geaendert_am =====
+  update public.banner set geaendert_am = now() - interval '1 day' where banner_id = id1;
+  -- (geaendert_am wird vom Trigger bei jedem update überschrieben, auch hier)
+  select geaendert_am into g from public.banner where banner_id = id1;
+  r := r || case when g > now() - interval '1 minute' then E'A10 Trigger setzt geaendert_am bei jeder Änderung: ok\n'
+                 else 'A10 FEHLER, geaendert_am ist ' || g::text || E'\n' end;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 15B · Rolle: postgres; wechselt selbst zu Kunde und Admin
+-- „Kunde“ ist eine erfundene Konto-Nummer, die in keiner Tabelle steht
+-- (angemeldet, aber nicht Admin); „Admin“ ist das echte Admin-Konto aus
+-- der Tabelle kunden. Es werden keine Namen oder Adressen ausgegeben.
+-- Erwartet: Kunde sieht nur aktuelle Zeilen, trägt nichts ein, ändert und
+-- löscht 0 Zeilen · Admin sieht alle, trägt ein, ändert und löscht, aber
+-- kann banner_id, erstellt_am und geaendert_am nicht selbst setzen.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r      text := E'TESTERGEBNIS 15B (Start als ' || current_user || E')\n';
+  adm    uuid;
+  kunde  uuid := gen_random_uuid();
+  n      integer;
+begin
+  select konto_id into adm from public.kunden where rolle = 'admin' and konto_id is not null limit 1;
+  if adm is null then
+    raise exception 'Kein Admin-Konto gefunden: Test nicht möglich';
+  end if;
+
+  update public.banner set aktiv = false;   -- nur im Test, wird zurückgerollt
+  insert into public.banner (text, aktiv, start_am)
+    values ('Aktuell sichtbar', true, now() - interval '1 hour');
+  insert into public.banner (text, aktiv)
+    values ('Entwurf versteckt', false);
+  insert into public.banner (text, aktiv, start_am)
+    values ('Zukunft versteckt', true, now() + interval '1 day');
+
+  -- ===== angemeldeter Kunde (nicht Admin) =====
+  perform set_config('request.jwt.claim.sub', kunde::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', kunde::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.banner;
+    r := r || case when n = 1 then E'B1 Kunde sieht nur die 1 aktuelle Zeile: ok\n'
+                   else 'B1 FEHLER, Kunde sieht ' || n || E' Zeilen (erwartet 1)\n' end;
+  exception when others then r := r || 'B1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.banner (text) values ('Kunde schreibt Test');
+    r := r || E'B2 Kunde Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'B2 Kunde Eintragen verboten: ok\n';
+            when others then r := r || 'B2 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.banner set text = 'Gehackt vom Kunden';
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'B3 Kunde ändert 0 Zeilen: ok\n'
+                   else 'B3 FEHLER, Kunde änderte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'B3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.banner;
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'B4 Kunde löscht 0 Zeilen: ok\n'
+                   else 'B4 FEHLER, Kunde löschte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'B4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.banner_aktuell;
+    r := r || case when n = 1 then E'B5 Kunde bekommt über die Sicht 1 Zeile: ok\n'
+                   else 'B5 FEHLER, Sicht liefert ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'B5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== Admin =====
+  perform set_config('request.jwt.claim.sub', adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.banner;
+    r := r || case when n >= 3 then E'B6 Admin sieht alle Zeilen, auch Entwurf und Zukunft: ok\n'
+                   else 'B6 FEHLER, Admin sieht ' || n || E' Zeilen (erwartet mindestens 3)\n' end;
+  exception when others then r := r || 'B6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.banner_aktuell;
+    r := r || case when n = 1 then E'B7 Admin bekommt über die Sicht nur 1 Zeile: ok\n'
+                   else 'B7 FEHLER, Sicht liefert ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'B7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.banner (text, link_text, link_ziel, design, prioritaet)
+    values ('Admin legt an Test', 'Zum Shop', 'shop.html', 'oxblood', 3);
+    r := r || E'B8 Admin trägt ein: ok\n';
+  exception when others then r := r || 'B8 FEHLER: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.banner set aktiv = true, text = 'Admin ändert Test' where text = 'Admin legt an Test';
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'B9 Admin ändert genau 1 Zeile: ok\n'
+                   else 'B9 FEHLER, Admin änderte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'B9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.banner set banner_id = 99999 where text = 'Admin ändert Test';
+    r := r || E'B10 Admin ändert banner_id: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'B10 Admin kann banner_id nicht ändern: ok\n';
+            when others then r := r || 'B10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.banner set erstellt_am = now() - interval '5 years' where text = 'Admin ändert Test';
+    r := r || E'B11 Admin ändert erstellt_am: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'B11 Admin kann erstellt_am nicht ändern: ok\n';
+            when others then r := r || 'B11 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.banner set geaendert_am = now() - interval '5 years' where text = 'Admin ändert Test';
+    r := r || E'B12 Admin ändert geaendert_am: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'B12 Admin kann geaendert_am nicht ändern: ok\n';
+            when others then r := r || 'B12 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.banner where text = 'Admin ändert Test';
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'B13 Admin löscht genau 1 Zeile: ok\n'
+                   else 'B13 FEHLER, Admin löschte ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'B13 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 15C · Rolle: postgres · Prüfregeln der Tabelle
+-- Jeder Fall wird versucht und meldet, ob er angenommen oder abgelehnt
+-- wurde. „fail“ = muss abgelehnt werden, „ok“ = muss angenommen werden.
+-- Erwartet: jede Zeile endet auf „ok“.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r text := E'TESTERGEBNIS 15C (Start als ' || current_user || E')\n';
+  f record;
+begin
+  for f in
+    select * from (values
+      ('C01 Text zu kurz (4 Zeichen)',        $q$insert into public.banner (text) values ('abcd')$q$, 'fail'),
+      ('C02 Text zu lang (121 Zeichen)',      $q$insert into public.banner (text) values (repeat('a', 121))$q$, 'fail'),
+      ('C03 Text mit spitzer Klammer',        $q$insert into public.banner (text) values ('Hallo <b>Welt</b>')$q$, 'fail'),
+      ('C04 Text mit Zeilenumbruch',          $q$insert into public.banner (text) values (E'Hallo\nWelt')$q$, 'fail'),
+      ('C05 Text mit Leerraum am Rand',       $q$insert into public.banner (text) values (' Hallo Welt ')$q$, 'fail'),
+      ('C06 Text fehlt',                      $q$insert into public.banner (aktiv) values (true)$q$, 'fail'),
+      ('C07 Link javascript:',                $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', 'javascript:alert(1)')$q$, 'fail'),
+      ('C08 Link http:// (nicht https)',      $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', 'http://example.com/x')$q$, 'fail'),
+      ('C09 Link mit „..“',                   $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', '../index.html')$q$, 'fail'),
+      ('C10 Link //fremde-adresse',           $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', '//evil.example/x')$q$, 'fail'),
+      ('C11 Link mit Großbuchstaben',         $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', 'Shop.html')$q$, 'fail'),
+      ('C12 Link ohne .html',                 $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', 'shop')$q$, 'fail'),
+      ('C13 Link mit Leerzeichen',            $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', 'shop .html')$q$, 'fail'),
+      ('C14 Linktext ohne Ziel',              $q$insert into public.banner (text, link_text) values ('Hallo Welt', 'Mehr')$q$, 'fail'),
+      ('C15 Ziel ohne Linktext',              $q$insert into public.banner (text, link_ziel) values ('Hallo Welt', 'shop.html')$q$, 'fail'),
+      ('C16 Linktext zu kurz (1 Zeichen)',    $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'M', 'shop.html')$q$, 'fail'),
+      ('C17 Design unbekannt',                $q$insert into public.banner (text, design) values ('Hallo Welt', 'rot')$q$, 'fail'),
+      ('C18 Priorität 101',                   $q$insert into public.banner (text, prioritaet) values ('Hallo Welt', 101)$q$, 'fail'),
+      ('C19 Priorität −1',                    $q$insert into public.banner (text, prioritaet) values ('Hallo Welt', -1)$q$, 'fail'),
+      ('C20 Ende vor Start',                  $q$insert into public.banner (text, start_am, ende_am) values ('Hallo Welt', now(), now() - interval '1 hour')$q$, 'fail'),
+      ('C21 Ende gleich Start',               $q$insert into public.banner (text, start_am, ende_am) values ('Hallo Welt', now(), now())$q$, 'fail'),
+      ('O01 nur Text',                        $q$insert into public.banner (text) values ('Hallo Welt')$q$, 'ok'),
+      ('O02 Text mit genau 120 Zeichen',      $q$insert into public.banner (text) values (repeat('a', 120))$q$, 'ok'),
+      ('O03 Link mit Abfrage und Anker',      $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Zum Shop', 'shop.html?kategorie=design#produkte')$q$, 'ok'),
+      ('O04 Link auf Produktseite',           $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Ansehen', 'produkte/tournament-planner.html')$q$, 'ok'),
+      ('O05 Link nur mit Anker',              $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Tarife', 'software.html#tarife')$q$, 'ok'),
+      ('O06 Link https',                      $q$insert into public.banner (text, link_text, link_ziel) values ('Hallo Welt', 'Mehr', 'https://example.com/seite?x=1')$q$, 'ok'),
+      ('O07 alle drei Designs und Priorität 100', $q$insert into public.banner (text, design, prioritaet) values ('Hallo Welt', 'blush', 100), ('Hallo Welt', 'oxblood', 0), ('Hallo Welt', 'ink', 50)$q$, 'ok')
+    ) as v(label, stmt, erwartet)
+  loop
+    begin
+      execute f.stmt;
+      if f.erwartet = 'ok' then
+        r := r || f.label || E': angenommen: ok\n';
+      else
+        r := r || f.label || E': FEHLER, wurde angenommen\n';
+      end if;
+    exception
+      when check_violation or not_null_violation then
+        if f.erwartet = 'fail' then
+          r := r || f.label || E': abgelehnt: ok\n';
+        else
+          r := r || f.label || E': FEHLER, wurde abgelehnt\n';
+        end if;
+      when others then
+        r := r || f.label || ': anderer Fehler: ' || sqlerrm || E'\n';
+    end;
+  end loop;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 15D · Rolle: postgres · nur LESEN
+-- Erwartet:
+--   1. banner: rls_an = true
+--   2. Rechte (Zeile für Zeile): anon nur SELECT; authenticated SELECT,
+--      INSERT, UPDATE, DELETE; service_role und PUBLIC gar nichts
+--      (Spaltenrechte für INSERT/UPDATE stehen unter Punkt 3)
+--   3. Spaltenrechte für authenticated: genau text, link_text, link_ziel,
+--      design, prioritaet, start_am, ende_am, aktiv (INSERT und UPDATE);
+--      NICHT banner_id, erstellt_am, geaendert_am
+--   4. fünf Regeln (policies) und der Trigger banner_geaendert
+--   5. Die Sicht hat security_invoker=true
+-- ---------------------------------------------------------------------
+select relname, relrowsecurity as rls_an
+from pg_class
+where oid = 'public.banner'::regclass;
+
+select grantee, privilege_type
+from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'banner'
+order by grantee, privilege_type;
+
+select grantee, privilege_type, column_name
+from information_schema.column_privileges
+where table_schema = 'public' and table_name = 'banner'
+  and grantee in ('authenticated', 'anon', 'service_role')
+  and privilege_type in ('INSERT', 'UPDATE')
+order by privilege_type, column_name, grantee;
+
+select policyname, cmd, roles
+from pg_policies
+where schemaname = 'public' and tablename = 'banner'
+order by policyname;
+
+select tgname, tgenabled
+from pg_trigger
+where tgrelid = 'public.banner'::regclass and not tgisinternal;
+
+select relname, reloptions
+from pg_class
+where oid = 'public.banner_aktuell'::regclass;

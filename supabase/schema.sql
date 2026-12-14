@@ -2389,3 +2389,174 @@ select cron.schedule(
 );
 
 commit;
+
+
+-- =====================================================================
+-- 15. BANNER (datenmodell.md Version 1.10, E57–E63, Kap. 6.13 und 22.13)
+-- =====================================================================
+-- CMS light, Baustein B: Ein kurzer Hinweisstreifen, den der Admin in der
+-- Verwaltung pflegt. Besucher sehen höchstens EIN aktuelles Banner.
+-- „Aktuell“ heißt: aktiv UND Start erreicht UND Ende nicht überschritten.
+-- Das prüft die Datenbank bei jeder Anfrage mit now() (E59), nicht der Browser.
+-- Nur NEUE Tabelle, Funktion und Sicht: keine vorhandene Tabelle, Spalte,
+-- Regel oder Zeile wird angefasst. Wiederholbar. Kein drop table, kein
+-- truncate, kein Cron-Auftrag. Zwei Schlösser: Rechte (15.2) und Row Level
+-- Security (15.3).
+
+begin;
+
+-- 15.1 Tabelle (Kap. 6.13, Ä44)
+create table if not exists public.banner (
+  banner_id    integer     generated always as identity primary key,
+  text         text        not null,
+  link_text    text,
+  link_ziel    text,
+  design       text        not null default 'ink',
+  prioritaet   integer     not null default 0,
+  start_am     timestamptz not null default now(),
+  ende_am      timestamptz,
+  aktiv        boolean     not null default false,   -- false = Entwurf, nie öffentlich (E59)
+  erstellt_am  timestamptz not null default now(),
+  geaendert_am timestamptz not null default now(),
+
+  -- nur Text: 5 bis 120 Zeichen, ohne Leerraum am Rand, ohne Zeilenumbruch
+  -- und ohne spitze Klammern (zusätzliche Sicherheit, ausgegeben wird ohnehin
+  -- nur mit textContent, E60)
+  constraint banner_text_laenge
+    check (char_length(text) between 5 and 120
+           and text = btrim(text)
+           and text !~ '[\n\r<>]'),
+  constraint banner_link_text_laenge
+    check (link_text is null
+           or (char_length(link_text) between 2 and 40
+               and link_text = btrim(link_text)
+               and link_text !~ '[\n\r<>]')),
+  -- Ziel nur relativ (kleine Buchstaben, Ziffern, / _ . -, endet auf .html,
+  -- optional ?Teil und #Anker, nie „..“) oder https://… (E60).
+  -- Nicht erlaubt: javascript:, data:, http://, //host, Leerzeichen.
+  constraint banner_link_ziel_format
+    check (link_ziel is null
+           or (char_length(link_ziel) between 1 and 200
+               and link_ziel !~ '\.\.'
+               and (link_ziel ~ '^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$'
+                    or link_ziel ~ '^https://[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(/[A-Za-z0-9._~/?#=&%+-]*)?$'))),
+  -- Linktext und Ziel gehören zusammen
+  constraint banner_link_paar
+    check ((link_text is null) = (link_ziel is null)),
+  constraint banner_design
+    check (design in ('ink', 'oxblood', 'blush')),
+  constraint banner_prioritaet
+    check (prioritaet between 0 and 100),
+  constraint banner_zeitraum
+    check (ende_am is null or ende_am > start_am)
+);
+
+-- 15.1b Zeitpunkt der letzten Änderung wird bei jeder Änderung von der
+-- Datenbank gesetzt (nicht vom Browser). search_path leer = sicher.
+create or replace function public.banner_geaendert_setzen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.geaendert_am := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.banner_geaendert_setzen() from public, anon, authenticated;
+
+drop trigger if exists banner_geaendert on public.banner;
+create trigger banner_geaendert
+  before update on public.banner
+  for each row
+  execute function public.banner_geaendert_setzen();
+
+-- 15.2 Schloss 1 – Rechte (Ä45, E61)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   anon, authenticated   lesen (die Regeln in 15.3 filtern die Zeilen)
+--   authenticated         eintragen, ändern, löschen – die Regeln lassen
+--                         nur den Admin durch; eintragen und ändern nur
+--                         die redaktionellen Spalten, nie banner_id,
+--                         erstellt_am oder geaendert_am
+--   service_role          nichts (die Funktionen brauchen den Banner nicht)
+revoke all on table public.banner from public, anon, authenticated;
+revoke all on table public.banner from service_role;
+grant select on public.banner to anon, authenticated;
+grant insert (text, link_text, link_ziel, design, prioritaet, start_am, ende_am, aktiv)
+  on public.banner to authenticated;
+grant update (text, link_text, link_ziel, design, prioritaet, start_am, ende_am, aktiv)
+  on public.banner to authenticated;
+grant delete on public.banner to authenticated;
+
+-- 15.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Eingeschaltet. Besucher und Kunden sehen NUR aktuelle Zeilen und ändern
+-- nichts (blockierte Änderungen melden bei update/delete keinen Fehler,
+-- sondern ändern 0 Zeilen; ein verbotenes insert meldet einen Fehler).
+-- Der Admin darf alles. Mehrere Regeln gelten zusammen mit „oder“.
+-- (select ...) um den Aufruf: wird nur einmal je Abfrage ausgewertet.
+alter table public.banner enable row level security;
+
+drop policy if exists "Banner Besucher sehen aktuelle" on public.banner;
+create policy "Banner Besucher sehen aktuelle"
+  on public.banner
+  for select
+  to anon, authenticated
+  using (aktiv
+         and start_am <= now()
+         and (ende_am is null or ende_am > now()));
+
+drop policy if exists "Banner Admin liest alle" on public.banner;
+create policy "Banner Admin liest alle"
+  on public.banner
+  for select
+  to authenticated
+  using ((select public.ist_admin()));
+
+drop policy if exists "Banner Admin trägt ein" on public.banner;
+create policy "Banner Admin trägt ein"
+  on public.banner
+  for insert
+  to authenticated
+  with check ((select public.ist_admin()));
+
+drop policy if exists "Banner Admin ändert" on public.banner;
+create policy "Banner Admin ändert"
+  on public.banner
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+drop policy if exists "Banner Admin löscht" on public.banner;
+create policy "Banner Admin löscht"
+  on public.banner
+  for delete
+  to authenticated
+  using ((select public.ist_admin()));
+
+-- 15.4 Sicht für die Website (Ä46, E58, E59)
+-- Höchstens eine Zeile und nur vier Spalten. Läuft mit den Rechten der
+-- fragenden Person (security_invoker), die Regel aus 15.3 gilt also; die
+-- Bedingung steht hier noch einmal, damit auch der Admin über die Sicht
+-- nur das aktuelle Banner bekommt. Priorität gewinnt, bei Gleichstand der
+-- neuere Eintrag. create or replace view: wiederholbar.
+create or replace view public.banner_aktuell
+with (security_invoker = true)
+as
+select
+  b.text,
+  b.link_text,
+  b.link_ziel,
+  b.design
+from public.banner b
+where b.aktiv
+  and b.start_am <= now()
+  and (b.ende_am is null or b.ende_am > now())
+order by b.prioritaet desc, b.banner_id desc
+limit 1;
+
+revoke all    on public.banner_aktuell from public, anon, authenticated;
+grant  select on public.banner_aktuell to   anon, authenticated;
+
+commit;

@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.9 · Stand 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.10 · Stand 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; Datenbankteil am 14.12.2026 in Supabase umgesetzt und getestet, Verwaltung und Website noch offen); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -41,10 +41,10 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 |---|---|
 | Dokument | Datenmodell EquiBill-Shop |
 | Version | 1.8 |
-| Stand | 10.12.2026 |
+| Stand | 14.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung |
+| Umfang | 9 Shop-Tabellen mit 107 Spalten, davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -104,6 +104,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
 | 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit; seit 1.8 auch Modell, Anweisungsfassung, Seite, Geräteart, Cache-Tokens), 30 Tage | 16 | `chat_id` |
 | 12 | `kontaktanfragen` (seit 1.9) | Chatbot: Kontaktanfragen von Besuchern, die einen Menschen sprechen möchten (Name, E-Mail, Anliegen, Status), erledigt 30 Tage, offen 90 Tage | 9 | `anfrage_id` |
+| 13 | `banner` (seit 1.10) | CMS light: ein zeitgesteuerter Hinweisstreifen oben auf Start-, Software-, Shop- und Produktseiten (Text, optional Link, Design, Zeitraum, aktiv) | 11 | `banner_id` |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
 
@@ -380,6 +381,28 @@ Zweck: Will ein Besucher im Chat einen Menschen sprechen, zeigt das Chatfenster 
 
 **Bewusst nicht in der Tabelle:** Telefonnummer, Anschrift, Zahlungsdaten, IP-Adresse, Konto-ID, Gerätemerkmale und der Gesprächsverlauf des Chats (E53, Datensparsamkeit nach Art. 5 Abs. 1 c DSGVO).
 
+### 6.13 `banner` (seit 1.10, CMS light, Baustein B)
+
+Zweck: Der Admin pflegt einen kurzen Hinweisstreifen (z. B. Aktion, Wartungshinweis), der oben auf Start-, Software-, Shop- und Produktseiten erscheint (E62). Zeitraum und Aktivierung entscheidet die Datenbank, nicht der Browser (E59). Eine Zeile = **ein Banner**. Die Tabelle hat keine Verbindung zu anderen Tabellen (E57) und enthält keine Personendaten.
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `banner_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | laufende Nummer |
+| `text` | `TEXT` | – | Pflicht, NOT NULL, CHECK 5 bis 120 Zeichen, keine Zeilenumbrüche, keine spitzen Klammern | `Demo-Aktion: Social Media Kit diese Woche im Fokus.` | angezeigter Text; nur Text, kein HTML (E60) |
+| `link_text` | `TEXT` | – | optional (NULL), sonst CHECK 2 bis 40 Zeichen | `Zum Shop` | Beschriftung des Links |
+| `link_ziel` | `TEXT` | – | optional (NULL), sonst CHECK 1 bis 200 Zeichen und nur relativ (`shop.html`, `produkte/….html`, mit `?`-Teil und `#`-Anker, ohne `..`) oder `https://…`; `link_text` und `link_ziel` gehören zusammen (beide gesetzt oder beide NULL) | `shop.html?kategorie=design#produkte` | Ziel des Links (E60) |
+| `design` | `TEXT` | – | Pflicht, NOT NULL, DEFAULT `ink`, CHECK in (`ink`, `oxblood`, `blush`) | `ink` | feste Designvariante (E60) |
+| `prioritaet` | `INTEGER` | – | Pflicht, NOT NULL, DEFAULT 0, CHECK 0 bis 100 | `0` | bei mehreren aktuellen Bannern gewinnt die höhere Zahl, dann der neuere (E58) |
+| `start_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-12-14 08:00:00+01` | ab hier darf der Banner erscheinen |
+| `ende_am` | `TIMESTAMPTZ` | – | optional (NULL = ohne Ende), sonst CHECK `ende_am > start_am` | `2026-12-24 23:59:00+01` | danach erscheint er nicht mehr |
+| `aktiv` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` | `true` | Schalter des Admins; `false` = Entwurf oder abgeschaltet, nie öffentlich sichtbar (E59) |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-12-14 08:00:00+01` | von der Datenbank vergeben |
+| `geaendert_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()`, bei jeder Änderung per Trigger neu gesetzt | `2026-12-14 09:30:00+01` | Zeitpunkt der letzten Änderung |
+
+Sichtbar für Besucher ist ein Banner nur, wenn `aktiv = true` **und** `start_am <= jetzt` **und** (`ende_am` leer **oder** `ende_am > jetzt`); das erledigt die Sicht `banner_aktuell` (22.13).
+
+**Bewusst nicht in der Tabelle:** Bild, HTML, freie Farben, CSS, Skript, Personendaten, Zugangsdaten.
+
 ---
 
 ---
@@ -483,6 +506,7 @@ erDiagram
     %% seit 1.3: ereignisse steht bewusst ohne Beziehung (E27)
     %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
     %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
+    %% seit 1.10: banner steht ebenfalls bewusst ohne Beziehung (E57)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -575,6 +599,20 @@ erDiagram
         text bestellnummer "optional, nicht geprueft"
         text status "neu oder erledigt"
         timestamptz erledigt_am "nur bei erledigt"
+    }
+
+    banner {
+        int banner_id PK "automatisch"
+        text text "Pflicht, 5 bis 120"
+        text link_text "optional, 2 bis 40"
+        text link_ziel "optional, relativ oder https"
+        text design "ink, oxblood oder blush"
+        int prioritaet "0 bis 100"
+        timestamptz start_am "Default now"
+        timestamptz ende_am "optional, nach Start"
+        boolean aktiv "Default false"
+        timestamptz erstellt_am "Default now"
+        timestamptz geaendert_am "Trigger"
     }
 
     bestellungen {
@@ -781,6 +819,13 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E54 | **Rechte:** Eintragen nur die Funktion (`service_role`: `select`, `insert`); `anon` gar nichts; `authenticated` bekommt `select` und `update` nur auf `status` und `erledigt_am`, **die Zugriffsregeln (RLS) lassen aber nur `ist_admin()` durch**, ein angemeldeter Kunde sieht 0 Zeilen und ändert 0 Zeilen; **kein Löschrecht** für irgendeine Web-Rolle. Gegenüber E39 neu: Der Admin darf hier **Texte lesen**, weil die Kontaktdaten zur Bearbeitung nötig sind (Aufgabe Tag 54, Teil C) | Zwei Schlösser (22.4): Recht **und** Regel. Kunden sehen weder fremde noch eigene Anfragen; die Regel steht in der Datenbank, nicht im Browser |
 | E55 | **Löschfristen** (Annahme der Teilnehmerin, 10.12.2026): erledigte Anfragen 30 Tage nach `erledigt_am`, offene Anfragen 90 Tage nach `erstellt_am`; täglicher Auftrag (`pg_cron`), dritte Ausnahme von der Regel „keine Löschbefehle“ (22.8), gilt **nur** für `kontaktanfragen` | Datensparsamkeit und Speicherbegrenzung (Art. 5 Abs. 1 e DSGVO); Fristen sind Demo-Annahmen, keine rechtliche Vorgabe |
 | E56 | **Mengenbremse und Prüfung in der Funktion:** höchstens **3 Anfragen je Gesprächsnummer und Stunde** und **20 insgesamt pro Stunde**, gezählt aus `kontaktanfragen`; Längen und E-Mail-Format prüft die Funktion **und** die Datenbank; Fehlermeldungen kurz und deutsch ohne Interna | Die Funktion ist öffentlich erreichbar (E43); ohne Bremse könnte jemand die Tabelle füllen oder den Admin mit Anfragen fluten. Restrisiko wie bei E43: neue Gesprächsnummern umgehen die Grenze je Gespräch, die Gesamtgrenze begrenzt den Schaden |
+| E57 | **Banner als eigenständige Tabelle `banner`** (CMS light, 1.10), ohne Fremdschlüssel; 11 Spalten (Kap. 6.13). Kein paralleles Datenmodell: es gibt bisher keine Banner-Daten, und keine vorhandene Tabelle wird geändert | Gleiche Linie wie E27, E36, E51: Zusatzfunktionen hängen nicht an den Shop-Tabellen und lassen die Kaufdaten unberührt |
+| E58 | **Genau ein Banner gleichzeitig:** Sind mehrere aktuell, gewinnt die höhere `prioritaet`, bei Gleichstand der neuere (`banner_id` absteigend). **Nicht schließbar**, deshalb nichts im Browser-Speicher | Ruhiges Atelier-Design (Kap. 6 in `CLAUDE.md`); kein neuer Speichereintrag, damit sich an der Datenschutzerklärung zum Browser-Speicher nichts ändert |
+| E59 | **Zeitsteuerung in der Datenbank:** Die Zugriffsregel für Besucher und die Sicht `banner_aktuell` prüfen bei **jeder Anfrage** `aktiv`, `start_am` und `ende_am` mit `now()`. Es gibt keinen Cron-Auftrag und keine Prüfung im Browser; `aktiv = false` ist nie öffentlich (Entwurf) | Zuverlässig auch bei manipuliertem Browser oder falscher Uhr des Besuchers; der Admin-Entwurf kann nicht versehentlich durchsickern |
+| E60 | **Nur Text, optional ein Link, drei feste Designs** (`ink`, `oxblood`, `blush` = Farben aus Kap. 6 mit geprüftem Kontrast, CSS-Klassen im Stylesheet). Kein HTML, kein Bild, keine freie Farbe. Die Website setzt den Text nur mit `textContent` ein; Links nur relativ oder `https://` (Prüfregel in der Datenbank **und** im Browser), externe Links mit `rel="noopener"` | Schutz vor XSS und Code-Einschleusung (Prinzip der festen Liste wie E52); Design bleibt konsistent und barrierearm |
+| E61 | **Rechte:** Besucher und Angemeldete dürfen lesen (`select`), die Zugriffsregel lässt nur **aktuelle** Banner durch; der Admin liest, trägt ein, ändert und **löscht** (`ist_admin()`); `service_role` nichts. Löschen ist hier erlaubt, weil Banner keine Kaufdaten sind (E57); die Verwaltung fragt vorher nach | Zwei Schlösser (22.4): Recht **und** Regel. Kap. 16 (keine Löschung von Kaufdaten) bleibt unberührt |
+| E62 | **Wo er erscheint:** nur auf Seiten, die ohnehin schon Daten aus Supabase laden (Startseite, Software-Seite, Shop-Seite, Produktseiten). Nicht auf Über uns, Rechtsseiten, Bildnachweis, Warenkorb, Konto und Verwaltung. Ohne JavaScript oder ohne Antwort der Datenbank erscheint **kein** Banner | Kein neuer Datenfluss zu Supabase: die genannten Seiten fragen schon heute Preise ab (`datenschutz.html`, Abschnitt zu Preisen und Verfügbarkeit). Auf Rechtsseiten würde sonst bereits das Öffnen eine neue Verbindung auslösen |
+| E63 | **Datenschutz:** keine Personendaten, kein Browser-Speicher, keine Einwilligung nötig (Datenfluss wie bei den Preisen). `datenschutz.html` nennt den Banner im Absatz zu Preisen und Verfügbarkeit, danach Stand-Datum (Regel „Datenschutzerklärung aktuell halten“) | `CLAUDE.md` Kap. 10 |
 
 ---
 
@@ -1355,6 +1400,27 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
+### Version 1.10 (14.12.2026, CMS light, Baustein B: Banner)
+
+**Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 15, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: genau ein Banner, nicht schließbar, drei feste Farben, Kurztext mit optionalem Link.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä44 | Neue Tabelle `banner` mit 11 Spalten, Prüfregeln und Trigger für `geaendert_am` (Kap. 6.13) | neue Tabelle, ohne Auswirkung auf vorhandene Tabellen | E57 |
+| Ä45 | Rechte und Zugriffsregeln: Besucher lesen nur aktuelle Zeilen; Admin liest, trägt ein, ändert, löscht; `service_role` nichts (22.13) | neue Rechte | E59, E61 |
+| Ä46 | Neue Sicht `banner_aktuell` (höchstens eine Zeile, vier Spalten) | neue Sicht | E58, E59 |
+| Ä47 | Verwaltung: neuer Tab „Banner“ (anlegen, bearbeiten, aktivieren, löschen mit Rückfrage) | Website | E60, E61 |
+| Ä48 | Website: Hinweisstreifen oben auf Start-, Software-, Shop- und Produktseiten; drei Designs im Stylesheet | Website | E58, E60, E62 |
+| Ä49 | ER-Diagramm (Kap. 10) um `banner` ergänzt, ohne Beziehung; HTML-Ansicht `dokumentation/datenmodell/index.html` nachziehen; Datenschutzerklärung (Absatz zu Preisen) ergänzen | Dokumentation | E57, E63 |
+
+Nicht destruktiv: keine vorhandene Tabelle, Spalte, Regel oder Zeile wird geändert. **Status: Datenbankteil (Ä44–Ä46) am 14.12.2026 umgesetzt (`schema.sql` Teil 15, im SQL Editor ohne Fehlermeldung) und getestet. Verwaltung, Website, Datenschutzseite und HTML-Ansicht (Ä47–Ä49) noch offen.**
+
+**Tests (14.12.2026, `supabase/tests_cms.sql`, Rolle postgres; 15A bis 15C melden ihr Ergebnis als rote Fehlermeldung und lassen keine Testdaten zurück):**
+- **15A** (Besucher und Auswahl): von der Teilnehmerin als bestanden gemeldet, A1–A10 alle „ok“: Besucher sieht nur die 3 aktuellen von 6 Zeilen, Entwurf, Zukunft und abgelaufen sind unsichtbar, die Sicht liefert genau eine Zeile (Gleichstand: das neuere; höhere Priorität gewinnt; Ende in der Zukunft bleibt sichtbar), `anon` kann nicht eintragen, ändern, löschen, der Trigger setzt `geaendert_am`. Die Ausgabe liegt dem Protokoll nicht im Wortlaut bei.
+- **15B** (Kunde und Admin): von der Teilnehmerin als bestanden gemeldet, B1–B13 alle „ok“: Kunde sieht 1 aktuelle Zeile, kann nicht eintragen, ändert und löscht 0 Zeilen; Admin sieht alle, trägt ein, ändert genau 1 Zeile, löscht genau 1 Zeile, kann `banner_id`, `erstellt_am` und `geaendert_am` nicht setzen. Ausgabe nicht im Wortlaut vorgelegt.
+- **15C** (Prüfregeln): von der Teilnehmerin als bestanden gemeldet, C01–C21 abgelehnt und O01–O07 angenommen, alle „ok“. Ausgabe nicht im Wortlaut vorgelegt.
+- **15D** (nur lesen, Bildschirmfoto der Teilnehmerin): `anon` nur `SELECT`; `authenticated` Tabellenrechte nur `DELETE`, `SELECT` (Einfügen und Ändern nur als Spaltenrechte, dort nicht aufgeführt, in 15B bewiesen); keine Zeile für `service_role` oder `PUBLIC`; RLS an; fünf Regeln mit den richtigen Rollen; Sicht mit `security_invoker=true`. Die Zeilen zu Spaltenrechten und Trigger lagen außerhalb des Bildausschnitts und wurden nicht gezeigt.
+
 ### Version 1.9 (10.12.2026, Tag 54: Kontaktformular im Chat)
 
 **Änderung** (zuerst dokumentiert, dann umgesetzt: `schema.sql` Teil 14, danach Funktion `chat`, Chatfenster, Datenschutzseite und Tab „Chatbot“). Grundlage: Aufgabe Tag 54, Teil B und C (`_archiv/Tag54_Aufgabe_Chatbot_schaerfen.pdf`). Entscheidungen der Teilnehmerin 10.12.2026: Auslöser, Felder und Löschfristen wie in E52, E53, E55 vorgeschlagen („Alles so“). Sicherung der Fassung 1.8: Git-Commit 3856fa3 (Chat Fassung 1.1).
@@ -1674,3 +1740,26 @@ Grundlage: Aufgabe Tag 54, Teil B und C. Die Funktion `chat` meldet dem Chatfens
 | Daten | nur erfundene Testdaten (Hinweis im Formular) |
 
 **Letzter Check vor dem Ausführen** (Test als `anon`, als `authenticated` ohne und mit Rolle `admin` und als `service_role`): Lesen, Eintragen, Ändern und Löschen je Rolle laut Tabelle · zu kurze und zu lange Felder · E-Mail ohne `@` · Status `erledigt` ohne Zeitpunkt · Funktionen über eigene Tabellen umlenken.
+
+### 22.13 Banner: Tabelle `banner` und Sicht `banner_aktuell` (seit 1.10, CMS light, Baustein B)
+
+Grundlage: `konzept-cms-light.md`. Die Website liest den Banner **nur** aus der Sicht `banner_aktuell` (Spalten `text`, `link_text`, `link_ziel`, `design`; höchstens eine Zeile, sortiert nach `prioritaet` absteigend, dann `banner_id` absteigend). Die Sicht läuft wie `shop_produkte` mit den Rechten der fragenden Person (`security_invoker = true`), deshalb gilt die Zugriffsregel der Tabelle.
+
+| Rolle | `select` | `insert` | `update` | `delete` |
+|---|---|---|---|---|
+| `anon` (Besucher) | nur aktuelle Zeilen (Regel) | nein | nein | nein |
+| `authenticated` (Kunde) | nur aktuelle Zeilen (Regel) | nein | nein | nein |
+| `authenticated` mit Rolle `admin` | alle Zeilen (`ist_admin()`) | ja | ja | ja |
+| `service_role` | nein | nein | nein | nein |
+
+| Thema | Regel |
+|---|---|
+| Zwei Schlösser | Rechte (`grant`) **und** Zugriffsregeln (RLS), Admin-Prüfung über `public.ist_admin()` (22.6); Regeln für Besucher und Admin getrennt |
+| „Aktuell“ | `aktiv` **und** `start_am <= now()` **und** (`ende_am` leer **oder** `ende_am > now()`), in der Besucher-Regel und in der Sicht (E59) |
+| Eintragen und Ändern | nur der Admin, mit seinem Login direkt in die Tabelle; Prüfregeln der Datenbank sind das Sicherheitsnetz (Längen, Format des Links, Design aus fester Liste) |
+| Anzeigen | Text nur mit `textContent`, Link nur nach erneuter Prüfung des Formats im Browser (E60) |
+| Zeitzone | `timestamptz`; die Verwaltung zeigt und erfasst Zeiten in der Ortszeit des Browsers |
+| Datenschutz | keine Personendaten; Absatz in `datenschutz.html` ergänzen (E63) |
+| Daten | nur erfundene Demo-Texte |
+
+**Letzter Check vor dem Ausführen** (Test als `anon`, als `authenticated` ohne und mit Rolle `admin`): Besucher sieht nur ein aktuelles Banner · `aktiv = false`, `start_am` in der Zukunft und `ende_am` in der Vergangenheit sind für Besucher unsichtbar (3 Gegenproben) · Priorität und Gleichstand wählen den richtigen Banner · Besucher und Kunde können nicht eintragen, ändern, löschen (0 Zeilen bzw. Fehler) · Admin kann eintragen, ändern, löschen · zu kurzer und zu langer Text, Link mit `javascript:`, `http://`, `..` und Link ohne Linktext werden abgelehnt · `ende_am` vor `start_am` und unbekanntes Design werden abgelehnt · keine Testdaten bleiben zurück (Tests rückgängig, `supabase/tests_cms.sql`).
