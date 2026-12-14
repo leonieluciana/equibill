@@ -2651,3 +2651,167 @@ where p.name = v.name
   and p.sortierung = 100;
 
 commit;
+
+
+-- =====================================================================
+-- 17. FAQ (datenmodell.md Version 1.12, E69–E74, Kap. 6.14 und 22.15)
+-- =====================================================================
+-- CMS light, Baustein C: Die häufigen Fragen von Startseite und
+-- Software-Seite pflegt der Admin in der Verwaltung. Besucher sehen nur
+-- Zeilen mit sichtbar = true (E71).
+-- Nur NEUE Tabelle, Funktion und Sicht: keine vorhandene Tabelle, Spalte,
+-- Regel oder Zeile wird angefasst. Wiederholbar. Kein drop table, kein
+-- truncate, kein Cron-Auftrag. Zwei Schlösser: Rechte (17.2) und Row Level
+-- Security (17.3). Die Startdaten stehen in seed.sql (nach diesem Teil).
+
+begin;
+
+-- 17.1 Tabelle (Kap. 6.14, Ä57)
+create table if not exists public.faq_eintraege (
+  faq_id       integer     generated always as identity primary key,
+  seite        text        not null,
+  frage        text        not null,
+  antwort      text        not null,
+  link_text    text,
+  link_ziel    text,
+  sortierung   integer     not null default 100,
+  sichtbar     boolean     not null default false,   -- false = Entwurf, nie öffentlich (E71)
+  erstellt_am  timestamptz not null default now(),
+  geaendert_am timestamptz not null default now(),
+
+  -- feste Liste der Seiten (E70)
+  constraint faq_seite
+    check (seite in ('startseite', 'software')),
+  -- Frage: einzeilig, 5 bis 200 Zeichen, ohne Leerraum am Rand, ohne spitze Klammern
+  constraint faq_frage_laenge
+    check (char_length(frage) between 5 and 200
+           and frage = btrim(frage)
+           and frage !~ '[\n\r<>]'),
+  -- Antwort: 5 bis 1000 Zeichen, Absätze (Zeilenumbruch) erlaubt, keine spitzen
+  -- Klammern (zusätzliche Sicherheit, ausgegeben wird nur mit textContent, E72)
+  constraint faq_antwort_laenge
+    check (char_length(antwort) between 5 and 1000
+           and antwort = btrim(antwort)
+           and antwort !~ '[<>]'),
+  constraint faq_link_text_laenge
+    check (link_text is null
+           or (char_length(link_text) between 2 and 40
+               and link_text = btrim(link_text)
+               and link_text !~ '[\n\r<>]')),
+  -- Ziel nur relativ (kleine Buchstaben, Ziffern, / _ . -, endet auf .html,
+  -- optional ?Teil und #Anker, nie „..“) oder https://… – wie beim Banner (E72).
+  constraint faq_link_ziel_format
+    check (link_ziel is null
+           or (char_length(link_ziel) between 1 and 200
+               and link_ziel !~ '\.\.'
+               and (link_ziel ~ '^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$'
+                    or link_ziel ~ '^https://[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(/[A-Za-z0-9._~/?#=&%+-]*)?$'))),
+  constraint faq_link_paar
+    check ((link_text is null) = (link_ziel is null)),
+  constraint faq_sortierung
+    check (sortierung between 0 and 9999)
+);
+
+-- 17.1b Zeitpunkt der letzten Änderung setzt die Datenbank (nicht der Browser).
+create or replace function public.faq_geaendert_setzen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.geaendert_am := now();
+  return new;
+end;
+$$;
+
+revoke all on function public.faq_geaendert_setzen() from public, anon, authenticated;
+
+drop trigger if exists faq_geaendert on public.faq_eintraege;
+create trigger faq_geaendert
+  before update on public.faq_eintraege
+  for each row
+  execute function public.faq_geaendert_setzen();
+
+-- 17.2 Schloss 1 – Rechte (Ä58, E71)
+-- Erst ALLES entziehen, dann genau das Nötige vergeben:
+--   anon, authenticated   lesen (die Regeln in 17.3 filtern die Zeilen)
+--   authenticated         eintragen, ändern, löschen – die Regeln lassen nur
+--                         den Admin durch; eintragen und ändern nur die
+--                         redaktionellen Spalten, nie faq_id, erstellt_am
+--                         oder geaendert_am
+--   service_role          nichts
+revoke all on table public.faq_eintraege from public, anon, authenticated;
+revoke all on table public.faq_eintraege from service_role;
+grant select on public.faq_eintraege to anon, authenticated;
+grant insert (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar)
+  on public.faq_eintraege to authenticated;
+grant update (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar)
+  on public.faq_eintraege to authenticated;
+grant delete on public.faq_eintraege to authenticated;
+
+-- 17.3 Schloss 2 – Zugriffsregeln (Row Level Security)
+-- Besucher und Kunden sehen NUR sichtbare Zeilen und ändern nichts (blockierte
+-- Änderungen melden bei update/delete keinen Fehler, sondern ändern 0 Zeilen;
+-- ein verbotenes insert meldet einen Fehler). Der Admin darf alles.
+alter table public.faq_eintraege enable row level security;
+
+drop policy if exists "FAQ Besucher sehen sichtbare" on public.faq_eintraege;
+create policy "FAQ Besucher sehen sichtbare"
+  on public.faq_eintraege
+  for select
+  to anon, authenticated
+  using (sichtbar);
+
+drop policy if exists "FAQ Admin liest alle" on public.faq_eintraege;
+create policy "FAQ Admin liest alle"
+  on public.faq_eintraege
+  for select
+  to authenticated
+  using ((select public.ist_admin()));
+
+drop policy if exists "FAQ Admin trägt ein" on public.faq_eintraege;
+create policy "FAQ Admin trägt ein"
+  on public.faq_eintraege
+  for insert
+  to authenticated
+  with check ((select public.ist_admin()));
+
+drop policy if exists "FAQ Admin ändert" on public.faq_eintraege;
+create policy "FAQ Admin ändert"
+  on public.faq_eintraege
+  for update
+  to authenticated
+  using ((select public.ist_admin()))
+  with check ((select public.ist_admin()));
+
+drop policy if exists "FAQ Admin löscht" on public.faq_eintraege;
+create policy "FAQ Admin löscht"
+  on public.faq_eintraege
+  for delete
+  to authenticated
+  using ((select public.ist_admin()));
+
+-- 17.4 Sicht für die Website (Ä59, E70, E71)
+-- Fünf Spalten, nur sichtbare Zeilen, sortiert nach Seite, Reihenfolge und
+-- Nummer. Läuft mit den Rechten der fragenden Person (security_invoker);
+-- die Bedingung steht hier noch einmal, damit auch der Admin über die Sicht
+-- nur Sichtbares bekommt. create or replace view: wiederholbar.
+create or replace view public.faq_sichtbar
+with (security_invoker = true)
+as
+select
+  f.seite,
+  f.frage,
+  f.antwort,
+  f.link_text,
+  f.link_ziel
+from public.faq_eintraege f
+where f.sichtbar
+order by f.seite, f.sortierung, f.faq_id;
+
+revoke all    on public.faq_sichtbar from public, anon, authenticated;
+grant  select on public.faq_sichtbar to   anon, authenticated;
+-- service_role bekommt von Supabase standardmäßig Reste (REFERENCES, TRIGGER, TRUNCATE) auf neue Sichten; hier ausdrücklich entzogen (22.15: service_role nichts)
+revoke all    on public.faq_sichtbar from service_role;
+
+commit;

@@ -1672,3 +1672,9 @@ a.banner-leiste__link:focus-visible{outline:2px solid currentColor;outline-offse
    Ink auf Blush (12,04:1), auf Noir-Seiten ebenso, damit der Kontrast in beiden Varianten gleich bleibt. */
 .produkt-marke{display:inline-block;margin-left:4px;padding:3px 8px;border-radius:99px;background:var(--blush);color:var(--ink);
   font:500 9.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;vertical-align:middle}
+
+/* 32) FAQ im Admin (CMS light, Baustein C, js/app.js 10f): Das Antwortfeld ist ein Textfeld; .field (Abschnitt 16) deckt nur Eingabefelder
+   und Auswahllisten ab. Die übrigen Bausteine (Liste, Formular, Aktionen) nutzen die Klassen des Banner-Tabs (Abschnitt 30). */
+.field textarea{width:100%;min-height:140px;padding:12px 14px;border:1px solid rgba(21,18,19,.4);border-radius:10px;background:#fff;color:var(--ink);font:400 16px/1.5 var(--sans);resize:vertical}
+.field textarea:hover{border-color:var(--ink)}
+.field textarea[aria-invalid="true"]{border-color:var(--ox);box-shadow:0 0 0 1px var(--ox)}

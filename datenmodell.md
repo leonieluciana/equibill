@@ -1,6 +1,6 @@
 # EquiBill – Datenmodell Shop
 
-**Version 1.11 · Stand 14.12.2026 (CMS light, Baustein A: Produktfelder, drei neue Spalten in `produkte`, Kap. 6.2, 22.14; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.10 vom 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
+**Version 1.12 · Stand 14.12.2026 (CMS light, Baustein C: FAQ-Verwaltung, neue Tabelle `faq_eintraege`, Kap. 6.14, 22.15; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.11 vom 14.12.2026 (CMS light, Baustein A: Produktfelder, drei neue Spalten in `produkte`, Kap. 6.2, 22.14; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.10 vom 14.12.2026 (CMS light, Baustein B: Banner, neue Tabelle `banner`, Kap. 6.13, 22.13; vollständig umgesetzt am 14.12.2026: Datenbank getestet, Verwaltung und Website von Claude geprüft); 1.9 vom 10.12.2026 (Tag 54: Kontaktformular im Chat, neue Tabelle `kontaktanfragen`; vollständig umgesetzt und online getestet: Datenbank, Funktion `chat` Fassung 1.2, Chatfenster, Datenschutzseite und Verwaltung); 1.8 vom 10.12.2026 (Kosten-Dashboard für den Chatbot: sechs neue Spalten in `chat_protokoll`, Funktion `chat_auswerten` erweitert; Datenbankteil in Supabase umgesetzt und getestet, Funktion `chat` und Website noch nicht online); 1.7 vom 09.12.2026 (Chat-Kennzahlen für die Verwaltung, Funktion `chat_auswerten`, in Supabase umgesetzt und getestet); 1.6 vom 09.12.2026 (Chat-Protokoll für den Chatbot, Tag 53, in Supabase umgesetzt und getestet); 1.5 vom 09.12.2026 (Kennzahl „Ansicht → Warenkorb“ je Sitzung); 1.4 vom 04.12.2026 (Tag 50, Statistik im Shop mit Bonus „Kasse begonnen“) · Status: 5 von 9 Shop-Tabellen in Supabase umgesetzt, Rest geplant; Bestellen als Gast und mit Konto über eine Datenbankfunktion (Kap. 22.9); Statistik mit Einwilligung umgesetzt, getestet und online (Tabelle `ereignisse`, Kap. 6.10, 22.10)**
 
 > Dieses Dokument beschreibt die Datenstruktur des EquiBill-Shops. Seit Version 1.1 (Tag 48) laufen 5 der 9 Tabellen als Datenbank bei Supabase (Region Frankfurt), mit Login, Rollen und Zugriffsregeln (Kap. 22). Die übrigen 4 Tabellen sind weiterhin nur geplant. Es gibt **keine** Zahlungsintegration und keine echten Kundendaten. Alle Unternehmen, Personen, Preise, Bestellungen, Zahlungen und Transaktionsnummern in diesem Dokument sind **fiktiv**.
 
@@ -44,7 +44,7 @@ Verbindliche Regeln zum Umgang mit diesem Dokument stehen in `CLAUDE.md`, Kap. 1
 | Stand | 14.12.2026 |
 | Anlass | Weiterbildung KI-Managerin (DSP Academy), Baustein 3, Tag 47 (Modell), Tag 48 (Supabase, Login und Rollen), Tag 50 (Statistik im Shop) und Tag 53 (Chatbot im Shop) |
 | Zieldatenbank | PostgreSQL bei **Supabase**, Projekt `equibill`, Region Central EU (Frankfurt), kostenloser Tarif (Kursentscheidung Tag 48) |
-| Umfang | 9 Shop-Tabellen mit 110 Spalten (seit 1.11, vorher 107), davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung |
+| Umfang | 9 Shop-Tabellen mit 110 Spalten (seit 1.11, vorher 107), davon 5 in Supabase (E15); dazu seit 1.3 die Statistik-Tabelle `ereignisse` mit 11 Spalten (E26), ohne Verbindung zu den Shop-Tabellen; seit 1.6 die Protokoll-Tabelle `chat_protokoll` mit 16 Spalten (E36, E47), ebenfalls ohne Verbindung; seit 1.9 (geplant) die Tabelle `kontaktanfragen` mit 9 Spalten (E51), ebenfalls ohne Verbindung; seit 1.10 die Tabelle `banner` mit 11 Spalten (E57), ebenfalls ohne Verbindung; seit 1.12 (geplant) die Tabelle `faq_eintraege` mit 10 Spalten (E69), ebenfalls ohne Verbindung |
 | Status | teilweise umgesetzt (Kap. 22); `zahlungen`, `produktversionen`, `produktdateien`, `abonnements` geplant |
 
 ## 2. Projektbeschreibung
@@ -104,6 +104,7 @@ Das Sortiment in den Beispieldaten entspricht dem verbindlichen, vorläufigen Sh
 | 10 | `ereignisse` (seit 1.3) | Statistik: Nutzung des Shops nach Einwilligung, 30 Tage | 11 | `ereignis_id` |
 | 11 | `chat_protokoll` (seit 1.6) | Chatbot: Protokoll je Antwort (Gesprächs-ID, Tokens, Kosten, Status, Antwortzeit; seit 1.8 auch Modell, Anweisungsfassung, Seite, Geräteart, Cache-Tokens), 30 Tage | 16 | `chat_id` |
 | 12 | `kontaktanfragen` (seit 1.9) | Chatbot: Kontaktanfragen von Besuchern, die einen Menschen sprechen möchten (Name, E-Mail, Anliegen, Status), erledigt 30 Tage, offen 90 Tage | 9 | `anfrage_id` |
+| 14 | `faq_eintraege` (seit 1.12) | CMS light: häufige Fragen der Startseite und der Software-Seite (Frage, Antwort als Text, optional ein Link, Reihenfolge, sichtbar) | 10 | `faq_id` |
 | 13 | `banner` (seit 1.10) | CMS light: ein zeitgesteuerter Hinweisstreifen oben auf Start-, Software-, Shop- und Produktseiten (Text, optional Link, Design, Zeitraum, aktiv) | 11 | `banner_id` |
 
 **Leseweise in einem Satz:** Eine *Kategorie* enthält *Produkte*; ein Download-Produkt hat *Versionen* mit *Dateien*; ein *Kunde* gibt *Bestellungen* auf, die aus *Bestellpositionen* bestehen und über *Zahlungen* bezahlt (und ggf. erstattet) werden; eine Software-Position begründet ein *Abonnement*, dessen spätere Abrechnungen wieder als Bestellpositionen erscheinen.
@@ -408,6 +409,25 @@ Sichtbar für Besucher ist ein Banner nur, wenn `aktiv = true` **und** `start_am
 
 **Bewusst nicht in der Tabelle:** Bild, HTML, freie Farben, CSS, Skript, Personendaten, Zugangsdaten.
 
+### 6.14 `faq_eintraege` (seit 1.12, CMS light, Baustein C)
+
+Zweck: Der Admin pflegt die häufigen Fragen der **Startseite** und der **Software-Seite** (E69, E70). Eine Zeile = **eine Frage mit Antwort**. Besucher sehen nur Zeilen mit `sichtbar = true` (E71). Die Tabelle hat keine Verbindung zu anderen Tabellen und enthält keine Personendaten. Der Chatbot greift **nicht** darauf zu (getrennte Inhalte, `konzept-cms-light.md`).
+
+| Spalte | Datentyp | Schlüssel | Regel | Beispielwert | Erklärung |
+|---|---|---|---|---|---|
+| `faq_id` | `INTEGER GENERATED ALWAYS AS IDENTITY` | PK | Pflicht, NOT NULL, automatisch | `1` | laufende Nummer |
+| `seite` | `TEXT` | – | Pflicht, NOT NULL, CHECK in (`startseite`, `software`) | `software` | auf welcher Seite die Frage erscheint (E70) |
+| `frage` | `TEXT` | – | Pflicht, NOT NULL, CHECK 5 bis 200 Zeichen, ohne Zeilenumbruch, ohne spitze Klammern | `Gibt es eine Testphase?` | die Frage (Überschrift des Aufklappers) |
+| `antwort` | `TEXT` | – | Pflicht, NOT NULL, CHECK 5 bis 1.000 Zeichen, Absätze (Leerzeile) erlaubt, ohne spitze Klammern | `Das ist noch nicht entschieden.` | die Antwort; nur Text, kein HTML (E72) |
+| `link_text` | `TEXT` | – | optional (NULL), sonst CHECK 2 bis 40 Zeichen, ohne Zeilenumbruch und spitze Klammern | `Zur interaktiven Demo` | Beschriftung des einen Links unter der Antwort |
+| `link_ziel` | `TEXT` | – | optional (NULL), sonst gleiches Format wie beim Banner: relativ (`software.html#demo`, `shop.html`, `produkte/….html`, ohne `..`) oder `https://…`; `link_text` und `link_ziel` gehören zusammen | `software.html#demo` | Ziel des Links (E72) |
+| `sortierung` | `INTEGER` | – | Pflicht, NOT NULL, DEFAULT 100, CHECK 0 bis 9999 | `10` | Reihenfolge **innerhalb der Seite**, kleiner = weiter vorn; bei Gleichstand die kleinere `faq_id` (E70) |
+| `sichtbar` | `BOOLEAN` | – | Pflicht, NOT NULL, DEFAULT `false` | `true` | Schalter des Admins; `false` = Entwurf oder ausgeblendet, nie öffentlich (E71) |
+| `erstellt_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()` | `2026-12-14 10:00:00+01` | von der Datenbank vergeben |
+| `geaendert_am` | `TIMESTAMPTZ` | – | Pflicht, NOT NULL, DEFAULT `now()`, bei jeder Änderung per Trigger neu gesetzt | `2026-12-14 11:00:00+01` | Zeitpunkt der letzten Änderung |
+
+**Bewusst nicht in der Tabelle:** HTML, Bilder, mehrere Links, Kategorien, Personendaten, Zugangsdaten. Die FAQ „Werden Daten von mir gespeichert?“ steht **nicht** in der Tabelle, sondern fest im HTML der Startseite (E73).
+
 ---
 
 ---
@@ -512,6 +532,7 @@ erDiagram
     %% seit 1.6: chat_protokoll steht ebenfalls bewusst ohne Beziehung (E36)
     %% seit 1.9: kontaktanfragen steht ebenfalls bewusst ohne Beziehung (E51)
     %% seit 1.10: banner steht ebenfalls bewusst ohne Beziehung (E57)
+    %% seit 1.12: faq_eintraege steht ebenfalls bewusst ohne Beziehung (E69)
 
     kategorien {
         int kategorie_id PK "automatisch"
@@ -619,6 +640,19 @@ erDiagram
         timestamptz start_am "Default now"
         timestamptz ende_am "optional, nach Start"
         boolean aktiv "Default false"
+        timestamptz erstellt_am "Default now"
+        timestamptz geaendert_am "Trigger"
+    }
+
+    faq_eintraege {
+        int faq_id PK "automatisch"
+        text seite "startseite oder software"
+        text frage "Pflicht, 5 bis 200"
+        text antwort "Pflicht, 5 bis 1000"
+        text link_text "optional, 2 bis 40"
+        text link_ziel "optional, relativ oder https"
+        int sortierung "0 bis 9999, Default 100"
+        boolean sichtbar "Default false"
         timestamptz erstellt_am "Default now"
         timestamptz geaendert_am "Trigger"
     }
@@ -839,6 +873,12 @@ Bewusste Momentaufnahmen in diesem Modell:
 | E66 | **Sortierung nur für die Shop-Seite** (Entscheidung der Teilnehmerin): ganze Zahl 0 bis 9999, kleiner = weiter vorn, bei Gleichstand kleinere `produkt_id`; Standard 100 (neue Produkte stehen hinten). Die Website ordnet die Karten auf `shop.html` nach der Sicht neu; Startseiten-Teaser, Software-Seite und Tarife bleiben unverändert. Vorbelegung der 8 vorhandenen Produkte nach heutiger Reihenfolge (Manage Basic 10, Professional 11, Business 12, Tournament Planner 20, Rider Portfolio 30, Horse Portfolio 40, Social Media Kit 50, Equestrian Business Kit 60), nur dort, wo noch der Standardwert 100 steht | Das beschlossene Startseitenkonzept (Teaser: Tournament Planner und Rider Portfolio) bleibt unberührt; ohne Antwort der Datenbank gilt die Reihenfolge im HTML als Rückfall |
 | E67 | **Kennzeichen „Neu“ und „Bestseller“:** zwei Ja/Nein-Felder, beide zugleich möglich; Marke auf Shop-Karte und Produktseite (Entscheidung der Teilnehmerin). Rein redaktionell: keine Wirkung auf Preis, Bestellung oder Statistik. Der Text der Marke steht fest im Code, nie als Freitext aus der Datenbank | Feste Liste statt freiem Text (Schutz vor Code-Einschleusung, einheitliche Darstellung); nichts erfinden: ob etwas „Bestseller“ ist, entscheidet die Redaktion, die Datenbank behauptet es nicht aus Verkaufszahlen |
 | E68 | **Rechte und Sicht:** `grant insert` und `grant update` für `authenticated` um die drei Spalten ergänzt (die Zugriffsregeln, nur der Admin, bleiben unverändert); die Sicht `shop_produkte` bekommt die drei Spalten **hinten** angefügt (kein Umbenennen oder Entfernen). Jede Anzeige läuft weiter über die Sicht, Besucher sehen weiter nur verfügbare Produkte | Zwei Schlösser (22.4); `create or replace view` erlaubt nur Spalten am Ende |
+| E69 | **FAQ als eigenständige Tabelle `faq_eintraege`** (CMS light, 1.12), ohne Fremdschlüssel; 10 Spalten (Kap. 6.14). Es gibt bisher keine FAQ-Daten in der Datenbank (die Fragen stehen im HTML); keine vorhandene Tabelle wird geändert. **FAQ und Chatbot bleiben getrennt:** der Chat liest die Tabelle nicht, seine Systemanweisung und Schutzregeln sind über Inhaltsfelder nicht erreichbar | Gleiche Linie wie E57; Trennung gemäß `konzept-cms-light.md`, damit ein redaktioneller Text nie Anweisungen an die KI enthalten kann |
+| E70 | **Zwei Seiten, Reihenfolge je Seite:** `seite` ist `startseite` oder `software` (feste Liste, Prüfregel); `sortierung` 0 bis 9999 (Standard 100) gilt innerhalb einer Seite, bei Gleichstand die kleinere `faq_id`. Im Admin wählt man je Eintrag die Seite | Die beiden vorhandenen FAQ-Bereiche (Entscheidung der Teilnehmerin, 14.12.2026); weitere Seiten brauchen eine neue Freigabe |
+| E71 | **Sichtbar ja/nein, Entwurf ist Standard:** Besucher und Kunden sehen nur Zeilen mit `sichtbar = true` (Zugriffsregel **und** Sicht `faq_sichtbar`); `sichtbar = false` ist nie öffentlich. Der Admin darf eintragen, ändern und **löschen** (Löschen ist hier erlaubt, weil FAQ keine Kaufdaten sind, E57-Linie; die Verwaltung fragt vorher nach). `service_role` nichts | Zwei Schlösser (22.4); Kap. 16 (keine Löschung von Kaufdaten) bleibt unberührt |
+| E72 | **Nur Text, optional ein Link:** `frage` einzeilig, `antwort` mit Absätzen; kein HTML, keine spitzen Klammern (Prüfregel), Ausgabe nur mit `textContent`; ein Link mit Beschriftung, Ziel nur relativ oder `https://` (Format wie beim Banner, Prüfung in der Datenbank **und** im Browser), externe Links mit `rel="noopener"`. **Preise und Zahlen im Antworttext sind redaktioneller Text und ziehen nicht automatisch nach** (die Verwaltung weist darauf hin; maßgeblich sind die Preise aus der Datenbank) | Schutz vor XSS (Prinzip der festen Liste wie E52, E60); Inline-Links im Fließtext entfallen bewusst, dafür steht der Link unter der Antwort |
+| E73 | **Fest im HTML bleibt:** die FAQ „Werden Daten von mir gespeichert?“ der Startseite (Markierung `data-faq-fest`). Sie wird weder aus der Datenbank überschrieben noch angezeigt, damit sie nicht von `datenschutz.html`, Einwilligungshinweis und Chat-Hinweis abweichen kann (Regel „Datenschutzerklärung aktuell halten“, `CLAUDE.md` Kap. 10). **Rückfall:** Ohne JavaScript, ohne Antwort der Datenbank oder wenn für die Seite **keine** sichtbare Zeile vorhanden ist, bleibt das HTML unverändert stehen. Gibt es sichtbare Zeilen, ersetzen sie die übrigen HTML-Fragen; die festen stehen danach | Ein leeres FAQ ist keine sinnvolle Seite; daher lässt sich über die Tabelle nie alles ausblenden (Grenze der Verwaltung, in der Verwaltung benannt) |
+| E74 | **Datenschutz und Start:** keine Personendaten, kein Browser-Speicher, keine Einwilligung nötig; die Startseite und die Software-Seite laden schon heute Daten aus Supabase (Preise, E62), es entsteht **kein neuer Datenfluss**. `datenschutz.html` nennt die FAQ im Absatz zu Preisen, Verfügbarkeit und Banner, danach Stand-Datum. **Startdaten:** 15 Fragen (5 Startseite, 10 Software) werden aus dem HTML nach `supabase/seed.sql` übernommen; Inline-Links wandern in den Link unter der Antwort, Wortlaut sonst unverändert (Abgleich Zeile für Zeile). Der Seed läuft **einmal** (Abgleich über `seite` und `frage`) | `CLAUDE.md` Kap. 10; `konzept-cms-light.md` Kap. 6 |
 
 ---
 
@@ -1415,6 +1455,31 @@ Nicht destruktiv: keine Tabelle, Spalte, Prüfregel, kein Recht auf `chat_protok
 
 **Tests (10.12.2026, `supabase/tests_chat.sql`, Teil 12 im SQL Editor ausgeführt):** 5A (anon) Aufruf verboten: ok. 5B (authenticated, nicht Admin) `EB_ZUGRIFF`: ok. 5C (authenticated mit Admin-Konto): JSON mit `kennzahlen`, `status`, `verlauf`; 29 Anfragen (28 beantwortet, 1 Mengenbremse, 0 Fehler), 2 Gespräche, 82.110 Tokens ein und 3.240 aus, Kosten 9.843 Millionstel Dollar (352 je Antwort, 9.843 / 28 stimmt), Antwortzeit Mittel 1.514 ms, 95 % in 1.977 ms; alles an einem Tag (09.12.2026). Zahlen plausibel, nicht Zeile für Zeile mit dem Table Editor verglichen; `tage` = 14 (`EB_EINGABE`) nicht getestet. Tab „Chatbot“ in `admin.html` mit Anmeldung noch nicht angesehen.
 
+### Version 1.12 (14.12.2026, CMS light, Baustein C: FAQ-Verwaltung)
+
+**Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 17, `seed.sql`, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: Antwort als Text mit optional einem Link, Datenschutz-FAQ bleibt fest im HTML, FAQ auf Startseite und Software-Seite.
+
+| Nr. | Änderung | Art | Entscheidung |
+|---:|---|---|---|
+| Ä57 | Neue Tabelle `faq_eintraege` mit 10 Spalten, Prüfregeln und Trigger für `geaendert_am` (Kap. 6.14) | neue Tabelle, ohne Auswirkung auf vorhandene Tabellen | E69, E70 |
+| Ä58 | Rechte und Zugriffsregeln: Besucher lesen nur sichtbare Zeilen; Admin liest, trägt ein, ändert, löscht; `service_role` nichts (22.15) | neue Rechte | E71 |
+| Ä59 | Neue Sicht `faq_sichtbar` (sichtbare Zeilen, sortiert) | neue Sicht | E70, E71 |
+| Ä60 | Startdaten: 15 Fragen aus dem HTML (`seed.sql`) | Daten | E74 |
+| Ä61 | Verwaltung: neuer Tab „FAQ“ (anlegen, bearbeiten, Seite, Reihenfolge, sichtbar, löschen mit Rückfrage) | Website | E71, E72 |
+| Ä62 | Website: FAQ-Bereiche von Startseite und Software-Seite aus der Datenbank, HTML als Rückfall; Markierung `data-faq-fest` für die Datenschutz-FAQ | Website | E72, E73 |
+| Ä63 | ER-Diagramm (Kap. 10) um `faq_eintraege` ergänzt, ohne Beziehung; HTML-Ansicht nachziehen; `datenschutz.html` ergänzen und Stand-Datum setzen | Dokumentation | E74 |
+
+**Status: Datenbankteil (Ä57–Ä60) am 14.12.2026 umgesetzt (`schema.sql` Teil 17 und FAQ-Startdaten in `seed.sql`, je im SQL Editor ohne Fehlermeldung) und getestet. Verwaltung, Website und HTML-Ansicht (Ä61–Ä63) ebenfalls am 14.12.2026 umgesetzt.**
+
+**Prüfung Verwaltung und Website (14.12.2026):** Tab „FAQ“ ohne Login nur als Layout geprüft (Eintrag von Hand eingesetzt, 1024 px, Konsole ohne Fehler). Startseite und Software-Seite: Die Fragen kommen aus der Datenbank (Beleg: Linktexte „Zum Tarifvergleich“, „Zur interaktiven Demo“, „Zum Shop“ aus der Sicht statt aus dem HTML), Datenschutz-FAQ steht fest am Ende, Startseite 6 und Software-Seite 10 Fragen, kein horizontales Scrollen bei 1024 px, keine Konsolenfehler. **Nicht geprüft:** Speichern, Ein- und Ausblenden und Löschen im Admin gegen die Datenbank, Rückfall bei Seite ohne sichtbare Frage, Verhalten bei Datenbankausfall (nur im Code). Bei 320 px: Software-Seite mit 10 Fragen und der Tab „FAQ“ (Eintrag von Hand eingesetzt) ohne horizontales Scrollen; Startseite und Tab bei 768 und 1440 px nicht geprüft.
+
+**Tests (14.12.2026, `supabase/tests_cms.sql`, Rolle postgres; 17B und 17C melden ihr Ergebnis als rote Fehlermeldung und lassen keine Daten zurück):**
+- **17V** (Vorher/Nachher, Bildschirmfoto): vor Teil 17 `tabelle_faq` NULL, 8 Produkte, Preissumme 32941, Prüfsumme `9fc860b9cec22aeb5f5f3cf6bdf5667c`, 17 Bestellungen, 36 Positionen (Spalte `banner` im Bild abgeschnitten); nach Teil 17 laut Teilnehmerin „passt“ (Nachher-Zeile nicht als Bild vorgelegt).
+- **17A** (nur lesen, Ausgabe im Wortlaut): 10 Spalten wie in Kap. 6.14, 7 Prüfregeln, RLS an, 5 Zugriffsregeln, `anon` nur `SELECT`, `authenticated` nur `SELECT` und `DELETE` (INSERT und UPDATE nur als Spaltenrechte, keine für `faq_id`, `erstellt_am`, `geaendert_am`), Sicht mit 5 Spalten. **Abweichung:** `service_role` hatte auf der Sicht `faq_sichtbar` die von Supabase automatisch vergebenen Reste REFERENCES, TRIGGER, TRUNCATE (kein SELECT); mit `revoke all … from service_role` entzogen (jetzt in `schema.sql` Teil 17), Gegenprobe: keine Zeile mehr für `faq_sichtbar`. Dieselben Reste stehen unverändert auf `banner_aktuell` und `shop_produkte` (ohne Wirkung, nicht angefasst). Die Anzeige `\n` in den Prüfregeln ist nur die Darstellung des SQL Editors (Beleg: die Startdaten mit „n“ und „r“ wurden angenommen).
+- **17D** (Startdaten, Bildschirmfoto): 15 Zeilen (5 Startseite, 10 Software), alle sichtbar, keine doppelten Paare, keine spitzen Klammern, Datenschutz-FAQ 0, 4 mit Link, Reihenfolge 10–50 und 10–100.
+- **17B** (Besucher, Kunde, Admin): E1–E15 im Wortlaut ok (Besucher sieht nur sichtbare Fragen, Entwurf auch direkt in der Tabelle unsichtbar, Eintragen, Ändern, Löschen verboten; Kunde sieht nur Sichtbares, ändert und löscht 0, Eintragen verboten; Admin sieht den Entwurf, trägt 1 ein, ändert 1, löscht 1). **E16** meldete zunächst „anderer Fehler“: `faq_id` ist `generated always as identity`, die Datenbank lehnt die Änderung schon vor der Rechteprüfung ab (Erwartung des Tests falsch, nicht die Datenbank). Test angepasst, E17 (`erstellt_am`) ergänzt; zweiter Lauf von der Teilnehmerin als „Alles ok“ gemeldet (E1–E17, Ausgabe nicht im Wortlaut vorgelegt).
+- **17C** (Prüfregeln): von der Teilnehmerin als „Alles ok“ gemeldet, F1–F18 abgelehnt, G1–G6 angenommen (Ausgabe nicht im Wortlaut vorgelegt).
+
 ### Version 1.11 (14.12.2026, CMS light, Baustein A: Produktfelder)
 
 **Änderung** (zuerst dokumentiert; danach `schema.sql` Teil 16, Verwaltung, Website). Grundlage: `konzept-cms-light.md`, Entscheidungen der Teilnehmerin vom 14.12.2026: Archivieren ohne neue Spalte, Sortierung nur für den Shop, Kennzeichen auf Shop-Karte und Produktseite.
@@ -1820,3 +1885,25 @@ Grundlage: `konzept-cms-light.md`. Die Zugriffsregeln von `produkte` bleiben **u
 | Datenschutz | keine Personendaten, kein neuer Dienst, kein Browser-Speicher: keine Änderung an `datenschutz.html` nötig |
 
 **Letzter Check vor dem Ausführen** (Test als `anon`, als `authenticated` ohne und mit Rolle `admin`): Besucher sieht die neuen Spalten über die Sicht nur bei verfügbaren Produkten · Besucher und Kunde ändern 0 Zeilen und bekommen bei Spaltenänderung ohne Regel einen Fehler bzw. 0 Zeilen · Admin ändert `sortierung`, `ist_neu`, `ist_bestseller` · `sortierung` −1 und 10000 werden abgelehnt · NULL in den neuen Spalten wird abgelehnt · vorhandene Produkte, Preise und Bestellungen sind unverändert (Zeilenzahl, Preise vor und nach) · keine Testdaten bleiben zurück (`supabase/tests_cms.sql`, Tests 16A bis 16D).
+
+### 22.15 FAQ: Tabelle `faq_eintraege` und Sicht `faq_sichtbar` (seit 1.12, CMS light, Baustein C)
+
+Grundlage: `konzept-cms-light.md`. Die Website liest die FAQ **nur** aus der Sicht `faq_sichtbar` (Spalten `seite`, `frage`, `antwort`, `link_text`, `link_ziel`; nur `sichtbar = true`, sortiert nach `seite`, `sortierung`, `faq_id`). Die Sicht läuft mit den Rechten der fragenden Person (`security_invoker = true`), deshalb gilt die Zugriffsregel der Tabelle.
+
+| Rolle | `select` | `insert` | `update` | `delete` |
+|---|---|---|---|---|
+| `anon` (Besucher) | nur sichtbare Zeilen (Regel) | nein | nein | nein |
+| `authenticated` (Kunde) | nur sichtbare Zeilen (Regel) | nein | nein | nein |
+| `authenticated` mit Rolle `admin` | alle Zeilen (`ist_admin()`) | ja | ja | ja |
+| `service_role` | nein | nein | nein | nein |
+
+| Thema | Regel |
+|---|---|
+| Zwei Schlösser | Rechte (`grant`) **und** Zugriffsregeln (RLS), Admin-Prüfung über `public.ist_admin()` (22.6); eintragen und ändern nur die redaktionellen Spalten (`seite`, `frage`, `antwort`, `link_text`, `link_ziel`, `sortierung`, `sichtbar`), nie `faq_id`, `erstellt_am`, `geaendert_am` |
+| Eintragen und Ändern | nur der Admin, mit seinem Login direkt in die Tabelle; Prüfregeln sind das Sicherheitsnetz (Längen, Seite aus fester Liste, Linkformat, spitze Klammern) |
+| Anzeigen | Frage und Antwort nur mit `textContent` (Absätze aus Leerzeilen), Link nur nach erneuter Prüfung des Formats im Browser (E72) |
+| Rückfall | Keine sichtbare Zeile für die Seite oder keine Antwort: HTML bleibt (E73) |
+| Datenschutz | keine Personendaten; Absatz in `datenschutz.html` ergänzen (E74) |
+| Daten | nur erfundene Demo-Texte (Startdaten aus dem HTML, E74) |
+
+**Geplante Tests** (`supabase/tests_cms.sql`, Reihe 17, als `anon`, als `authenticated` ohne und mit Rolle `admin`; rückgängig gemacht): **17V** Vorher/Nachher (nichts Vorhandenes verändert) · **17A** Struktur, Prüfregeln, Rechte, Sicht (nur lesen) · **17B** Besucher sieht nur sichtbare Zeilen, Entwurf unsichtbar (Gegenprobe) · Besucher und Kunde können nicht eintragen, ändern, löschen · Admin kann eintragen, ändern, löschen · **17C** zu kurze und zu lange Frage und Antwort, spitze Klammern, Zeilenumbruch in der Frage, unbekannte Seite, Link mit `javascript:`, `http://`, `..` und Link ohne Linktext, Sortierung −1 und 10000 werden abgelehnt · **17D** Startdaten: 15 Zeilen (5 und 10), keine doppelten Paare aus `seite` und `frage`, keine spitzen Klammern.

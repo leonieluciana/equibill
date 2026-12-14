@@ -107,6 +107,7 @@
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-chat" aria-controls="adm-chat" aria-selected="false" tabindex="-1">Chatbot</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
           <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-banner" aria-controls="adm-banner" aria-selected="false" tabindex="-1">Banner</button>
+          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-faq" aria-controls="adm-faq" aria-selected="false" tabindex="-1">FAQ</button>
         </div>
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
@@ -386,6 +387,61 @@
             <div class="banner-form__aktionen banner-form__breit">
               <button class="btn" type="submit" data-banner-speichern>Speichern</button>
               <button class="textlink" type="button" data-banner-abbrechen hidden>Abbrechen</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="verwaltung__bereich" id="adm-faq" role="tabpanel" aria-labelledby="tab-adm-faq" hidden>
+          <h2 class="checkout__title" id="adm-faq-titel">FA<em>Q</em></h2>
+          <p class="verwaltung__intro">Die häufigen Fragen auf der <strong>Startseite</strong> und der <strong>Software-Seite</strong>. Antworten sind reiner Text (Absätze durch eine Leerzeile) mit optional <strong>einem</strong> Link unter der Antwort. Die Reihenfolge gilt je Seite: kleiner heißt weiter vorn. Ohne Häkchen bei „sichtbar“ ist eine Frage ein Entwurf und nie öffentlich. Blendest du <strong>alle</strong> Fragen einer Seite aus, zeigt die Website wieder die ursprünglichen Fragen aus dem HTML. <strong>Preise und Zahlen im Antworttext ziehen nicht automatisch nach</strong>; maßgeblich sind die Preise aus dem Tab „Produkte“. Die Frage „Werden Daten von mir gespeichert?“ bleibt fest auf der Startseite und ist hier nicht änderbar, damit sie zur Datenschutzerklärung passt.</p>
+          <p class="konto__status" role="status" aria-live="polite" data-faq-status></p>
+          <ul class="verwaltung__produkte banner-liste" data-faq-liste aria-label="Fragen"></ul>
+
+          <h3 class="verwaltung__name banner-form__titel" id="faq-form-titel" data-faq-formtitel>Neue Frage</h3>
+          <form class="banner-form" data-faq-form novalidate aria-labelledby="faq-form-titel">
+            <div class="field">
+              <label for="faq-seite">Seite</label>
+              <select id="faq-seite" data-ff="seite">
+                <option value="startseite">Startseite</option>
+                <option value="software">Software-Seite</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="faq-sort">Reihenfolge (0 bis 9999)</label>
+              <input type="number" id="faq-sort" min="0" max="9999" step="1" inputmode="numeric" data-ff="sort" aria-describedby="faq-sort-fehler">
+              <p class="field__error" id="faq-sort-fehler" data-ff-fehler="sort"></p>
+            </div>
+            <div class="field banner-form__breit">
+              <label for="faq-frage">Frage</label>
+              <input type="text" id="faq-frage" maxlength="200" autocomplete="off" data-ff="frage" aria-describedby="faq-frage-hinweis faq-frage-fehler">
+              <p class="field__hint" id="faq-frage-hinweis">5 bis 200 Zeichen, eine Zeile, nur Text (keine spitzen Klammern).</p>
+              <p class="field__error" id="faq-frage-fehler" data-ff-fehler="frage"></p>
+            </div>
+            <div class="field banner-form__breit">
+              <label for="faq-antwort">Antwort</label>
+              <textarea id="faq-antwort" rows="6" maxlength="1000" data-ff="antwort" aria-describedby="faq-antwort-hinweis faq-antwort-fehler"></textarea>
+              <p class="field__hint" id="faq-antwort-hinweis">5 bis 1.000 Zeichen, nur Text (kein HTML, keine spitzen Klammern). Eine Leerzeile trennt Absätze.</p>
+              <p class="field__error" id="faq-antwort-fehler" data-ff-fehler="antwort"></p>
+            </div>
+            <div class="field">
+              <label for="faq-linktext">Linktext (optional)</label>
+              <input type="text" id="faq-linktext" maxlength="40" autocomplete="off" data-ff="linktext" aria-describedby="faq-linktext-fehler">
+              <p class="field__error" id="faq-linktext-fehler" data-ff-fehler="linktext"></p>
+            </div>
+            <div class="field">
+              <label for="faq-linkziel">Link-Ziel (optional)</label>
+              <input type="text" id="faq-linkziel" maxlength="200" autocomplete="off" spellcheck="false" data-ff="linkziel" aria-describedby="faq-linkziel-hinweis faq-linkziel-fehler">
+              <p class="field__hint" id="faq-linkziel-hinweis">Eine Seite dieser Website (z.&nbsp;B. <code>software.html#tarife</code>) oder eine Adresse mit <code>https://</code>. Linktext und Link-Ziel gehören zusammen.</p>
+              <p class="field__error" id="faq-linkziel-fehler" data-ff-fehler="linkziel"></p>
+            </div>
+            <label class="check banner-form__breit">
+              <input type="checkbox" data-ff="sichtbar">
+              <span>Sichtbar (ohne Häkchen ist die Frage ein Entwurf und nie öffentlich)</span>
+            </label>
+            <p class="konto__status banner-form__breit" role="status" aria-live="polite" data-faq-formstatus></p>
+            <div class="banner-form__aktionen banner-form__breit">
+              <button class="btn" type="submit" data-faq-speichern>Speichern</button>
+              <button class="textlink" type="button" data-faq-abbrechen hidden>Abbrechen</button>
             </div>
           </form>
         </section>

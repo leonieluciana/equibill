@@ -567,3 +567,311 @@ begin
   raise exception '%', r;
 end $test$;
 rollback;
+
+
+-- =====================================================================
+-- BAUSTEIN C: FAQ (schema.sql Teil 17 + seed.sql FAQ-Startdaten,
+-- datenmodell.md 1.12, E69–E74)
+-- Status: am 14.12.2026 ausgeführt, 17V, 17A, 17B, 17C, 17D bestanden (datenmodell.md,
+-- Kap. 21, Version 1.12).
+-- Reihenfolge: 1. Test 17V (VORHER) ausführen und die Zeile notieren
+--              2. schema.sql Teil 17 ausführen
+--              3. Test 17V (NACHHER) ausführen: Spalten 2 bis 6 GLEICH
+--              4. seed.sql, Abschnitt FAQ-Startdaten, ausführen
+--              5. Tests 17A, 17D (nur lesen), dann 17B und 17C
+-- Rolle bei allen: postgres. 17B und 17C melden ihr Ergebnis als rote
+-- Fehlermeldung und lassen keine Daten zurück.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- TEST 17V · Rolle: postgres · nur LESEN · VORHER und NACHHER
+-- Beweist, dass Teil 17 und die Startdaten nichts Vorhandenes verändern.
+-- Erwartet: vorher ist „tabelle_faq“ leer (NULL), nachher „faq_eintraege“.
+-- Alle anderen Spalten vor und nach Teil 17 gleich (Produkte wie nach
+-- Baustein A: 8 Produkte, Preissumme 32941, Prüfsumme
+-- 9fc860b9cec22aeb5f5f3cf6bdf5667c, 17 Bestellungen, 36 Positionen,
+-- sofern du im Admin nichts an Preisen oder „im Shop“ geändert hast).
+-- ---------------------------------------------------------------------
+select
+  to_regclass('public.faq_eintraege')::text as tabelle_faq,
+  (select count(*) from public.produkte)    as produkte,
+  (select sum(preis_cent) from public.produkte) as preissumme,
+  (select md5(string_agg(concat_ws('|', produkt_id, name, coalesce(beschreibung, ''), preis_cent,
+                           kategorie_id, produktart, abrechnungsart,
+                           coalesce(abrechnungsintervall, ''), verfuegbar),
+                 ',' order by produkt_id)) from public.produkte) as pruefsumme,
+  (select count(*) from public.bestellungen)       as bestellungen,
+  (select count(*) from public.bestellpositionen)  as positionen,
+  (select count(*) from public.banner)             as banner;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 17A · Rolle: postgres · nur LESEN · eine Tabelle (nach Teil 17)
+-- Erwartet (nach „pruefung“ sortiert):
+--   regel faq_* (7 Regeln): faq_antwort_laenge, faq_frage_laenge,
+--     faq_link_paar, faq_link_text_laenge, faq_link_ziel_format,
+--     faq_seite, faq_sortierung
+--   rls   RLS an: true
+--   regel-zeilen: 5 Zugriffsregeln (Besucher sehen sichtbare, Admin liest
+--     alle, trägt ein, ändert, löscht)
+--   recht anon: nur SELECT (Tabelle), keine INSERT/UPDATE/DELETE-Zeile
+--   recht authenticated: DELETE, SELECT (Tabelle); INSERT und UPDATE nur als
+--     Spaltenrechte für die 7 redaktionellen Spalten (keine für faq_id,
+--     erstellt_am, geaendert_am)
+--   recht service_role: keine Zeile
+--   spalte … : 10 Spalten, sichtbar boolean default false, sortierung
+--     integer default 100, seite text null:NO usw.
+--   sicht-spalte 1–5: seite, frage, antwort, link_text, link_ziel
+--   sicht-recht: SELECT für anon und authenticated
+-- ---------------------------------------------------------------------
+select 'spalte ' || lpad(ordinal_position::text, 2, '0') || ' ' || column_name as pruefung,
+       data_type || ' default ' || coalesce(column_default, '-') || ' null:' || is_nullable as ergebnis
+from information_schema.columns
+where table_schema = 'public' and table_name = 'faq_eintraege'
+union all
+select 'regel ' || conname, pg_get_constraintdef(oid)
+from pg_constraint
+where conrelid = 'public.faq_eintraege'::regclass and contype = 'c'
+union all
+select 'rls an', relrowsecurity::text from pg_class where oid = 'public.faq_eintraege'::regclass
+union all
+select 'zugriffsregeln', count(*)::text from pg_policies
+where schemaname = 'public' and tablename = 'faq_eintraege'
+union all
+select 'recht-tabelle ' || grantee || ' ' || privilege_type, 'ja'
+from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'faq_eintraege'
+  and grantee in ('anon', 'authenticated', 'service_role', 'public')
+union all
+select 'recht-spalte ' || grantee || ' ' || privilege_type || ' ' || column_name, 'ja'
+from information_schema.column_privileges
+where table_schema = 'public' and table_name = 'faq_eintraege'
+  and grantee in ('anon', 'authenticated', 'service_role', 'public')
+  and privilege_type in ('INSERT', 'UPDATE')
+  and column_name in ('faq_id', 'erstellt_am', 'geaendert_am')
+union all
+select 'sicht-spalte ' || lpad(ordinal_position::text, 2, '0'), column_name
+from information_schema.columns
+where table_schema = 'public' and table_name = 'faq_sichtbar'
+union all
+select 'sicht-recht ' || grantee || ' ' || privilege_type, 'ja'
+from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'faq_sichtbar'
+  and grantee in ('anon', 'authenticated', 'service_role', 'public')
+order by 1;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 17B · Rolle: postgres; wechselt selbst zu anon, Kunde und Admin
+-- „Kunde“ ist eine erfundene Konto-Nummer (angemeldet, nicht Admin); „Admin“
+-- ist das echte Admin-Konto. Es werden keine Namen oder Adressen ausgegeben.
+-- Im Test entstehen zwei Zeilen (ein Entwurf, eine sichtbare), die mit dem
+-- Test zurückgerollt werden. Erwartet: E1–E17 alle „ok“.
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r      text := E'TESTERGEBNIS 17B (Start als ' || current_user || E')\n';
+  adm    uuid;
+  kunde  uuid := gen_random_uuid();
+  n      integer;
+  n_vis  integer;
+  entw   integer;
+  vis    integer;
+begin
+  select konto_id into adm from public.kunden where rolle = 'admin' and konto_id is not null limit 1;
+  if adm is null then
+    raise exception 'Kein Admin-Konto gefunden: Test nicht möglich';
+  end if;
+
+  insert into public.faq_eintraege (seite, frage, antwort, sortierung, sichtbar)
+    values ('software', 'ZZ Testentwurf nicht öffentlich', 'Entwurf nur für den Test.', 9990, false) returning faq_id into entw;
+  insert into public.faq_eintraege (seite, frage, antwort, sortierung, sichtbar)
+    values ('software', 'ZZ Testfrage sichtbar', 'Sichtbare Antwort nur für den Test.', 9991, true) returning faq_id into vis;
+  select count(*) into n_vis from public.faq_eintraege where sichtbar;
+
+  -- ===== Besucher (anon) =====
+  set local role anon;
+  begin
+    select count(*) into n from public.faq_sichtbar;
+    r := r || case when n = n_vis then E'E1 Besucher sieht über die Sicht genau die sichtbaren Fragen: ok\n'
+                   else 'E1 FEHLER, Besucher sieht ' || n || ' statt ' || n_vis || E'\n' end;
+  exception when others then r := r || 'E1 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.faq_sichtbar where frage like 'ZZ Testentwurf%';
+    r := r || case when n = 0 then E'E2 Entwurf ist für Besucher unsichtbar: ok\n'
+                   else E'E2 FEHLER, Besucher sieht den Entwurf\n' end;
+    select count(*) into n from public.faq_sichtbar where frage = 'ZZ Testfrage sichtbar';
+    r := r || case when n = 1 then E'E3 Sichtbare Testfrage ist für Besucher sichtbar: ok\n'
+                   else 'E3 FEHLER, ' || n || E' Treffer\n' end;
+  exception when others then r := r || 'E2/E3 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    select count(*) into n from public.faq_eintraege where not sichtbar;
+    r := r || case when n = 0 then E'E4 Auch direkt aus der Tabelle sieht Besucher keinen Entwurf: ok\n'
+                   else E'E4 FEHLER, Besucher sieht Entwürfe in der Tabelle\n' end;
+  exception when others then r := r || 'E4 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.faq_eintraege (seite, frage, antwort) values ('software', 'ZZ Eindringling', 'Sollte nicht gehen.');
+    r := r || E'E5 anon Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'E5 anon Eintragen verboten: ok\n';
+            when others then r := r || 'E5 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.faq_eintraege set antwort = 'geändert von anon';
+    r := r || E'E6 anon Ändern: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'E6 anon Ändern verboten: ok\n';
+            when others then r := r || 'E6 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.faq_eintraege;
+    r := r || E'E7 anon Löschen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'E7 anon Löschen verboten: ok\n';
+            when others then r := r || 'E7 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== angemeldeter Kunde (nicht Admin) =====
+  perform set_config('request.jwt.claim.sub', kunde::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', kunde::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.faq_eintraege;
+    r := r || case when n = n_vis then E'E8 Kunde sieht nur sichtbare Zeilen, keinen Entwurf: ok\n'
+                   else 'E8 FEHLER, Kunde sieht ' || n || ' statt ' || n_vis || E'\n' end;
+  exception when others then r := r || 'E8 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.faq_eintraege set antwort = 'geändert vom Kunden', sichtbar = false;
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'E9 Kunde ändert 0 Fragen: ok\n'
+                   else 'E9 FEHLER, Kunde änderte ' || n || E' Fragen\n' end;
+  exception when others then r := r || 'E9 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    delete from public.faq_eintraege;
+    get diagnostics n = row_count;
+    r := r || case when n = 0 then E'E10 Kunde löscht 0 Fragen: ok\n'
+                   else 'E10 FEHLER, Kunde löschte ' || n || E' Fragen\n' end;
+  exception when others then r := r || 'E10 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.faq_eintraege (seite, frage, antwort) values ('software', 'ZZ Kundeneintrag', 'Sollte nicht gehen.');
+    r := r || E'E11 Kunde Eintragen: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'E11 Kunde Eintragen durch Regel verboten: ok\n';
+            when others then r := r || 'E11 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  -- ===== Admin =====
+  perform set_config('request.jwt.claim.sub', adm::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', adm::text, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    select count(*) into n from public.faq_eintraege where faq_id = entw;
+    r := r || case when n = 1 then E'E12 Admin sieht auch den Entwurf in der Tabelle: ok\n'
+                   else 'E12 FEHLER, Admin sieht ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'E12 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    insert into public.faq_eintraege (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar)
+      values ('startseite', 'ZZ Admin-Testfrage', 'Antwort des Admins.', 'Zum Shop', 'shop.html', 9992, false);
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'E13 Admin trägt 1 Frage ein: ok\n'
+                   else 'E13 FEHLER, ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'E13 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.faq_eintraege set antwort = 'Neue Antwort des Admins.', sichtbar = true where frage = 'ZZ Admin-Testfrage';
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'E14 Admin ändert genau 1 Frage: ok\n'
+                   else 'E14 FEHLER, ' || n || E' Zeilen\n' end;
+    delete from public.faq_eintraege where frage = 'ZZ Admin-Testfrage';
+    get diagnostics n = row_count;
+    r := r || case when n = 1 then E'E15 Admin löscht genau 1 Frage: ok\n'
+                   else 'E15 FEHLER, ' || n || E' Zeilen\n' end;
+  exception when others then r := r || 'E14/E15 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.faq_eintraege set faq_id = faq_id + 1000 where faq_id = vis;
+    r := r || E'E16 Admin ändert faq_id: FEHLER, war möglich\n';
+  exception when insufficient_privilege or generated_always then r := r || E'E16 Admin kann faq_id nicht ändern (Recht fehlt bzw. Identitätsspalte): ok\n';
+            when others then r := r || 'E16 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  begin
+    update public.faq_eintraege set erstellt_am = now() - interval '1 year' where faq_id = vis;
+    r := r || E'E17 Admin ändert erstellt_am: FEHLER, war möglich\n';
+  exception when insufficient_privilege then r := r || E'E17 Admin kann erstellt_am nicht ändern: ok\n';
+            when others then r := r || 'E17 anderer Fehler: ' || sqlerrm || E'\n'; end;
+  reset role;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 17C · Rolle: postgres · Prüfregeln (rückgängig)
+-- Erwartet: jede Zeile endet auf „ok“ (F1–F18 abgelehnt, G1–G6 angenommen).
+-- ---------------------------------------------------------------------
+do $test$
+declare
+  r text := E'TESTERGEBNIS 17C (Start als ' || current_user || E')\n';
+  f record;
+begin
+  for f in
+    select * from (values
+      ('F1 Seite „shop“ (nicht erlaubt)', 'shop', 'Gültige Frage?', 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('F2 Frage zu kurz (4)', 'software', 'Hm??', 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('F3 Frage zu lang (201)', 'software', repeat('a', 201), 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('F4 Frage mit Zeilenumbruch', 'software', E'Erste Zeile\nzweite Zeile', 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('F5 Frage mit spitzer Klammer', 'software', 'Frage <b>fett</b>?', 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('F6 Frage mit Leerzeichen am Ende', 'software', 'Gültige Frage? ', 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('F7 Antwort zu kurz (4)', 'software', 'Gültige Frage?', 'Kurz', null, null, 100, false, 'fail'),
+      ('F8 Antwort zu lang (1001)', 'software', 'Gültige Frage?', repeat('a', 1001), null, null, 100, false, 'fail'),
+      ('F9 Antwort mit spitzer Klammer', 'software', 'Gültige Frage?', 'Antwort mit <script>alert(1)</script>', null, null, 100, false, 'fail'),
+      ('F10 Linktext ohne Ziel', 'software', 'Gültige Frage?', 'Gültige Antwort.', 'Zum Shop', null, 100, false, 'fail'),
+      ('F11 Link mit javascript:', 'software', 'Gültige Frage?', 'Gültige Antwort.', 'Klick', 'javascript:alert(1)', 100, false, 'fail'),
+      ('F12 Link mit http://', 'software', 'Gültige Frage?', 'Gültige Antwort.', 'Klick', 'http://example.com/', 100, false, 'fail'),
+      ('F13 Link mit „..“', 'software', 'Gültige Frage?', 'Gültige Antwort.', 'Klick', '../geheim.html', 100, false, 'fail'),
+      ('F14 Link //host', 'software', 'Gültige Frage?', 'Gültige Antwort.', 'Klick', '//example.com/x.html', 100, false, 'fail'),
+      ('F15 Sortierung −1', 'software', 'Gültige Frage?', 'Gültige Antwort.', null, null, -1, false, 'fail'),
+      ('F16 Sortierung 10000', 'software', 'Gültige Frage?', 'Gültige Antwort.', null, null, 10000, false, 'fail'),
+      ('F17 sichtbar leer (NULL)', 'software', 'Gültige Frage?', 'Gültige Antwort.', null, null, 100, null::boolean, 'fail'),
+      ('F18 Seite leer (NULL)', null, 'Gültige Frage?', 'Gültige Antwort.', null, null, 100, false, 'fail'),
+      ('G1 Minimal gültig', 'software', 'Gültige Frage?', 'Gültige Antwort.', null, null, 100, false, 'ok'),
+      ('G2 Antwort mit Absatz', 'startseite', 'Frage mit Absatz?', E'Erster Absatz.\n\nZweiter Absatz.', null, null, 100, false, 'ok'),
+      ('G3 Link relativ mit Anker', 'software', 'Frage mit Link?', 'Antwort.', 'Zur Demo', 'software.html#demo', 100, false, 'ok'),
+      ('G4 Link https', 'software', 'Frage mit https?', 'Antwort.', 'Mehr', 'https://example.com/seite', 100, false, 'ok'),
+      ('G5 Sortierung 0', 'software', 'Frage Sortierung null?', 'Antwort.', null, null, 0, false, 'ok'),
+      ('G6 Sortierung 9999', 'software', 'Frage Sortierung max?', 'Antwort.', null, null, 9999, true, 'ok')
+    ) as v(label, seite, frage, antwort, lt, lz, so, sicht, erwartet)
+  loop
+    begin
+      execute format('insert into public.faq_eintraege (seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar) values (%L, %L, %L, %L, %L, %L, %L)',
+                     f.seite, f.frage, f.antwort, f.lt, f.lz, f.so, f.sicht);
+      if f.erwartet = 'ok' then r := r || f.label || E': angenommen: ok\n';
+      else r := r || f.label || E': FEHLER, wurde angenommen\n'; end if;
+    exception
+      when check_violation or not_null_violation then
+        if f.erwartet = 'fail' then r := r || f.label || E': abgelehnt: ok\n';
+        else r := r || f.label || E': FEHLER, wurde abgelehnt\n'; end if;
+      when others then
+        r := r || f.label || ': anderer Fehler: ' || sqlerrm || E'\n';
+    end;
+  end loop;
+
+  raise exception '%', r;
+end $test$;
+rollback;
+
+
+-- ---------------------------------------------------------------------
+-- TEST 17D · Rolle: postgres · nur LESEN · Startdaten (nach seed.sql)
+-- Erwartet: jede Zeile unter „ergebnis“ wie in Klammern:
+--   gesamt 15 · startseite 5 · software 10 · sichtbar 15 ·
+--   doppelte Paare 0 · mit spitzer Klammer 0 · Datenschutz-FAQ 0 (bleibt
+--   im HTML) · mit Link 4 · Reihenfolge Startseite 10 bis 50, Software
+--   10 bis 100
+-- ---------------------------------------------------------------------
+select 'gesamt (15)' as pruefung, count(*)::text as ergebnis from public.faq_eintraege
+union all select 'startseite (5)', count(*)::text from public.faq_eintraege where seite = 'startseite'
+union all select 'software (10)', count(*)::text from public.faq_eintraege where seite = 'software'
+union all select 'sichtbar (15)', count(*)::text from public.faq_eintraege where sichtbar
+union all select 'doppelte Paare (0)', count(*)::text from (
+  select seite, frage from public.faq_eintraege group by seite, frage having count(*) > 1) d
+union all select 'mit spitzer Klammer (0)', count(*)::text from public.faq_eintraege
+  where frage ~ '[<>]' or antwort ~ '[<>]'
+union all select 'Datenschutz-FAQ (0)', count(*)::text from public.faq_eintraege where frage like 'Werden Daten von mir%'
+union all select 'mit Link (4)', count(*)::text from public.faq_eintraege where link_ziel is not null
+union all select 'sortierung startseite (10-50)', min(sortierung) || '-' || max(sortierung) from public.faq_eintraege where seite = 'startseite'
+union all select 'sortierung software (10-100)', min(sortierung) || '-' || max(sortierung) from public.faq_eintraege where seite = 'software'
+order by 1;

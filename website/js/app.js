@@ -1539,6 +1539,70 @@
     }
   }
 
+  /* ---------- 8c) FAQ aus der Datenbank (CMS light, Baustein C, datenmodell.md Kap. 6.14 und 22.15) ----------
+     Die Listen mit data-faq-seite („startseite“, „software“) werden durch die sichtbaren Fragen aus der Sicht faq_sichtbar
+     ersetzt. Das HTML bleibt der Rückfall: Ohne JavaScript, ohne Antwort der Datenbank oder ohne sichtbare Frage für die
+     Seite ändert sich nichts. Fragen mit data-faq-fest (Datenschutz, E73) bleiben immer im HTML stehen, die Fragen aus
+     der Datenbank kommen davor. Frage und Antwort nur mit textContent (Absätze an Leerzeilen); der Link erscheint nur,
+     wenn sein Ziel dem Format der Datenbank entspricht (relativ oder https), nie innerHTML. Kein neuer Datenfluss:
+     diese Seiten fragen schon heute die Preise ab (E74). Es wird nichts im Browser gespeichert. */
+  {
+    var faqListen = document.querySelectorAll('[data-faq-seite]');
+    var faqDb = faqListen.length ? dbVerbindung() : null;   // gemeinsames Verbindungsobjekt (Abschnitt 8·0)
+    var FAQ_REL = /^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$/;   // wie die Prüfregel der Datenbank
+    var FAQ_HTTPS = /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(\/[A-Za-z0-9._~/?#=&%+-]*)?$/;
+
+    var faqBauen = function (z) {
+      var d = document.createElement('details');
+      var s = document.createElement('summary');
+      s.textContent = z.frage;
+      d.appendChild(s);
+      z.antwort.split(/\n{2,}/).forEach(function (teil) {
+        if (teil.trim() === '') { return; }
+        var p = document.createElement('p');
+        p.textContent = teil.trim();
+        d.appendChild(p);
+      });
+      var ziel = typeof z.link_ziel === 'string' ? z.link_ziel : '';
+      var linkText = typeof z.link_text === 'string' ? z.link_text : '';
+      var relativ = ziel.length <= 200 && ziel.indexOf('..') === -1 && FAQ_REL.test(ziel);
+      var extern = ziel.length <= 200 && FAQ_HTTPS.test(ziel);
+      if (linkText && (relativ || extern)) {
+        var p2 = document.createElement('p');
+        var a = document.createElement('a');
+        a.className = 'inline-link';
+        a.href = ziel;
+        if (extern) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        a.textContent = linkText;
+        p2.appendChild(a);
+        d.appendChild(p2);
+      }
+      return d;
+    };
+
+    if (faqDb) {
+      var faqAbbruch = new AbortController();
+      var faqUhr = setTimeout(function () { faqAbbruch.abort(); }, 8000);
+      faqDb.from('faq_sichtbar')
+        .select('seite, frage, antwort, link_text, link_ziel')   // Reihenfolge liefert die Sicht (Seite, Reihenfolge, Nummer)
+        .abortSignal(faqAbbruch.signal)
+        .then(function (antwort) {
+          clearTimeout(faqUhr);
+          if (antwort.error || !Array.isArray(antwort.data)) { return; }   // Rückfall: HTML bleibt
+          faqListen.forEach(function (liste) {
+            var seite = liste.getAttribute('data-faq-seite');
+            var zeilen = antwort.data.filter(function (z) {
+              return z && z.seite === seite && typeof z.frage === 'string' && z.frage !== '' && typeof z.antwort === 'string' && z.antwort !== '';
+            });
+            if (zeilen.length === 0) { return; }   // keine sichtbare Frage: HTML bleibt
+            var fest = Array.prototype.filter.call(liste.children, function (k) { return k.hasAttribute('data-faq-fest'); });
+            Array.prototype.slice.call(liste.children).forEach(function (k) { if (fest.indexOf(k) === -1) { liste.removeChild(k); } });
+            zeilen.forEach(function (z) { liste.insertBefore(faqBauen(z), fest.length ? fest[0] : null); });
+          });
+        }, function () { clearTimeout(faqUhr); /* keine Antwort: HTML bleibt */ });
+    }
+  }
+
   /* ---------- 9) Konto: Anmelden, Registrieren, Mein Konto (Supabase Auth, CLAUDE.md Kap. 18) ----------
      9a) Auf JEDER Seite: Der Link rechts im Kopf heißt „Anmelden“ oder, mit Anmeldung, „Mein Konto“.
      9b) Nur auf konto.html: drei Bereiche (data-konto-bereich="anmelden" | "registrieren" | "konto").
@@ -2136,6 +2200,7 @@
         aChatLaden();        // Tab „Chatbot“ (10c) im Hintergrund füllen
         aAnfragenLaden();    // Tab „Anfragen“ (10d) im Hintergrund füllen
         aBannerLaden();      // Tab „Banner“ (10e) im Hintergrund füllen
+        aFaqLaden();         // Tab „FAQ“ (10f) im Hintergrund füllen
       }, aFehler);
     };
 
@@ -2901,6 +2966,229 @@
           showToast(banBearbeiten === null ? 'Banner angelegt' : 'Banner gespeichert');
           banFormLeeren();
           aBannerLaden();
+        }, function () { knopfSpeichern.disabled = false; formStatus.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
+      });
+    }
+
+    /* 10f) Tab „FAQ“ (CMS light, Baustein C, datenmodell.md Kap. 6.14 und 22.15)
+       Liest und schreibt die Tabelle faq_eintraege mit dem Login des Admins: Die Datenbank lässt nur den Admin durch
+       (Rechte + Zugriffsregeln) und prüft jedes Feld selbst; die Prüfung hier ist nur eine freundliche Vorab-Meldung.
+       Nach jedem Schreiben wird geprüft, ob genau EINE Zeile geändert wurde. Welche Fragen Besucher sehen, entscheidet
+       die Datenbank (Sicht faq_sichtbar). Alle Texte mit textContent, nie innerHTML. */
+    var faqBereich = adminSeite.querySelector('#adm-faq');
+    var faqForm = faqBereich ? faqBereich.querySelector('[data-faq-form]') : null;
+    var faqBearbeiten = null;   // faq_id des Eintrags, der gerade bearbeitet wird; null = neue Frage
+    var FAQ_SEITEN = { startseite: 'Startseite', software: 'Software-Seite' };
+    var FAQ_LINK_REL = /^[a-z0-9][a-z0-9/_.-]*\.html(\?[a-z0-9=&_-]+)?(#[a-z0-9_-]+)?$/;   // wie die Prüfregel der Datenbank
+    var FAQ_LINK_HTTPS = /^https:\/\/[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(\/[A-Za-z0-9._~/?#=&%+-]*)?$/;
+
+    var faqFeld = function (name) { return faqForm.querySelector('[data-ff="' + name + '"]'); };
+
+    var faqFormLeeren = function () {
+      faqBearbeiten = null;
+      faqFeld('seite').value = 'startseite';
+      faqFeld('sort').value = '100';
+      faqFeld('frage').value = '';
+      faqFeld('antwort').value = '';
+      faqFeld('linktext').value = '';
+      faqFeld('linkziel').value = '';
+      faqFeld('sichtbar').checked = false;
+      faqForm.querySelectorAll('[data-ff-fehler]').forEach(function (p) { p.textContent = ''; });
+      faqForm.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
+      faqBereich.querySelector('[data-faq-formtitel]').textContent = 'Neue Frage';
+      faqBereich.querySelector('[data-faq-abbrechen]').hidden = true;
+      faqBereich.querySelector('[data-faq-formstatus]').textContent = '';
+    };
+
+    // Vorab-Prüfung mit den gleichen Regeln wie die Datenbank; liefert die Werte für die Abfrage oder null
+    var faqPruefen = function () {
+      var fehler = {};
+      var frage = faqFeld('frage').value.trim();
+      var antwort = faqFeld('antwort').value.replace(/\r\n?/g, '\n').trim();
+      var linkText = faqFeld('linktext').value.trim();
+      var linkZiel = faqFeld('linkziel').value.trim();
+      var sort = faqFeld('sort').value.trim();
+      var seite = faqFeld('seite').value;
+
+      if (frage.length < 5 || frage.length > 200) { fehler.frage = 'Bitte 5 bis 200 Zeichen eingeben.'; }
+      else if (/[<>\r\n]/.test(frage)) { fehler.frage = 'Bitte nur Text in einer Zeile, ohne spitze Klammern.'; }
+      if (antwort.length < 5 || antwort.length > 1000) { fehler.antwort = 'Bitte 5 bis 1.000 Zeichen eingeben.'; }
+      else if (/[<>]/.test(antwort)) { fehler.antwort = 'Bitte nur Text ohne spitze Klammern.'; }
+      if (linkText && (linkText.length < 2 || linkText.length > 40 || /[<>\r\n]/.test(linkText))) {
+        fehler.linktext = 'Bitte 2 bis 40 Zeichen, ohne spitze Klammern.';
+      }
+      if (linkZiel && !(linkZiel.length <= 200 && linkZiel.indexOf('..') === -1 && (FAQ_LINK_REL.test(linkZiel) || FAQ_LINK_HTTPS.test(linkZiel)))) {
+        fehler.linkziel = 'Nur eine Seite dieser Website (kleingeschrieben, endet auf .html) oder eine Adresse mit https://.';
+      }
+      if (!fehler.linktext && !fehler.linkziel && (!!linkText !== !!linkZiel)) {
+        if (linkText) { fehler.linkziel = 'Zum Linktext fehlt das Link-Ziel.'; } else { fehler.linktext = 'Zum Link-Ziel fehlt der Linktext.'; }
+      }
+      if (!/^\d{1,4}$/.test(sort)) { fehler.sort = 'Bitte eine ganze Zahl von 0 bis 9999.'; }
+
+      var namen = Object.keys(fehler);
+      faqForm.querySelectorAll('[data-ff-fehler]').forEach(function (p) { p.textContent = fehler[p.getAttribute('data-ff-fehler')] || ''; });
+      faqForm.querySelectorAll('[data-ff]').forEach(function (e) {
+        if (fehler[e.getAttribute('data-ff')]) { e.setAttribute('aria-invalid', 'true'); } else { e.removeAttribute('aria-invalid'); }
+      });
+      if (namen.length) { faqFeld(namen[0]).focus(); return null; }
+      return {
+        seite: FAQ_SEITEN[seite] ? seite : 'startseite',
+        frage: frage,
+        antwort: antwort,
+        link_text: linkText || null,
+        link_ziel: linkZiel || null,
+        sortierung: Number(sort),
+        sichtbar: faqFeld('sichtbar').checked
+      };
+    };
+
+    var faqZeile = function (f) {
+      var li = document.createElement('li');
+      li.className = 'verwaltung__produkt banner-eintrag' + (f.sichtbar ? '' : ' is-archiviert');
+      var kopf = document.createElement('div');
+      kopf.className = 'verwaltung__kopf';
+      var name = document.createElement('h3');
+      name.className = 'verwaltung__name';
+      name.textContent = f.frage;
+      var meta = document.createElement('p');
+      meta.className = 'label';
+      meta.textContent = (FAQ_SEITEN[f.seite] || f.seite) + ' · Reihenfolge ' + f.sortierung + ' · ' + (f.sichtbar ? 'sichtbar' : 'Entwurf (nicht öffentlich)');
+      kopf.appendChild(name); kopf.appendChild(meta);
+      li.appendChild(kopf);
+
+      var antwort = document.createElement('p');
+      antwort.className = 'anfrage__text';
+      antwort.textContent = f.antwort;
+      li.appendChild(antwort);
+      if (f.link_ziel) {
+        var link = document.createElement('p');
+        link.className = 'anfrage__zeile';
+        link.textContent = 'Link: „' + f.link_text + '“ → ' + f.link_ziel;   // nur Text, kein anklickbarer Link
+        li.appendChild(link);
+      }
+
+      var aktionen = document.createElement('div');
+      aktionen.className = 'banner-eintrag__aktionen';
+      var meldung = document.createElement('p');
+      meldung.className = 'konto__status';
+      meldung.setAttribute('role', 'status');
+
+      var knopf = function (beschriftung, tun) {
+        var k = document.createElement('button');
+        k.type = 'button';
+        k.className = 'textlink';
+        k.textContent = beschriftung;
+        k.setAttribute('aria-label', beschriftung + ': ' + f.frage);
+        k.addEventListener('click', function () { tun(k); });
+        aktionen.appendChild(k);
+        return k;
+      };
+      var geschafft = function (k, toast) {
+        return function (r) {
+          k.disabled = false;
+          if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+            if (r.error && window.console) { console.warn('EquiBill Verwaltung:', r.error.code, r.error.message); }
+            meldung.textContent = 'Nicht gespeichert: Die Datenbank hat keine Zeile geändert. Bist du noch als Admin angemeldet?';
+            return;
+          }
+          showToast(toast);
+          aFaqLaden();
+        };
+      };
+      var fehlgeschlagen = function (k) { return function () { k.disabled = false; meldung.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; }; };
+
+      knopf('Bearbeiten', function () {
+        faqBearbeiten = f.faq_id;
+        faqFeld('seite').value = FAQ_SEITEN[f.seite] ? f.seite : 'startseite';
+        faqFeld('sort').value = String(f.sortierung);
+        faqFeld('frage').value = f.frage;
+        faqFeld('antwort').value = f.antwort;
+        faqFeld('linktext').value = f.link_text || '';
+        faqFeld('linkziel').value = f.link_ziel || '';
+        faqFeld('sichtbar').checked = !!f.sichtbar;
+        faqForm.querySelectorAll('[data-ff-fehler]').forEach(function (p) { p.textContent = ''; });
+        faqForm.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
+        faqBereich.querySelector('[data-faq-formtitel]').textContent = 'Frage bearbeiten';
+        faqBereich.querySelector('[data-faq-abbrechen]').hidden = false;
+        faqBereich.querySelector('[data-faq-formstatus]').textContent = '';
+        faqFeld('frage').focus();
+        faqForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      knopf(f.sichtbar ? 'Ausblenden (Entwurf)' : 'Einblenden', function (k) {
+        k.disabled = true;
+        meldung.textContent = '';
+        aDb.from('faq_eintraege').update({ sichtbar: !f.sichtbar }).eq('faq_id', f.faq_id).select('faq_id')
+          .then(geschafft(k, f.sichtbar ? 'Frage ausgeblendet' : 'Frage eingeblendet'), fehlgeschlagen(k));
+      });
+      knopf('Löschen', function (k) {
+        if (!window.confirm('Diese Frage endgültig löschen? Das lässt sich nicht rückgängig machen.\n\n' + f.frage)) { return; }
+        k.disabled = true;
+        meldung.textContent = '';
+        aDb.from('faq_eintraege').delete().eq('faq_id', f.faq_id).select('faq_id')
+          .then(function (r) {
+            if (faqBearbeiten === f.faq_id) { faqFormLeeren(); }
+            geschafft(k, 'Frage gelöscht')(r);
+          }, fehlgeschlagen(k));
+      });
+      li.appendChild(aktionen); li.appendChild(meldung);
+      return li;
+    };
+
+    var aFaqLaden = function () {
+      if (!faqBereich || !aDb) { return; }
+      var status = faqBereich.querySelector('[data-faq-status]');
+      var liste = faqBereich.querySelector('[data-faq-liste]');
+      status.textContent = 'Fragen werden geladen …';
+      aDb.from('faq_eintraege')
+        .select('faq_id, seite, frage, antwort, link_text, link_ziel, sortierung, sichtbar')
+        .order('seite').order('sortierung').order('faq_id')
+        .limit(200)
+        .then(function (r) {
+          if (r.error || !Array.isArray(r.data)) {
+            status.textContent = 'Die Fragen konnten nicht geladen werden. Bist du als Admin angemeldet?';
+            liste.textContent = '';
+            return;
+          }
+          liste.textContent = '';
+          var zaehler = { startseite: 0, software: 0 };
+          r.data.forEach(function (f) {
+            liste.appendChild(faqZeile(f));
+            if (f.sichtbar && zaehler[f.seite] !== undefined) { zaehler[f.seite] += 1; }
+          });
+          status.textContent = r.data.length
+            ? r.data.length + ' Fragen. Sichtbar: ' + zaehler.startseite + ' auf der Startseite, ' + zaehler.software + ' auf der Software-Seite'
+              + ((zaehler.startseite === 0 || zaehler.software === 0) ? ' (eine Seite ohne sichtbare Frage zeigt wieder die ursprünglichen Fragen aus dem HTML).' : '.')
+            : 'Noch keine Fragen. Lege unten die erste an; solange zeigt die Website die ursprünglichen Fragen.';
+        }, function () { status.textContent = 'Die Fragen konnten nicht geladen werden. Bitte später erneut versuchen.'; });
+    };
+
+    if (faqBereich && faqForm) {
+      faqFormLeeren();
+      faqBereich.querySelector('[data-faq-abbrechen]').addEventListener('click', faqFormLeeren);
+      faqForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!aDb) { return; }
+        var werte = faqPruefen();
+        if (!werte) { return; }
+        var knopfSpeichern = faqBereich.querySelector('[data-faq-speichern]');
+        var formStatus = faqBereich.querySelector('[data-faq-formstatus]');
+        knopfSpeichern.disabled = true;
+        formStatus.textContent = 'Wird gespeichert …';
+        var abfrage = faqBearbeiten === null
+          ? aDb.from('faq_eintraege').insert(werte).select('faq_id')
+          : aDb.from('faq_eintraege').update(werte).eq('faq_id', faqBearbeiten).select('faq_id');
+        abfrage.then(function (r) {
+          knopfSpeichern.disabled = false;
+          if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+            if (r.error && window.console) { console.warn('EquiBill Verwaltung:', r.error.code, r.error.message); }
+            formStatus.textContent = (r.error && r.error.code === '23514')
+              ? 'Nicht gespeichert: Ein Feld erfüllt die Regeln der Datenbank nicht. Bitte Eingaben prüfen.'
+              : 'Nicht gespeichert: Die Datenbank hat keine Zeile geändert. Bist du noch als Admin angemeldet?';
+            return;
+          }
+          showToast(faqBearbeiten === null ? 'Frage angelegt' : 'Frage gespeichert');
+          faqFormLeeren();
+          aFaqLaden();
         }, function () { knopfSpeichern.disabled = false; formStatus.textContent = 'Nicht gespeichert. Bitte später erneut versuchen.'; });
       });
     }
