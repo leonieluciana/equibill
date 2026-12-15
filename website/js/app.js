@@ -949,13 +949,37 @@
     var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
     if (!tablist || !tabs.length || panels.indexOf(null) !== -1) { return; }
 
+    /* Mockup im neu gewählten Reiter noch einmal abspielen (Balken wachsen, Zahlen zählen):
+       Beim ersten Anzeigen übernimmt das der Beobachter aus 6b. Hier nur Mockups, die schon einmal
+       gelaufen sind (.is-playing), sonst stünden sie beim Zurückwechseln sofort fertig da. */
+    function replayMockups(panel) {
+      if (reduceMotion) { return; }
+      panel.querySelectorAll('[data-play].is-playing').forEach(function (el) {
+        el.classList.remove('is-playing');
+        el.querySelectorAll('[data-count-to]').forEach(function (c) {
+          c.textContent = formatCents(Number(c.getAttribute('data-count-from')));
+        });
+        void el.offsetWidth;   // Startzustand sicher zeichnen lassen, dann wieder abspielen
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () { el.classList.add('is-playing'); });
+        });
+        el.querySelectorAll('[data-count-to]').forEach(function (c) {
+          countCents(c, Number(c.getAttribute('data-count-from')), Number(c.getAttribute('data-count-to')), 1400, 600);
+        });
+      });
+    }
+
+    var aktuellerReiter = -1;
     function selectTab(index, moveFocus) {
+      var gewechselt = aktuellerReiter !== -1 && index !== aktuellerReiter;
+      aktuellerReiter = index;
       tabs.forEach(function (tab, i) {
         var active = i === index;
         tab.setAttribute('aria-selected', String(active));
         tab.tabIndex = active ? 0 : -1;   // nur der aktive Reiter ist per Tab-Taste erreichbar
         panels[i].hidden = !active;
       });
+      if (gewechselt) { replayMockups(panels[index]); }
       if (moveFocus) { tabs[index].focus(); }
     }
 

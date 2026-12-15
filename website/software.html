@@ -288,14 +288,14 @@
         </article>
 
         <!-- 02 Pferde und Kunden: Mockup links, Text rechts (gespiegelt) -->
-        <article class="swp-tabs__panel swp-tabs__panel--flip" role="tabpanel" id="panel-verwaltung" aria-labelledby="tab-verwaltung f2-titel" tabindex="0">
+        <article class="swp-tabs__panel" role="tabpanel" id="panel-verwaltung" aria-labelledby="tab-verwaltung f2-titel" tabindex="0">
           <div class="swp-feature__text">
             <span class="swp-feature__num">N° 02</span>
             <h3 id="f2-titel">Pferde- und Kundenverwaltung</h3>
             <p>Jedes Pferd mit Besitzer, Vereinbarung und individuellen Preisen. Was einmal hinterlegt ist, rechnet EquiBill bei jedem Eintrag mit, ohne Nachschlagen.</p>
             <p class="swp-tier">In allen Tarifen · Basic bis 5, Professional bis 25 Pferde</p>
           </div>
-          <div class="ui" role="img" aria-label="Mockup Pferdeprofil mit fiktiven Daten: Quintus, Besitzerin A. Muster, Vereinbarung Beritt 620 Euro pro Monat, Training 60 Euro je Einheit, letzte Einträge">
+          <div class="ui" data-play role="img" aria-label="Mockup Pferdeprofil mit fiktiven Daten: Quintus, Besitzerin A. Muster, Vereinbarung Beritt 620 Euro pro Monat, Training 60 Euro je Einheit, letzte Einträge">
             <div class="ui__win ui__win--horse" aria-hidden="true">
               <div class="ui__list">
                 <small>Pferde · 8</small>
@@ -330,7 +330,7 @@
             <p>Beritt, Training, Nenngeld, Transport, Hufschmied oder Tierarzt: Pferd wählen, Leistung wählen, Betrag prüfen, fertig. Wiederkehrende Leistungen wie der monatliche Beritt laufen automatisch mit.</p>
             <p class="swp-tier">In allen Tarifen · Belege anhängen ab Professional</p>
           </div>
-          <div class="ui" role="img" aria-label="Mockup Erfassungsmaske mit fiktiven Daten: Pferd Fiora, Leistung Hufschmied, Betrag 95 Euro, Datum 22.11.2026, Beleg angehängt">
+          <div class="ui" data-play role="img" aria-label="Mockup Erfassungsmaske mit fiktiven Daten: Pferd Fiora, Leistung Hufschmied, Betrag 95 Euro, Datum 22.11.2026, Beleg angehängt">
             <div class="ui__win ui__win--form" aria-hidden="true">
               <div class="ui__top"><b>Leistung erfassen</b><span>Neu</span></div>
               <div class="ui__field"><small>Pferd</small><span>Fiora <em>K. Beispiel</em></span></div>
@@ -352,7 +352,7 @@
             <p>Turniere planen, Pferde zuordnen und Nenngelder, Transport und Boxenmiete pro Start erfassen. Beim Monatsabschluss landen die Kosten auf der Rechnung des richtigen Besitzers.</p>
             <p class="swp-tier">ab Professional</p>
           </div>
-          <div class="ui" role="img" aria-label="Mockup Turnierübersicht mit fiktiven Daten: Turnier Beispielstadt, drei Pferde mit Nenngeld, Transport und Boxenmiete, Summe 760 Euro zur Weiterberechnung">
+          <div class="ui" data-play role="img" aria-label="Mockup Turnierübersicht mit fiktiven Daten: Turnier Beispielstadt, drei Pferde mit Nenngeld, Transport und Boxenmiete, Summe 680 Euro zur Weiterberechnung">
             <div class="ui__win" aria-hidden="true">
               <div class="ui__top"><b>Turnier Beispielstadt</b><span>28.–30.11.2026</span></div>
               <div class="ui__table">
@@ -360,7 +360,7 @@
                 <p><span>Quintus</span><span>S*</span><span>85,00 €</span><span>70,00 €</span><span>90,00 €</span></p>
                 <p><span>Lavinia</span><span>M**</span><span>65,00 €</span><span>70,00 €</span><span>90,00 €</span></p>
                 <p><span>Fiora</span><span>L</span><span>50,00 €</span><span>70,00 €</span><span>90,00 €</span></p>
-                <p class="ui__tf"><span>Weiterberechnen</span><span></span><span></span><span></span><span>760,00 €</span></p>
+                <p class="ui__tf"><span>Weiterberechnen</span><span></span><span></span><span></span><span data-count-from="0" data-count-to="68000">680,00 €</span></p>
               </div>
               <div class="ui__note-line"><i></i>Kosten werden den Besitzern beim Monatsabschluss zugeordnet</div>
             </div>
@@ -374,7 +374,7 @@
             <p>Am Monatsende stellt EquiBill aus allen Einträgen eine Rechnung pro Besitzer zusammen. Du prüfst, gibst frei und erhältst ein sauberes PDF. Sammelrechnungen für mehrere Pferde eines Besitzers ab Professional.</p>
             <p class="swp-tier">In allen Tarifen · Sammelrechnungen ab Professional</p>
           </div>
-          <div class="ui ui--paper" role="img" aria-label="Mockup einer PDF-Rechnung mit fiktiven Daten: Rechnung 2026-0042 an Hof Beispiel für das Pferd Lavinia, fünf Positionen, Gesamt 1.058,50 Euro">
+          <div class="ui ui--paper" data-play role="img" aria-label="Mockup einer PDF-Rechnung mit fiktiven Daten: Rechnung 2026-0042 an Hof Beispiel für das Pferd Lavinia, fünf Positionen, Gesamt 1.058,50 Euro">
             <div class="ui__pdf" aria-hidden="true">
               <div class="ui__pdf-head"><b>Equi<i></i>Bill</b><span>Beispielstall<br>Musterweg 1 · 00000 Beispielstadt</span></div>
               <p class="ui__pdf-to">Hof Beispiel<br>Pferd: Lavinia</p>
@@ -386,25 +386,21 @@
                 <p><span>Hufschmied</span><span>95,00 €</span></p>
                 <p><span>Nenngeld M**</span><span>85,00 €</span></p>
               </div>
-              <p class="ui__pdf-total"><span>Gesamt</span><span>1.058,50 €</span></p>
+              <p class="ui__pdf-total"><span>Gesamt</span><span data-count-from="0" data-count-to="105850">1.058,50 €</span></p>
               <span class="ui__stamp">PDF · Beispiel</span>
             </div>
           </div>
         </article>
 
-        <!-- 06 Rechnungsstatus: breite Statusliste; zwei Rechnungen wechseln animiert auf „Bezahlt“ -->
-        <article class="swp-tabs__panel swp-tabs__panel--wide" role="tabpanel" id="panel-status" aria-labelledby="tab-status f6-titel" tabindex="0">
-          <div class="swp-status__text">
-            <div>
-              <span class="swp-feature__num">N° 06</span>
-              <h3 id="f6-titel">Rechnungsstatus und offene Posten</h3>
-            </div>
-            <div>
+        <!-- 06 Rechnungsstatus: Statusliste; zwei Rechnungen wechseln animiert auf „Bezahlt“ -->
+        <article class="swp-tabs__panel" role="tabpanel" id="panel-status" aria-labelledby="tab-status f6-titel" tabindex="0">
+          <div class="swp-feature__text">
+            <span class="swp-feature__num">N° 06</span>
+            <h3 id="f6-titel">Rechnungsstatus und offene Posten</h3>
             <p>Entwurf, offen, bezahlt, überfällig: Du siehst jederzeit, welche Rechnung wo steht und was noch aussteht. Zahlungserinnerungen ab Professional.</p>
             <p class="swp-tier">In allen Tarifen · Zahlungserinnerungen ab Professional</p>
-            </div>
           </div>
-          <div class="ui ui--wide" data-play role="img" aria-label="Mockup Rechnungsliste mit fiktiven Daten: sechs Rechnungen mit Status, zwei wechseln auf bezahlt, offene Posten sinken auf 1.245 Euro">
+          <div class="ui" data-play role="img" aria-label="Mockup Rechnungsliste mit fiktiven Daten: sechs Rechnungen mit Status, zwei wechseln auf bezahlt, offene Posten sinken auf 1.245 Euro">
             <div class="ui__win" aria-hidden="true">
               <div class="ui__top"><b>Rechnungen</b><span>Offene Posten <strong class="ui__count" data-count-from="229000" data-count-to="124500">1.245,00 €</strong></span></div>
               <div class="ui__status">
