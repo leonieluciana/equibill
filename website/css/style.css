@@ -1129,6 +1129,11 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .tarife{display:grid;gap:20px}
 .tarif{display:flex;flex-direction:column;gap:10px;padding:clamp(24px,3vw,36px);border:1px solid var(--line);border-radius:22px}
 .tarif--focus{border-color:var(--accent)}
+/* Hover (15.12.2026): Kachel wird minimal größer. Eigenschaft „scale“ statt transform, damit Einblend-Effekte nicht stören;
+   nur mit Maus (hover:hover) bzw. Tastaturfokus; bei „Bewegung reduzieren“ entfällt der Übergang (Regel ganz oben). */
+.tarif{transition:scale .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s cubic-bezier(.2,.8,.2,1),border-color .4s ease}
+@media(hover:hover){.tarif:hover{scale:1.025;border-color:var(--accent);box-shadow:0 26px 50px -28px rgba(0,0,0,.7)}}
+.tarif:focus-within{scale:1.025;border-color:var(--accent)}
 .tarif__product{margin:0;opacity:.75}
 .tarif h3{margin:0;font:italic 400 clamp(32px,3.4vw,46px)/var(--lh-title) var(--serif)}
 .tarif__price{margin:6px 0 0;font:400 clamp(40px,4.4vw,56px)/1 var(--serif)}
