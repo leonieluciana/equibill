@@ -3963,15 +3963,44 @@
       }
     }
 
+    /* Handy und Tablet (Touch): Das Eingabefeld bekommt beim Öffnen KEINEN Fokus. Sonst öffnet sich sofort die
+       Bildschirmtastatur und verdeckt das Fenster (15.12.2026). Der Fokus bleibt im Fenster (Verlauf bzw. „Verstanden“),
+       getippt wird nach einem Tipp ins Feld. Am Computer bleibt der Cursor wie bisher im Feld. */
+    var chatTouch = window.matchMedia('(pointer: coarse)').matches;
+    function chatStartFokus() {
+      if (!chatTouch) { chatEingabe.focus(); } else { chatLog.focus({ preventScroll: true }); }
+    }
+
+    /* Tastatur-Anpassung: Das Fenster ist „fixed“. Öffnet sich die Tastatur (iOS Safari), schrumpft nur der
+       sichtbare Bereich (visualViewport), nicht das Layout; ohne Korrektur läge das Fenster teils dahinter.
+       --chat-vh = sichtbare Höhe, --chat-lift = Höhe der Tastatur; beides nutzt css/style.css (Abschnitt Chat). */
+    function chatAnTastaturAnpassen() {
+      var vv = window.visualViewport;
+      if (!vv || chatFenster.hidden) {
+        chatWurzel.style.removeProperty('--chat-vh');
+        chatWurzel.style.removeProperty('--chat-lift');
+        return;
+      }
+      var lift = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      chatWurzel.style.setProperty('--chat-vh', Math.round(vv.height) + 'px');
+      chatWurzel.style.setProperty('--chat-lift', lift + 'px');
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', chatAnTastaturAnpassen);
+      window.visualViewport.addEventListener('scroll', chatAnTastaturAnpassen);
+    }
+
     function chatOeffnen() {
       chatFenster.hidden = false;
       chatKnopf.setAttribute('aria-expanded', 'true');
-      if (chatHinweis.hidden) { chatEingabe.focus(); } else { chatOk.focus(); }
+      chatAnTastaturAnpassen();
+      if (chatHinweis.hidden) { chatStartFokus(); } else { chatOk.focus(); }
     }
 
     function chatSchliessen() {
       chatFenster.hidden = true;
       chatKnopf.setAttribute('aria-expanded', 'false');
+      chatAnTastaturAnpassen();
       chatKnopf.focus();
     }
 
@@ -4067,7 +4096,7 @@
       chatId = nummer;
       try { window.sessionStorage.setItem(CHAT_ID_KEY, nummer); } catch (e) { /* bleibt nur im Arbeitsspeicher */ }
       chatFreischalten();
-      chatEingabe.focus();
+      chatStartFokus();
     });
 
     chatEingabe.addEventListener('input', chatZaehlerAktualisieren);

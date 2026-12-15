@@ -1523,7 +1523,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
    der Chat verborgen (Attribut hidden). Farben: Maison Ivory-Fläche mit Ink (16,25:1), Antworten Ink auf Blush (12,04:1),
    Fragen Ivory auf Ink; Noir Ink-Fläche mit Ivory, Antworten Ivory auf Smoke, Fragen Ink auf Blush (12,04:1).
    Schriftgröße im Eingabefeld 16 px, damit iOS nicht hineinzoomt. */
-.chat{position:fixed;z-index:140;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;max-width:calc(100vw - 32px)}
+.chat{position:fixed;z-index:140;right:16px;bottom:calc(16px + var(--chat-lift,0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;max-width:calc(100vw - 32px)}
 .chat[hidden]{display:none}
 body:has(.consent:not([hidden])) .chat{display:none}
 .chat__open{box-shadow:0 10px 30px rgba(21,18,19,.35);gap:10px;padding:10px 20px 10px 14px;background:var(--ivory);color:var(--ink);border:2px solid var(--ink)}
@@ -1533,7 +1533,7 @@ body:has(.consent:not([hidden])) .chat{display:none}
 .chat__icon-horse{fill:var(--ox)}
 .theme-noir .chat__open{border-color:var(--ivory)}
 .theme-noir .chat__open:hover{border-color:var(--blush)}
-.chat__window{width:min(380px,calc(100vw - 32px));height:min(560px,calc(100svh - 96px));display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);
+.chat__window{width:min(380px,calc(100vw - 32px));height:min(560px,calc(var(--chat-vh,100svh) - 96px));display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);
   border:1px solid var(--ink);box-shadow:0 18px 50px rgba(21,18,19,.22)}
 .chat__window[hidden]{display:none}
 .chat__head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 16px;border-bottom:1px solid var(--ink)}
@@ -1614,8 +1614,8 @@ textarea.chat__kinput{resize:vertical;min-height:90px}
 .theme-noir .chat__voice-info{border-color:rgba(243,239,232,.4)}
 .theme-noir .chat__voice-info a{color:var(--blush)}
 @media(max-width:480px){
-  .chat{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
-  .chat__window{width:calc(100vw - 24px);height:min(560px,calc(100svh - 84px))}
+  .chat{right:12px;bottom:calc(12px + var(--chat-lift,0px));max-width:calc(100vw - 24px)}
+  .chat__window{width:calc(100vw - 24px);height:min(560px,calc(var(--chat-vh,100svh) - 84px))}
 }
 /* Feinschliff (10.12.2026): weicher und moderner, passend zu den runden Kacheln und Pillen-Filtern der Website.
    Runde Ecken statt harter Kanten, Haarlinien statt schwarzer Rahmen, Sprechblasen mit einer spitzen Ecke zum
