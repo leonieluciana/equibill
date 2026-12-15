@@ -389,3 +389,12 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Datenschutz: kein neuer Datenfluss (nur Seiten, die schon Daten laden), keine Personendaten, kein Browser-Speicher; Absatz und FAQ-Text angepasst.
 - Folge der Entscheidung: Auf Rechtsseiten, Über uns, Bildnachweis, Warenkorb, Konto und Verwaltung bleibt der Fuß aus dem HTML; dort steht dann immer der ursprüngliche Demo-Hinweis.
 - Nicht geprüft: Speichern im Admin gegen die Datenbank (kein Login), die Anzeige mit echten Werten in der Datenbank (Kontaktzeile und Zusatzzeile nur mit von Hand eingesetzten Werten im Layout geprüft, Startwerte: Demo-Hinweis unverändert, nichts weiter zu sehen), 320, 768 und 1440 px. Offen: Commit.
+
+## 14.12.2026 – Software-Seite: Reiter 01–06, Scroll-Pfeil; Chat-Hinweis gekürzt
+- Geändert: `website/software.html`, `website/css/style.css`, `website/js/app.js` (Abschnitt 6e). Alle sechs Funktionen (Dashboard, Verwaltung, Erfassen, Turniere, Abrechnen, Status) stehen in **einer** Reiterleiste (`data-tabs`, vorhandene Logik 6a, WAI-ARIA); ohne JavaScript stehen sie untereinander. Reiter in einer Reihe, auf schmalen Bildschirmen wischbar. Neu: Scroll-Pfeil im Hero (`.swp-scrollhint`, nur wenn der Laptop beim Laden ausgeblendet ist, blendet beim Scrollen mit dem Laptop aus).
+- Geändert: Chat-Hinweis auf allen 17 Seiten gekürzt (zwei Absätze; Kontaktformular-Infos stehen im Formular, Commit a7af861).
+- Geprüft: Wechsel aller sechs Reiter, 320/390/768/1440 px ohne horizontales Scrollen (Messung in Rahmen). Nicht geprüft: Tastatur-Pfeiltasten, Wischen auf einem echten Handy.
+
+## 15.12.2026 – Spracheingabe im Chat (develop)
+- Neu: Mikrofon-Knopf mit rein lokaler Spracherkennung (`website/js/app.js` 13b, `website/css/style.css` 25b), Abschnitt `#spracheingabe` in `website/datenschutz.html` (Stand 15.12.2026), `dokumentation/spracheingabe/` (Plan, Datenschutzbewertung, Dokumentation). Chat-Funktion, Datenbank, Statistik unverändert.
+- Geprüft: Oberflächenlogik simuliert im Browser (ohne echtes Audio). Nicht geprüft: echte Spracherkennung, Netzwerk-Nachweis, Android, Safari/Firefox, Screenreader. Nicht in `main`.

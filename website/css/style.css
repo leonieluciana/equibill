@@ -736,6 +736,19 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 /* Startzustand schon vor dem ersten Bild (sonst blitzt der Laptop auf, bis app.js läuft): nur wenn JavaScript an ist
    und keine reduzierte Bewegung gewünscht ist, also genau dann, wenn 6e die Werte später setzt. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference){.swp-laptop{--vis:0;--open:0}}
+/* Scroll-Pfeil im Hero: nur sichtbar, solange der Laptop noch ausgeblendet ist (gleiche Bedingung wie oben).
+   Wippt sanft nach unten; app.js 6e setzt --hint (1 → 0) beim Scrollen. Ohne JavaScript oder bei „Bewegung reduzieren“ entfällt er. */
+.swp-scrollhint{display:none}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference){
+  .swp-hero{position:relative}
+  .swp-scrollhint{display:grid;place-items:center;position:absolute;left:50%;top:clamp(300px,52vh,520px);width:46px;height:46px;margin-left:-23px;
+    border:1px solid currentColor;border-radius:50%;color:var(--accent);opacity:var(--hint,1);animation:swp-wippen 1.8s ease-in-out infinite}
+  .swp-scrollhint[hidden]{display:none}
+  .swp-scrollhint span{width:16px;height:8px;background:currentColor;rotate:90deg;
+    -webkit-mask:url("../assets/images/arrow.svg") no-repeat center/contain;mask:url("../assets/images/arrow.svg") no-repeat center/contain}
+  .swp-scrollhint:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+}
+@keyframes swp-wippen{0%,100%{translate:0 0}50%{translate:0 12px}}
 .swp-laptop__base{display:block;width:100%;height:auto;clip-path:inset(78.77% 0 0 0)}
 .swp-laptop__lid{position:absolute;left:0;top:0;width:100%;aspect-ratio:900/524;
   transform-origin:50% 100%;transform:rotateX(calc((1 - var(--open, 1)) * -80deg));will-change:transform}
@@ -824,6 +837,18 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .swp-tabs__panel[hidden]{display:none}
 .js .swp-tabs__panel:not([hidden]){animation:swp-panel-in .6s cubic-bezier(.2,.8,.2,1)}
 .swp-tabs__panel:focus-visible{outline-offset:10px}
+/* Panels 02 (gespiegelt: Bild links) und 06 (breit: Text oben, Liste darunter) sind jetzt Tab-Inhalte wie 01 und 03–05 */
+@media(min-width:900px){
+  .swp-tabs__panel--flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .swp-tabs__panel--flip .swp-feature__text{order:2}
+}
+.swp-tabs .swp-tabs__panel--wide{grid-template-columns:minmax(0,1fr);align-items:start}
+/* Sechs Reiter: Beschriftung über der Leiste, die Reiter stehen immer in einer Reihe (auf schmalen Bildschirmen wischbar) */
+.swp-tabs,.swp-tabs .swp-tabs__head{min-width:0}
+.swp-tabs .swp-tabs__head{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px}
+.swp-tabs .swp-tabs__list{flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.swp-tabs .swp-tabs__list::-webkit-scrollbar{display:none}
+.swp-tabs .swp-tabs__tab{flex:none;padding:13px 16px}
 @keyframes swp-panel-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 /* N° 06 Status: Text oben zweispaltig, Liste über die volle Breite */
 .swp-status{display:grid;gap:clamp(28px,4vw,48px);padding-top:clamp(40px,6vw,90px);border-top:1px solid var(--line)}
@@ -1501,6 +1526,30 @@ textarea.chat__kinput{resize:vertical;min-height:90px}
 .chat__kleiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .chat__klink{min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:500 12px/1 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .chat__klink:hover{color:var(--ox)}
+/* 25b) Spracheingabe (js/app.js Abschnitt 13b): Mikrofon-Knopf neben „Senden“ (44 × 44 px), Aufnahmezustand mit Oxblood-Füllung
+   und weichem Pulsieren (entfällt bei „Bewegung reduzieren“, Zustand bleibt am Rahmen/Füllung erkennbar), Statuszeile mit fester
+   Mindesthöhe, damit nichts springt. Kontraste: Ink auf Ivory 16,25:1, Ivory auf Oxblood 10,25:1 (Noir: Blush auf Ink). */
+.chat__actions{display:flex;align-items:center;gap:8px}
+.chat__mic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--ink);border-radius:999px;background:var(--ivory);color:var(--ink);cursor:pointer}
+.chat__mic:hover{background:var(--blush)}
+.chat__mic:disabled{opacity:.5;cursor:not-allowed}
+.chat__mic-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chat__mic.is-listening{background:var(--ox);border-color:var(--ox);color:var(--ivory)}
+@media(prefers-reduced-motion:no-preference){.chat__mic.is-listening{animation:chat-mikro 1.4s ease-in-out infinite}}
+@keyframes chat-mikro{0%,100%{box-shadow:0 0 0 0 rgba(110,20,35,.45)}50%{box-shadow:0 0 0 8px rgba(110,20,35,0)}}
+.chat__voice{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:28px;margin-top:6px}
+.chat__voice-status{margin:0;font-size:13px;line-height:1.4}
+.chat__voice-preview{margin:0;font-size:13px;line-height:1.4;font-style:italic;opacity:.85;overflow-wrap:anywhere}
+.chat__voice-preview:empty{display:none}
+.chat__voice-discard{min-height:28px}
+.chat__voice-info{align-self:stretch;display:grid;gap:8px;margin-top:8px;padding:12px;border:1px solid var(--ink);border-radius:12px}
+.chat__voice-info[hidden]{display:none}
+.chat__voice-info a{color:var(--ox);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.theme-noir .chat__mic{background:var(--ink);color:var(--ivory);border-color:var(--ivory)}
+.theme-noir .chat__mic:hover{background:var(--blush);color:var(--ink);border-color:var(--blush)}
+.theme-noir .chat__mic.is-listening{background:var(--blush);color:var(--ink);border-color:var(--blush)}
+.theme-noir .chat__voice-info{border-color:rgba(243,239,232,.4)}
+.theme-noir .chat__voice-info a{color:var(--blush)}
 @media(max-width:480px){
   .chat{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
   .chat__window{width:calc(100vw - 24px);height:min(560px,calc(100svh - 84px))}
