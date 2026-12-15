@@ -4047,6 +4047,366 @@
     });
     chatFormular.addEventListener('submit', function (e) { e.preventDefault(); chatFrageSenden(); });
 
+    /* 13b) Spracheingabe (Dezember 2026, dokumentation/spracheingabe/)
+       Ein Mikrofon-Knopf neben „Senden“ wandelt gesprochene Sprache NUR LOKAL im Browser in Text um (Web Speech API
+       mit processLocally = true). Regeln:
+       - Nur nach Klick, nie automatisch. Vorher ein Hinweis (einmal je Seitenaufruf, nur im Arbeitsspeicher).
+       - Kein Cloud-Fallback: Fehlt die Funktion oder das Sprachpaket, wird NICHT aufgenommen; Tippen bleibt möglich.
+         Gestartet wird nur, wenn available() für de-DE mit processLocally „available“ meldet UND die Instanz
+         processLocally === true behält.
+       - Das Sprachpaket wird nur nach eigenem Klick geladen (install() braucht eine Nutzergeste).
+       - Der Text kommt erst beim Beenden ins Eingabefeld (an der Cursorstelle, nichts wird überschrieben); „Verwerfen“,
+         Chat schließen, Seite verlassen oder Senden während der Aufnahme beenden ohne Übernahme bzw. vor dem Senden.
+       - Nichts wird gespeichert (kein localStorage/sessionStorage, kein Netzwerkaufruf, keine Logs); Ausgabe nur per
+         value/textContent. Gesendet wird wie bisher erst mit „Senden“ (unveränderter Weg, unveränderte Prüfungen).
+       Der Knopf wird per JavaScript angelegt, damit die 17 Seiten unverändert bleiben. */
+    (function () {
+      var SPRACHE_AKTIV = true;                 // false = Knopf verschwindet (Abschaltung, siehe Dokumentation)
+      var SPRACHE_LANG = 'de-DE';
+      var SPRACHE_MAX_MS = 60000;               // Aufnahme endet spätestens nach 60 Sekunden
+      var SPRACHE_VORSCHAU_MAX = 90;            // Zeichen der Live-Vorschau
+      if (!SPRACHE_AKTIV || !chatSenden.parentNode) { return; }
+
+      var spracheKlasse = window.SpeechRecognition;    // bewusst NICHT webkitSpeechRecognition (keine Lokal-Garantie)
+      var spracheMoeglich = typeof spracheKlasse === 'function' &&
+        'processLocally' in spracheKlasse.prototype &&
+        typeof spracheKlasse.available === 'function' &&
+        typeof spracheKlasse.install === 'function';
+      var spracheOptionen = { langs: [SPRACHE_LANG], processLocally: true };
+
+      var spracheZustand = 'bereit';    // bereit | hinweis | laedt | hoert
+      var spracheHinweisOk = false;     // nur Arbeitsspeicher, je Seitenaufruf
+      var spracheErkenner = null;
+      var spracheTimer = null;
+      var spracheVerwerfen = false;
+      var spracheText = '';             // bereits fertig erkannter Text dieser Aufnahme
+      var spracheZwischen = '';         // noch vorläufiger Text (nur Vorschau)
+
+      // --- Bedienelemente anlegen -------------------------------------------------------------------------
+      var spracheAktionen = document.createElement('div');
+      spracheAktionen.className = 'chat__actions';
+      chatSenden.parentNode.insertBefore(spracheAktionen, chatSenden);
+
+      var spracheKnopf = document.createElement('button');
+      spracheKnopf.type = 'button';
+      spracheKnopf.className = 'chat__mic';
+      spracheKnopf.setAttribute('aria-pressed', 'false');
+      spracheKnopf.setAttribute('aria-label', 'Spracheingabe starten');
+      var svgNs = 'http://www.w3.org/2000/svg';
+      var spracheIcon = document.createElementNS(svgNs, 'svg');
+      spracheIcon.setAttribute('viewBox', '0 0 24 24');
+      spracheIcon.setAttribute('class', 'chat__mic-icon');
+      spracheIcon.setAttribute('aria-hidden', 'true');
+      spracheIcon.setAttribute('focusable', 'false');
+      ['M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z', 'M5 11a7 7 0 0 0 14 0', 'M12 18v3'].forEach(function (d) {
+        var p = document.createElementNS(svgNs, 'path');
+        p.setAttribute('d', d);
+        spracheIcon.appendChild(p);
+      });
+      spracheKnopf.appendChild(spracheIcon);
+      spracheAktionen.appendChild(spracheKnopf);
+      spracheAktionen.appendChild(chatSenden);
+
+      // Zeile mit Status (wird vorgelesen), Vorschau (nicht vorgelesen) und „Verwerfen“; feste Mindesthöhe, damit nichts springt
+      var spracheZeile = document.createElement('div');
+      spracheZeile.className = 'chat__voice';
+      var spracheStatus = document.createElement('p');
+      spracheStatus.className = 'chat__voice-status';
+      spracheStatus.setAttribute('role', 'status');
+      var spracheVorschau = document.createElement('p');
+      spracheVorschau.className = 'chat__voice-preview';
+      spracheVorschau.setAttribute('aria-hidden', 'true');
+      var spracheWeg = document.createElement('button');
+      spracheWeg.type = 'button';
+      spracheWeg.className = 'chat__klink chat__voice-discard';
+      spracheWeg.textContent = 'Verwerfen';
+      spracheWeg.hidden = true;
+      spracheZeile.appendChild(spracheStatus);
+      spracheZeile.appendChild(spracheVorschau);
+      spracheZeile.appendChild(spracheWeg);
+      chatEingabe.parentNode.insertBefore(spracheZeile, chatEingabe.nextSibling);
+
+      // Hinweis- und Sprachpaket-Feld (erscheint nur nach Klick)
+      var spracheInfo = document.createElement('div');
+      spracheInfo.className = 'chat__voice-info';
+      spracheInfo.hidden = true;
+      spracheInfo.setAttribute('role', 'group');
+      spracheInfo.setAttribute('aria-label', 'Hinweis zur Spracheingabe');
+      var spracheInfoTitel = document.createElement('p');
+      spracheInfoTitel.className = 'chat__ktitel';
+      var spracheInfoText = document.createElement('p');
+      spracheInfoText.className = 'chat__kinfo';
+      var spracheInfoLink = document.createElement('a');
+      var vorneSprache = window.location.pathname.indexOf('/produkte/') !== -1 ? '../' : '';
+      spracheInfoLink.href = vorneSprache + 'datenschutz.html#spracheingabe';
+      spracheInfoLink.textContent = 'Mehr in der Datenschutzerklärung';
+      var spracheInfoLeiste = document.createElement('div');
+      spracheInfoLeiste.className = 'chat__kleiste';
+      var spracheWeiter = document.createElement('button');
+      spracheWeiter.type = 'button';
+      spracheWeiter.className = 'btn chat__send';
+      var spracheAbbruch = document.createElement('button');
+      spracheAbbruch.type = 'button';
+      spracheAbbruch.className = 'chat__klink';
+      spracheAbbruch.textContent = 'Abbrechen';
+      spracheInfoLeiste.appendChild(spracheWeiter);
+      spracheInfoLeiste.appendChild(spracheAbbruch);
+      spracheInfo.appendChild(spracheInfoTitel);
+      spracheInfo.appendChild(spracheInfoText);
+      spracheInfo.appendChild(spracheInfoLink);
+      spracheInfo.appendChild(spracheInfoLeiste);
+      var spracheWeiterAktion = null;
+
+      // --- Hilfsfunktionen --------------------------------------------------------------------------------
+      function spracheMeldung(text) { spracheStatus.textContent = text; }
+
+      function spracheZustandSetzen(z) {
+        spracheZustand = z;
+        var hoert = z === 'hoert';
+        spracheKnopf.setAttribute('aria-pressed', hoert ? 'true' : 'false');
+        spracheKnopf.setAttribute('aria-label', hoert ? 'Aufnahme beenden und Text übernehmen' : 'Spracheingabe starten');
+        spracheKnopf.classList.toggle('is-listening', hoert);
+        spracheKnopf.disabled = z === 'laedt';
+        spracheWeg.hidden = !hoert;
+        if (!hoert) { spracheVorschau.textContent = ''; }
+      }
+
+      function spracheFeldZu() { spracheInfo.hidden = true; spracheWeiterAktion = null; }
+
+      function spracheFeldZeigen(titel, text, weiterText, weiterAktion) {
+        spracheInfoTitel.textContent = titel;
+        spracheInfoText.textContent = text;
+        spracheWeiter.textContent = weiterText;
+        spracheWeiterAktion = weiterAktion;
+        chatLog.appendChild(spracheInfo);          // im scrollbaren Verlauf, damit das Formular nicht wächst
+        spracheInfo.hidden = false;
+        spracheInfo.scrollIntoView({ block: 'nearest' });
+        spracheWeiter.focus();
+      }
+
+      function spracheAufraeumen() {
+        window.clearTimeout(spracheTimer);
+        spracheTimer = null;
+        spracheErkenner = null;
+        spracheText = '';
+        spracheZwischen = '';
+        spracheVerwerfen = false;
+      }
+
+      // Erkannten Text an der Cursorstelle einfügen; bestehender Text bleibt, die 500-Zeichen-Grenze gilt
+      function spracheEinfuegen(neu) {
+        neu = neu.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+        if (neu === '') { return false; }
+        var wert = chatEingabe.value;
+        var pos = typeof chatEingabe.selectionStart === 'number' ? chatEingabe.selectionStart : wert.length;
+        var ende = typeof chatEingabe.selectionEnd === 'number' ? chatEingabe.selectionEnd : pos;
+        var davor = wert.slice(0, pos);
+        var danach = wert.slice(ende);
+        if (davor !== '' && !/\s$/.test(davor)) { neu = ' ' + neu; }
+        if (danach !== '' && !/^\s/.test(danach)) { neu = neu + ' '; }
+        var platz = CHAT_MAX_ZEICHEN - Array.from(davor + danach).length;
+        var gekuerzt = false;
+        if (Array.from(neu).length > platz) { neu = Array.from(neu).slice(0, Math.max(platz, 0)).join(''); gekuerzt = true; }
+        if (neu === '') { spracheMeldung('Das Eingabefeld ist voll (höchstens ' + CHAT_MAX_ZEICHEN + ' Zeichen). Der gesprochene Text wurde nicht übernommen.'); return false; }
+        chatEingabe.value = davor + neu + danach;
+        var cursor = (davor + neu).length;
+        chatEingabe.setSelectionRange(cursor, cursor);
+        chatZaehlerAktualisieren();
+        if (gekuerzt) { spracheMeldung('Text übernommen und auf ' + CHAT_MAX_ZEICHEN + ' Zeichen gekürzt. Bitte prüfen.'); }
+        return true;
+      }
+
+      function spracheFehlerText(code) {
+        switch (code) {
+          case 'not-allowed': return 'Der Zugriff auf das Mikrofon wurde nicht erlaubt. Du kannst ihn in den Browser-Einstellungen freigeben oder einfach tippen.';
+          case 'service-not-allowed': return 'Die lokale Spracherkennung ist auf diesem Gerät nicht verfügbar (vielleicht fehlt das Sprachpaket). Tippen funktioniert weiterhin.';
+          case 'language-not-supported': return 'Deutsch wird auf diesem Gerät nicht lokal unterstützt. Bitte tippe deine Frage.';
+          case 'audio-capture': return 'Es wurde kein Mikrofon gefunden. Bitte tippe deine Frage.';
+          case 'no-speech': return 'Ich habe nichts gehört. Versuche es noch einmal oder tippe deine Frage.';
+          default: return 'Die Spracheingabe hat nicht funktioniert. Bitte tippe deine Frage.';
+        }
+      }
+
+      // Aufnahme sofort beenden, ohne Text zu übernehmen (Verwerfen, Chat zu, Seite verlassen, Senden)
+      function spracheAbbrechen(meldung) {
+        if (spracheZustand !== 'hoert' || !spracheErkenner) { return; }
+        spracheVerwerfen = true;
+        try { spracheErkenner.abort(); } catch (e) { /* schon beendet */ }
+        spracheMeldung(meldung || '');
+      }
+
+      // --- Aufnahme -------------------------------------------------------------------------------------
+      function spracheStarten() {
+        if (spracheErkenner) { return; }                     // nie zwei Aufnahmen gleichzeitig
+        var erk;
+        try {
+          erk = new spracheKlasse();
+          erk.lang = SPRACHE_LANG;
+          erk.continuous = true;
+          erk.interimResults = true;
+          erk.maxAlternatives = 1;
+          erk.processLocally = true;
+          // Sicherheitsnetz: nur starten, wenn der Browser die lokale Verarbeitung wirklich übernommen hat
+          if (erk.processLocally !== true) { throw new Error('lokal nicht zugesagt'); }
+        } catch (e) {
+          spracheMeldung(spracheFehlerText('service-not-allowed'));
+          spracheZustandSetzen('bereit');
+          return;
+        }
+        spracheErkenner = erk;
+        spracheText = '';
+        spracheZwischen = '';
+        spracheVerwerfen = false;
+
+        erk.onresult = function (ev) {
+          var fertig = '';
+          var zwischen = '';
+          for (var i = 0; i < ev.results.length; i++) {
+            var t = ev.results[i][0] ? ev.results[i][0].transcript : '';
+            if (ev.results[i].isFinal) { fertig += t + ' '; } else { zwischen += t; }
+          }
+          spracheText = fertig;
+          spracheZwischen = zwischen;
+          var vorschau = (fertig + zwischen).replace(/\s+/g, ' ');
+          var teil = Array.from(vorschau);
+          spracheVorschau.textContent = teil.length > SPRACHE_VORSCHAU_MAX ? '…' + teil.slice(-SPRACHE_VORSCHAU_MAX).join('') : vorschau;
+        };
+        erk.onerror = function (ev) {
+          if (ev.error === 'aborted') { return; }
+          spracheVerwerfen = true;                           // bei einem Fehler nichts halb Erkanntes übernehmen
+          spracheMeldung(spracheFehlerText(ev.error));
+        };
+        erk.onend = function () {
+          if (spracheStatus.textContent === 'Ich höre zu …') { spracheMeldung(''); }   // Browser hat von selbst beendet
+          var uebernehmen = !spracheVerwerfen;
+          var text = (spracheText + ' ' + spracheZwischen);
+          var fehlerGezeigt = spracheStatus.textContent !== '' && spracheVerwerfen;
+          spracheAufraeumen();
+          spracheZustandSetzen('bereit');
+          if (uebernehmen) {
+            if (spracheEinfuegen(text)) {
+              if (spracheStatus.textContent === '') { spracheMeldung('Text übernommen. Du kannst ihn ändern und dann senden.'); }
+            } else if (spracheStatus.textContent === '') {
+              spracheMeldung(spracheFehlerText('no-speech'));
+            }
+          } else if (!fehlerGezeigt) {
+            spracheMeldung('Aufnahme verworfen.');
+          }
+          chatEingabe.focus();
+        };
+
+        spracheMeldung('');
+        spracheZustandSetzen('hoert');
+        spracheMeldung('Ich höre zu …');
+        try {
+          erk.start();
+        } catch (e) {
+          spracheAufraeumen();
+          spracheZustandSetzen('bereit');
+          spracheMeldung(spracheFehlerText('x'));
+          return;
+        }
+        spracheTimer = window.setTimeout(function () {
+          if (spracheErkenner) { spracheMeldung('Die Aufnahme wurde nach 60 Sekunden beendet.'); try { spracheErkenner.stop(); } catch (e) { /* egal */ } }
+        }, SPRACHE_MAX_MS);
+      }
+
+      // Verfügbarkeit prüfen (ohne Mikrofon, ohne Download), dann starten oder Sprachpaket anbieten
+      function sprachePruefen() {
+        spracheMeldung('');
+        spracheZustandSetzen('laedt');
+        spracheKnopf.disabled = true;
+        spracheMeldung('Prüfe die lokale Spracherkennung …');
+        spracheKlasse.available(spracheOptionen).then(function (status) {
+          spracheKnopf.disabled = false;
+          spracheZustandSetzen('bereit');
+          if (status === 'available') { spracheMeldung(''); spracheStarten(); return; }
+          if (status === 'downloadable' || status === 'downloading') {
+            spracheMeldung('');
+            spracheFeldZeigen('Sprachpaket laden',
+              'Für die Spracheingabe braucht dein Browser ein Sprachpaket für Deutsch (einige zehn Megabyte). Es wird erst nach deinem Klick geladen und läuft danach auf deinem Gerät. Wenn es schon installiert ist, geht es sofort. Danach tippst du erneut auf das Mikrofon.',
+              'Sprachpaket laden', sprachePaketLaden);
+            return;
+          }
+          spracheMeldung(spracheFehlerText('service-not-allowed'));
+        }).catch(function () {
+          spracheKnopf.disabled = false;
+          spracheZustandSetzen('bereit');
+          spracheMeldung(spracheFehlerText('service-not-allowed'));
+        });
+      }
+
+      function sprachePaketLaden() {
+        spracheFeldZu();
+        spracheZustandSetzen('laedt');
+        spracheMeldung('Sprachpaket wird geladen …');
+        // install() steht direkt im Klick-Ereignis (Nutzergeste nötig); danach startet nichts von allein
+        var versprechen;
+        try { versprechen = spracheKlasse.install(spracheOptionen); } catch (e) { versprechen = Promise.resolve(false); }
+        Promise.resolve(versprechen).then(function (ok) {
+          spracheZustandSetzen('bereit');
+          spracheMeldung(ok === true ? 'Sprachpaket ist bereit. Tippe jetzt auf das Mikrofon, um zu sprechen.' :
+            'Das Sprachpaket konnte nicht geladen werden. Du kannst deine Frage tippen.');
+        }).catch(function () {
+          spracheZustandSetzen('bereit');
+          spracheMeldung('Das Sprachpaket konnte nicht geladen werden. Du kannst deine Frage tippen.');
+        });
+      }
+
+      // --- Ereignisse -------------------------------------------------------------------------------------
+      spracheKnopf.addEventListener('click', function () {
+        if (spracheZustand === 'hoert') {
+          if (spracheErkenner) { spracheMeldung(''); try { spracheErkenner.stop(); } catch (e) { /* egal */ } }
+          return;
+        }
+        if (spracheZustand !== 'bereit') { return; }          // Mehrfachklicks während Prüfung/Hinweis ignorieren
+        spracheMeldung('');
+        if (!spracheMoeglich) {
+          spracheMeldung('Dein Browser unterstützt die lokale Spracheingabe nicht (zurzeit Chrome oder Edge am Computer). Bitte tippe deine Frage.');
+          return;
+        }
+        if (window.location.protocol === 'file:' || window.isSecureContext === false) {
+          spracheMeldung('Die Spracheingabe funktioniert nur auf der veröffentlichten Website oder über localhost.');
+          return;
+        }
+        if (!spracheHinweisOk) {
+          spracheZustandSetzen('hinweis');
+          spracheFeldZeigen('Spracheingabe verwenden',
+            'Deine Sprache wird nur auf deinem Gerät in Text umgewandelt; es geht kein Audio an EquiBill oder an andere Server, und EquiBill speichert keine Aufnahmen. Der erkannte Text erscheint im Eingabefeld, du kannst ihn ändern. Erst mit „Senden“ wird er wie eine getippte Nachricht verarbeitet. Die Nutzung ist freiwillig; bitte sprich keine sensiblen persönlichen Daten ein. Dein Browser fragt dich vorher nach dem Zugriff auf das Mikrofon.',
+            'Weiter', function () { spracheHinweisOk = true; sprachePruefen(); });
+          return;
+        }
+        sprachePruefen();
+      });
+
+      spracheWeiter.addEventListener('click', function () {
+        var aktion = spracheWeiterAktion;
+        spracheFeldZu();
+        if (spracheZustand === 'hinweis') { spracheZustandSetzen('bereit'); }
+        if (aktion) { aktion(); }
+      });
+      spracheAbbruch.addEventListener('click', function () {
+        spracheFeldZu();
+        if (spracheZustand === 'hinweis') { spracheZustandSetzen('bereit'); }
+        spracheKnopf.focus();
+      });
+      spracheWeg.addEventListener('click', function () { spracheAbbrechen('Aufnahme verworfen.'); chatEingabe.focus(); });
+
+      // Chat schließen, Senden, Escape, Seite verlassen oder Tab wechseln: Aufnahme sofort beenden, nichts übernehmen
+      new MutationObserver(function () {
+        if (chatFenster.hidden) { spracheAbbrechen(''); spracheFeldZu(); if (spracheZustand === 'hinweis') { spracheZustandSetzen('bereit'); } }
+      }).observe(chatFenster, { attributes: true, attributeFilter: ['hidden'] });
+      chatFormular.addEventListener('submit', function () { spracheAbbrechen(''); });
+      chatEingabe.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { spracheAbbrechen(''); }
+      });
+      chatWurzel.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && spracheZustand === 'hoert') { e.stopPropagation(); spracheAbbrechen('Aufnahme verworfen.'); }
+      }, true);
+      window.addEventListener('pagehide', function () { spracheAbbrechen(''); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) { spracheAbbrechen(''); } });
+    })();
+
     chatZaehlerAktualisieren();
     chatWurzel.hidden = false;   // erst jetzt sichtbar: ohne JavaScript bleibt der Chat verborgen
   })();
