@@ -593,7 +593,9 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 @media(min-width:860px){.faq{grid-template-columns:4fr 7fr;gap:clamp(30px,6vw,90px);align-items:start}.faq .section-head{position:sticky;top:100px}}
 
 /* 12) Footer ------------------------------------------------------------------------------------ */
-.site-footer{background:var(--ink);color:var(--ivory);padding:clamp(50px,7vw,100px) var(--pad) 30px}
+/* Unten 92 px Luft (15.12.2026): Der Chat-Knopf (fest unten rechts, ca. 68 px hoch inkl. Abstand)
+   würde sonst am Seitenende die letzte Zeile mit Bildnachweis verdecken. */
+.site-footer{background:var(--ink);color:var(--ivory);padding:clamp(50px,7vw,100px) var(--pad) 92px}
 /* Logo im Fuß: equibill-logo-blush.svg = aktuelle Logodatei mit Signet in Blush wie im Noir-Kopf (Original mit
    dunkelrotem Signet: EquiBill_Logo_transparent.svg). Mittig, mittelgroß (180–300 px) und leicht zurückgenommen; voll bei Hover/Fokus. */
 .footer-logo{display:block;width:clamp(180px,24vw,300px);margin:0 auto 40px;opacity:.85;line-height:0;transition:opacity .3s}
