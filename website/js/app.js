@@ -127,7 +127,7 @@
 
   function updateCounters(items) {
     var n = String(countItems(items));
-    cartCounters.forEach(function (c) { c.textContent = n; });
+    cartCounters.forEach(function (c) { c.textContent = n; if (c.classList.contains('header-cart__count')) { c.hidden = (n === '0'); } });
   }
 
   function articleWord(n) { return n === 1 ? '1 Artikel' : n + ' Artikel'; }
@@ -1682,7 +1682,13 @@
   var kontoBeiAbmeldung = null;   // wird in 9b gesetzt
   if (kontoDb) {
     kontoDb.auth.onAuthStateChange(function (ereignis, sitzung) {
-      kontoLinks.forEach(function (a) { a.textContent = sitzung ? 'Mein Konto' : 'Anmelden'; });
+      kontoLinks.forEach(function (a) {
+      // Der Link ist ein Icon; nur der versteckte Text (für Screenreader und Tooltip) wechselt
+      var txt = sitzung ? 'Mein Konto' : 'Anmelden';
+      var span = a.querySelector('[data-konto-text]');
+      if (span) { span.textContent = txt; } else { a.textContent = txt; }
+      a.title = txt;
+    });
       if (ereignis === 'SIGNED_OUT' && kontoBeiAbmeldung) { kontoBeiAbmeldung(); }
     });
   }
