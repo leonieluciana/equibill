@@ -24,3 +24,4 @@ Stand: 15.12.2026 · Status: **zur Abnahme, noch nicht in `main`**
 ## Release-Status (15.12.2026)
 - Merge `develop` → `main`: Commit `00359ba` (kein Konflikt); `develop` auf `e9f6619`, `main` gepusht (`68a120b..00359ba`), kein Force-Push.
 - Live-Prüfung (nur lesend, ohne Mikrofon, ca. 1 Minute nach dem Push): `app.js` und `datenschutz.html#spracheingabe` ausgeliefert; Chat zeigt den Mikrofon-Knopf und den Hinweis, Link zur Datenschutzerklärung stimmt, Konsole ohne Fehler, kein horizontales Scrollen bei 1024 px. Echte Spracherkennung live: noch nicht gesondert geprüft.
+- Live-Test mit echtem Mikrofon in Chrome auf der veröffentlichten Website (Leonie, 15.12.2026): **funktioniert**. Browser-Version nicht angegeben.
