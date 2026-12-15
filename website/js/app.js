@@ -4362,7 +4362,7 @@
         if (spracheZustand !== 'bereit') { return; }          // Mehrfachklicks während Prüfung/Hinweis ignorieren
         spracheMeldung('');
         if (!spracheMoeglich) {
-          spracheMeldung('Dein Browser unterstützt die lokale Spracheingabe nicht (zurzeit Chrome oder Edge am Computer). Bitte tippe deine Frage.');
+          spracheMeldung('Dein Browser unterstützt die lokale Spracheingabe nicht (zurzeit Chrome oder Edge am Computer). Bitte tippe deine Frage. Tipp: Viele Geräte haben eine eigene Diktierfunktion, zum Beispiel das Mikrofon auf der Handy-Tastatur. Dann erkennt dein Gerät die Sprache, nicht EquiBill.');
           return;
         }
         if (window.location.protocol === 'file:' || window.isSecureContext === false) {
