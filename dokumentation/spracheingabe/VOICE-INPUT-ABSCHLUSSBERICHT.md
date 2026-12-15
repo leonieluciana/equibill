@@ -20,3 +20,7 @@ Stand: 15.12.2026 · Status: **zur Abnahme, noch nicht in `main`**
 - Mitgeliefert (bereits auf `develop`, noch nicht in `main`): Software-Seite mit Reitern 01–06 und Scroll-Pfeil (Commit 67d04dc).
 - Nicht geändert: Chat-Funktion, Datenbank, Statistik, Consent.
 - Commits: de5f317, 42ce5b6, 776efcc, 4247e8c, 9a51638, bfc2d5d (Spracheingabe); 67d04dc (Software-Seite).
+
+## Release-Status (15.12.2026)
+- Merge `develop` → `main`: Commit `00359ba` (kein Konflikt); `develop` auf `e9f6619`, `main` gepusht (`68a120b..00359ba`), kein Force-Push.
+- Live-Prüfung (nur lesend, ohne Mikrofon, ca. 1 Minute nach dem Push): `app.js` und `datenschutz.html#spracheingabe` ausgeliefert; Chat zeigt den Mikrofon-Knopf und den Hinweis, Link zur Datenschutzerklärung stimmt, Konsole ohne Fehler, kein horizontales Scrollen bei 1024 px. Echte Spracherkennung live: noch nicht gesondert geprüft.
