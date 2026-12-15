@@ -394,3 +394,7 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geändert: `website/software.html`, `website/css/style.css`, `website/js/app.js` (Abschnitt 6e). Alle sechs Funktionen (Dashboard, Verwaltung, Erfassen, Turniere, Abrechnen, Status) stehen in **einer** Reiterleiste (`data-tabs`, vorhandene Logik 6a, WAI-ARIA); ohne JavaScript stehen sie untereinander. Reiter in einer Reihe, auf schmalen Bildschirmen wischbar. Neu: Scroll-Pfeil im Hero (`.swp-scrollhint`, nur wenn der Laptop beim Laden ausgeblendet ist, blendet beim Scrollen mit dem Laptop aus).
 - Geändert: Chat-Hinweis auf allen 17 Seiten gekürzt (zwei Absätze; Kontaktformular-Infos stehen im Formular, Commit a7af861).
 - Geprüft: Wechsel aller sechs Reiter, 320/390/768/1440 px ohne horizontales Scrollen (Messung in Rahmen). Nicht geprüft: Tastatur-Pfeiltasten, Wischen auf einem echten Handy.
+
+## 15.12.2026 – Spracheingabe im Chat (develop)
+- Neu: Mikrofon-Knopf mit rein lokaler Spracherkennung (`website/js/app.js` 13b, `website/css/style.css` 25b), Abschnitt `#spracheingabe` in `website/datenschutz.html` (Stand 15.12.2026), `dokumentation/spracheingabe/` (Plan, Datenschutzbewertung, Dokumentation). Chat-Funktion, Datenbank, Statistik unverändert.
+- Geprüft: Oberflächenlogik simuliert im Browser (ohne echtes Audio). Nicht geprüft: echte Spracherkennung, Netzwerk-Nachweis, Android, Safari/Firefox, Screenreader. Nicht in `main`.

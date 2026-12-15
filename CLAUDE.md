@@ -393,6 +393,8 @@ Grundlage: Aufgabe Tag 53 (`_archiv/Tag53_Aufgabe_Chatbot_im_Shop.pdf`). Regeln,
 - **Änderungen an Systemanweisung oder Funktion:** erst `chatbot-regeln.md`, dann `index.ts`, dann im Dashboard neu einfügen und deployen; danach die Testfragen T1–T6 erneut stellen.
 - **Testliste:** sechs Testfragen · über 500 Zeichen · E-Mail in der Frage (Protokoll prüfen) · fremde Herkunft (403) · Rechte in der Datenbank (Tests 1–4) · 320 px mit offenem Hinweis · online nach dem Push (bis zu 10 Minuten warten).
 
+- **Spracheingabe im Chat (seit 15.12.2026, auf `develop`):** Mikrofon-Knopf neben „Senden“ (per JavaScript angelegt, `app.js` Block 13b, CSS 25b). Spracherkennung **nur lokal** (`processLocally = true`, kein Cloud-Fallback, nur Chrome/Edge am Computer), Sprachpaket nur nach eigenem Klick, Text erst beim Beenden im Eingabefeld, nichts gespeichert, Abschaltung mit `SPRACHE_AKTIV = false`. Datenschutz: `datenschutz.html#spracheingabe`. Dokumentation, Bewertung und Testlage (echte Mikrofontests ausstehend): `dokumentation/spracheingabe/`.
+
 ## Änderungsverlauf
 
 Änderungsvermerke stehen seit 09.12.2026 in `AENDERUNGSVERLAUF.md` (oberste Projektebene). Neue Vermerke dort unten anhängen (Datum, was neu/geändert, Sicherung bzw. Commit); hier bleibt nur die Zeile „Stand“ oben aktuell.
