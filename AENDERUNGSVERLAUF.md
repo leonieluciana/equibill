@@ -398,3 +398,7 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 ## 15.12.2026 – Spracheingabe im Chat (develop)
 - Neu: Mikrofon-Knopf mit rein lokaler Spracherkennung (`website/js/app.js` 13b, `website/css/style.css` 25b), Abschnitt `#spracheingabe` in `website/datenschutz.html` (Stand 15.12.2026), `dokumentation/spracheingabe/` (Plan, Datenschutzbewertung, Dokumentation). Chat-Funktion, Datenbank, Statistik unverändert.
 - Geprüft: Oberflächenlogik simuliert im Browser (ohne echtes Audio). Nicht geprüft: echte Spracherkennung, Netzwerk-Nachweis, Android, Safari/Firefox, Screenreader. Nicht in `main`.
+
+## 16.12.2026 – Spracheingabe: Hinweis auf Geräte-Diktierfunktion (develop)
+- Geändert: `website/js/app.js` (Hinweistext bei nicht unterstützten Browsern), `website/datenschutz.html` (ein Satz, Stand 16.12.2026), Doku und Datenschutzbewertung in `dokumentation/spracheingabe/`.
+- Geprüft: Hinweis simuliert im Browser ohne `SpeechRecognition`. Nicht geprüft: echtes Safari/Firefox/Handy. Nicht in `main`.

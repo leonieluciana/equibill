@@ -57,3 +57,6 @@ MDN: `SpeechRecognition.available()`, `install()`, `processLocally` (Seiten zule
 
 ## 7. Umsetzung
 Umgesetzt: Hinweis-Panel, Datenschutzerklärung (`website/datenschutz.html#spracheingabe`), kein Speicher, kein Tracking. Nicht erforderlich: neue Consent-Kategorie, neuer Auftragsverarbeiter, Änderung der Chat-Funktion. **Offene Prüfpunkte für Juristen:** Art. 7-Frage, Art. 9, Art. 35, § 25 TDDDG, Verzeichnis.
+
+## 8. Nachtrag 16.12.2026 – Hinweis auf Geräte-Diktierfunktion
+Der Hinweis in nicht unterstützten Browsern verweist auf die Diktierfunktion des Geräts. Bewertung: Keine Verarbeitung durch EquiBill, kein neuer Empfänger, nur Information; Verantwortlich ist der Geräte-/Betriebssystem-Anbieter (ob lokal oder online, entscheidet dieser, hier nicht geprüft). Datenschutzerklärung (`#spracheingabe`) um einen Satz ergänzt, Stand 16.12.2026. Juristisch offen: ob ein solcher Hinweis weitere Informationspflichten auslöst (Annahme: nein).
