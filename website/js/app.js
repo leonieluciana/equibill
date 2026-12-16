@@ -1727,8 +1727,107 @@
     var kFormAn = kBereiche.anmelden;
     var kFormRe = kBereiche.registrieren;
     var kFormAdr = kontoSeite.querySelector('[data-konto-adresse]');
-    var K_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    var K_PLZ = { DE: /^\d{5}$/, AT: /^\d{4}$/, CH: /^\d{4}$/ };
+    /* ---- Eingabe-Regeln (16.12.2026): Datentyp, Länge und Format je Feld, an EINER Stelle ----
+       Dieselben Regeln gelten beim Absenden und beim Verlassen eines Feldes. Sie ersetzen nicht die Prüfung
+       in der Datenbank (Zugriffsregeln, Check-Regeln), sondern fangen Tippfehler früh ab.
+       Anmelden prüft das Passwort bewusst NICHT auf Form: Bestehende Konten dürfen sich immer anmelden. */
+    var K_PLZ = { DE: /^(?!00000)\d{5}$/, AT: /^[1-9]\d{3}$/, CH: /^[1-9]\d{3}$/ };   // Ziffern, je Land 5 bzw. 4 Stellen
+    var K_EMAIL = /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
+    var K_NAME = /^[\p{L}\p{M}]+(?:[ '’.-][\p{L}\p{M}]+)*$/u;                          // Buchstaben, dazwischen Leerzeichen ' . -
+    var K_STRASSE = /^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .'’()\/-]*$/u;
+    var K_HAUSNR = /^[1-9]\d{0,3}\s?[A-Za-z]?(?:\s?[-\/]\s?[1-9]\d{0,3}\s?[A-Za-z]?)?$/;   // 12, 12a, 12-14, 12/3
+    var K_ORT = /^[\p{L}\p{M}][\p{L}\p{M}0-9 .'’()\/-]*$/u;
+    var K_FIRMA = /^[^\u0000-\u001F<>]+$/;                                              // keine Steuerzeichen, keine spitzen Klammern
+
+    var kLaenge = function (wert, min, max, was) {
+      if (wert.length < min) { return 'Bitte gib ' + was + ' ein (mindestens ' + min + ' Zeichen).'; }
+      if (wert.length > max) { return was.charAt(0).toUpperCase() + was.slice(1) + ' ist zu lang (höchstens ' + max + ' Zeichen).'; }
+      return '';
+    };
+    var kNameRegel = function (was) {
+      return function (roh) {
+        var w = roh.trim();
+        var l = kLaenge(w, 2, 100, was);
+        if (l) { return l; }
+        if (!K_NAME.test(w)) { return 'Bitte nur Buchstaben, Leerzeichen, Bindestrich oder Apostroph (keine Ziffern oder Sonderzeichen).'; }
+        return '';
+      };
+    };
+    var kEmailRegel = function (roh) {
+      var w = roh.trim();
+      if (!w) { return 'Bitte gib deine E-Mail-Adresse ein.'; }
+      if (w.length > 120) { return 'Die E-Mail-Adresse ist zu lang (höchstens 120 Zeichen).'; }
+      if (w.indexOf('..') !== -1 || w.split('@')[0].length > 64 || !K_EMAIL.test(w)) {
+        return 'Bitte gib eine gültige E-Mail-Adresse ein, z. B. name@domain.de (ohne Leerzeichen, mit @ und Endung).';
+      }
+      return '';
+    };
+    var kPasswortNeuRegel = function (w) {
+      if (w.length < 8) { return 'Das Passwort braucht mindestens 8 Zeichen.'; }
+      if (w.length > 72 || new TextEncoder().encode(w).length > 72) { return 'Das Passwort ist zu lang (höchstens 72 Bytes; Umlaute zählen doppelt).'; }
+      if (w !== w.trim()) { return 'Das Passwort darf nicht mit einem Leerzeichen beginnen oder enden.'; }
+      if (!/\p{L}/u.test(w) || !/\d/.test(w)) { return 'Das Passwort braucht mindestens einen Buchstaben und eine Ziffer.'; }
+      return '';
+    };
+    var kRegelnAnmelden = {
+      email: kEmailRegel,
+      passwort: function (w) { return !w ? 'Bitte gib dein Passwort ein.' : (w.length > 72 ? 'Das Passwort ist zu lang.' : ''); }
+    };
+    var kRegelnRegistrieren = {
+      vorname: kNameRegel('deinen Vornamen'),
+      nachname: kNameRegel('deinen Nachnamen'),
+      email: kEmailRegel,
+      passwort: kPasswortNeuRegel
+    };
+    var kRegelnAdresse = {
+      firma: function (roh) {
+        var w = roh.trim();
+        if (!w) { return ''; }   // optional
+        return kLaenge(w, 2, 100, 'den Namen des Stalls oder der Firma') || (K_FIRMA.test(w) ? '' : 'Bitte keine Steuerzeichen oder spitzen Klammern verwenden.');
+      },
+      strasse: function (roh) {
+        var w = roh.trim();
+        return kLaenge(w, 2, 100, 'die Straße') || ((K_STRASSE.test(w) && /\p{L}/u.test(w)) ? '' : 'Bitte gib einen Straßennamen mit Buchstaben ein.');
+      },
+      hausnummer: function (roh) {
+        var w = roh.trim();
+        if (!w) { return 'Bitte gib die Hausnummer ein.'; }
+        return (w.length <= 10 && K_HAUSNR.test(w)) ? '' : 'Bitte eine Hausnummer wie 12, 12a oder 12-14 eingeben.';
+      },
+      postleitzahl: function (roh, felder) {
+        var land = K_PLZ[felder.land.value] ? felder.land.value : 'DE';
+        return K_PLZ[land].test(roh.trim()) ? '' : (land === 'DE' ? 'Die PLZ hat in Deutschland 5 Ziffern (nicht 00000).' : 'Die PLZ hat in Österreich und der Schweiz 4 Ziffern.');
+      },
+      ort: function (roh) {
+        var w = roh.trim();
+        return kLaenge(w, 2, 100, 'den Ort') || ((K_ORT.test(w) && /\p{L}/u.test(w)) ? '' : 'Bitte gib einen Ort mit Buchstaben ein.');
+      }
+    };
+    // Alle Regeln eines Formulars auf einmal prüfen: Liste aus { feld, text }
+    var kSammle = function (form, regeln) {
+      var fehler = [];
+      Object.keys(regeln).forEach(function (name) {
+        var feld = form.elements[name];
+        var text = regeln[name](feld.value, form.elements);
+        if (text) { fehler.push({ feld: feld, text: text }); }
+      });
+      return fehler;
+    };
+    // Sofort-Rückmeldung am Feld: beim Verlassen prüfen (nur wenn etwas drinsteht), beim Tippen Fehler zurücknehmen
+    var kLive = function (form, regeln) {
+      var zeige = function (feld, text) {
+        var p = document.getElementById(feld.id + '-fehler');
+        if (p) { p.textContent = text; }
+        if (text) { feld.setAttribute('aria-invalid', 'true'); } else { feld.removeAttribute('aria-invalid'); }
+      };
+      Object.keys(regeln).forEach(function (name) {
+        var feld = form.elements[name];
+        if (!feld) { return; }
+        var pruefen = function () { zeige(feld, regeln[name](feld.value, form.elements)); };
+        feld.addEventListener('blur', function () { if (feld.value !== '') { pruefen(); } });
+        feld.addEventListener('input', function () { if (feld.hasAttribute('aria-invalid')) { pruefen(); } });
+      });
+    };
 
     var kSetStatus = function (text) { kStatus.textContent = text; kStatus.hidden = !text; };
 
@@ -1942,19 +2041,27 @@
       });
     });
 
+    // Sofort-Rückmeldung an den Feldern; die PLZ-Länge folgt dem Land (DE 5, AT/CH 4 Stellen)
+    kLive(kFormAn, { email: kRegelnAnmelden.email });
+    kLive(kFormRe, kRegelnRegistrieren);
+    kLive(kFormAdr, kRegelnAdresse);
+    kFormAdr.elements.land.addEventListener('change', function () {
+      var plz = kFormAdr.elements.postleitzahl;
+      plz.maxLength = kFormAdr.elements.land.value === 'DE' ? 5 : 4;
+      if (plz.value !== '') { plz.dispatchEvent(new Event('blur')); }
+    });
+
     // Anmelden
     kFormAn.addEventListener('submit', function (e) {
       e.preventDefault();
       kFehlerWeg(kFormAn);
       var email = kFormAn.elements.email;
       var passwort = kFormAn.elements.passwort;
-      var fehler = [];
-      if (!K_EMAIL.test(email.value.trim())) { fehler.push({ feld: email, text: 'Bitte gib eine gültige E-Mail-Adresse ein.' }); }
-      if (!passwort.value) { fehler.push({ feld: passwort, text: 'Bitte gib dein Passwort ein.' }); }
+      var fehler = kSammle(kFormAn, kRegelnAnmelden);
       if (fehler.length) { kFehlerZeigen(kFormAn, fehler); return; }
 
       kBeschaeftigt(kFormAn, true);
-      kontoDb.auth.signInWithPassword({ email: email.value.trim(), password: passwort.value })
+      kontoDb.auth.signInWithPassword({ email: email.value.trim().toLowerCase(), password: passwort.value })
         .then(function (antwort) {
           kBeschaeftigt(kFormAn, false);
           passwort.value = '';
@@ -1972,16 +2079,12 @@
       e.preventDefault();
       kFehlerWeg(kFormRe);
       var f = kFormRe.elements;
-      var fehler = [];
-      if (!f.vorname.value.trim()) { fehler.push({ feld: f.vorname, text: 'Bitte gib deinen Vornamen ein.' }); }
-      if (!f.nachname.value.trim()) { fehler.push({ feld: f.nachname, text: 'Bitte gib deinen Nachnamen ein.' }); }
-      if (!K_EMAIL.test(f.email.value.trim())) { fehler.push({ feld: f.email, text: 'Bitte gib eine gültige E-Mail-Adresse ein.' }); }
-      if (f.passwort.value.length < 8) { fehler.push({ feld: f.passwort, text: 'Das Passwort braucht mindestens 8 Zeichen.' }); }
+      var fehler = kSammle(kFormRe, kRegelnRegistrieren);
       if (fehler.length) { kFehlerZeigen(kFormRe, fehler); return; }
 
       kBeschaeftigt(kFormRe, true);
       kontoDb.auth.signUp({
-        email: f.email.value.trim(),
+        email: f.email.value.trim().toLowerCase(),
         password: f.passwort.value,
         // Registrierungsangaben: nur die Namen. Eine Rolle hier wäre wirkungslos und unsicher
         // (jeder kann diese Angaben selbst ändern); die Rolle steht nur in kunden.rolle.
@@ -2018,13 +2121,7 @@
         ort: f.ort.value.trim(),
         land: K_PLZ[f.land.value] ? f.land.value : 'DE'
       };
-      var fehler = [];
-      if (!werte.strasse) { fehler.push({ feld: f.strasse, text: 'Bitte gib die Straße ein.' }); }
-      if (!werte.hausnummer) { fehler.push({ feld: f.hausnummer, text: 'Bitte gib die Hausnummer ein.' }); }
-      if (!K_PLZ[werte.land].test(werte.postleitzahl)) {
-        fehler.push({ feld: f.postleitzahl, text: werte.land === 'DE' ? 'Die PLZ hat in Deutschland 5 Ziffern.' : 'Die PLZ hat in Österreich und der Schweiz 4 Ziffern.' });
-      }
-      if (!werte.ort) { fehler.push({ feld: f.ort, text: 'Bitte gib den Ort ein.' }); }
+      var fehler = kSammle(kFormAdr, kRegelnAdresse);
       if (fehler.length) { kFehlerZeigen(kFormAdr, fehler); return; }
       werte.firma = werte.firma || null;   // leeres Feld = keine Firma
 

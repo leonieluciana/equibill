@@ -100,7 +100,7 @@
         <div class="checkout__grid">
           <div class="field">
             <label for="an-email">E-Mail</label>
-            <input id="an-email" name="email" type="email" inputmode="email" autocomplete="username" maxlength="120" required aria-describedby="an-email-fehler">
+            <input id="an-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="6" maxlength="120" required aria-describedby="an-email-fehler">
             <p class="field__error" id="an-email-fehler"></p>
           </div>
           <div class="field">
@@ -129,24 +129,24 @@
         <div class="checkout__grid">
           <div class="field">
             <label for="re-vorname">Vorname</label>
-            <input id="re-vorname" name="vorname" type="text" autocomplete="off" maxlength="100" required aria-describedby="re-vorname-fehler">
+            <input id="re-vorname" name="vorname" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" minlength="2" maxlength="100" required aria-describedby="re-vorname-fehler">
             <p class="field__error" id="re-vorname-fehler"></p>
           </div>
           <div class="field">
             <label for="re-nachname">Nachname</label>
-            <input id="re-nachname" name="nachname" type="text" autocomplete="off" maxlength="100" required aria-describedby="re-nachname-fehler">
+            <input id="re-nachname" name="nachname" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" minlength="2" maxlength="100" required aria-describedby="re-nachname-fehler">
             <p class="field__error" id="re-nachname-fehler"></p>
           </div>
           <div class="field">
             <label for="re-email">E-Mail</label>
-            <input id="re-email" name="email" type="email" inputmode="email" autocomplete="username" maxlength="120" required aria-describedby="re-email-hinweis re-email-fehler">
+            <input id="re-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="6" maxlength="120" required aria-describedby="re-email-hinweis re-email-fehler">
             <p class="field__hint" id="re-email-hinweis">Für den Test eine eigene Adresse mit Zusatz, z. B. name+kunde@…</p>
             <p class="field__error" id="re-email-fehler"></p>
           </div>
           <div class="field">
             <label for="re-passwort">Passwort</label>
             <input id="re-passwort" name="passwort" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="re-passwort-hinweis re-passwort-fehler">
-            <p class="field__hint" id="re-passwort-hinweis">Mindestens 8 Zeichen. Nutze kein Passwort, das du anderswo verwendest.</p>
+            <p class="field__hint" id="re-passwort-hinweis">8 bis 72 Zeichen mit mindestens einem Buchstaben und einer Ziffer, ohne Leerzeichen am Anfang oder Ende. Nutze kein Passwort, das du anderswo verwendest.</p>
             <p class="field__error" id="re-passwort-fehler"></p>
           </div>
         </div>
@@ -179,27 +179,27 @@
             <div class="checkout__grid">
               <div class="field field--wide">
                 <label for="ko-firma">Stall oder Firma <span class="field__optional">(optional)</span></label>
-                <input id="ko-firma" name="firma" type="text" autocomplete="off" maxlength="100" aria-describedby="ko-firma-fehler">
+                <input id="ko-firma" name="firma" type="text" autocomplete="off" minlength="2" maxlength="100" aria-describedby="ko-firma-fehler">
                 <p class="field__error" id="ko-firma-fehler"></p>
               </div>
               <div class="field field--strasse">
                 <label for="ko-strasse">Straße</label>
-                <input id="ko-strasse" name="strasse" type="text" autocomplete="off" maxlength="100" required aria-describedby="ko-strasse-fehler">
+                <input id="ko-strasse" name="strasse" type="text" autocomplete="off" autocapitalize="words" minlength="2" maxlength="100" required aria-describedby="ko-strasse-fehler">
                 <p class="field__error" id="ko-strasse-fehler"></p>
               </div>
               <div class="field field--nr">
                 <label for="ko-hausnummer">Nr.</label>
-                <input id="ko-hausnummer" name="hausnummer" type="text" autocomplete="off" maxlength="10" required aria-describedby="ko-hausnummer-fehler">
+                <input id="ko-hausnummer" name="hausnummer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required aria-describedby="ko-hausnummer-fehler">
                 <p class="field__error" id="ko-hausnummer-fehler"></p>
               </div>
               <div class="field field--plz">
                 <label for="ko-plz">PLZ</label>
-                <input id="ko-plz" name="postleitzahl" type="text" inputmode="numeric" autocomplete="off" maxlength="5" required aria-describedby="ko-plz-fehler">
+                <input id="ko-plz" name="postleitzahl" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" minlength="4" maxlength="5" required aria-describedby="ko-plz-fehler">
                 <p class="field__error" id="ko-plz-fehler"></p>
               </div>
               <div class="field field--ort">
                 <label for="ko-ort">Ort</label>
-                <input id="ko-ort" name="ort" type="text" autocomplete="off" maxlength="100" required aria-describedby="ko-ort-fehler">
+                <input id="ko-ort" name="ort" type="text" autocomplete="off" autocapitalize="words" minlength="2" maxlength="100" required aria-describedby="ko-ort-fehler">
                 <p class="field__error" id="ko-ort-fehler"></p>
               </div>
               <div class="field field--wide">
