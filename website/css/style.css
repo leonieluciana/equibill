@@ -1491,8 +1491,9 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
    Tabs: Baustein der Software-Seite (.swp-tabs__list/__tab, Logik 6a); auf Maison ist der aktive Tab Ink mit
    Ivory-Schrift (16,25:1). Statistik: Kennzahlen als Karten, Trichter als Balken (Breite = Anteil, per
    JavaScript als Variable --anteil gesetzt, keine Inline-Styles im HTML), darunter Tabellen wie in Abschnitt 21. */
-.verwaltung__tabs{justify-self:start;max-width:100%}
-.verwaltung__tabs .swp-tabs__tab{padding:13px 18px}
+/* Reiterleiste gruppiert (34): jede Gruppe ist eine eigene Kapsel mit kleinem Namen darüber */
+.verwaltung__tabs{justify-self:start;max-width:100%;display:flex;flex-wrap:wrap;gap:16px 28px;padding:18px 0 0;border:0;border-radius:0}
+.verwaltung__tabs .swp-tabs__tab{padding:13px 13px;letter-spacing:.12em;white-space:nowrap}
 .verwaltung__tabs .swp-tabs__tab[aria-selected="true"]{background:var(--ink);color:var(--ivory)}
 .verwaltung__tabs .swp-tabs__tab[aria-selected="true"]:hover{color:var(--ivory)}
 .statistik__leiste{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
@@ -1802,3 +1803,40 @@ a.banner-leiste__link:focus-visible{outline:2px solid currentColor;outline-offse
 .site-footer__kontakt,.site-footer__zusatz{margin:22px 0 0;max-width:80ch;color:var(--blush);font:400 13px/1.55 var(--sans)}
 .site-footer__kontakt+.site-footer__zusatz{margin-top:8px}
 .site-footer__kontakt a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* 34) Admin aufgeräumt (Dezember 2026, js/app.js Abschnitt 10 unverändert): Reiter in drei Gruppen (Shop, Auswertung, Website),
+   Erklärtexte hinter „Hinweis“ eingeklappt, Blöcke in Statistik und Chatbot einklappbar. Reines HTML (<details>), ohne JavaScript. */
+.verwaltung__gruppe{display:grid;gap:6px;max-width:100%}
+.verwaltung__gruppenname{font:500 10.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;padding-left:6px;opacity:.75}
+.verwaltung__gruppentabs{display:flex;flex-wrap:wrap;gap:2px;padding:5px;border:1px solid var(--line);border-radius:30px}
+.verwaltung__hinweis summary,.statistik__block>summary{cursor:pointer;list-style:none}
+.verwaltung__hinweis summary::-webkit-details-marker,.statistik__block>summary::-webkit-details-marker{display:none}
+.verwaltung__hinweis summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:500 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.verwaltung__hinweis summary::before{content:"+";font:300 20px/1 var(--sans);color:var(--ox)}
+.verwaltung__hinweis[open] summary::before{content:"–"}
+.verwaltung__hinweis summary:hover{color:var(--ox)}
+.verwaltung__hinweis[open]>.verwaltung__intro{margin-top:2px}
+.statistik__block{display:grid;gap:18px;border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.statistik__block>*{min-width:0}
+.statistik__block>summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:44px}
+.statistik__block>summary::after{content:"+";font:300 28px/1 var(--sans);color:var(--ox)}
+.statistik__block[open]>summary::after{content:"–"}
+.statistik__block>summary .statistik__titel{margin:0}
+.statistik__block>summary:hover .statistik__titel{color:var(--ox)}
+.statistik__block:first-child{border-top:0;padding-top:0}
+
+/* 34b) Reiter zum Ausklappen: Knopf „Bereich · Produkte“, darunter die gruppierten Reiter */
+.verwaltung__menue{justify-self:start;max-width:100%}
+.verwaltung__menue>summary{display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:0 22px;border:1px solid var(--ink);border-radius:99px;cursor:pointer;list-style:none;font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.verwaltung__menue>summary::-webkit-details-marker{display:none}
+.verwaltung__menue>summary::after{content:"+";font:300 22px/1 var(--sans);color:var(--ox)}
+.verwaltung__menue[open]>summary::after{content:"–"}
+.verwaltung__menue>summary:hover{border-color:var(--ox)}
+.verwaltung__menue-label{opacity:.7}
+.verwaltung__menue-name{font:italic 400 18px/1 var(--serif);letter-spacing:0;text-transform:none}
+
+/* 28c) Shop-Hero (shop.html): Cinematic Hero (Abschnitt 5) etwas niedriger als auf der Startseite, damit die Kategorien früh sichtbar sind */
+.hero--shop .hero__stage{min-height:min(70svh,640px)}
+.hero--shop .hero__lead{max-width:40ch}
+.hero--shop .hero__photo>img{object-position:60% 40%}
+@media(min-width:900px){.hero--shop .hero__photo{width:72%}}

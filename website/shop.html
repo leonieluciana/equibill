@@ -70,16 +70,18 @@
   </header>
 
   <main id="inhalt">
-    <nav class="breadcrumb label" aria-label="Brotkrumen">
-      <ol><li><a href="index.html">Start</a></li><li aria-current="page">Shop</li></ol>
-    </nav>
-
-    <!-- 1) EINSTIEG: Shop als ergänzendes Angebot zu EquiBill Manage -->
-    <header class="page-head">
-      <span class="label label--accent">Shop</span>
-      <h1 class="page-head__title">Mehr als <em>Software</em></h1>
-      <p class="page-head__lead">Ergänzend zu EquiBill Manage: digitale Business-Tools sowie Marketing- und Designvorlagen für den Pferdesport. Alle Preise sind Demo-Preise.</p>
-    </header>
+    <!-- 1) EINSTIEG: Cinematic Hero wie auf Startseite und Über uns (css/style.css Abschnitt 5, Shop-Höhe Abschnitt 28c).
+         Das Bild ist KI-generiert und trägt die Kennzeichnung direkt am Bild (CLAUDE.md Kap. 16). -->
+    <section class="hero hero--shop" aria-labelledby="shop-titel">
+      <div class="hero__stage">
+        <figure class="photo hero__photo"><img src="assets/images/fotos/kategorie-design-ki-reiterin-pferd.webp" alt="Eine Reiterin lehnt ihre Stirn an die des Pferdes, im Gegenlicht auf dem Reitplatz" width="1672" height="941"><figcaption>KI-generiert</figcaption></figure>
+        <div class="hero__text">
+          <p class="hero__eyebrow label">Shop</p>
+          <h1 id="shop-titel">Mehr als <em>Software</em></h1>
+          <p class="hero__lead">Ergänzend zu EquiBill Manage: digitale Business-Tools sowie Marketing- und Designvorlagen für den Pferdesport. Alle Preise sind Demo-Preise.</p>
+        </div>
+      </div>
+    </section>
 
     <!-- 2) KATEGORIEN: Editorial Category Navigation; Klick filtert die Produkte unten (js/app.js) -->
     <section class="section categories" id="kategorien" aria-labelledby="kat-titel">

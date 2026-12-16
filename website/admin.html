@@ -99,27 +99,46 @@
       <!-- Nur für Admins. Seit Tag 50 als Tabs (Entscheidung E, 04.12.2026): gleiche Tab-Logik wie auf der
            Software-Seite (js/app.js Abschnitt 6a, [data-tabs], WAI-ARIA: Pfeiltasten, Pos1, Ende). -->
       <div class="verwaltung__inhalt" data-admin-inhalt data-tabs hidden>
-        <div class="swp-tabs__list verwaltung__tabs" role="tablist" aria-label="Bereiche der Verwaltung" data-tablist hidden>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-produkte" aria-controls="adm-produkte" aria-selected="true">Produkte</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-kunden" aria-controls="adm-kunden" aria-selected="false" tabindex="-1">Kunden</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-bestellungen" aria-controls="adm-bestellungen" aria-selected="false" tabindex="-1">Bestellungen</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-statistik" aria-controls="adm-statistik" aria-selected="false" tabindex="-1">Statistik</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-chat" aria-controls="adm-chat" aria-selected="false" tabindex="-1">Chatbot</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-banner" aria-controls="adm-banner" aria-selected="false" tabindex="-1">Banner</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-faq" aria-controls="adm-faq" aria-selected="false" tabindex="-1">FAQ</button>
-          <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-einstellungen" aria-controls="adm-einstellungen" aria-selected="false" tabindex="-1">Einstellungen</button>
-        </div>
+        <!-- Reiter zum Ausklappen (Dezember 2026): zeigt nur den aktuellen Bereich; die Gruppen erscheinen erst beim Klick. js/app.js Abschnitt 10 hält den Namen aktuell und klappt nach der Wahl zu. -->
+        <details class="verwaltung__menue" data-admin-menue>
+          <summary><span class="verwaltung__menue-label">Bereich</span><span class="verwaltung__menue-name" data-admin-menue-name>Produkte</span></summary>
+          <div class="swp-tabs__list verwaltung__tabs" role="tablist" aria-label="Bereiche der Verwaltung" data-tablist hidden>
+            <div class="verwaltung__gruppe" role="presentation">
+              <span class="verwaltung__gruppenname" aria-hidden="true">Shop</span>
+              <div class="verwaltung__gruppentabs" role="presentation">
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-produkte" aria-controls="adm-produkte" aria-selected="true">Produkte</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-kunden" aria-controls="adm-kunden" aria-selected="false" tabindex="-1">Kunden</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-bestellungen" aria-controls="adm-bestellungen" aria-selected="false" tabindex="-1">Bestellungen</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
+              </div>
+            </div>
+            <div class="verwaltung__gruppe" role="presentation">
+              <span class="verwaltung__gruppenname" aria-hidden="true">Auswertung</span>
+              <div class="verwaltung__gruppentabs" role="presentation">
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-statistik" aria-controls="adm-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-chat" aria-controls="adm-chat" aria-selected="false" tabindex="-1">Chatbot</button>
+              </div>
+            </div>
+            <div class="verwaltung__gruppe" role="presentation">
+              <span class="verwaltung__gruppenname" aria-hidden="true">Website</span>
+              <div class="verwaltung__gruppentabs" role="presentation">
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-banner" aria-controls="adm-banner" aria-selected="false" tabindex="-1">Banner</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-faq" aria-controls="adm-faq" aria-selected="false" tabindex="-1">FAQ</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-einstellungen" aria-controls="adm-einstellungen" aria-selected="false" tabindex="-1">Einstellungen</button>
+              </div>
+            </div>
+          </div>
+        </details>
 
         <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
           <h2 class="checkout__title" id="adm-produkte-titel">Produkte</h2>
-          <p class="verwaltung__intro">Preis <strong>netto</strong> in Euro eintragen. Den Bruttopreis mit 19&nbsp;% MwSt. rechnet die Datenbank. „Im Shop sichtbar“ blendet das Produkt auf der Website ein oder aus; ohne Häkchen gilt es als <strong>archiviert</strong> (Bestellungen und Preise vergangener Käufe bleiben erhalten, gelöscht wird nie). Die <strong>Reihenfolge</strong> gilt nur für die Shop-Seite: kleiner heißt weiter vorn. „Neu“ und „Bestseller“ sind Marken auf Shop-Karte und Produktseite; ob etwas Bestseller ist, entscheidest du, die Datenbank behauptet es nicht. Alle Preise sind Demo-Preise.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Preis <strong>netto</strong> in Euro eintragen. Den Bruttopreis mit 19&nbsp;% MwSt. rechnet die Datenbank. „Im Shop sichtbar“ blendet das Produkt auf der Website ein oder aus; ohne Häkchen gilt es als <strong>archiviert</strong> (Bestellungen und Preise vergangener Käufe bleiben erhalten, gelöscht wird nie). Die <strong>Reihenfolge</strong> gilt nur für die Shop-Seite: kleiner heißt weiter vorn. „Neu“ und „Bestseller“ sind Marken auf Shop-Karte und Produktseite; ob etwas Bestseller ist, entscheidest du, die Datenbank behauptet es nicht. Alle Preise sind Demo-Preise.</p></details>
           <ul class="verwaltung__produkte" data-admin-produkte aria-label="Produkte"></ul>
         </section>
 
         <section class="verwaltung__bereich" id="adm-kunden" role="tabpanel" aria-labelledby="tab-adm-kunden">
           <h2 class="checkout__title" id="adm-kunden-titel"><em>Kunden</em></h2>
-          <p class="verwaltung__intro">Nur lesen. Die Rolle wird nicht hier vergeben, sondern im SQL Editor von Supabase. „Gast“ heißt: ohne Login-Konto, angelegt durch eine Gastbestellung. Alle Angaben sind erfunden.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Nur lesen. Die Rolle wird nicht hier vergeben, sondern im SQL Editor von Supabase. „Gast“ heißt: ohne Login-Konto, angelegt durch eine Gastbestellung. Alle Angaben sind erfunden.</p></details>
           <div class="verwaltung__tabelle">
             <table>
               <caption class="sr-only">Alle Kunden mit Name, Ort und Rolle</caption>
@@ -132,7 +151,7 @@
         <!-- Bestellungen (seit 03.12.2026, Bonus Tag 48): nur lesen, neueste zuerst, höchstens 50 -->
         <section class="verwaltung__bereich" id="adm-bestellungen" role="tabpanel" aria-labelledby="tab-adm-bestellungen">
           <h2 class="checkout__title" id="adm-bestellungen-titel">Bestell<em>ungen</em></h2>
-          <p class="verwaltung__intro">Nur lesen, die neuesten 50. Alle Bestellungen sind Demo-Bestellungen mit erfundenen Angaben; bezahlt wurde nichts.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Nur lesen, die neuesten 50. Alle Bestellungen sind Demo-Bestellungen mit erfundenen Angaben; bezahlt wurde nichts.</p></details>
           <div class="verwaltung__tabelle">
             <table>
               <caption class="sr-only">Bestellungen mit Nummer, Datum, Name, Art, Anzahl der Positionen und Summe</caption>
@@ -147,7 +166,7 @@
              statistik_auswerten, prüft selbst ist_admin()). Die Seite zeigt sie nur an. Texte mit textContent. -->
         <section class="verwaltung__bereich statistik" id="adm-statistik" role="tabpanel" aria-labelledby="tab-adm-statistik">
           <h2 class="checkout__title" id="adm-statistik-titel">Statis<em>tik</em></h2>
-          <p class="verwaltung__intro">Gezählt werden nur Besuche mit Einwilligung, ohne Namen und Adressen. Deine eigenen Besuche als Admin zählen nicht mit. Eine Sitzung ist ein Besuch, nach 30&nbsp;Minuten ohne Aktivität beginnt ein neuer. Die Zahlen zeigen Trends und Verhältnisse, keine exakte Zahl von Menschen; nach 30&nbsp;Tagen werden die Daten gelöscht.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Gezählt werden nur Besuche mit Einwilligung, ohne Namen und Adressen. Deine eigenen Besuche als Admin zählen nicht mit. Eine Sitzung ist ein Besuch, nach 30&nbsp;Minuten ohne Aktivität beginnt ein neuer. Die Zahlen zeigen Trends und Verhältnisse, keine exakte Zahl von Menschen; nach 30&nbsp;Tagen werden die Daten gelöscht.</p></details>
           <div class="statistik__leiste">
             <div class="statistik__zeitraum" role="group" aria-label="Zeitraum">
               <button type="button" data-statistik-tage="7" aria-pressed="false">7 Tage</button>
@@ -158,23 +177,29 @@
           <p class="konto__status" data-statistik-status role="status" aria-live="polite"></p>
 
           <div class="statistik__inhalt" data-statistik-inhalt hidden>
-            <h3 class="statistik__titel">Kennzahlen</h3>
-            <dl class="statistik__karten" data-statistik-kennzahlen></dl>
+            <details class="statistik__block" open>
+              <summary><h3 class="statistik__titel">Kennzahlen</h3></summary>
+              <dl class="statistik__karten" data-statistik-kennzahlen></dl>
 
-            <h3 class="statistik__titel">Trichter</h3>
-            <p class="verwaltung__intro">Anteil an allen Sitzungen. Der Warenkorb bleibt über Besuche hinweg erhalten; eine spätere Stufe kann deshalb größer sein als eine frühere.</p>
-            <ol class="statistik__trichter" data-statistik-trichter></ol>
+            </details>
+            <details class="statistik__block" open>
+              <summary><h3 class="statistik__titel">Trichter</h3></summary>
+              <p class="verwaltung__intro">Anteil an allen Sitzungen. Der Warenkorb bleibt über Besuche hinweg erhalten; eine spätere Stufe kann deshalb größer sein als eine frühere.</p>
+              <ol class="statistik__trichter" data-statistik-trichter></ol>
 
-            <h3 class="statistik__titel">Je Produkt</h3>
-            <p class="verwaltung__intro">Die drei Tarife sind unter „EquiBill Manage“ zusammengefasst. „Bestellt“ ist die bestellte Stückzahl. „Ansicht → Warenkorb“: Anteil der Sitzungen mit Ansicht des Produkts, in denen es auch in den Warenkorb kam.</p>
-            <div class="verwaltung__tabelle">
-              <table>
-                <caption class="sr-only">Zahlen je Produkt: Ansichten, in den Warenkorb, entfernt, bestellt und Anteil Ansicht zu Warenkorb</caption>
-                <thead><tr><th scope="col">Produkt</th><th scope="col" class="verwaltung__zahl">Ansichten</th><th scope="col" class="verwaltung__zahl">In den Warenkorb</th><th scope="col" class="verwaltung__zahl">Entfernt</th><th scope="col" class="verwaltung__zahl">Bestellt</th><th scope="col" class="verwaltung__zahl">Ansicht → Warenkorb</th></tr></thead>
-                <tbody data-statistik-produkte></tbody>
-              </table>
-            </div>
+            </details>
+            <details class="statistik__block">
+              <summary><h3 class="statistik__titel">Je Produkt</h3></summary>
+              <p class="verwaltung__intro">Die drei Tarife sind unter „EquiBill Manage“ zusammengefasst. „Bestellt“ ist die bestellte Stückzahl. „Ansicht → Warenkorb“: Anteil der Sitzungen mit Ansicht des Produkts, in denen es auch in den Warenkorb kam.</p>
+              <div class="verwaltung__tabelle">
+                <table>
+                  <caption class="sr-only">Zahlen je Produkt: Ansichten, in den Warenkorb, entfernt, bestellt und Anteil Ansicht zu Warenkorb</caption>
+                  <thead><tr><th scope="col">Produkt</th><th scope="col" class="verwaltung__zahl">Ansichten</th><th scope="col" class="verwaltung__zahl">In den Warenkorb</th><th scope="col" class="verwaltung__zahl">Entfernt</th><th scope="col" class="verwaltung__zahl">Bestellt</th><th scope="col" class="verwaltung__zahl">Ansicht → Warenkorb</th></tr></thead>
+                  <tbody data-statistik-produkte></tbody>
+                </table>
+              </div>
 
+            </details>
             <div class="statistik__zwei">
               <div>
                 <h3 class="statistik__titel">Meistbesuchte Seiten</h3>
@@ -202,7 +227,7 @@
 
         <section class="verwaltung__bereich statistik" id="adm-chat" role="tabpanel" aria-labelledby="tab-adm-chat" hidden>
           <h2 class="checkout__title" id="adm-chat-titel">Chat<em>bot</em></h2>
-          <p class="verwaltung__intro">Zahlen zum KI-Chat im Shop, ohne Namen und ohne Fragetexte: Die Fragen und Antworten stehen nur im Supabase-Dashboard (Table Editor) und werden dort nach 30&nbsp;Tagen gelöscht. Kosten sind Schätzungen in US-Dollar nach den Preisen für das verwendete Modell. Abgelehnte Anfragen sind Mindestwerte, weil nur ein Teil davon protokolliert wird.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Zahlen zum KI-Chat im Shop, ohne Namen und ohne Fragetexte: Die Fragen und Antworten stehen nur im Supabase-Dashboard (Table Editor) und werden dort nach 30&nbsp;Tagen gelöscht. Kosten sind Schätzungen in US-Dollar nach den Preisen für das verwendete Modell. Abgelehnte Anfragen sind Mindestwerte, weil nur ein Teil davon protokolliert wird.</p></details>
           <div class="statistik__leiste">
             <div class="statistik__zeitraum" role="group" aria-label="Zeitraum">
               <button type="button" data-chat-tage="7" aria-pressed="false">7 Tage</button>
@@ -216,92 +241,104 @@
             <!-- Kosten-Dashboard (Folie „Was das Kosten-Dashboard zeigen muss“, datenmodell.md v1.8, E49):
                  sechs Bereiche in der Reihenfolge der Folie. Alle Zahlen rechnet die Datenbank (chat_auswerten),
                  diese Seite zeigt nur an. Texte mit textContent. -->
-            <h3 class="statistik__titel">1 · Kosten heute und im Monat</h3>
-            <p class="verwaltung__intro">In US-Dollar, geschätzt aus den Tokens (nur beantwortete Fragen). Diese vier Werte gelten für den laufenden Monat und folgen nicht dem Zeitraum oben.</p>
-            <dl class="statistik__karten" data-chat-kosten></dl>
-            <p class="verwaltung__intro" data-chat-kosten-hinweis></p>
+            <details class="statistik__block" open>
+              <summary><h3 class="statistik__titel">1 · Kosten heute und im Monat</h3></summary>
+              <p class="verwaltung__intro">In US-Dollar, geschätzt aus den Tokens (nur beantwortete Fragen). Diese vier Werte gelten für den laufenden Monat und folgen nicht dem Zeitraum oben.</p>
+              <dl class="statistik__karten" data-chat-kosten></dl>
+              <p class="verwaltung__intro" data-chat-kosten-hinweis></p>
 
-            <h3 class="statistik__titel">2 · Kosten je Gespräch</h3>
-            <p class="verwaltung__intro">Ein Gespräch ist alles, was unter einer Gesprächsnummer gefragt wurde (bis der Tab geschlossen wird). Unten die fünf teuersten im Zeitraum, mit den ersten acht Zeichen der zufälligen Nummer; Fragen und Antworten sind hier nie zu sehen.</p>
-            <dl class="statistik__karten" data-chat-gespraeche></dl>
-            <div class="verwaltung__tabelle">
-              <table>
-                <caption class="sr-only">Die fünf teuersten Gespräche im Zeitraum (Gesprächsnummer gekürzt)</caption>
-                <thead><tr><th scope="col">Gespräch</th><th scope="col" class="verwaltung__zahl">Fragen</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
-                <tbody data-chat-teuerste></tbody>
-              </table>
-            </div>
+            </details>
+            <details class="statistik__block">
+              <summary><h3 class="statistik__titel">2 · Kosten je Gespräch</h3></summary>
+              <p class="verwaltung__intro">Ein Gespräch ist alles, was unter einer Gesprächsnummer gefragt wurde (bis der Tab geschlossen wird). Unten die fünf teuersten im Zeitraum, mit den ersten acht Zeichen der zufälligen Nummer; Fragen und Antworten sind hier nie zu sehen.</p>
+              <dl class="statistik__karten" data-chat-gespraeche></dl>
+              <div class="verwaltung__tabelle">
+                <table>
+                  <caption class="sr-only">Die fünf teuersten Gespräche im Zeitraum (Gesprächsnummer gekürzt)</caption>
+                  <thead><tr><th scope="col">Gespräch</th><th scope="col" class="verwaltung__zahl">Fragen</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
+                  <tbody data-chat-teuerste></tbody>
+                </table>
+              </div>
 
-            <h3 class="statistik__titel">3 · Tokens</h3>
-            <p class="verwaltung__intro">Eingabe, Ausgabe und Cache getrennt. Die Eingabe (Systemanweisung, Produktliste, Verlauf, Frage) treibt die Kosten meist stärker als die kurzen Antworten.</p>
-            <dl class="statistik__karten" data-chat-tokens></dl>
+            </details>
+            <details class="statistik__block">
+              <summary><h3 class="statistik__titel">3 · Tokens</h3></summary>
+              <p class="verwaltung__intro">Eingabe, Ausgabe und Cache getrennt. Die Eingabe (Systemanweisung, Produktliste, Verlauf, Frage) treibt die Kosten meist stärker als die kurzen Antworten.</p>
+              <dl class="statistik__karten" data-chat-tokens></dl>
 
-            <h3 class="statistik__titel">4 · Nutzung</h3>
-            <div class="verwaltung__tabelle">
-              <table>
-                <caption class="sr-only">Gespräche, Fragen und Kosten je Tag, neuester Tag zuerst</caption>
-                <thead><tr><th scope="col">Tag</th><th scope="col" class="verwaltung__zahl">Gespräche</th><th scope="col">Fragen</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
-                <tbody data-chat-verlauf></tbody>
-              </table>
-            </div>
-            <div class="statistik__zwei">
-              <div>
-                <h3 class="statistik__titel">Seiten</h3>
-                <p class="verwaltung__intro">Von welcher Seite aus gefragt wurde (beantwortete Fragen, bis zu 10 Seiten). Ältere Fragen vor dem 10.12.2026 haben keine Seitenangabe.</p>
-                <div class="verwaltung__tabelle">
-                  <table>
-                    <caption class="sr-only">Beantwortete Fragen je Seite</caption>
-                    <thead><tr><th scope="col">Seite</th><th scope="col" class="verwaltung__zahl">Fragen</th></tr></thead>
-                    <tbody data-chat-seiten></tbody>
-                  </table>
+            </details>
+            <details class="statistik__block">
+              <summary><h3 class="statistik__titel">4 · Nutzung</h3></summary>
+              <div class="verwaltung__tabelle">
+                <table>
+                  <caption class="sr-only">Gespräche, Fragen und Kosten je Tag, neuester Tag zuerst</caption>
+                  <thead><tr><th scope="col">Tag</th><th scope="col" class="verwaltung__zahl">Gespräche</th><th scope="col">Fragen</th><th scope="col" class="verwaltung__zahl">Kosten</th></tr></thead>
+                  <tbody data-chat-verlauf></tbody>
+                </table>
+              </div>
+              <div class="statistik__zwei">
+                <div>
+                  <h3 class="statistik__titel">Seiten</h3>
+                  <p class="verwaltung__intro">Von welcher Seite aus gefragt wurde (beantwortete Fragen, bis zu 10 Seiten). Ältere Fragen vor dem 10.12.2026 haben keine Seitenangabe.</p>
+                  <div class="verwaltung__tabelle">
+                    <table>
+                      <caption class="sr-only">Beantwortete Fragen je Seite</caption>
+                      <thead><tr><th scope="col">Seite</th><th scope="col" class="verwaltung__zahl">Fragen</th></tr></thead>
+                      <tbody data-chat-seiten></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <h3 class="statistik__titel">Geräte</h3>
+                  <p class="verwaltung__intro">Nur grob nach Fensterbreite: unter 768&nbsp;px „Handy“, sonst „Computer“ (Tablets zählen meist als Computer).</p>
+                  <div class="verwaltung__tabelle">
+                    <table>
+                      <caption class="sr-only">Beantwortete Fragen je Geräteart</caption>
+                      <thead><tr><th scope="col">Gerät</th><th scope="col" class="verwaltung__zahl">Fragen</th></tr></thead>
+                      <tbody data-chat-geraete></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-              <div>
-                <h3 class="statistik__titel">Geräte</h3>
-                <p class="verwaltung__intro">Nur grob nach Fensterbreite: unter 768&nbsp;px „Handy“, sonst „Computer“ (Tablets zählen meist als Computer).</p>
-                <div class="verwaltung__tabelle">
-                  <table>
-                    <caption class="sr-only">Beantwortete Fragen je Geräteart</caption>
-                    <thead><tr><th scope="col">Gerät</th><th scope="col" class="verwaltung__zahl">Fragen</th></tr></thead>
-                    <tbody data-chat-geraete></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
 
-            <h3 class="statistik__titel">5 · Fehler und Ablehnungen</h3>
-            <p class="verwaltung__intro">Anteil der Anfragen ohne Antwort, etwa durch die Mengenbremse (Rate Limiting) oder einen Fehler bei der KI. Abgelehnte Anfragen sind Mindestwerte, weil nicht jede einzeln protokolliert wird.</p>
-            <dl class="statistik__karten" data-chat-fehler></dl>
-            <div class="verwaltung__tabelle">
-              <table>
-                <caption class="sr-only">Anzahl der Chat-Anfragen je Ergebnis</caption>
-                <thead><tr><th scope="col">Ergebnis</th><th scope="col" class="verwaltung__zahl">Anzahl</th></tr></thead>
-                <tbody data-chat-status-tabelle></tbody>
-              </table>
-            </div>
+            </details>
+            <details class="statistik__block" open>
+              <summary><h3 class="statistik__titel">5 · Fehler und Ablehnungen</h3></summary>
+              <p class="verwaltung__intro">Anteil der Anfragen ohne Antwort, etwa durch die Mengenbremse (Rate Limiting) oder einen Fehler bei der KI. Abgelehnte Anfragen sind Mindestwerte, weil nicht jede einzeln protokolliert wird.</p>
+              <dl class="statistik__karten" data-chat-fehler></dl>
+              <div class="verwaltung__tabelle">
+                <table>
+                  <caption class="sr-only">Anzahl der Chat-Anfragen je Ergebnis</caption>
+                  <thead><tr><th scope="col">Ergebnis</th><th scope="col" class="verwaltung__zahl">Anzahl</th></tr></thead>
+                  <tbody data-chat-status-tabelle></tbody>
+                </table>
+              </div>
 
-            <h3 class="statistik__titel">6 · Modell und Anweisung</h3>
-            <p class="verwaltung__intro">Kosten je KI-Modell und je Fassung der Anweisung an die KI. So siehst du, ob eine Änderung der Anweisung teurer wurde: Wer sie ändert, zählt die Fassung in der Funktion hoch (<code>ANWEISUNG_VERSION</code>). „Ohne Angabe“ sind Antworten aus der Zeit vor dem 10.12.2026.</p>
-            <div class="statistik__zwei">
-              <div>
-                <div class="verwaltung__tabelle">
-                  <table>
-                    <caption class="sr-only">Kosten je Modell</caption>
-                    <thead><tr><th scope="col">Modell</th><th scope="col" class="verwaltung__zahl">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th><th scope="col" class="verwaltung__zahl">je Antwort</th></tr></thead>
-                    <tbody data-chat-modelle></tbody>
-                  </table>
+            </details>
+            <details class="statistik__block">
+              <summary><h3 class="statistik__titel">6 · Modell und Anweisung</h3></summary>
+              <p class="verwaltung__intro">Kosten je KI-Modell und je Fassung der Anweisung an die KI. So siehst du, ob eine Änderung der Anweisung teurer wurde: Wer sie ändert, zählt die Fassung in der Funktion hoch (<code>ANWEISUNG_VERSION</code>). „Ohne Angabe“ sind Antworten aus der Zeit vor dem 10.12.2026.</p>
+              <div class="statistik__zwei">
+                <div>
+                  <div class="verwaltung__tabelle">
+                    <table>
+                      <caption class="sr-only">Kosten je Modell</caption>
+                      <thead><tr><th scope="col">Modell</th><th scope="col" class="verwaltung__zahl">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th><th scope="col" class="verwaltung__zahl">je Antwort</th></tr></thead>
+                      <tbody data-chat-modelle></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <div class="verwaltung__tabelle">
+                    <table>
+                      <caption class="sr-only">Kosten je Fassung der Anweisung</caption>
+                      <thead><tr><th scope="col">Fassung</th><th scope="col" class="verwaltung__zahl">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th><th scope="col" class="verwaltung__zahl">je Antwort</th></tr></thead>
+                      <tbody data-chat-anweisungen></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-              <div>
-                <div class="verwaltung__tabelle">
-                  <table>
-                    <caption class="sr-only">Kosten je Fassung der Anweisung</caption>
-                    <thead><tr><th scope="col">Fassung</th><th scope="col" class="verwaltung__zahl">Antworten</th><th scope="col" class="verwaltung__zahl">Kosten</th><th scope="col" class="verwaltung__zahl">je Antwort</th></tr></thead>
-                    <tbody data-chat-anweisungen></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -309,7 +346,7 @@
              nur dem Admin Lesen und das Ändern von Status und Erledigt-Datum. Texte nur mit textContent. -->
         <section class="verwaltung__bereich" id="adm-anfragen" role="tabpanel" aria-labelledby="tab-adm-anfragen" hidden>
           <h2 class="checkout__title" id="adm-anfragen-titel">Kontakt<em>anfragen</em></h2>
-          <p class="verwaltung__intro">Anfragen, die Besucher im Chat über das Kontaktformular geschickt haben (neueste zuerst, höchstens 100). Alles sind erfundene Testdaten; es wird nichts verschickt. Erledigte Anfragen löscht die Datenbank nach 30&nbsp;Tagen, offene nach 90&nbsp;Tagen.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Anfragen, die Besucher im Chat über das Kontaktformular geschickt haben (neueste zuerst, höchstens 100). Alles sind erfundene Testdaten; es wird nichts verschickt. Erledigte Anfragen löscht die Datenbank nach 30&nbsp;Tagen, offene nach 90&nbsp;Tagen.</p></details>
           <div class="statistik__leiste">
             <div class="statistik__zeitraum" role="group" aria-label="Anzeige">
               <button type="button" data-anfragen-filter="neu" aria-pressed="true">Offen</button>
@@ -326,7 +363,7 @@
              diese Seite pflegt nur die Einträge. Texte nur mit textContent, nie innerHTML. -->
         <section class="verwaltung__bereich" id="adm-banner" role="tabpanel" aria-labelledby="tab-adm-banner" hidden>
           <h2 class="checkout__title" id="adm-banner-titel">Ban<em>ner</em></h2>
-          <p class="verwaltung__intro">Ein kurzer Hinweisstreifen oben auf der Startseite, der Software-Seite, dem Shop und den Produktseiten. Es erscheint immer nur <strong>ein</strong> Banner: das aktive im richtigen Zeitraum mit der höchsten Priorität, bei Gleichstand das neuere. Der Streifen lässt sich nicht wegklicken. Alles sind erfundene Demo-Texte.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Ein kurzer Hinweisstreifen oben auf der Startseite, der Software-Seite, dem Shop und den Produktseiten. Es erscheint immer nur <strong>ein</strong> Banner: das aktive im richtigen Zeitraum mit der höchsten Priorität, bei Gleichstand das neuere. Der Streifen lässt sich nicht wegklicken. Alles sind erfundene Demo-Texte.</p></details>
           <p class="konto__status" role="status" aria-live="polite" data-banner-status></p>
           <ul class="verwaltung__produkte banner-liste" data-banner-liste aria-label="Banner"></ul>
 
@@ -394,7 +431,7 @@
 
         <section class="verwaltung__bereich" id="adm-faq" role="tabpanel" aria-labelledby="tab-adm-faq" hidden>
           <h2 class="checkout__title" id="adm-faq-titel">FA<em>Q</em></h2>
-          <p class="verwaltung__intro">Die häufigen Fragen auf der <strong>Startseite</strong> und der <strong>Software-Seite</strong>. Antworten sind reiner Text (Absätze durch eine Leerzeile) mit optional <strong>einem</strong> Link unter der Antwort. Die Reihenfolge gilt je Seite: kleiner heißt weiter vorn. Ohne Häkchen bei „sichtbar“ ist eine Frage ein Entwurf und nie öffentlich. Blendest du <strong>alle</strong> Fragen einer Seite aus, zeigt die Website wieder die ursprünglichen Fragen aus dem HTML. <strong>Preise und Zahlen im Antworttext ziehen nicht automatisch nach</strong>; maßgeblich sind die Preise aus dem Tab „Produkte“. Die Frage „Werden Daten von mir gespeichert?“ bleibt fest auf der Startseite und ist hier nicht änderbar, damit sie zur Datenschutzerklärung passt.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Die häufigen Fragen auf der <strong>Startseite</strong> und der <strong>Software-Seite</strong>. Antworten sind reiner Text (Absätze durch eine Leerzeile) mit optional <strong>einem</strong> Link unter der Antwort. Die Reihenfolge gilt je Seite: kleiner heißt weiter vorn. Ohne Häkchen bei „sichtbar“ ist eine Frage ein Entwurf und nie öffentlich. Blendest du <strong>alle</strong> Fragen einer Seite aus, zeigt die Website wieder die ursprünglichen Fragen aus dem HTML. <strong>Preise und Zahlen im Antworttext ziehen nicht automatisch nach</strong>; maßgeblich sind die Preise aus dem Tab „Produkte“. Die Frage „Werden Daten von mir gespeichert?“ bleibt fest auf der Startseite und ist hier nicht änderbar, damit sie zur Datenschutzerklärung passt.</p></details>
           <p class="konto__status" role="status" aria-live="polite" data-faq-status></p>
           <ul class="verwaltung__produkte banner-liste" data-faq-liste aria-label="Fragen"></ul>
 
@@ -449,7 +486,7 @@
 
         <section class="verwaltung__bereich" id="adm-einstellungen" role="tabpanel" aria-labelledby="tab-adm-einstellungen" hidden>
           <h2 class="checkout__title" id="adm-einstellungen-titel">Einstel<em>lungen</em></h2>
-          <p class="verwaltung__intro">Drei feste Texte im <strong>Fuß</strong> der Website. Sie wirken nur auf der Startseite, der Software-Seite, dem Shop und den Produktseiten. Auf den übrigen Seiten (Impressum, Datenschutz, AGB, Widerruf, Über uns, Bildnachweis, Warenkorb, Konto) bleibt der Fuß, wie er im HTML steht, dort steht also weiter der <strong>ursprüngliche</strong> Demo-Hinweis. Alle Werte sind öffentlich: bitte nie Passwörter, Schlüssel oder persönliche Daten eintragen. Neue Einstellungen kann man hier nicht anlegen.</p>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Drei feste Texte im <strong>Fuß</strong> der Website. Sie wirken nur auf der Startseite, der Software-Seite, dem Shop und den Produktseiten. Auf den übrigen Seiten (Impressum, Datenschutz, AGB, Widerruf, Über uns, Bildnachweis, Warenkorb, Konto) bleibt der Fuß, wie er im HTML steht, dort steht also weiter der <strong>ursprüngliche</strong> Demo-Hinweis. Alle Werte sind öffentlich: bitte nie Passwörter, Schlüssel oder persönliche Daten eintragen. Neue Einstellungen kann man hier nicht anlegen.</p></details>
           <p class="konto__status" role="status" aria-live="polite" data-einst-status></p>
           <form class="banner-form" data-einst-form novalidate aria-label="Einstellungen">
             <div class="field banner-form__breit">
