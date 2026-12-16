@@ -2166,6 +2166,32 @@
     }
   }
 
+  /* ---------- 9b) Menüpunkt „Admin“ (Dezember 2026) ----------
+     Nur wenn jemand angemeldet ist UND die Datenbank sagt, dass diese Person Admin ist (ist_admin(), wie in
+     Abschnitt 10 und 12), erscheint „Admin“ im Menü (Desktop und Handy) und führt zu admin.html. Alle anderen sehen
+     nichts. Das ist nur Komfort, kein Schutz: Was jemand lesen oder ändern darf, entscheidet die Datenbank.
+     Der Pfad wird vom Link „Software“ abgeleitet, damit er auch auf Seiten in produkte/ stimmt.
+     Ohne Anmeldung wird nichts gefragt und nichts gespeichert. */
+  var adminMenueDb = dbVerbindung();
+  var adminMenueBasis = document.querySelector('.nav-desktop a[href$="software.html"]');
+  if (adminMenueDb && adminMenueBasis) {
+    adminMenueDb.auth.getSession().then(function (antwort) {
+      if (!(antwort.data && antwort.data.session)) { return; }
+      adminMenueDb.rpc('ist_admin').then(function (r) {
+        if (r.error || r.data !== true) { return; }
+        var adminHref = adminMenueBasis.getAttribute('href').replace('software.html', 'admin.html');
+        var istAdminSeite = /\/admin\.html$/.test(window.location.pathname);
+        document.querySelectorAll('.nav-desktop, .nav-mobile__panel').forEach(function (nav) {
+          var link = document.createElement('a');
+          link.href = adminHref;
+          link.textContent = 'Admin';
+          if (istAdminSeite) { link.setAttribute('aria-current', 'page'); }
+          nav.appendChild(link);
+        });
+      }, function () {});
+    }, function () {});
+  }
+
   /* ---------- 10) Verwaltung (admin.html, nur Rolle admin, CLAUDE.md Kap. 18) ----------
      Ablauf: angemeldet? → Datenbank fragen, ob Admin (Funktion ist_admin() aus supabase/schema.sql)
      → Produkte und Kundenkonten laden. Diese Prüfung im Browser ist nur Komfort: Auch ohne sie würde
@@ -2186,6 +2212,24 @@
     var aBestellungen = adminSeite.querySelector('[data-admin-bestellungen]');
     var aBestellungenLeer = adminSeite.querySelector('[data-admin-bestellungen-leer]');
     var aVorlage = adminSeite.querySelector('[data-admin-vorlage]');
+
+    /* 10·0) Reiter zum Ausklappen: Der Knopf zeigt den aktuellen Bereich. Wählt man einen Reiter (Klick, Enter),
+       klappt das Menü zu; bei Pfeiltasten bleibt es offen. Escape schließt. Der Name wird beobachtet, damit er
+       auch dann stimmt, wenn die Tab-Logik (Abschnitt 6a) den Reiter wechselt. */
+    var aMenue = adminSeite.querySelector('[data-admin-menue]');
+    if (aMenue) {
+      var aMenueName = aMenue.querySelector('[data-admin-menue-name]');
+      var aMenueKopf = aMenue.querySelector('summary');
+      aMenue.querySelectorAll('[role="tab"]').forEach(function (tab) {
+        new MutationObserver(function () {
+          if (tab.getAttribute('aria-selected') === 'true') { aMenueName.textContent = tab.textContent; }
+        }).observe(tab, { attributes: true, attributeFilter: ['aria-selected'] });
+        tab.addEventListener('click', function () { aMenue.open = false; aMenueKopf.focus(); });
+      });
+      aMenue.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && aMenue.open) { aMenue.open = false; aMenueKopf.focus(); }
+      });
+    }
     var A_PREIS = /^(\d{1,6})(?:[.,](\d{1,2}))?$/;   // z. B. „24,37“, „24.37“ oder „24“
 
     var aSetStatus = function (text) { aStatus.textContent = text; aStatus.hidden = !text; };
