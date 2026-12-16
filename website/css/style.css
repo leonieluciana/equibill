@@ -96,7 +96,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 /* Bildkennzeichnung („Symbolbild · Foto: …“, „KI-generiert“, „Mockup“) – EINE Gestaltung für alle Bilder:
    klein (7 px, Entscheidung 10.12.2026), normale Schreibweise, kein heller Balken. Halbtransparentes Ink mit Weichzeichner als Unterlage,
    Deckkraft .65 (14.12.2026, Kontrastmessung Tag 56: bei .5 nur 3,06:1 auf weißem Bildgrund; bei .65 mind. 5,05:1 auch auf Weiß, WCAG AA). Pflicht laut Kap. 16. */
-.photo figcaption,.catnav__img figcaption,.product__note{font:400 7px/1.25 var(--sans);letter-spacing:.03em;text-transform:none;
+.photo figcaption,.catnav__img figcaption,.catnav__mob figcaption,.product__note{font:400 7px/1.25 var(--sans);letter-spacing:.03em;text-transform:none;
   color:var(--ivory);background:rgba(21,18,19,.65);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:1px 5px;border-radius:8px}
 
 /* 4) Header ------------------------------------------------------------------ */
@@ -248,8 +248,13 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 /* Handy/Tablet (eigene Darstellung): Bildfläche oben, Liste darunter; das Bild folgt der
    Kategorie, die gerade in der Bildschirmmitte steht (js/app.js). Pfeil kleiner. */
 @media(max-width:899px){
-  /* Bild bleibt unter dem Header stehen, die Kategorien scrollen darunter durch */
-  .catnav__visual{order:-1;position:sticky;top:63px;z-index:2;aspect-ratio:auto;height:40svh;width:100%;box-shadow:0 18px 30px -24px rgba(21,18,19,.5)}
+  /* Handy (16.12.2026): kein festes Bild oben mehr (der Text verschwand beim Scrollen dahinter, wirkte wie ein Fehler).
+     Stattdessen hat jede Kategorie ihr eigenes Bild direkt im Eintrag (.catnav__mob). */
+  .catnav__visual{display:none}
+  .catnav__mob{display:block;position:relative;grid-column:1/-1;margin:22px 0 0;aspect-ratio:4/3;overflow:hidden;border-radius:16px;background:var(--ink)}
+  .catnav__mob img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+  .catnav__mob img.catnav__pic--mitte-rechts{object-position:62% 40%}
+  .catnav__mob figcaption{position:absolute;left:8px;top:8px;z-index:3}
   .catnav__item{grid-template-columns:auto minmax(0,1fr) auto}
   .catnav__count{display:none}
   .catnav__arrow{width:38px;height:38px}
@@ -257,6 +262,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 }
 /* Desktop: Liste links (7 Spalten), Bildfläche rechts (5 Spalten), bleibt beim Scrollen stehen */
 @media(min-width:900px){
+  .catnav__mob{display:none}
   .catnav{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(40px,6vw,110px);align-items:start}
   .catnav__visual{aspect-ratio:4/5;position:sticky;top:110px}
 }
