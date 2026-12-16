@@ -2428,8 +2428,57 @@
         aBannerLaden();      // Tab „Banner“ (10e) im Hintergrund füllen
         aFaqLaden();         // Tab „FAQ“ (10f) im Hintergrund füllen
         aEinstellungenLaden();   // Tab „Einstellungen“ (10g) im Hintergrund füllen
+        aDashLaden();            // Tab „Übersicht“ (10h) füllen
       }, aFehler);
     };
+
+    /* 10h) Tab „Übersicht“ (Dezember 2026): Kacheln mit Zählern, nur lesend, keine Datenbankänderung.
+       Gezählt wird mit „count“ und „head“ (es kommen keine Zeilen zurück, nur Anzahlen). Die Zugriffsregeln
+       gelten wie überall: Als Admin sieht man alles, sonst 0. Ein Klick auf eine Kachel wählt den Reiter. */
+    var aDashListe = adminSeite.querySelector('[data-admin-dash]');
+    var aDashStatus = adminSeite.querySelector('[data-dash-status]');
+    var aDashSetze = function (schluessel, zahl, zusatz) {
+      var k = aDashListe.querySelector('[data-dash="' + schluessel + '"]');
+      if (!k) { return; }
+      k.querySelector('[data-dash-zahl]').textContent = zahl === null ? '–' : new Intl.NumberFormat('de-DE').format(zahl);
+      k.querySelector('[data-dash-zusatz]').textContent = zusatz || '';
+    };
+    var aDashZaehle = function (tabelle, filter) {
+      var q = aDb.from(tabelle).select('*', { count: 'exact', head: true });
+      return (filter ? filter(q) : q).then(function (r) { return r.error ? null : (r.count || 0); });
+    };
+    var aDashLaden = function () {
+      if (!aDashListe) { return; }
+      var vor7 = new Date(Date.now() - 7 * 864e5).toISOString();
+      Promise.all([
+        aDashZaehle('produkte', function (q) { return q.eq('verfuegbar', true); }),
+        aDashZaehle('produkte'),
+        aDashZaehle('kontaktanfragen', function (q) { return q.eq('status', 'neu'); }),
+        aDashZaehle('bestellungen'),
+        aDashZaehle('bestellungen', function (q) { return q.gte('bestelldatum', vor7); }),
+        aDashZaehle('kunden', function (q) { return q.not('konto_id', 'is', null); }),
+        aDashZaehle('banner', function (q) { return q.eq('aktiv', true); }),
+        aDashZaehle('faq_eintraege', function (q) { return q.eq('sichtbar', true); }),
+        aDashZaehle('faq_eintraege')
+      ]).then(function (z) {
+        aDashSetze('produkte', z[0], z[0] === null || z[1] === null ? '' : 'von ' + z[1] + ' insgesamt');
+        aDashSetze('anfragen', z[2], z[2] === 0 ? 'Nichts offen' : '');
+        aDashSetze('bestellungen', z[3], z[4] === null ? '' : z[4] + ' in den letzten 7 Tagen');
+        aDashSetze('kunden', z[5], 'mit Konto (ohne Gäste)');
+        aDashSetze('banner', z[6], 'als „aktiv“ markiert');
+        aDashSetze('faq', z[7], z[8] === null ? '' : 'sichtbar von ' + z[8]);
+        var fehlt = z.some(function (x) { return x === null; });
+        aDashStatus.textContent = fehlt ? 'Einige Zahlen konnten nicht geladen werden.' : '';
+        aDashStatus.hidden = !fehlt;
+      });
+    };
+    if (aDashListe) {
+      aDashListe.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dash-ziel]');
+        var tab = b && document.getElementById(b.getAttribute('data-dash-ziel'));
+        if (tab) { tab.click(); tab.scrollIntoView({ block: 'nearest' }); }
+      });
+    }
 
     /* 10b) Tab „Statistik“ (Tag 50, implementierungsplan.md Kap. 2, datenmodell.md Kap. 22.10)
        Die Datenbank liefert über statistik_auswerten(tage) fertige Zahlen (sie prüft selbst ist_admin()).

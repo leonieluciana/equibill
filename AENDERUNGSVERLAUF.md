@@ -409,3 +409,9 @@ Die Regeln stehen in `CLAUDE.md`; diese Datei ist nur der Verlauf. Bei Widerspr�
 - Geprüft: Aufbau, Reiterwechsel, Zuklappen und Namensanzeige im Browser mit echten Daten; 320/390 px ohne horizontales Scrollen; „Admin“ im Handy-Menü sichtbar. Nicht geprüft: Pfeiltasten und Escape von Hand, Desktop-Menü ab 1240 px, Seiten in `produkte/`, Zustand nach dem Veröffentlichen online.
 - Lehre: Der Browser hielt nach der Änderung die alte `app.js` im Zwischenspeicher (Produkte erschienen kurz leer). Bei Auffälligkeiten nach einem Update zuerst Cmd+Shift+R. Der Test lief einmal mit einer temporären Mock-Datenbank (gelöscht, nicht im Repository).
 - Sicherung: Commit 12f3e13 auf `develop`, Merge 36eb7a0 in `main` (mit Shop-Hero und strengeren Eingaberegeln in `konto.html`), gepusht.
+
+## 16.12.2026 – Admin: Reiter „Übersicht“ mit Kacheln (develop, noch nicht committet)
+- Neu: Reiter „Übersicht“ als erster Bereich (eigene Gruppe „Start“, beim Öffnen vorgewählt) mit sechs Kacheln: Produkte im Shop (von insgesamt), Offene Anfragen, Bestellungen (davon letzte 7 Tage), Kundenkonten (nur mit Konto), Banner (aktiv), FAQ-Einträge (sichtbar von insgesamt). Ein Klick auf eine Kachel öffnet den passenden Reiter.
+- Geändert: `website/admin.html`, `website/js/app.js` (Abschnitt 10h, nur Zählen mit `count`/`head`, keine Zeilen, kein Schreiben), `website/css/style.css` (Abschnitt 35). Keine Datenbankänderung, kein neuer Dienst, kein Browser-Speicher, Datenschutzerklärung nicht angepasst.
+- Nicht umgesetzt: „Produkte ohne Alt-Text“ (Alt-Texte stehen im HTML, nicht in der Datenbank) und das Änderungsprotokoll (Baustein E, braucht neue Tabelle und Freigabe).
+- Geprüft: Aufbau, Kachel-Klick wechselt Reiter und Menüname, 1 Spalte bei 390 px, 3 Spalten am Desktop, kein horizontales Scrollen, Konsole ohne Fehler, Besucher sehen „Bitte anmelden“. Nicht geprüft: die echten Zahlen als angemeldeter Admin (kein Login in dieser Sitzung), 320/768 px.
