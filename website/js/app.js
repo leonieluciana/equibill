@@ -924,7 +924,7 @@
       if (!catList.contains(e.relatedTarget)) { catList.classList.remove('is-engaged'); }
     });
 
-    // Touch: Das Bild klebt oben (ca. 40 % Höhe); aktiv wird die Kategorie in der Mitte
+    // Touch: Das Bild klebt oben (ca. 28 % Höhe); aktiv wird die Kategorie in der Mitte
     // des freien Bereichs darunter (schmaler Streifen bei ca. 72 % der Fensterhöhe als Auslöser)
     if (!window.matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window) {
       var catObserver = new IntersectionObserver(function (entries) {
