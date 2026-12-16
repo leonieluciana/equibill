@@ -44,7 +44,7 @@ rider-portfolio-reiterin.webp                | Reiterin im Sattel (Start, Softwa
 horse-portfolio-stall.webp                   | Pferdekopf im Stall (Software, Abschluss)| Oleksii Rozanov     | https://unsplash.com/de/fotos/gphKStm87Fg
 kategorie-software-ki-smartphone.webp        | Kategorie Software                      | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 kategorie-tools-ki-sattelkammer.webp         | Kategorie Business Tools                | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
-kategorie-design-ki-reiterin-pferd.webp      | Kategorie Marketing & Design            | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
+kategorie-design-ki-reiterin-pferd.webp      | Shop-Header, Kategorie Marketing & Design| KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 ueber-uns-ki-geschwister-stall.webp         | Über uns, Hero                          | KI: ChatGPT (OpenAI)| erzeugt 10.12.2026
 intro-ki-reiterin-laptop.webp                | Startseite, Markeneinführung            | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
 manage-laptop-ki-freigestellt.webp           | Software, Hero (freigestellt)           | KI: ChatGPT (OpenAI)| erzeugt 30.11.2026
