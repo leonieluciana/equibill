@@ -135,42 +135,43 @@
             <div class="checkout__grid">
               <div class="field">
                 <label for="co-vorname">Vorname</label>
-                <input id="co-vorname" name="vorname" type="text" autocomplete="off" maxlength="100" required aria-describedby="co-vorname-fehler">
+                <input id="co-vorname" name="vorname" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" minlength="2" maxlength="100" required aria-describedby="co-vorname-fehler">
                 <p class="field__error" id="co-vorname-fehler"></p>
               </div>
               <div class="field">
                 <label for="co-nachname">Nachname</label>
-                <input id="co-nachname" name="nachname" type="text" autocomplete="off" maxlength="100" required aria-describedby="co-nachname-fehler">
+                <input id="co-nachname" name="nachname" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" minlength="2" maxlength="100" required aria-describedby="co-nachname-fehler">
                 <p class="field__error" id="co-nachname-fehler"></p>
               </div>
               <div class="field field--wide">
                 <label for="co-firma">Stall oder Firma <span class="field__optional">(optional)</span></label>
-                <input id="co-firma" name="firma" type="text" autocomplete="off" maxlength="100">
+                <input id="co-firma" name="firma" type="text" autocomplete="off" minlength="2" maxlength="100" aria-describedby="co-firma-fehler">
+                <p class="field__error" id="co-firma-fehler"></p>
               </div>
               <div class="field field--wide">
                 <label for="co-email">E-Mail</label>
-                <input id="co-email" name="email" type="email" inputmode="email" autocomplete="off" maxlength="120" required aria-describedby="co-email-hinweis co-email-fehler">
+                <input id="co-email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="6" maxlength="120" required aria-describedby="co-email-hinweis co-email-fehler">
                 <p class="field__hint" id="co-email-hinweis">Fiktiv, z. B. name@example.com. Es wird keine E-Mail verschickt. Bist du angemeldet, wird die Bestellung deinem Konto zugeordnet.</p>
                 <p class="field__error" id="co-email-fehler"></p>
               </div>
               <div class="field field--strasse">
                 <label for="co-strasse">Straße</label>
-                <input id="co-strasse" name="strasse" type="text" autocomplete="off" maxlength="100" required aria-describedby="co-strasse-fehler">
+                <input id="co-strasse" name="strasse" type="text" autocomplete="off" autocapitalize="words" minlength="2" maxlength="100" required aria-describedby="co-strasse-fehler">
                 <p class="field__error" id="co-strasse-fehler"></p>
               </div>
               <div class="field field--nr">
                 <label for="co-hausnummer">Nr.</label>
-                <input id="co-hausnummer" name="hausnummer" type="text" autocomplete="off" maxlength="10" required aria-describedby="co-hausnummer-fehler">
+                <input id="co-hausnummer" name="hausnummer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required aria-describedby="co-hausnummer-fehler">
                 <p class="field__error" id="co-hausnummer-fehler"></p>
               </div>
               <div class="field field--plz">
                 <label for="co-plz">PLZ</label>
-                <input id="co-plz" name="plz" type="text" inputmode="numeric" autocomplete="off" maxlength="5" required aria-describedby="co-plz-fehler">
+                <input id="co-plz" name="plz" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" minlength="4" maxlength="5" required aria-describedby="co-plz-fehler">
                 <p class="field__error" id="co-plz-fehler"></p>
               </div>
               <div class="field field--ort">
                 <label for="co-ort">Ort</label>
-                <input id="co-ort" name="ort" type="text" autocomplete="off" maxlength="100" required aria-describedby="co-ort-fehler">
+                <input id="co-ort" name="ort" type="text" autocomplete="off" autocapitalize="words" minlength="2" maxlength="100" required aria-describedby="co-ort-fehler">
                 <p class="field__error" id="co-ort-fehler"></p>
               </div>
               <div class="field field--wide">

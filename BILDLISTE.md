@@ -115,7 +115,7 @@ Stand: 01.12.2026 · Runde 22 (Nr. 38 ersetzt Nr. 36 in der Markeneinführung de
 | Lizenz | Unsplash-Lizenz, <https://unsplash.com/de/lizenz> |
 | Bedingungen | siehe Grundsätze |
 | Änderungen | voller Bildausschnitt (2:3), in Schwarz-Weiß umgewandelt, verkleinert auf 1200 px Breite, WebP, Metadaten entfernt |
-| Alternativtext | Software-Seite: leer (Schmuckbild) |
+| Alternativtext | Software-Seite: „Pferdekopf im Streiflicht, ruhig und konzentriert“ (seit 16.12.2026; vorher leer) |
 | Abgerufen am | 25.11.2026 |
 | Prüfung | 1 ✅ 2 ✅ 3 ✅ 4 ✅ 5 ✅ 6 ✅ als Symbolbild gekennzeichnet (Horse Portfolio ist ein Pferde-Portfolio) |
 

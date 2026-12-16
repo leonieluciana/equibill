@@ -101,12 +101,18 @@
       <div class="verwaltung__inhalt" data-admin-inhalt data-tabs hidden>
         <!-- Reiter zum Ausklappen (Dezember 2026): zeigt nur den aktuellen Bereich; die Gruppen erscheinen erst beim Klick. js/app.js Abschnitt 10 hält den Namen aktuell und klappt nach der Wahl zu. -->
         <details class="verwaltung__menue" data-admin-menue>
-          <summary><span class="verwaltung__menue-label">Bereich</span><span class="verwaltung__menue-name" data-admin-menue-name>Produkte</span></summary>
+          <summary><span class="verwaltung__menue-label">Bereich</span><span class="verwaltung__menue-name" data-admin-menue-name>Übersicht</span></summary>
           <div class="swp-tabs__list verwaltung__tabs" role="tablist" aria-label="Bereiche der Verwaltung" data-tablist hidden>
+            <div class="verwaltung__gruppe" role="presentation">
+              <span class="verwaltung__gruppenname" aria-hidden="true">Start</span>
+              <div class="verwaltung__gruppentabs" role="presentation">
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-uebersicht" aria-controls="adm-uebersicht" aria-selected="true">Übersicht</button>
+              </div>
+            </div>
             <div class="verwaltung__gruppe" role="presentation">
               <span class="verwaltung__gruppenname" aria-hidden="true">Shop</span>
               <div class="verwaltung__gruppentabs" role="presentation">
-                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-produkte" aria-controls="adm-produkte" aria-selected="true">Produkte</button>
+                <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-produkte" aria-controls="adm-produkte" aria-selected="false" tabindex="-1">Produkte</button>
                 <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-kunden" aria-controls="adm-kunden" aria-selected="false" tabindex="-1">Kunden</button>
                 <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-bestellungen" aria-controls="adm-bestellungen" aria-selected="false" tabindex="-1">Bestellungen</button>
                 <button class="swp-tabs__tab" type="button" role="tab" id="tab-adm-anfragen" aria-controls="adm-anfragen" aria-selected="false" tabindex="-1">Anfragen</button>
@@ -130,7 +136,21 @@
           </div>
         </details>
 
-        <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte">
+        <section class="verwaltung__bereich" id="adm-uebersicht" role="tabpanel" aria-labelledby="tab-adm-uebersicht">
+          <h2 class="checkout__title" id="adm-uebersicht-titel">Über<em>sicht</em></h2>
+          <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Aktueller Stand auf einen Blick. Die Zahlen liest die Seite beim Öffnen aus der Datenbank (nur Zählen, nichts wird geändert). Ein Klick auf eine Kachel öffnet den passenden Bereich. Alle Daten sind erfundene Demo-Daten.</p></details>
+          <ul class="dash" data-admin-dash>
+            <li class="dash__kachel" data-dash="produkte"><button type="button" class="dash__link" data-dash-ziel="tab-adm-produkte"><span class="label">Produkte im Shop</span><strong class="dash__zahl" data-dash-zahl>–</strong><span class="dash__zusatz" data-dash-zusatz></span></button></li>
+            <li class="dash__kachel" data-dash="anfragen"><button type="button" class="dash__link" data-dash-ziel="tab-adm-anfragen"><span class="label">Offene Anfragen</span><strong class="dash__zahl" data-dash-zahl>–</strong><span class="dash__zusatz" data-dash-zusatz></span></button></li>
+            <li class="dash__kachel" data-dash="bestellungen"><button type="button" class="dash__link" data-dash-ziel="tab-adm-bestellungen"><span class="label">Bestellungen</span><strong class="dash__zahl" data-dash-zahl>–</strong><span class="dash__zusatz" data-dash-zusatz></span></button></li>
+            <li class="dash__kachel" data-dash="kunden"><button type="button" class="dash__link" data-dash-ziel="tab-adm-kunden"><span class="label">Kundenkonten</span><strong class="dash__zahl" data-dash-zahl>–</strong><span class="dash__zusatz" data-dash-zusatz></span></button></li>
+            <li class="dash__kachel" data-dash="banner"><button type="button" class="dash__link" data-dash-ziel="tab-adm-banner"><span class="label">Banner</span><strong class="dash__zahl" data-dash-zahl>–</strong><span class="dash__zusatz" data-dash-zusatz></span></button></li>
+            <li class="dash__kachel" data-dash="faq"><button type="button" class="dash__link" data-dash-ziel="tab-adm-faq"><span class="label">FAQ-Einträge</span><strong class="dash__zahl" data-dash-zahl>–</strong><span class="dash__zusatz" data-dash-zusatz></span></button></li>
+          </ul>
+          <p class="konto__status" role="status" data-dash-status hidden></p>
+        </section>
+
+        <section class="verwaltung__bereich" id="adm-produkte" role="tabpanel" aria-labelledby="tab-adm-produkte" hidden>
           <h2 class="checkout__title" id="adm-produkte-titel">Produkte</h2>
           <details class="verwaltung__hinweis"><summary>Hinweis</summary><p class="verwaltung__intro">Preis <strong>netto</strong> in Euro eintragen. Den Bruttopreis mit 19&nbsp;% MwSt. rechnet die Datenbank. „Im Shop sichtbar“ blendet das Produkt auf der Website ein oder aus; ohne Häkchen gilt es als <strong>archiviert</strong> (Bestellungen und Preise vergangener Käufe bleiben erhalten, gelöscht wird nie). Die <strong>Reihenfolge</strong> gilt nur für die Shop-Seite: kleiner heißt weiter vorn. „Neu“ und „Bestseller“ sind Marken auf Shop-Karte und Produktseite; ob etwas Bestseller ist, entscheidest du, die Datenbank behauptet es nicht. Alle Preise sind Demo-Preise.</p></details>
           <ul class="verwaltung__produkte" data-admin-produkte aria-label="Produkte"></ul>
