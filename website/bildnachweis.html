@@ -64,8 +64,8 @@
     </a>
     <!-- Rechts: Konto (Text wechselt per js/app.js Abschnitt 9 zu „Mein Konto“) und Warenkorb (Zähler aus dem Browser-Speicher, Abschnitt 3) -->
     <div class="header-tools label">
-      <a class="header-konto" href="konto.html" data-konto-link>Anmelden</a>
-      <a class="header-cart" href="warenkorb.html" data-cart-link>Warenkorb (<span data-cart-count>0</span>)</a>
+      <a class="header-konto" href="konto.html" data-konto-link><svg class="header-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.6-6.5 7.5-6.5s6.9 2.5 7.5 6.5"/></svg><span class="sr-only" data-konto-text>Anmelden</span></a>
+      <a class="header-cart" href="warenkorb.html" data-cart-link><svg class="header-cart__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span class="sr-only">Warenkorb</span><span class="header-cart__count" data-cart-count hidden>0</span></a>
     </div>
   </header>
 
@@ -341,7 +341,7 @@
       <div><h2>EquiBill</h2><ul><li><a href="ueber-uns.html">Über uns</a></li><li><a href="index.html#faq">FAQ</a></li><li><a href="impressum.html">Impressum</a></li><li><a href="agb.html">AGB</a></li><li><a href="widerruf.html">Widerruf</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><button type="button" class="footer-button" data-consent-oeffnen hidden>Datenschutz-Einstellungen</button></li><li><a href="bildnachweis.html" aria-current="page">Bildnachweis</a></li></ul></div>
       <div><h2>Über diese Demo</h2><p class="demo-box">EquiBill ist ein fiktives Unternehmen aus einem Weiterbildungsprojekt. Alle Preise sind Demo-Preise, es gibt keine echte Bestellung und keine Zahlung. Software und Vorlagen sind Konzepte, Interface-Abbildungen sind Mockups mit fiktiven Daten.</p></div>
     </div>
-    <p class="site-footer__legal">Canva ist eine Marke der jeweiligen Inhaberin. EquiBill steht in keiner Verbindung zu Canva. Fotos: Unsplash (Unsplash-Lizenz) und KI-generierte Bilder (ChatGPT), alle Symbolbilder; <a href="bildnachweis.html">Bildnachweis</a>.</p>
+    <p class="site-footer__legal">Alle Bilder sind Symbolbilder, teils KI-generiert.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -356,8 +356,8 @@
         <button type="button" class="chat__close" data-chat-close aria-label="Chat schließen">&times;</button>
       </div>
       <div class="chat__notice" data-chat-notice>
-        <p><strong>Bevor du schreibst:</strong> Du chattest mit einer KI, nicht mit einem Menschen. Sie kann sich irren. Gib bitte <strong>keine persönlichen Daten</strong> ein (Name, E-Mail, Telefon, Anschrift, Zahlungsdaten).</p>
-        <p>Fragen und Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> bei Supabase in Frankfurt gespeichert, dazu die Seite und ob du am Handy oder Computer bist. E-Mail-Adressen und Nummern entfernen wir vorher automatisch. Infos zum Kontaktformular stehen direkt im Formular. EquiBill ist fiktiv, alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
+        <p>Du chattest mit einer <strong>KI</strong>, nicht mit einem Menschen. Sie kann sich irren. Bitte gib <strong>keine persönlichen Daten</strong> ein (Name, E-Mail, Anschrift, Zahlungsdaten).</p>
+        <p>Fragen und Antworten gehen an Anthropic (KI-Anbieter) und werden <strong>30&nbsp;Tage</strong> bei Supabase in Frankfurt gespeichert, dazu Seite und Gerät. Infos zum Kontaktformular stehen im Formular. Alle Preise sind Demo-Preise. <a href="datenschutz.html#chatbot">Mehr in der Datenschutzerklärung</a></p>
         <button type="button" class="btn chat__ok" data-chat-ok>Verstanden</button>
       </div>
       <div class="chat__log" role="log" aria-live="polite" aria-label="Chat-Verlauf" tabindex="0" data-chat-log hidden></div>

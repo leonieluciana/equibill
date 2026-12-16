@@ -132,7 +132,22 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .nav-mobile summary::-webkit-details-marker{display:none}
 .nav-mobile[open] .nav-mobile__panel{position:absolute;left:0;right:0;top:100%;background:var(--ivory);padding:20px var(--pad) 26px;border-bottom:1px solid rgba(21,18,19,.15);display:grid;gap:2px;max-height:calc(100vh - 64px);overflow-y:auto}
 .nav-mobile__panel a{padding:8px 0}
-.header-cart{white-space:nowrap}
+.header-cart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;white-space:nowrap}
+/* Warenkorb als Icon (15.12.2026): feste Größe, springt nicht mehr beim Zählen; Zahl als kleines Plättchen */
+.header-cart__icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.header-cart__count{position:absolute;top:-4px;right:-8px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--ox);color:var(--ivory);font:600 10px/16px var(--sans,Inter,sans-serif);letter-spacing:0;text-align:center}
+.header-cart__count[hidden]{display:none}
+.theme-noir .header-cart__count{background:var(--blush);color:var(--ink)}
+/* Logo exakt mittig ab 360 px (15.12.2026): Zwei gleich breite Außenspalten (1fr), damit die
+   unterschiedlich breiten Seiten (Menü links, Anmelden/Warenkorb rechts) das Logo nicht verschieben.
+   Die rechte Gruppe (zwei Icons) braucht ca. 65 px je Seite neben dem 136 px breiten Logo,
+   darunter würde die Spalte wachsen und das Logo doch verschieben. Unter 360 px bleibt Flex. */
+@media(min-width:360px) and (max-width:1239px){
+  .site-header{display:grid;grid-template-columns:1fr auto 1fr}
+  .nav-mobile{grid-column:1;grid-row:1}
+  .logo-link{grid-column:2;grid-row:1}
+  .header-tools{grid-column:3;grid-row:1;justify-self:end}
+}
 /* Desktop-Navigation erst ab 1240 px: Die fünf Menüpunkte brauchen nebeneinander ca. 450 px
    pro Seite neben der zentrierten Wortmarke. Darunter würden sie zweizeilig umbrechen,
    deshalb gilt bis 1239 px die Schaltfläche „Menü“. Wert muss zu js/app.js passen. */
@@ -578,7 +593,9 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 @media(min-width:860px){.faq{grid-template-columns:4fr 7fr;gap:clamp(30px,6vw,90px);align-items:start}.faq .section-head{position:sticky;top:100px}}
 
 /* 12) Footer ------------------------------------------------------------------------------------ */
-.site-footer{background:var(--ink);color:var(--ivory);padding:clamp(50px,7vw,100px) var(--pad) 30px}
+/* Unten 92 px Luft (15.12.2026): Der Chat-Knopf (fest unten rechts, ca. 68 px hoch inkl. Abstand)
+   würde sonst am Seitenende die letzte Zeile mit Bildnachweis verdecken. */
+.site-footer{background:var(--ink);color:var(--ivory);padding:clamp(50px,7vw,100px) var(--pad) 92px}
 /* Logo im Fuß: equibill-logo-blush.svg = aktuelle Logodatei mit Signet in Blush wie im Noir-Kopf (Original mit
    dunkelrotem Signet: EquiBill_Logo_transparent.svg). Mittig, mittelgroß (180–300 px) und leicht zurückgenommen; voll bei Hover/Fokus. */
 .footer-logo{display:block;width:clamp(180px,24vw,300px);margin:0 auto 40px;opacity:.85;line-height:0;transition:opacity .3s}
@@ -780,8 +797,9 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 /* Schriftgröße an den Kindern: cqi bezieht sich auf die Fläche (Container), nicht auf das Element selbst */
 .swp-board__plate>*{font:400 3cqi/1.25 var(--sans)}
 .swp-board__head{position:absolute;left:10%;right:10%;top:6%;display:flex;justify-content:space-between;align-items:baseline;gap:1em;color:var(--ivory)}
-.swp-board__head b{font:400 1.7em/1 var(--serif)}
-.swp-board__head small{font-size:.7em;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+/* Kopfzeile bleibt einzeilig (15.12.2026): ohne nowrap drückten sich Titel und Hofname im Flex-Container zusammen und brachen um */
+.swp-board__head b{font:400 1.5em/1 var(--serif);white-space:nowrap}
+.swp-board__head small{font-size:.68em;letter-spacing:.1em;text-transform:uppercase;opacity:.75;white-space:nowrap}
 .swp-board__total{position:absolute;left:10%;right:10%;top:85%;display:flex;justify-content:space-between;padding-top:.6em;border-top:2px solid var(--ivory);color:var(--ivory);font:400 4.6cqi/1 var(--serif)}
 /* Endzustand: Zettel liegen sauber untereinander wie Rechnungspositionen */
 .slip{position:absolute;left:10%;width:80%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.15em 1em;padding:.75em 1em;background:#fbf8f3;border-radius:.4em;box-shadow:0 1.2em 2em -1.2em rgba(0,0,0,.6)}
@@ -813,7 +831,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .swp-feature{padding:clamp(40px,6vw,90px) 0;border-top:1px solid var(--line)}
 .swp-feature>*,.swp-tabs__panel>*{min-width:0}
 .swp-feature__text{display:grid;gap:14px;align-content:start;max-width:48ch}
-.swp-feature__text p,.swp-status__text p{margin:0;opacity:.88}
+.swp-feature__text p{margin:0;opacity:.88}
 .swp-feature__num{font:italic 400 clamp(22px,2vw,28px)/1 var(--serif);color:var(--accent)}
 .swp-feature h3,.swp-tabs h3,.swp-status h3{margin:0;font:400 clamp(34px,4vw,60px)/var(--lh-title) var(--serif);letter-spacing:-.03em;hyphens:auto;overflow-wrap:break-word}
 .swp-features .swp-tier{margin-top:6px;padding-top:12px;border-top:1px solid var(--line);font:500 10.5px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.75}
@@ -837,12 +855,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .swp-tabs__panel[hidden]{display:none}
 .js .swp-tabs__panel:not([hidden]){animation:swp-panel-in .6s cubic-bezier(.2,.8,.2,1)}
 .swp-tabs__panel:focus-visible{outline-offset:10px}
-/* Panels 02 (gespiegelt: Bild links) und 06 (breit: Text oben, Liste darunter) sind jetzt Tab-Inhalte wie 01 und 03–05 */
-@media(min-width:900px){
-  .swp-tabs__panel--flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-  .swp-tabs__panel--flip .swp-feature__text{order:2}
-}
-.swp-tabs .swp-tabs__panel--wide{grid-template-columns:minmax(0,1fr);align-items:start}
+/* Alle Reiter: Text links, Bild rechts (seit 15.12.2026, damit beim Wechsel nichts springt). Reiter 06 ebenfalls */
 /* Sechs Reiter: Beschriftung über der Leiste, die Reiter stehen immer in einer Reihe (auf schmalen Bildschirmen wischbar) */
 .swp-tabs,.swp-tabs .swp-tabs__head{min-width:0}
 .swp-tabs .swp-tabs__head{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px}
@@ -852,9 +865,6 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 @keyframes swp-panel-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 /* N° 06 Status: Text oben zweispaltig, Liste über die volle Breite */
 .swp-status{display:grid;gap:clamp(28px,4vw,48px);padding-top:clamp(40px,6vw,90px);border-top:1px solid var(--line)}
-.swp-status__text{display:grid;gap:14px}
-.swp-status__text>div{display:grid;gap:14px;align-content:start;max-width:52ch}
-@media(min-width:900px){.swp-status__text{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,100px);align-items:end}}
 
 /* Interface-Mockups (.ui): wie .app in em-Maßen, Grundschrift aus der Containerbreite (cqi) */
 .ui{container-type:inline-size;width:100%}
@@ -931,6 +941,59 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .st--late{background:var(--ox);color:var(--ivory)}
 .st--switch b{grid-area:1/1;font-weight:400;text-align:center}
 .st--switch b:first-child{opacity:0}
+/* Mini-Animationen der Reiter 02–05 (15.12.2026): gleiches Prinzip wie Reiter 01 und 06
+   (.is-armed = Startzustand, .is-playing = Endzustand mit Übergang; js/app.js Abschnitt 6a/6b).
+   Elemente blenden nacheinander ein und rutschen leicht von unten hoch; gezählt wird mit data-count-*.
+   Nur die Eigenschaften opacity/translate/scale, damit bestehende Drehungen (rotate) unberührt bleiben. */
+#panel-verwaltung .is-armed:not(.is-playing) :is(.ui__list span,.ui__facts>div,.ui__row),
+#panel-erfassen .is-armed:not(.is-playing) :is(.ui__field,.ui__file),
+#panel-turniere .is-armed:not(.is-playing) :is(.ui__table p:not(.ui__th),.ui__note-line),
+#panel-abrechnung .is-armed:not(.is-playing) :is(.ui__pdf-rows p,.ui__pdf-total){opacity:0;translate:0 .7em}
+#panel-abrechnung .is-armed:not(.is-playing) .ui__stamp{opacity:0;scale:1.7}
+/* :where() hat keine Priorität, damit die Einzelverzögerungen unten sicher gewinnen */
+#panel-verwaltung .is-playing :where(.ui__list span,.ui__facts>div,.ui__row),
+#panel-erfassen .is-playing :where(.ui__field,.ui__file),
+#panel-turniere .is-playing :where(.ui__table p:not(.ui__th),.ui__note-line),
+#panel-abrechnung .is-playing :where(.ui__pdf-rows p,.ui__pdf-total){transition:opacity .5s ease,translate .6s cubic-bezier(.2,.8,.2,1)}
+/* Reihenfolge (Verzögerung je Zeile) */
+#panel-verwaltung .is-playing .ui__list span:nth-child(n+2){transition-delay:.08s}
+#panel-verwaltung .is-playing .ui__list span:nth-child(n+3){transition-delay:.16s}
+#panel-verwaltung .is-playing .ui__list span:nth-child(n+4){transition-delay:.24s}
+#panel-verwaltung .is-playing .ui__list span:nth-child(n+5){transition-delay:.32s}
+#panel-verwaltung .is-playing .ui__facts>div:nth-child(1){transition-delay:.35s}
+#panel-verwaltung .is-playing .ui__facts>div:nth-child(2){transition-delay:.45s}
+#panel-verwaltung .is-playing .ui__facts>div:nth-child(3){transition-delay:.55s}
+#panel-verwaltung .is-playing .ui__facts>div:nth-child(4){transition-delay:.65s}
+#panel-verwaltung .is-playing .ui__row:nth-of-type(2){transition-delay:.9s}
+#panel-verwaltung .is-playing .ui__row:nth-of-type(3){transition-delay:1.05s}
+#panel-verwaltung .is-playing .ui__row:nth-of-type(4){transition-delay:1.2s}
+#panel-erfassen .is-playing .ui__win--form>div:nth-child(2){transition-delay:.1s}
+#panel-erfassen .is-playing .ui__win--form>div:nth-child(3){transition-delay:.35s}
+#panel-erfassen .is-playing .ui__field-row .ui__field:nth-child(1){transition-delay:.6s}
+#panel-erfassen .is-playing .ui__field-row .ui__field:nth-child(2){transition-delay:.75s}
+#panel-erfassen .is-playing .ui__win--form>div:nth-child(5){transition-delay:.9s}
+#panel-turniere .is-playing .ui__table p:nth-child(2){transition-delay:.1s}
+#panel-turniere .is-playing .ui__table p:nth-child(3){transition-delay:.3s}
+#panel-turniere .is-playing .ui__table p:nth-child(4){transition-delay:.5s}
+#panel-turniere .is-playing .ui__table p:nth-child(5){transition-delay:.8s}
+#panel-turniere .is-playing .ui__note-line{transition-delay:1.6s}
+#panel-abrechnung .is-playing .ui__pdf-rows p:nth-child(1){transition-delay:.1s}
+#panel-abrechnung .is-playing .ui__pdf-rows p:nth-child(2){transition-delay:.3s}
+#panel-abrechnung .is-playing .ui__pdf-rows p:nth-child(3){transition-delay:.5s}
+#panel-abrechnung .is-playing .ui__pdf-rows p:nth-child(4){transition-delay:.7s}
+#panel-abrechnung .is-playing .ui__pdf-rows p:nth-child(5){transition-delay:.9s}
+#panel-abrechnung .is-playing .ui__pdf-total{transition-delay:1.1s}
+/* Reiter 06: Zeilen blenden nacheinander ein, danach wechseln zwei auf „Bezahlt“ (Verzögerung 1,1 s und 2 s, siehe .st--switch) */
+#panel-status .is-armed:not(.is-playing) .ui__status p:not(.ui__th){opacity:0;translate:0 .7em}
+#panel-status .is-playing :where(.ui__status p:not(.ui__th)){transition:opacity .5s ease,translate .6s cubic-bezier(.2,.8,.2,1)}
+#panel-status .is-playing .ui__status p:nth-child(2){transition-delay:.1s}
+#panel-status .is-playing .ui__status p:nth-child(3){transition-delay:.2s}
+#panel-status .is-playing .ui__status p:nth-child(4){transition-delay:.3s}
+#panel-status .is-playing .ui__status p:nth-child(5){transition-delay:.4s}
+#panel-status .is-playing .ui__status p:nth-child(6){transition-delay:.5s}
+#panel-status .is-playing .ui__status p:nth-child(7){transition-delay:.6s}
+/* Stempel „schlägt“ zum Schluss auf */
+#panel-abrechnung .is-playing .ui__stamp{transition:opacity .25s ease 2.6s,scale .35s cubic-bezier(.3,1.7,.5,1) 2.6s}
 .is-armed:not(.is-playing) .st--switch{background:#f3dcd6;color:var(--ox)}
 .is-armed:not(.is-playing) .st--switch b:first-child{opacity:1}
 .is-armed:not(.is-playing) .st--switch b:last-child{opacity:0}
@@ -950,7 +1013,8 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .ui__pdf-rows{border-top:1px solid var(--ink)}
 .ui__pdf-rows p,.ui__pdf p.ui__pdf-total{display:flex;justify-content:space-between;gap:1em;padding:.5em 0;border-bottom:1px solid rgba(21,18,19,.1);font-variant-numeric:tabular-nums}
 .ui__pdf p.ui__pdf-total{padding-top:.6em;border-bottom:0;border-top:2px solid var(--ink);font:400 1.5em/1 var(--serif)}
-.ui__stamp{position:absolute;right:2.4em;bottom:4.6em;padding:.3em .7em;border:1px solid var(--ox);color:var(--ox);font-size:.72em;letter-spacing:.14em;text-transform:uppercase;rotate:-6deg}
+/* Stempel rechts neben der Anschrift (15.12.2026): lag vorher auf dem Gesamtbetrag und machte ihn unlesbar */
+.ui__stamp{position:absolute;right:2.4em;top:7.6em;padding:.3em .7em;border:1px solid var(--ox);color:var(--ox);font-size:.72em;letter-spacing:.14em;text-transform:uppercase;rotate:-6deg}
 /* Schmale Mockups (Handy): größere Schrift, Nebenspalten ausblenden */
 @container (max-width:520px){
   .ui__win{padding:1.2em 1.3em;font-size:3.4cqi}
@@ -962,7 +1026,6 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
   .ui__table p span:nth-child(2){display:none}
   .ui__status p{grid-template-columns:minmax(0,1fr) auto 7em}
   .ui__status p span:nth-child(1),.ui__status p span:nth-child(3){display:none}
-  .ui__stamp{bottom:5.6em}
 }
 
 /* Scroll-Zoom „Probier es aus“ (Runde 18, js/app.js 6d): .is-zoom setzt erst JavaScript (ab 900 px).
@@ -1066,6 +1129,11 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .tarife{display:grid;gap:20px}
 .tarif{display:flex;flex-direction:column;gap:10px;padding:clamp(24px,3vw,36px);border:1px solid var(--line);border-radius:22px}
 .tarif--focus{border-color:var(--accent)}
+/* Hover (15.12.2026): Kachel wird minimal größer. Eigenschaft „scale“ statt transform, damit Einblend-Effekte nicht stören;
+   nur mit Maus (hover:hover) bzw. Tastaturfokus; bei „Bewegung reduzieren“ entfällt der Übergang (Regel ganz oben). */
+.tarif{transition:scale .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s cubic-bezier(.2,.8,.2,1),border-color .4s ease}
+@media(hover:hover){.tarif:hover{scale:1.025;border-color:var(--accent);box-shadow:0 26px 50px -28px rgba(0,0,0,.7)}}
+.tarif:focus-within{scale:1.025;border-color:var(--accent)}
 .tarif__product{margin:0;opacity:.75}
 .tarif h3{margin:0;font:italic 400 clamp(32px,3.4vw,46px)/var(--lh-title) var(--serif)}
 .tarif__price{margin:6px 0 0;font:400 clamp(40px,4.4vw,56px)/1 var(--serif)}
@@ -1093,8 +1161,6 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 .compare__table th:nth-child(3),.compare__table td:nth-child(3){background:rgba(233,201,192,.07)}
 .compare .yes::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--accent);vertical-align:.1em}
 .compare .no{opacity:.6}
-.swp-specs{margin-top:clamp(50px,7vw,90px);padding-top:clamp(40px,5vw,60px)}
-.swp-specs__title{margin:10px 0 var(--gap-title);font:italic 400 clamp(34px,4.4vw,60px)/var(--lh-title) var(--serif);letter-spacing:-.02em}
 
 /* 7) FAQ auf Noir: Linien und Plus-Zeichen umfärben (Baustein aus Abschnitt 11) */
 .theme-noir .faq__list{border-top-color:var(--ivory)}
@@ -1278,7 +1344,6 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
 /* 17) Sehr schmale Smartphones (< 360 px): Header und Footer verhindern horizontales Scrollen */
 @media(max-width:359px){
   .site-header{gap:8px}
-  .header-cart{letter-spacing:.08em}
 }
 
 /* 18) Kräftigere Haarlinien großer Überschriften (30.11.2026)
@@ -1289,7 +1354,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
    einzelnen Regeln setzt font-variation-settings sonst wieder zurück. */
 .hero h1,.section-head h2,.catnav__title,.manage h2,.manage__benefit h3,.closing h2,.about h2,
 .pdp__title,.pdp-details h2,.page-head__title,.swp-hero__title,
-.swp-feature h3,.swp-tabs h3,.swp-status h3,.swp-specs__title,.swp-closing h2,
+.swp-feature h3,.swp-tabs h3,.swp-status h3,.swp-closing h2,
 .cart__done-title,.checkout__title,
 /* Zusatz 11.12.2026: mittlere Größen (vorher automatische optische Größe = Schriftgröße, zu fein) */
 .swp-hero__claim,.swp-case__time,.swp-case h3,
@@ -1311,15 +1376,13 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
    Rechts im Kopf stehen Konto-Link und Warenkorb als Gruppe (.header-tools). Die Seite nutzt die
    Formular-Bausteine der Demo-Kasse (16b): .checkout__head, .checkout__grid, .field, .checkout__errors. */
 .header-tools{display:flex;align-items:center;gap:18px}
-.header-konto{white-space:nowrap}
-.header-konto[aria-current="page"]{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
-@media(min-width:1240px){.header-tools{gap:26px}}
-/* Schmale Bildschirme: Konto und Warenkorb untereinander, sonst wird das Logo zusammengedrückt.
-   Je Link mind. 24 px hohe Tippfläche (WCAG 2.2, 2.5.8). */
+.header-konto{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;white-space:nowrap}
+/* Konto-Link als Icon (15.12.2026), gleiche Größe und Linienstärke wie der Warenkorb-Icon */
+.header-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.header-konto[aria-current="page"]{color:var(--accent);box-shadow:0 2px 0 -0px currentColor}
+/* Schmale Bildschirme: Icons enger; je Icon 28 × 28 px Tippfläche (WCAG 2.2, 2.5.8). */
 @media(max-width:599px){
-  .header-tools{flex-direction:column;align-items:flex-end;gap:0}
-  .header-tools a{display:block;padding:4px 0;line-height:16px}
-  .header-konto[aria-current="page"]{text-underline-offset:4px}
+  .header-tools{gap:6px}
 }
 .konto [hidden]{display:none!important}
 .konto{display:grid;gap:clamp(26px,3.5vw,40px);max-width:820px;padding-top:clamp(30px,4vw,50px)}
@@ -1460,7 +1523,7 @@ main p,.site-footer p,.legal__body li,.specs dd{font-size:14px}
    der Chat verborgen (Attribut hidden). Farben: Maison Ivory-Fläche mit Ink (16,25:1), Antworten Ink auf Blush (12,04:1),
    Fragen Ivory auf Ink; Noir Ink-Fläche mit Ivory, Antworten Ivory auf Smoke, Fragen Ink auf Blush (12,04:1).
    Schriftgröße im Eingabefeld 16 px, damit iOS nicht hineinzoomt. */
-.chat{position:fixed;z-index:140;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;max-width:calc(100vw - 32px)}
+.chat{position:fixed;z-index:140;right:16px;bottom:calc(16px + var(--chat-lift,0px));display:flex;flex-direction:column;align-items:flex-end;gap:12px;max-width:calc(100vw - 32px)}
 .chat[hidden]{display:none}
 body:has(.consent:not([hidden])) .chat{display:none}
 .chat__open{box-shadow:0 10px 30px rgba(21,18,19,.35);gap:10px;padding:10px 20px 10px 14px;background:var(--ivory);color:var(--ink);border:2px solid var(--ink)}
@@ -1470,7 +1533,7 @@ body:has(.consent:not([hidden])) .chat{display:none}
 .chat__icon-horse{fill:var(--ox)}
 .theme-noir .chat__open{border-color:var(--ivory)}
 .theme-noir .chat__open:hover{border-color:var(--blush)}
-.chat__window{width:min(380px,calc(100vw - 32px));height:min(560px,calc(100svh - 96px));display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);
+.chat__window{width:min(380px,calc(100vw - 32px));height:min(560px,calc(var(--chat-vh,100svh) - 96px));display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);
   border:1px solid var(--ink);box-shadow:0 18px 50px rgba(21,18,19,.22)}
 .chat__window[hidden]{display:none}
 .chat__head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 16px;border-bottom:1px solid var(--ink)}
@@ -1551,8 +1614,8 @@ textarea.chat__kinput{resize:vertical;min-height:90px}
 .theme-noir .chat__voice-info{border-color:rgba(243,239,232,.4)}
 .theme-noir .chat__voice-info a{color:var(--blush)}
 @media(max-width:480px){
-  .chat{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
-  .chat__window{width:calc(100vw - 24px);height:min(560px,calc(100svh - 84px))}
+  .chat{right:12px;bottom:calc(12px + var(--chat-lift,0px));max-width:calc(100vw - 24px)}
+  .chat__window{width:calc(100vw - 24px);height:min(560px,calc(var(--chat-vh,100svh) - 84px))}
 }
 /* Feinschliff (10.12.2026): weicher und moderner, passend zu den runden Kacheln und Pillen-Filtern der Website.
    Runde Ecken statt harter Kanten, Haarlinien statt schwarzer Rahmen, Sprechblasen mit einer spitzen Ecke zum

@@ -127,7 +127,7 @@
 
   function updateCounters(items) {
     var n = String(countItems(items));
-    cartCounters.forEach(function (c) { c.textContent = n; });
+    cartCounters.forEach(function (c) { c.textContent = n; if (c.classList.contains('header-cart__count')) { c.hidden = (n === '0'); } });
   }
 
   function articleWord(n) { return n === 1 ? '1 Artikel' : n + ' Artikel'; }
@@ -949,13 +949,37 @@
     var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
     if (!tablist || !tabs.length || panels.indexOf(null) !== -1) { return; }
 
+    /* Mockup im neu gewählten Reiter noch einmal abspielen (Balken wachsen, Zahlen zählen):
+       Beim ersten Anzeigen übernimmt das der Beobachter aus 6b. Hier nur Mockups, die schon einmal
+       gelaufen sind (.is-playing), sonst stünden sie beim Zurückwechseln sofort fertig da. */
+    function replayMockups(panel) {
+      if (reduceMotion) { return; }
+      panel.querySelectorAll('[data-play].is-playing').forEach(function (el) {
+        el.classList.remove('is-playing');
+        el.querySelectorAll('[data-count-to]').forEach(function (c) {
+          c.textContent = formatCents(Number(c.getAttribute('data-count-from')));
+        });
+        void el.offsetWidth;   // Startzustand sicher zeichnen lassen, dann wieder abspielen
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () { el.classList.add('is-playing'); });
+        });
+        el.querySelectorAll('[data-count-to]').forEach(function (c) {
+          countCents(c, Number(c.getAttribute('data-count-from')), Number(c.getAttribute('data-count-to')), 1400, 600);
+        });
+      });
+    }
+
+    var aktuellerReiter = -1;
     function selectTab(index, moveFocus) {
+      var gewechselt = aktuellerReiter !== -1 && index !== aktuellerReiter;
+      aktuellerReiter = index;
       tabs.forEach(function (tab, i) {
         var active = i === index;
         tab.setAttribute('aria-selected', String(active));
         tab.tabIndex = active ? 0 : -1;   // nur der aktive Reiter ist per Tab-Taste erreichbar
         panels[i].hidden = !active;
       });
+      if (gewechselt) { replayMockups(panels[index]); }
       if (moveFocus) { tabs[index].focus(); }
     }
 
@@ -1682,7 +1706,13 @@
   var kontoBeiAbmeldung = null;   // wird in 9b gesetzt
   if (kontoDb) {
     kontoDb.auth.onAuthStateChange(function (ereignis, sitzung) {
-      kontoLinks.forEach(function (a) { a.textContent = sitzung ? 'Mein Konto' : 'Anmelden'; });
+      kontoLinks.forEach(function (a) {
+      // Der Link ist ein Icon; nur der versteckte Text (für Screenreader und Tooltip) wechselt
+      var txt = sitzung ? 'Mein Konto' : 'Anmelden';
+      var span = a.querySelector('[data-konto-text]');
+      if (span) { span.textContent = txt; } else { a.textContent = txt; }
+      a.title = txt;
+    });
       if (ereignis === 'SIGNED_OUT' && kontoBeiAbmeldung) { kontoBeiAbmeldung(); }
     });
   }
@@ -3933,15 +3963,44 @@
       }
     }
 
+    /* Handy und Tablet (Touch): Das Eingabefeld bekommt beim Öffnen KEINEN Fokus. Sonst öffnet sich sofort die
+       Bildschirmtastatur und verdeckt das Fenster (15.12.2026). Der Fokus bleibt im Fenster (Verlauf bzw. „Verstanden“),
+       getippt wird nach einem Tipp ins Feld. Am Computer bleibt der Cursor wie bisher im Feld. */
+    var chatTouch = window.matchMedia('(pointer: coarse)').matches;
+    function chatStartFokus() {
+      if (!chatTouch) { chatEingabe.focus(); } else { chatLog.focus({ preventScroll: true }); }
+    }
+
+    /* Tastatur-Anpassung: Das Fenster ist „fixed“. Öffnet sich die Tastatur (iOS Safari), schrumpft nur der
+       sichtbare Bereich (visualViewport), nicht das Layout; ohne Korrektur läge das Fenster teils dahinter.
+       --chat-vh = sichtbare Höhe, --chat-lift = Höhe der Tastatur; beides nutzt css/style.css (Abschnitt Chat). */
+    function chatAnTastaturAnpassen() {
+      var vv = window.visualViewport;
+      if (!vv || chatFenster.hidden) {
+        chatWurzel.style.removeProperty('--chat-vh');
+        chatWurzel.style.removeProperty('--chat-lift');
+        return;
+      }
+      var lift = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      chatWurzel.style.setProperty('--chat-vh', Math.round(vv.height) + 'px');
+      chatWurzel.style.setProperty('--chat-lift', lift + 'px');
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', chatAnTastaturAnpassen);
+      window.visualViewport.addEventListener('scroll', chatAnTastaturAnpassen);
+    }
+
     function chatOeffnen() {
       chatFenster.hidden = false;
       chatKnopf.setAttribute('aria-expanded', 'true');
-      if (chatHinweis.hidden) { chatEingabe.focus(); } else { chatOk.focus(); }
+      chatAnTastaturAnpassen();
+      if (chatHinweis.hidden) { chatStartFokus(); } else { chatOk.focus(); }
     }
 
     function chatSchliessen() {
       chatFenster.hidden = true;
       chatKnopf.setAttribute('aria-expanded', 'false');
+      chatAnTastaturAnpassen();
       chatKnopf.focus();
     }
 
@@ -4037,7 +4096,7 @@
       chatId = nummer;
       try { window.sessionStorage.setItem(CHAT_ID_KEY, nummer); } catch (e) { /* bleibt nur im Arbeitsspeicher */ }
       chatFreischalten();
-      chatEingabe.focus();
+      chatStartFokus();
     });
 
     chatEingabe.addEventListener('input', chatZaehlerAktualisieren);
