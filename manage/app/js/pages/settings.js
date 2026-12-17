@@ -1,7 +1,7 @@
 /* =====================================================================
    pages/settings.js – Einstellungen (Runde 1)
-   Umgesetzt: Betriebsprofil und Leistungskatalog (nur Anzeige),
-   Demodaten zurücksetzen. Bearbeiten folgt in Runde 6.
+   Umgesetzt: Betriebsprofil bearbeiten (settings-form.js), Leistungskatalog
+   (nur Anzeige, Bearbeiten folgt), Demodaten zurücksetzen.
    ===================================================================== */
 import * as store from '../data/store.js';
 import { h, mount } from '../ui/dom.js';
@@ -10,7 +10,14 @@ import { toast } from '../ui/toast.js';
 import { formatCents, formatTaxRate } from '../core/money.js';
 import { UNIT_LABEL } from '../domain/entries.js';
 
-export async function render(main, { rerender }) {
+import { render as renderForm } from './settings-form.js';
+
+export async function render(main, ctx) {
+  if (ctx.segments?.[0] === 'betrieb') return renderForm(main, ctx);
+  return renderOverview(main, ctx);
+}
+
+async function renderOverview(main, { rerender }) {
   const [settings] = await store.list('organization_settings');
   const categories = await store.list('service_categories');
   const catalog = await store.list('service_catalog');
@@ -27,15 +34,17 @@ export async function render(main, { rerender }) {
       ),
     ),
 
-    section('Betriebsprofil', 'profile', 'Bearbeiten folgt in Runde 6.',
+    section('Betriebsprofil', 'profile', 'Änderungen gelten für neue Rechnungen. Finalisierte Rechnungen behalten ihre eingefrorenen Betriebsdaten.',
+      h('p', {}, h('a', { class: 'btn btn--ghost', href: '#/einstellungen/betrieb', text: 'Betriebsprofil bearbeiten' })),
       h('dl', { class: 'facts' },
         fact('Firmenname', settings.legal_name),
         fact('Anschrift', `${settings.street}, ${settings.postal_code} ${settings.city}`),
-        fact('Kontakt', `${settings.email} · ${settings.phone}`),
+        fact('Kontakt', [settings.email, settings.phone, settings.website].filter(Boolean).join(' · ')),
         fact('Steuernummer', settings.tax_number),
         fact('Bankverbindung', `${settings.bank_iban} (Demo-Platzhalter)`),
         fact('Standard-Steuersatz', formatTaxRate(settings.default_tax_rate_bp)),
         fact('Standard-Zahlungsziel', `${settings.default_payment_terms_days} Tage`),
+        fact('Rechnungsfuß', settings.invoice_footer_text),
         fact('Nummernkreis', `${settings.invoice_number_prefix}-JJJJ-0001 · nächste Nummer ${settings.next_invoice_number}`),
       )),
 
