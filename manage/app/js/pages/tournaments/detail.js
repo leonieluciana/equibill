@@ -6,18 +6,19 @@
 import * as store from '../../data/store.js';
 import { h, mount } from '../../ui/dom.js';
 import { pageHead, button, card, dataTable, statusBadge, badge, facts, link, emptyState } from '../../ui/components.js';
-import { confirmDialog, infoDialog } from '../../ui/dialog.js';
+import { field } from '../../ui/form.js';
+import { confirmDialog, infoDialog, formDialog } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
 import { formatCents } from '../../core/money.js';
 import { formatDate } from '../../core/dates.js';
 import { TOURNAMENT_STATUS } from '../../domain/labels.js';
 import { ALLOCATION_LABEL } from '../../domain/allocation.js';
-import { deletability } from '../../domain/tournaments.js';
-import { deleteTournament, tournamentUsage } from '../../services/tournaments.js';
+import { deletability, candidateHorses, canAddParticipants } from '../../domain/tournaments.js';
+import { deleteTournament, tournamentUsage, addParticipants, removeParticipant } from '../../services/tournaments.js';
 import { renderMissing } from '../shared/missing.js';
 import { formatRange } from './list.js';
 
-export async function render(main, { id, navigate }) {
+export async function render(main, { id, navigate, rerender }) {
   const t = await store.get('tournaments', id);
   if (!t) return renderMissing(main, { what: 'Turnier', back: { label: 'Zur Turnierliste', href: '#/turniere' } });
   document.title = `${t.name} – Turniere – EquiBill Manage (Demo)`;
@@ -27,6 +28,29 @@ export async function render(main, { id, navigate }) {
     .map((p) => horses.get(p.horse_id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const expenses = d.expenses.filter((x) => x.tournament_id === id).sort((a, b) => a.expense_date.localeCompare(b.expense_date));
   const usage = await tournamentUsage(id);
+
+  const candidates = candidateHorses(d.horses, participants.map((p) => p.id)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const addCheck = canAddParticipants(t);
+
+  const add = async () => {
+    if (!addCheck.ok) { await infoDialog({ title: 'Hinzufügen nicht möglich', message: addCheck.reason }); return; }
+    if (!candidates.length) { await infoDialog({ title: 'Keine Pferde mehr verfügbar', message: 'Alle aktiven Pferde nehmen schon teil. Archivierte oder inaktive Pferde lassen sich nicht hinzufügen.' }); return; }
+    const done = await formDialog({
+      title: 'Pferde hinzufügen', intro: `Welche Pferde starten bei ${t.name}? Nur aktive Pferde stehen zur Auswahl.`, submitLabel: 'Hinzufügen',
+      fields: (formId) => candidates.map((x) => field(formId, { name: `horse_${x.id}`, label: x.name, type: 'checkbox', wide: true })),
+      onSubmit: async (values) => addParticipants(id, candidates.filter((x) => values[`horse_${x.id}`] === true || values[`horse_${x.id}`] === 'on').map((x) => x.id)),
+    });
+    if (done) { toast('Die Pferde wurden hinzugefügt.'); rerender(); }
+  };
+
+  const drop = async (horse) => {
+    const ok = await confirmDialog({ title: 'Pferd entfernen?', message: `${horse.name} nimmt nicht mehr an ${t.name} teil. Das Pferd selbst bleibt unverändert.`, confirmLabel: 'Entfernen', danger: true });
+    if (!ok) return;
+    const res = await removeParticipant(id, horse.id);
+    if (res.errors) { await infoDialog({ title: 'Entfernen nicht möglich', message: Object.values(res.errors).join(' ') }); return; }
+    toast(`${horse.name} wurde entfernt.`);
+    rerender();
+  };
 
   const remove = async () => {
     const check = deletability(usage);
@@ -47,10 +71,10 @@ export async function render(main, { id, navigate }) {
     }),
     card({ title: 'Angaben', id: 'angaben' },
       facts([['Ort', t.location], ['Zeitraum', formatRange(t)], ['Status', TOURNAMENT_STATUS[t.status]], ['Notizen', t.notes || '–']])),
-    card({ title: 'Teilnehmende Pferde', id: 'teilnehmer', foot: 'Pferde zuordnen und entfernen folgt im nächsten Schritt.' },
+    card({ title: 'Teilnehmende Pferde', id: 'teilnehmer', actions: [button({ label: 'Pferde hinzufügen', small: true, variant: 'primary', iconName: 'plus', onClick: add })], foot: 'Ein Pferd lässt sich nur entfernen, solange keine Kostenanteile oder Leistungen dieses Turniers zu ihm gehören.' },
       participants.length
-        ? dataTable({ caption: 'Teilnehmende Pferde', columns: [{ label: 'Pferd' }, { label: 'Status', optional: true }], rows: participants.map((p) => [link(p.name, `#/pferde/${p.id}`), p.status === 'active' ? 'aktiv' : p.status === 'archived' ? 'archiviert' : 'inaktiv']) })
-        : emptyState({ iconName: 'horse', title: 'Noch keine Pferde zugeordnet.', text: 'Teilnehmende Pferde kannst du im nächsten Schritt hinzufügen.' })),
+        ? dataTable({ caption: 'Teilnehmende Pferde', columns: [{ label: 'Pferd' }, { label: 'Status', optional: true }, { label: 'Aktion' }], rows: participants.map((p) => [link(p.name, `#/pferde/${p.id}`), p.status === 'active' ? 'aktiv' : p.status === 'archived' ? 'archiviert' : 'inaktiv', button({ label: 'Entfernen', small: true, variant: 'quiet', onClick: () => drop(p) })]) })
+        : emptyState({ iconName: 'horse', title: 'Noch keine Pferde zugeordnet.', text: 'Füge die Pferde hinzu, die bei diesem Turnier starten.' })),
     card({ title: 'Gemeinsame Kosten', id: 'kosten', foot: 'Kosten erfassen und verteilen folgt in den nächsten Schritten.' },
       expenses.length
         ? dataTable({

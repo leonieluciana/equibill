@@ -34,3 +34,24 @@ export function deletability({ participants, expenses, entries }) {
   }
   return { ok: true, reason: null };
 }
+
+/** Pferde, die zu einem Turnier hinzugefügt werden können: aktiv und noch nicht dabei */
+export const candidateHorses = (horses, participantIds) => horses.filter((x) => x.status === 'active' && !participantIds.includes(x.id));
+
+/** Darf dem Turnier ein Pferd hinzugefügt werden? */
+export function canAddParticipants(tournament) {
+  if (tournament.status === 'cancelled') return { ok: false, reason: 'Das Turnier ist abgesagt. Setze den Status zurück, um Pferde hinzuzufügen.' };
+  return { ok: true, reason: null };
+}
+
+/**
+ * Darf ein Pferd aus dem Turnier entfernt werden? Nicht, solange Kostenanteile oder
+ * Leistungen dieses Pferdes zum Turnier gehören (sie wären sonst ohne Bezug).
+ */
+export function participantRemovability({ allocations, entries }) {
+  if (allocations || entries) {
+    const parts = [allocations && `${allocations} Kostenanteil(e)`, entries && `${entries} Leistung(en)`].filter(Boolean);
+    return { ok: false, reason: `Zu diesem Pferd gehören bei diesem Turnier noch ${parts.join(' und ')}. Es kann nicht entfernt werden, damit nichts verloren geht.` };
+  }
+  return { ok: true, reason: null };
+}

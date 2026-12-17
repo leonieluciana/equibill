@@ -207,7 +207,7 @@ function pricesTab({ horse, today, d, billing, rerender }) {
 
 function tournamentsTab({ horse, d, entries }) {
   const list = tournamentsOf(horse.id, d).sort((a, b) => b.start_date.localeCompare(a.start_date));
-  return card({ title: 'Turnierhistorie', id: 'turniere', focus: true, foot: 'Kosten = diesem Pferd zugeordnete Leistungen und Kostenanteile (netto). Turnierverwaltung und Kostenverteilung folgen in Runde 5.' },
+  return card({ title: 'Turnierhistorie', id: 'turniere', focus: true, foot: 'Kosten = diesem Pferd zugeordnete Leistungen und Kostenanteile (netto). Turniere und Teilnehmende verwaltest du unter „Turniere“.' },
     list.length
       ? dataTable({
         caption: `Turniere mit ${horse.name}`,
@@ -217,13 +217,13 @@ function tournamentsTab({ horse, d, entries }) {
           const unallocated = d.expenses.some((x) => x.tournament_id === t.id && x.allocation_status === 'open');
           return [
             `${formatDate(t.start_date)} – ${formatDate(t.end_date)}`,
-            h('span', {}, t.name, unallocated ? h('span', { class: 'cell-2__sub', text: 'Kosten noch nicht vollständig verteilt' }) : null),
+            h('span', {}, link(t.name, `#/turniere/${t.id}`), unallocated ? h('span', { class: 'cell-2__sub', text: 'Kosten noch nicht vollständig verteilt' }) : null),
             t.location, badge(TOURNAMENT_STATUS[t.status], t.status === 'completed' ? 'muted' : 'ok'),
             cost.net_cents ? formatCents(cost.net_cents) : '–',
           ];
         }),
       })
-      : emptyState({ iconName: 'trophy', title: 'Noch keine Turniere.', text: 'Turniere werden in Runde 5 angelegt.' }));
+      : emptyState({ iconName: 'trophy', title: 'Noch keine Turniere.', text: 'Dieses Pferd ist bei keinem Turnier eingetragen. Die Zuordnung erfolgt auf der Turnierseite.', action: button({ label: 'Zu den Turnieren', href: '#/turniere' }) }));
 }
 
 function billingTab({ entries }) {
