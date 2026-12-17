@@ -103,6 +103,7 @@ export async function render(main, { query }) {
       title: 'Leistungen & Kosten',
       sub: 'Alle erfassten Leistungen mit eingefrorenem Preis',
       actions: [
+        button({ label: 'Wiederkehrende', variant: 'ghost', href: '#/leistungen/wiederkehrend' }),
         button({ label: 'Für mehrere Pferde', variant: 'ghost', href: '#/leistungen/mehrfach' }),
         button({ label: 'Leistung erfassen', iconName: 'plus', variant: 'primary', href: '#/leistungen/neu' }),
       ],
@@ -118,7 +119,7 @@ export async function render(main, { query }) {
         selectFilter('leistungen-status', 'Status', state.status, [['all', 'Alle'], ...Object.entries(BILLING_STATUS_LABEL)], (v) => { state.status = v; update(); }),
         count),
       h('div', { class: 'card__inner' }, tableSlot)),
-    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Klicke auf eine Leistung, um sie zu bearbeiten oder zu löschen (nur solange sie offen ist). Wiederkehrende Leistungen folgen im nächsten Schritt von Runde 3. Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Klicke auf eine Leistung, um sie zu bearbeiten oder zu löschen (nur solange sie offen ist). Wiederkehrende Leistungen (z. B. Vollberitt monatlich) verwaltest du über „Wiederkehrende“. Alle Daten sind erfunden.' }),
   );
   update();
 }
