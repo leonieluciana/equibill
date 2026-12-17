@@ -96,12 +96,16 @@ function overviewTab({ horse, today, d, entries, owner, billing, catalog }) {
           ['Rechnungsempfänger', billing ? link(customerName(billing), `#/kunden/${billing.id}`) : h('span', { class: 'text-warn', text: 'fehlt' })],
           ['Standort', horse.location],
           ['Betreuung', horse.care_end ? `${formatDate(horse.care_start)} – ${formatDate(horse.care_end)}` : `seit ${formatDate(horse.care_start)}`],
-          ['Wiederkehrend', recurring.length ? h('ul', { class: 'plain-list' }, recurring.map((r) => h('li', { text: recurringText(r, horse, billing, d, catalog, today) }))) : 'keine'],
+          ['Wiederkehrend', h('div', {},
+            recurring.length ? h('ul', { class: 'plain-list' }, recurring.map((r) => h('li', { text: recurringText(r, horse, billing, d, catalog, today) }))) : h('span', { text: 'keine' }),
+            link('Wiederkehrende Leistungen verwalten', '#/leistungen/wiederkehrend'))],
         ])),
-      card({ title: 'Zuletzt erfasst', id: 'zuletzt', actions: [button({ label: 'Alle Leistungen', small: true, variant: 'quiet', href: `#/pferde/${horse.id}/leistungen` })] },
+      card({ title: 'Zuletzt erfasst', id: 'zuletzt', actions: [
+        ...(horse.status === 'archived' ? [] : [button({ label: 'Leistung erfassen', small: true, iconName: 'plus', href: `#/leistungen/neu?pferd=${encodeURIComponent(horse.id)}` })]),
+        button({ label: 'Alle Leistungen', small: true, variant: 'quiet', href: `#/pferde/${horse.id}/leistungen` })] },
         entries.length
-          ? dataTable({ caption: 'Zuletzt erfasste Leistungen', columns: [{ label: 'Datum' }, { label: 'Leistung' }, { label: 'Netto', num: true }], rows: entries.slice(0, 6).map((e) => [formatDate(e.service_date), e.description, formatCents(e.net_cents)]) })
-          : emptyState({ title: 'Noch keine Leistungen erfasst.', text: 'Die Leistungserfassung folgt in Runde 3.' })),
+          ? dataTable({ caption: 'Zuletzt erfasste Leistungen', columns: [{ label: 'Datum' }, { label: 'Leistung' }, { label: 'Netto', num: true }], rows: entries.slice(0, 6).map((e) => [formatDate(e.service_date), entryLink(e), formatCents(e.net_cents)]) })
+          : emptyState({ title: 'Noch keine Leistungen erfasst.', text: 'Mit „Leistung erfassen“ legst du die erste Leistung für dieses Pferd an.' })),
     ),
   );
 }
@@ -134,13 +138,20 @@ function masterTab({ horse, d, customers }) {
   );
 }
 
+/** Beschreibung einer Leistung als Link zum Bearbeiten (nur offene lassen sich ändern, die Seite erklärt es sonst) */
+const entryLink = (e) => link(e.description, `#/leistungen/${e.id}/bearbeiten`);
+
 function entriesTab({ horse, entries }) {
+  const actions = [
+    ...(horse.status === 'archived' ? [] : [button({ label: 'Leistung erfassen', small: true, iconName: 'plus', variant: 'primary', href: `#/leistungen/neu?pferd=${encodeURIComponent(horse.id)}` })]),
+    button({ label: 'In der Gesamtliste', small: true, variant: 'quiet', href: `#/leistungen?pferd=${encodeURIComponent(horse.id)}&monat=all` }),
+  ];
   if (!entries.length) {
-    return card({ title: 'Leistungen und Kosten', id: 'leistungen', focus: true },
-      emptyState({ title: 'Noch keine Leistungen erfasst.', text: 'Die Leistungserfassung folgt in Runde 3.' }));
+    return card({ title: 'Leistungen und Kosten', id: 'leistungen', focus: true, actions },
+      emptyState({ title: 'Noch keine Leistungen erfasst.', text: 'Mit „Leistung erfassen“ legst du die erste Leistung für dieses Pferd an.' }));
   }
   const months = [...new Set(entries.map((e) => monthKeyOf(e.service_date)))];
-  return card({ title: 'Leistungen und Kosten', id: 'leistungen', focus: true, foot: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Erfassen und Bearbeiten folgt in Runde 3.' },
+  return card({ title: 'Leistungen und Kosten', id: 'leistungen', focus: true, actions, foot: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Klicke auf eine Leistung, um sie zu bearbeiten oder zu löschen (nur solange sie offen ist).' },
     months.map((m) => {
       const list = entries.filter((e) => monthKeyOf(e.service_date) === m);
       const sum = sumLines(list.filter((e) => e.billing_status !== 'void'));
@@ -150,7 +161,7 @@ function entriesTab({ horse, entries }) {
           caption: `Leistungen ${formatMonth(m)} für ${horse.name}`,
           columns: [{ label: 'Datum' }, { label: 'Leistung' }, { label: 'Menge', num: true, optional: true }, { label: 'Einzelpreis', num: true, optional: true }, { label: 'Netto', num: true }, { label: 'Preisquelle', optional: true }, { label: 'Status' }],
           rows: list.map((e) => [
-            formatDate(e.service_date), e.description, `${formatQuantity(e.quantity_milli)} ${UNIT_LABEL[e.unit] ?? ''}`,
+            formatDate(e.service_date), entryLink(e), `${formatQuantity(e.quantity_milli)} ${UNIT_LABEL[e.unit] ?? ''}`,
             formatCents(e.unit_price_cents), formatCents(e.net_cents), PRICE_SOURCE_LABEL[e.price_source] ?? '–',
             badge(BILLING_STATUS_LABEL[e.billing_status], BILLING_VARIANT[e.billing_status]),
           ]),
@@ -278,7 +289,7 @@ async function archive({ horse, rerender }) {
 async function restore({ horse, rerender }) {
   const ok = await confirmDialog({
     title: `${horse.name} reaktivieren?`,
-    message: 'Das Pferd wird wieder als aktiv geführt, das Betreuungsende wird entfernt. Wiederkehrende Leistungen bitte bei Bedarf neu anlegen (ab Runde 3).',
+    message: 'Das Pferd wird wieder als aktiv geführt, das Betreuungsende wird entfernt. Wiederkehrende Leistungen bitte bei Bedarf neu anlegen (unter Leistungen & Kosten, Wiederkehrende).',
     confirmLabel: 'Reaktivieren',
   });
   if (!ok) return;

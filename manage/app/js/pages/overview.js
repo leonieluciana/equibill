@@ -59,12 +59,17 @@ export async function render(main) {
             customerName(customers.get(g.customer_id)), String(g.horseCount), String(g.count), formatCents(g.net_cents),
           ]), [false, true, true, true])
           : empty('Keine offenen Leistungen.'),
-        'Der Monatsabschluss mit Rechnungsentwürfen folgt in Runde 4.'),
+        'Der Monatsabschluss mit Rechnungsentwürfen folgt in Runde 4.',
+        h('a', { class: 'link', href: '#/leistungen?status=unbilled&monat=all', text: 'Alle offenen Leistungen ansehen' })),
 
       card('Zuletzt erfasst', 'latest',
         table(['Datum', 'Pferd', 'Leistung', 'Netto'], latestEntries(d.service_entries, 7).map((e) => [
           formatShortDate(e.service_date), horses.get(e.horse_id)?.name ?? '–', e.description, formatCents(e.net_cents),
-        ]), [false, false, false, true])),
+        ]), [false, false, false, true]),
+        undefined,
+        h('div', { class: 'row-actions' },
+          h('a', { class: 'btn btn--ghost btn--small', href: '#/leistungen/neu', text: 'Leistung erfassen' }),
+          h('a', { class: 'btn btn--quiet btn--small', href: '#/leistungen', text: 'Alle Leistungen' }))),
 
       card('Nächste Turniere', 'tournaments',
         listOrEmpty(upcomingTournaments(d.tournaments, today), (t) => {
@@ -99,12 +104,13 @@ function kpi(label, value, sub, highlight = false) {
     h('p', { class: 'kpi__sub', text: sub }));
 }
 
-function card(title, id, body, foot) {
+function card(title, id, body, foot, extra) {
   const titleId = `card-${id}`;
   return h('section', { class: 'card', 'aria-labelledby': titleId },
     h('h2', { id: titleId, class: 'card__title', text: title }),
     body,
-    foot ? h('p', { class: 'card__foot', text: foot }) : null);
+    foot ? h('p', { class: 'card__foot', text: foot }) : null,
+    extra ?? null);
 }
 
 /** Einfache Tabelle; numeric[i] = rechtsbündig mit gleich breiten Ziffern */

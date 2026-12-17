@@ -10,6 +10,7 @@ import { pageHead, button, card, dataTable, statusBadge, avatar, link, facts, kp
 import { confirmDialog, infoDialog } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
 import { formatCents, sumLines } from '../../core/money.js';
+import { UNIT_LABEL, BILLING_STATUS_LABEL } from '../../domain/entries.js';
 import { todayISO, formatDate, isWithin } from '../../core/dates.js';
 import { customerName, contactPerson, CUSTOMER_STATUS, HORSE_STATUS, RELATION_ROLE, COUNTRY } from '../../domain/labels.js';
 import * as customers from '../../services/customers.js';
@@ -34,6 +35,8 @@ export async function render(main, { id, rerender }) {
   const horseIds = [...new Set(rels.map((r) => r.horse_id))];
   const open = d.service_entries.filter((e) => e.customer_id === id && e.billing_status === 'unbilled');
   const openSum = sumLines(open);
+  const recentEntries = d.service_entries.filter((e) => e.customer_id === id)
+    .sort((a, b) => b.service_date.localeCompare(a.service_date) || b.created_at.localeCompare(a.created_at)).slice(0, 8);
   const currentHorseCount = horseIds.filter((hid) => horses.get(hid)?.status !== 'archived'
     && rels.some((r) => r.horse_id === hid && isWithin(today, r.valid_from, r.valid_to))).length;
   const missing = customers.missingInvoiceData(customer);
@@ -131,6 +134,23 @@ export async function render(main, { id, rerender }) {
           ? dataTable({ caption: 'Pferde des Kunden', columns: [{ label: 'Pferd' }, { label: 'Rolle' }, { label: 'Zeitraum', optional: true }, { label: 'Status' }, { label: 'Nicht abgerechnet', num: true }], rows: horseRows })
           : emptyState({ iconName: 'horse', title: 'Noch keine Pferde zugeordnet.', text: 'Lege ein Pferd an und wähle diesen Kunden als Eigentümer oder Rechnungsempfänger.' })),
     ),
+
+    card({ title: 'Leistungen für diesen Kunden', id: 'leistungen',
+      actions: [button({ label: 'Alle ansehen', small: true, variant: 'quiet', href: `#/leistungen?kunde=${encodeURIComponent(id)}&monat=all` })],
+      foot: 'Zeigt die zuletzt erfassten Leistungen, bei denen dieser Kunde Rechnungsempfänger ist.' },
+      recentEntries.length
+        ? dataTable({
+          caption: 'Zuletzt erfasste Leistungen für diesen Kunden',
+          columns: [{ label: 'Datum' }, { label: 'Pferd' }, { label: 'Leistung' }, { label: 'Netto', num: true }, { label: 'Status' }],
+          rows: recentEntries.map((e) => [
+            formatDate(e.service_date),
+            horses.get(e.horse_id) ? link(horses.get(e.horse_id).name, `#/pferde/${e.horse_id}`) : '–',
+            link(e.description, `#/leistungen/${e.id}/bearbeiten`),
+            formatCents(e.net_cents),
+            BILLING_STATUS_LABEL[e.billing_status] ?? e.billing_status,
+          ]),
+        })
+        : emptyState({ iconName: 'list', title: 'Noch keine Leistungen.', text: 'Sobald für ein Pferd dieses Kunden eine Leistung erfasst wird, erscheint sie hier.' })),
 
     agreementsCard({
       title: 'Preisvereinbarungen des Kunden', id: 'preise',
