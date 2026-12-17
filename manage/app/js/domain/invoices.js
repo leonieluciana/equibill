@@ -222,3 +222,21 @@ export function planCancel({ invoice, items, entries, settings, invoices, issueD
   }));
   return { cancellation, items: negItems, original: { status: 'cancelled', cancelled_at: now }, entryIds, settingsPatch: { next_invoice_number: counter + 1 } };
 }
+
+/** Positionen für die Anzeige nach Pferd gruppieren (Reihenfolge der Positionsnummern bleibt) */
+export function groupItemsByHorse(items) {
+  const groups = [];
+  for (const item of items) {
+    const last = groups[groups.length - 1];
+    if (last && last.horse_id === item.horse_id) last.items.push(item);
+    else groups.push({ horse_id: item.horse_id, name: item.horse_name_snapshot, items: [item] });
+  }
+  return groups;
+}
+
+/** Steuer je Steuersatz (nur Anzeige: Summe der je Position gerundeten Beträge) */
+export function taxBreakdown(items) {
+  const by = new Map();
+  for (const i of items) by.set(i.tax_rate_bp, (by.get(i.tax_rate_bp) ?? 0) + i.tax_cents);
+  return [...by.entries()].sort((a, b) => b[0] - a[0]).map(([tax_rate_bp, tax_cents]) => ({ tax_rate_bp, tax_cents }));
+}

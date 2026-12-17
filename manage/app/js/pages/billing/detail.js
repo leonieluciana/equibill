@@ -127,7 +127,7 @@ export async function render(main, { id, rerender, navigate }) {
       title: isDraft ? 'Rechnungsentwurf' : `${isCancellation ? 'Stornorechnung' : 'Rechnung'} ${invoice.invoice_number ?? ''}`.trim(),
       sub: r.name ?? '', back: BACK,
       badges: [badge(INVOICE_STATUS_LABEL[invoice.status] ?? invoice.status, STATUS_VARIANT[invoice.status] ?? 'muted')],
-      actions: isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard }), button({ label: 'Finalisieren', variant: 'primary', onClick: finalize })] : (cancelability(invoice).ok ? [button({ label: 'Stornieren', variant: 'danger', onClick: cancel })] : []),
+      actions: [button({ label: 'Vorschau / Drucken', variant: 'ghost', href: `#/abrechnungen/${invoice.id}/vorschau` }), ...(isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard }), button({ label: 'Finalisieren', variant: 'primary', onClick: finalize })] : (cancelability(invoice).ok ? [button({ label: 'Stornieren', variant: 'danger', onClick: cancel })] : []))],
     }),
     isDraft
       ? h('p', { class: 'notice', role: 'note' }, h('span', { text: 'Das ist ein Entwurf: Er hat noch keine Rechnungsnummer und lässt sich ändern. Demo – keine echte Rechnung.' }))
