@@ -14,11 +14,12 @@ import * as horses from '../pages/horses/index.js';
 import * as customers from '../pages/customers/index.js';
 import * as services from '../pages/services/index.js';
 import * as billing from '../pages/billing/index.js';
+import * as tournaments from '../pages/tournaments/index.js';
 import * as planned from '../pages/planned.js';
 import * as notFound from '../pages/not-found.js';
 
 /** Bereiche, die schon umgesetzt sind. Alle anderen zeigen „Geplant“. */
-const PAGES = { uebersicht: overview, pferde: horses, kunden: customers, leistungen: services, abrechnungen: billing, einstellungen: settings };
+const PAGES = { uebersicht: overview, pferde: horses, kunden: customers, leistungen: services, abrechnungen: billing, turniere: tournaments, einstellungen: settings };
 const ALL = [...NAV, ...NAV_FOOTER];
 
 let firstRender = true;
