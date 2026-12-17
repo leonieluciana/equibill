@@ -105,3 +105,17 @@ export function buildInvoiceDraft({ customer, entries, horses, from, to, introTe
   }
   return { invoice, items };
 }
+
+/** Texte auf dem Entwurf prüfen (frei wählbar, aber begrenzt) */
+export function validateInvoiceTexts({ intro_text = '', closing_text = '' }) {
+  const e = {};
+  if (String(intro_text).length > 1000) e.intro_text = 'Höchstens 1.000 Zeichen.';
+  if (String(closing_text).length > 1000) e.closing_text = 'Höchstens 1.000 Zeichen.';
+  return e;
+}
+
+/** Summen einer Rechnung aus ihren Positionen (Kopf = Summe der Positionen, DATA_MODEL.md 4.16) */
+export function invoiceTotals(items) {
+  const s = sumLines(items);
+  return { net_total_cents: s.net_cents, tax_total_cents: s.tax_cents, gross_total_cents: s.gross_cents };
+}

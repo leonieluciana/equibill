@@ -4,7 +4,7 @@
    Rechnungen werden nie gelöscht (kommt in Schritt 4).
    ===================================================================== */
 import * as store from '../data/store.js';
-import { buildInvoiceDraft, openEntriesFor } from '../domain/invoices.js';
+import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals } from '../domain/invoices.js';
 
 export async function loadBillingContext() {
   const d = await store.snapshot(['customers', 'horses', 'service_entries', 'invoices', 'invoice_items']);
@@ -50,4 +50,43 @@ export async function discardDraft(id) {
   for (const i of items) await store.remove('invoice_items', i.id);
   await store.remove('invoices', id);
   return { ok: true, releasedCount: entries.length };
+}
+
+/** Entwurf mit Positionen laden (null, wenn es ihn nicht gibt) */
+export async function loadInvoice(id) {
+  const invoice = await store.get('invoices', id);
+  if (!invoice) return null;
+  const items = (await store.list('invoice_items', (i) => i.invoice_id === id)).sort((a, b) => a.position - b.position);
+  return { invoice, items };
+}
+
+/** Eine Position aus dem Entwurf nehmen: Die Leistung wird wieder offen, Summen werden neu gerechnet */
+export async function removeDraftItem(invoiceId, itemId) {
+  const invoice = await store.get('invoices', invoiceId);
+  if (!invoice) return { errors: { _form: 'Diesen Entwurf gibt es nicht mehr.' } };
+  if (invoice.status !== 'draft') return { errors: { _form: 'Nur ein Entwurf lässt sich ändern. Eine finalisierte Rechnung bleibt unverändert.' } };
+  const items = (await store.list('invoice_items', (i) => i.invoice_id === invoiceId)).sort((a, b) => a.position - b.position);
+  const item = items.find((i) => i.id === itemId);
+  if (!item) return { errors: { _form: 'Diese Position gibt es nicht mehr.' } };
+  if (items.length === 1) return { errors: { _form: 'Ein Entwurf braucht mindestens eine Position. Verwirf stattdessen den ganzen Entwurf.' } };
+
+  if (item.service_entry_id) {
+    const entry = await store.get('service_entries', item.service_entry_id);
+    if (entry && entry.invoice_id === invoiceId) await store.update('service_entries', entry.id, { billing_status: 'unbilled', invoice_id: null });
+  }
+  await store.remove('invoice_items', itemId);
+  const rest = items.filter((i) => i.id !== itemId);
+  for (const [index, i] of rest.entries()) if (i.position !== index + 1) await store.update('invoice_items', i.id, { position: index + 1 });
+  const updated = await store.update('invoices', invoiceId, invoiceTotals(rest));
+  return { invoice: updated };
+}
+
+/** Einleitung und Schlusstext des Entwurfs speichern */
+export async function saveDraftTexts(invoiceId, values) {
+  const invoice = await store.get('invoices', invoiceId);
+  if (!invoice) return { errors: { _form: 'Diesen Entwurf gibt es nicht mehr.' } };
+  if (invoice.status !== 'draft') return { errors: { _form: 'Nur ein Entwurf lässt sich ändern.' } };
+  const errors = validateInvoiceTexts(values);
+  if (Object.keys(errors).length) return { errors };
+  return { invoice: await store.update('invoices', invoiceId, { intro_text: String(values.intro_text ?? '').trim(), closing_text: String(values.closing_text ?? '').trim() }) };
 }
