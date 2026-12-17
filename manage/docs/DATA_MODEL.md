@@ -438,6 +438,8 @@ Positionen werden auf der Rechnung **nach Pferd gruppiert** (Sammelrechnung: meh
 
 Im MVP 0.1 werden nur **Metadaten** gespeichert; echte Dateien kommen mit Supabase Storage (P2). OCR und automatische Zuordnung: P2.
 
+**Umsetzung in Runde 6 (Schritt 3):** Die Anwendung speichert Titel, Art, Dateiname, Größe (in KB eingegeben, höchstens 10 MB) und leitet `mime_type` aus der Endung ab (pdf, jpg, jpeg, png, webp, docx, xlsx, txt; andere Endungen werden abgelehnt). `storage_path` bleibt leer, es wird **keine Datei gelesen oder gespeichert**. Zuordnungen (`document_links`) gibt es zu Pferd, Kunde, Turnier und Rechnung (die Verknüpfung zu einer Leistung ist im Modell vorgesehen, aber noch ohne Oberfläche); ein Dokument kann mehrere Zuordnungen haben, doppelte werden abgelehnt. Wird das Ziel einer Zuordnung später gelöscht, zeigt die Anwendung sie als „nicht mehr vorhanden“. Ein Dokument, auf das `expenses.receipt_document_id` oder `horses.photo_document_id` verweist, lässt sich nicht löschen. Ein Dokument gilt als „nicht zugeordnet“, solange es keine Zuordnung hat.
+
 ### 4.20 `audit_logs`
 
 `id` PK, `organization_id` P, `user_id`, `occurred_at` P, `action` P in (`create`, `update`, `archive`, `delete`, `finalize`, `cancel`, `reset`), `entity_type` P, `entity_id`, `changes` jsonb (vorher/nachher, ohne sensible Daten). Nur Anhängen, nie Ändern oder Löschen (später: keine `update`/`delete`-Rechte).
@@ -539,3 +541,4 @@ Eingaben mit Komma werden als deutsche Dezimalzahl gelesen (`45,50`); Umrechnung
 |---|---|---|
 | 0.1 | 02.12.2026 | Erster Entwurf (22 Tabellen), Grundentscheidungen M1–M11, ER-Diagramm, Umsetzung im Browser. |
 | 0.1.1 | 02.12.2026 | Präzisierung der Regeln in 4.7 (Korrektur, Zusammenführen, vorverlegter Betreuungsbeginn). Keine Änderung an Tabellen oder Spalten. |
+| 0.1.2 | 17.12.2026 | Umsetzung der Dokumente (4.19) in Runde 6 ohne Änderung an Tabellen oder Spalten: Metadaten, Endungen, Zuordnungsregeln. |

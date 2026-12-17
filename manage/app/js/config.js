@@ -40,7 +40,7 @@ export const NAV = [
   { route: 'kalender', label: 'Kalender', icon: 'calendar', round: null },
   { route: 'abrechnungen', label: 'Abrechnungen', icon: 'invoice', round: null,
     plan: ['Monatsabschluss-Assistent in 5 Schritten', 'Unstimmigkeiten erkennen (fehlende Preise, Empfänger, unverteilte Turnierkosten, mögliche Doppelungen)', 'Einzel- und Sammelrechnungen, nach Pferd gruppiert', 'Rechnungsvorschau als PDF (Druck), Statusverlauf bis bezahlt'] },
-  { route: 'dokumente', label: 'Dokumente', icon: 'folder', round: 6,
+  { route: 'dokumente', label: 'Dokumente', icon: 'folder', round: null,
     plan: ['Belege und Dokumente Pferden, Kunden, Turnieren, Leistungen und Rechnungen zuordnen', 'Vorbereitet: Foto-/Belegimport, Texterkennung (OCR), automatische Zuordnung'] },
   { route: 'auswertungen', label: 'Auswertungen', icon: 'chart', round: 6,
     plan: ['Umsatz nach Monat, Kunde, Pferd und Kategorie', 'Offene Forderungen, nicht abgerechnete Leistungen, Auslagen – alles aus echten Anwendungsdaten berechnet'] },
