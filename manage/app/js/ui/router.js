@@ -12,11 +12,12 @@ import * as overview from '../pages/overview.js';
 import * as settings from '../pages/settings.js';
 import * as horses from '../pages/horses/index.js';
 import * as customers from '../pages/customers/index.js';
+import * as services from '../pages/services/index.js';
 import * as planned from '../pages/planned.js';
 import * as notFound from '../pages/not-found.js';
 
 /** Bereiche, die schon umgesetzt sind. Alle anderen zeigen „Geplant“. */
-const PAGES = { uebersicht: overview, pferde: horses, kunden: customers, einstellungen: settings };
+const PAGES = { uebersicht: overview, pferde: horses, kunden: customers, leistungen: services, einstellungen: settings };
 const ALL = [...NAV, ...NAV_FOOTER];
 
 let firstRender = true;
