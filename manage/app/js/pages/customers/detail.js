@@ -19,6 +19,7 @@ import * as customers from '../../services/customers.js';
 import { agreementsCard } from '../shared/agreements.js';
 import { notesCard } from '../shared/notes.js';
 import { renderMissing } from '../shared/missing.js';
+import { documentsCard } from '../shared/documents.js';
 
 export async function render(main, { id, rerender }) {
   const customer = await store.get('customers', id);
@@ -103,6 +104,8 @@ export async function render(main, { id, rerender }) {
 
   const address = [customer.street, [customer.postal_code, customer.city].filter(Boolean).join(' '), customer.country !== 'DE' ? COUNTRY[customer.country] : ''].filter(Boolean).join('\n');
 
+  const docsCard = await documentsCard({ kind: 'customer', id, name, onChange: rerender, cardId: 'dokumente' });
+
   mount(main,
     pageHead({
       title: name,
@@ -177,6 +180,7 @@ export async function render(main, { id, rerender }) {
         })
         : emptyState({ iconName: 'invoice', title: 'Noch keine Rechnungen.', text: 'Sobald für diesen Kunden eine Rechnung finalisiert wird, erscheint sie hier. Entwürfe stehen unter „Abrechnungen“.' })),
 
+    docsCard,
     notesCard({ id: `kunde-${id}`, notes: customer.notes, onSave: (notes) => customers.saveNotes(id, notes) }),
   );
 }

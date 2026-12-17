@@ -19,6 +19,7 @@ import * as horses from '../../services/horses.js';
 import { agreementsCard } from '../shared/agreements.js';
 import { notesCard } from '../shared/notes.js';
 import { renderMissing } from '../shared/missing.js';
+import { documentsCard } from '../shared/documents.js';
 
 const TABS = [
   ['', 'Übersicht'], ['stammdaten', 'Stammdaten'], ['leistungen', 'Leistungen & Kosten'], ['preise', 'Preise'],
@@ -54,6 +55,7 @@ export async function render(main, { id, tab, rerender }) {
       : button({ label: 'Archivieren', iconName: 'archive', variant: 'quiet', onClick: () => archive(ctx) }),
   ];
 
+  ctx.documentsCard = tabInfo[0] === 'dokumente' ? await documentsCard({ kind: 'horse', id, name: horse.name, focus: true, onChange: rerender }) : null;
   const SECTIONS = { '': overviewTab, stammdaten: masterTab, leistungen: entriesTab, preise: pricesTab, turniere: tournamentsTab, abrechnungen: billingTab, dokumente: documentsTab, notizen: notesTab };
 
   mount(main,
@@ -237,9 +239,8 @@ function billingTab({ entries }) {
       emptyState({ iconName: 'invoice', title: 'Noch keine Rechnungen.', text: 'Rechnungen mit Positionen für dieses Pferd erscheinen hier, sobald der Monatsabschluss umgesetzt ist (Runde 4).' })));
 }
 
-function documentsTab() {
-  return card({ title: 'Dokumente', id: 'dokumente', focus: true },
-    emptyState({ iconName: 'folder', title: 'Dokumente folgen in Runde 6.', text: 'Geplant: Belege, Verträge, Equidenpass-Kopien und Fotos diesem Pferd zuordnen; später Foto-/Belegimport mit Texterkennung.' }));
+function documentsTab({ documentsCard }) {
+  return documentsCard;
 }
 
 function notesTab({ horse }) {

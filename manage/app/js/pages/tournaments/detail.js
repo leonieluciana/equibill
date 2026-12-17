@@ -16,6 +16,7 @@ import { ALLOCATION_LABEL } from '../../domain/allocation.js';
 import { deletability, candidateHorses, canAddParticipants } from '../../domain/tournaments.js';
 import { deleteTournament, tournamentUsage, addParticipants, removeParticipant } from '../../services/tournaments.js';
 import { renderMissing } from '../shared/missing.js';
+import { documentsCard } from '../shared/documents.js';
 import { formatRange } from './list.js';
 import { openExpenseDialog, confirmDeleteExpense } from './expense-dialog.js';
 
@@ -29,6 +30,7 @@ export async function render(main, { id, navigate, rerender }) {
     .map((p) => horses.get(p.horse_id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const expenses = d.expenses.filter((x) => x.tournament_id === id).sort((a, b) => a.expense_date.localeCompare(b.expense_date));
   const usage = await tournamentUsage(id);
+  const docsCard = await documentsCard({ kind: 'tournament', id, name: t.name, onChange: rerender });
 
   const candidates = candidateHorses(d.horses, participants.map((p) => p.id)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const addCheck = canAddParticipants(t);
@@ -88,5 +90,6 @@ export async function render(main, { id, navigate, rerender }) {
           }),
         })
         : emptyState({ iconName: 'list', title: 'Noch keine Kosten erfasst.', text: 'Transport, Startgelder und Übernachtung erscheinen hier.' })),
+    docsCard,
   );
 }

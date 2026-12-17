@@ -11,6 +11,7 @@ import { toast } from '../ui/toast.js';
 import { formatDate } from '../core/dates.js';
 import { DOC_TYPE, LINK_KIND, formatSize, linkTarget } from '../domain/documents.js';
 import * as api from '../services/documents.js';
+import { documentFields, EMPTY_DOC } from './shared/documents.js';
 
 const state = { q: '', type: '', link: '' }; // Filter bleiben beim Neuzeichnen erhalten
 
@@ -29,16 +30,11 @@ export async function render(main, { rerender }) {
   const done = (msg) => { toast(msg); rerender(); };
 
   const editDoc = async (doc) => {
-    const v = doc ? { title: doc.title, doc_type: doc.doc_type, file_name: doc.file_name, size_kb: String(Math.round(doc.size_bytes / 1024)) } : { title: '', doc_type: 'receipt', file_name: '', size_kb: '' };
+    const v = doc ? { title: doc.title, doc_type: doc.doc_type, file_name: doc.file_name, size_kb: String(Math.round(doc.size_bytes / 1024)) } : EMPTY_DOC;
     const ok = await formDialog({
       title: doc ? 'Dokument bearbeiten' : 'Dokument anlegen', submitLabel: doc ? 'Speichern' : 'Anlegen',
       intro: 'Es werden nur Angaben gespeichert. Die Datei selbst wird nicht hochgeladen (Demo).',
-      fields: (formId) => [
-        field(formId, { name: 'title', label: 'Titel', value: v.title, maxlength: 120, required: true, wide: true }),
-        field(formId, { name: 'doc_type', label: 'Art', type: 'select', value: v.doc_type, options: Object.entries(DOC_TYPE).map(([value, label]) => ({ value, label })) }),
-        field(formId, { name: 'file_name', label: 'Dateiname', value: v.file_name, maxlength: 120, required: true, hint: 'z. B. beleg-tierarzt.pdf' }),
-        field(formId, { name: 'size_kb', label: 'Größe in KB', value: v.size_kb, inputmode: 'decimal', maxlength: 7, required: true, hint: 'Höchstens 10 MB (10240 KB).' }),
-      ],
+      fields: (formId) => documentFields(formId, v),
       onSubmit: (values) => api.saveDocument(doc?.id ?? null, values),
     });
     if (ok) done(doc ? 'Das Dokument wurde gespeichert.' : 'Das Dokument wurde angelegt.');
