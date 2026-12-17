@@ -4,7 +4,10 @@
    Leistungen, Kostenanteile und Demodaten nutzen dieselbe Funktion.
    So stimmen die Beträge immer mit der Regel in money.js überein.
    ===================================================================== */
-import { calcLine } from '../core/money.js';
+import { calcLine, parseEuroToCents, parseQuantityToMilli } from '../core/money.js';
+import { formatDate } from '../core/dates.js';
+import { resolvePrice, billingCustomerId } from './pricing.js';
+import { validateServiceEntryInput } from './validation.js';
 
 /**
  * @param {object} p  Felder laut DATA_MODEL.md, Kap. 4.11 (ohne Beträge)
@@ -36,6 +39,62 @@ export function buildServiceEntry(p) {
     invoice_id: null,
     receipt_document_id: null,
   };
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Was gilt für diese Eingabe? Rechnungsempfänger und Preis werden aus den
+ * Stammdaten gefunden (Regel: DATA_MODEL.md, Kap. 4.10), nie vom Formular
+ * vorgegeben. Die Vorschau im Formular und das Speichern nutzen diese
+ * Funktion gemeinsam, damit beide immer dasselbe zeigen.
+ * @param {object} v  Formularwerte (horse_id, service_id, service_date)
+ * @param {object} data  { horses, catalog, agreements, relationships }
+ */
+export function lookupEntryContext(v, { horses, catalog, agreements, relationships }) {
+  const horse = horses.find((x) => x.id === v.horse_id) ?? null;
+  const service = catalog.find((x) => x.id === v.service_id) ?? null;
+  const date = ISO_DATE.test(String(v.service_date ?? '')) ? v.service_date : null;
+  if (!horse || !service || !date) return { horse, service, customerId: null, price: null };
+  const customerId = billingCustomerId(relationships, horse.id, date);
+  const price = resolvePrice({ agreements, service, horseId: horse.id, customerId, date });
+  return { horse, service, customerId, price };
+}
+
+/**
+ * Eingabe prüfen und daraus eine Leistung bauen (noch nicht gespeichert).
+ * Der Preis darf überschrieben werden; dann gilt die Quelle „manuell“ –
+ * es sei denn, der eingegebene Preis entspricht dem gefundenen.
+ * @returns {{errors:object}|{entry:object, context:object}}
+ */
+export function prepareServiceEntry(v, data) {
+  const errors = validateServiceEntryInput(v);
+  const context = lookupEntryContext(v, data);
+  if (v.horse_id && !context.horse) errors.horse_id = 'Dieses Pferd gibt es nicht mehr. Bitte neu wählen.';
+  if (v.service_id && !context.service) errors.service_id = 'Diese Leistung gibt es nicht mehr. Bitte neu wählen.';
+  if (context.horse && context.service && !errors.service_date && !context.customerId) {
+    errors.service_date = `An diesem Datum gibt es für ${context.horse.name} keinen Rechnungsempfänger (Betreuung ab ${formatDate(context.horse.care_start)}). Bitte das Datum prüfen.`;
+  }
+  if (Object.keys(errors).length) return { errors };
+
+  const unitPrice = parseEuroToCents(v.price).value;
+  const found = context.price;
+  const sameAsFound = found.price_cents === unitPrice;
+  const entry = buildServiceEntry({
+    service_date: v.service_date,
+    category_id: context.service.category_id,
+    service_id: context.service.id,
+    horse_id: context.horse.id,
+    customer_id: context.customerId,
+    description: String(v.description ?? '').trim() || context.service.name,
+    quantity_milli: parseQuantityToMilli(v.quantity).value,
+    unit: context.service.unit,
+    unit_price_cents: unitPrice,
+    tax_rate_bp: context.service.tax_rate_bp,
+    price_source: sameAsFound ? found.price_source : 'manual',
+    price_agreement_id: sameAsFound ? found.price_agreement_id : null,
+  });
+  return { entry, context };
 }
 
 export const UNIT_LABEL = { month: 'Monat', session: 'Einheit', hour: 'Std.', day: 'Tag', km: 'km', flat: 'Pauschale', piece: 'Stück' };

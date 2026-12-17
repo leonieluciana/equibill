@@ -7,7 +7,7 @@
    ===================================================================== */
 import * as store from '../../data/store.js';
 import { h, mount } from '../../ui/dom.js';
-import { pageHead, dataTable, badge, link, twoLine, emptyState, searchField, selectFilter, kpiStrip } from '../../ui/components.js';
+import { pageHead, button, dataTable, badge, link, twoLine, emptyState, searchField, selectFilter, kpiStrip } from '../../ui/components.js';
 import { formatCents, formatQuantity, sumLines } from '../../core/money.js';
 import { todayISO, formatDate, formatMonth, monthKeyOf } from '../../core/dates.js';
 import { customerName, customerSortKey } from '../../domain/labels.js';
@@ -99,7 +99,11 @@ export async function render(main, { query }) {
   const sortedCategories = [...d.service_categories].sort((a, b) => a.sort_order - b.sort_order);
 
   mount(main,
-    pageHead({ title: 'Leistungen & Kosten', sub: 'Alle erfassten Leistungen mit eingefrorenem Preis' }),
+    pageHead({
+      title: 'Leistungen & Kosten',
+      sub: 'Alle erfassten Leistungen mit eingefrorenem Preis',
+      actions: [button({ label: 'Leistung erfassen', iconName: 'plus', variant: 'primary', href: '#/leistungen/neu' })],
+    }),
     kpiSlot,
     h('div', { class: 'card card--flush' },
       h('div', { class: 'toolbar', role: 'search' },
@@ -111,7 +115,7 @@ export async function render(main, { query }) {
         selectFilter('leistungen-status', 'Status', state.status, [['all', 'Alle'], ...Object.entries(BILLING_STATUS_LABEL)], (v) => { state.status = v; update(); }),
         count),
       h('div', { class: 'card__inner' }, tableSlot)),
-    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Erfassen und Bearbeiten folgt in den nächsten Schritten von Runde 3. Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Mehrfacherfassung, Bearbeiten und wiederkehrende Leistungen folgen in den nächsten Schritten von Runde 3. Alle Daten sind erfunden.' }),
   );
   update();
 }

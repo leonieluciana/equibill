@@ -4,7 +4,7 @@
    leer = alles in Ordnung. Dieselben Regeln prüft später die Datenbank.
    ===================================================================== */
 
-import { parseEuroToCents } from '../core/money.js';
+import { parseEuroToCents, parseQuantityToMilli } from '../core/money.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^[0-9 +()/-]{5,30}$/;
@@ -74,6 +74,37 @@ export function validatePriceAgreement(v) {
   if (v.valid_to && !isDate(v.valid_to)) e.valid_to = 'Bitte ein gültiges Datum wählen.';
   else if (v.valid_to && isDate(v.valid_from) && v.valid_to < v.valid_from) e.valid_to = 'Das Ende liegt vor dem Beginn.';
   if (text(v.note).length > 200) e.note = 'Höchstens 200 Zeichen.';
+  return e;
+}
+
+/**
+ * Leistung erfassen (Eingabe als Text: Menge „1,5“, Preis „45,00“).
+ * Prüft nur die Eingabe; ob es an dem Tag einen Rechnungsempfänger gibt,
+ * prüft domain/entries.js (dafür braucht es die Beziehungen).
+ */
+export function validateServiceEntryInput(v) {
+  const e = {};
+  if (!v.horse_id) e.horse_id = 'Bitte ein Pferd wählen.';
+  if (!v.service_id) e.service_id = 'Bitte eine Leistung wählen.';
+  if (!isDate(v.service_date)) e.service_date = 'Bitte ein Datum wählen.';
+
+  const qty = parseQuantityToMilli(v.quantity);
+  if (!qty.ok) {
+    e.quantity = qty.error === 'empty' ? 'Bitte eine Menge eingeben.'
+      : qty.error === 'decimals' ? 'Höchstens drei Nachkommastellen, z. B. 1,5.'
+        : 'Bitte eine Zahl eingeben, z. B. 1 oder 1,5.';
+  } else if (qty.value <= 0) e.quantity = 'Die Menge muss größer als 0 sein.';
+  else if (qty.value > 99999000) e.quantity = 'Die Menge ist zu groß (höchstens 99.999).';
+
+  const price = parseEuroToCents(v.price);
+  if (!price.ok) {
+    e.price = price.error === 'empty' ? 'Bitte einen Preis eingeben.'
+      : price.error === 'decimals' ? 'Höchstens zwei Nachkommastellen, z. B. 45,50.'
+        : 'Bitte einen Preis in Euro eingeben, z. B. 45,00.';
+  } else if (price.value < 0) e.price = 'Der Preis darf nicht negativ sein.';
+  else if (price.value > 100000000) e.price = 'Der Preis ist zu hoch (höchstens 1.000.000 €).';
+
+  if (text(v.description).length > 200) e.description = 'Höchstens 200 Zeichen.';
   return e;
 }
 

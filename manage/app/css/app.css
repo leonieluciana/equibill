@@ -420,3 +420,10 @@ select.input { appearance: none; padding-right: 36px; background-image: linear-g
   .toolbar__filter { flex: 1 1 140px; }
   .avatar--l { width: 44px; height: 44px; font-size: 16px; }
 }
+
+/* ---------- Vorschau beim Erfassen einer Leistung (Runde 3) ---------- */
+.entry-preview { padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--hover); }
+.entry-preview__title { margin-bottom: var(--s2); font-size: 13px; font-weight: 500; color: var(--muted); }
+.entry-preview .facts dt, .entry-preview .facts dd { padding: var(--s1) 0; }
+.entry-preview .facts dd { font-variant-numeric: tabular-nums; }
+.entry-preview .field__hint { margin-top: var(--s3); }
