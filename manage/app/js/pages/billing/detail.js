@@ -8,14 +8,14 @@ import * as store from '../../data/store.js';
 import { h, mount } from '../../ui/dom.js';
 import { pageHead, button, card, dataTable, badge, facts, kpiStrip, link } from '../../ui/components.js';
 import { field, errorSummary, readValues, showErrors } from '../../ui/form.js';
-import { confirmDialog, infoDialog } from '../../ui/dialog.js';
+import { confirmDialog, infoDialog, formDialog } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
 import { formatCents, formatQuantity, formatTaxRate } from '../../core/money.js';
-import { formatDate } from '../../core/dates.js';
+import { formatDate, todayISO } from '../../core/dates.js';
 import { COUNTRY } from '../../domain/labels.js';
 import { UNIT_LABEL } from '../../domain/entries.js';
 import { INVOICE_STATUS_LABEL } from '../../domain/invoices.js';
-import { loadInvoice, removeDraftItem, saveDraftTexts, discardDraft } from '../../services/invoices.js';
+import { loadInvoice, removeDraftItem, saveDraftTexts, discardDraft, finalizeInvoice, refreshRecipient } from '../../services/invoices.js';
 import { renderMissing } from '../shared/missing.js';
 
 const STATUS_VARIANT = { draft: 'open', finalized: 'ok', sent: 'ok', partially_paid: 'warn', paid: 'ok', cancelled: 'muted' };
@@ -28,6 +28,7 @@ export async function render(main, { id, rerender, navigate }) {
   const { invoice, items } = data;
   const isDraft = invoice.status === 'draft';
   const r = invoice.recipient_snapshot ?? {};
+  const seller = invoice.seller_snapshot;
 
   const address = [r.contact, r.street, [r.postal_code, r.city].filter(Boolean).join(' '), COUNTRY[r.country] && r.country !== 'DE' ? COUNTRY[r.country] : null].filter(Boolean).join('\n');
 
@@ -56,6 +57,21 @@ export async function render(main, { id, rerender, navigate }) {
     if (res.errors) { await infoDialog({ title: 'Das hat nicht geklappt', message: Object.values(res.errors).join(' ') }); return; }
     toast(`Entwurf verworfen, ${res.releasedCount} Leistung(en) sind wieder offen.`);
     navigate('abrechnungen');
+  };
+
+  const finalize = () => formDialog({
+    title: 'Rechnung finalisieren?',
+    intro: 'Dabei wird die Rechnungsnummer vergeben und die Rechnung eingefroren: Positionen, Beträge, Empfänger und Betriebsdaten lassen sich danach nicht mehr ändern. Die Leistungen gelten als abgerechnet. Eine Korrektur ist nur über eine Stornorechnung möglich (kommt in Schritt 5). Demo – keine echte Rechnung.',
+    submitLabel: 'Finalisieren',
+    fields: (formId) => [field(formId, { name: 'issue_date', label: 'Rechnungsdatum', type: 'date', value: todayISO(), required: true, hint: 'Die Fälligkeit ergibt sich aus dem Zahlungsziel des Kunden.' })],
+    onSubmit: async (values) => finalizeInvoice(invoice.id, values),
+  }).then((done) => { if (done) { toast('Die Rechnung wurde finalisiert.'); rerender(); } });
+
+  const updateAddress = async () => {
+    const res = await refreshRecipient(invoice.id);
+    if (res.errors) { await infoDialog({ title: 'Das hat nicht geklappt', message: Object.values(res.errors).join(' ') }); return; }
+    toast('Die Anschrift wurde aus den Kundendaten übernommen.');
+    rerender();
   };
 
   /* ---------- Positionen nach Pferd ---------- */
@@ -100,16 +116,18 @@ export async function render(main, { id, rerender, navigate }) {
       title: isDraft ? 'Rechnungsentwurf' : `Rechnung ${invoice.invoice_number ?? ''}`.trim(),
       sub: r.name ?? '', back: BACK,
       badges: [badge(INVOICE_STATUS_LABEL[invoice.status] ?? invoice.status, STATUS_VARIANT[invoice.status] ?? 'muted')],
-      actions: isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard })] : [],
+      actions: isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard }), button({ label: 'Finalisieren', variant: 'primary', onClick: finalize })] : [],
     }),
-    isDraft ? h('p', { class: 'notice', role: 'note' }, h('span', { text: 'Das ist ein Entwurf: Er hat noch keine Rechnungsnummer und lässt sich ändern. Demo – keine echte Rechnung.' })) : null,
+    isDraft
+      ? h('p', { class: 'notice', role: 'note' }, h('span', { text: 'Das ist ein Entwurf: Er hat noch keine Rechnungsnummer und lässt sich ändern. Demo – keine echte Rechnung.' }))
+      : h('p', { class: 'notice', role: 'note' }, h('span', { text: 'Diese Rechnung ist finalisiert und unveränderlich. Demo – keine echte Rechnung, keine geprüfte Rechtskonformität (Pflichtangaben, GoBD, E-Rechnung).' })),
     kpiStrip([
       { label: 'Netto', value: formatCents(invoice.net_total_cents), sub: `${items.length} Position(en)` },
       { label: 'Steuer', value: formatCents(invoice.tax_total_cents), sub: 'je Position gerundet' },
       { label: 'Brutto', value: formatCents(invoice.gross_total_cents), sub: 'Rechnungssumme', accent: true },
     ]),
     h('div', { class: 'grid-2' },
-      card({ title: 'Empfänger', id: 'empfaenger', foot: 'Name und Anschrift sind im Entwurf eingefroren. Spätere Änderungen am Kunden wirken nicht auf diesen Entwurf.' },
+      card({ title: 'Empfänger', id: 'empfaenger', actions: isDraft ? [button({ label: 'Anschrift aktualisieren', small: true, variant: 'quiet', onClick: updateAddress })] : [], foot: isDraft ? 'Name und Anschrift sind im Entwurf eingefroren. Wurde der Kunde geändert, übernimmst du das mit „Anschrift aktualisieren“.' : 'Name und Anschrift sind auf der Rechnung eingefroren.' },
         facts([
           ['Name', r.name],
           ['Anschrift', address ? h('span', { class: 'pre-line', text: address }) : h('span', { class: 'text-warn', text: 'fehlt' })],
@@ -122,6 +140,14 @@ export async function render(main, { id, rerender, navigate }) {
           ['Rechnungsdatum', invoice.issue_date ? formatDate(invoice.issue_date) : 'beim Finalisieren'],
           ['Fällig am', invoice.due_date ? formatDate(invoice.due_date) : 'beim Finalisieren'],
         ]))),
+    seller ? card({ title: 'Aussteller', id: 'aussteller', foot: 'Betriebsdaten zum Zeitpunkt des Finalisierens (eingefroren). Bank- und Steuerangaben sind Platzhalter.' },
+      facts([
+        ['Name', seller.legal_name],
+        ['Anschrift', h('span', { class: 'pre-line', text: [seller.street, `${seller.postal_code} ${seller.city}`].join('\n') })],
+        ['Steuernummer', seller.tax_number],
+        ['Bank', [seller.bank_account_holder, seller.bank_iban, seller.bank_bic].filter(Boolean).join(' · ')],
+        ['Hinweis', seller.invoice_footer_text],
+      ])) : null,
     card({ title: 'Positionen', id: 'positionen', foot: 'Nach Pferd gruppiert. Eine entfernte Position bleibt als Leistung erhalten und ist wieder offen.' }, itemsView),
     card({ title: 'Texte', id: 'texte' }, textsView));
 }

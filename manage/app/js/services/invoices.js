@@ -4,7 +4,7 @@
    Rechnungen werden nie gelöscht (kommt in Schritt 4).
    ===================================================================== */
 import * as store from '../data/store.js';
-import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals } from '../domain/invoices.js';
+import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals, planFinalize, recipientSnapshot } from '../domain/invoices.js';
 
 export async function loadBillingContext() {
   const d = await store.snapshot(['customers', 'horses', 'service_entries', 'invoices', 'invoice_items']);
@@ -89,4 +89,39 @@ export async function saveDraftTexts(invoiceId, values) {
   const errors = validateInvoiceTexts(values);
   if (Object.keys(errors).length) return { errors };
   return { invoice: await store.update('invoices', invoiceId, { intro_text: String(values.intro_text ?? '').trim(), closing_text: String(values.closing_text ?? '').trim() }) };
+}
+
+/**
+ * Entwurf finalisieren: Nummer und Datum vergeben, Betriebsdaten einfrieren,
+ * Leistungen auf „abgerechnet“ setzen. Danach ist die Rechnung unveränderlich.
+ * Es wird erst alles geprüft (planFinalize), dann geschrieben.
+ * @returns {{errors}|{invoice}}
+ */
+export async function finalizeInvoice(id, { issue_date }) {
+  const invoice = await store.get('invoices', id);
+  if (!invoice) return { errors: { _form: 'Diesen Entwurf gibt es nicht mehr.' } };
+  const d = await store.snapshot(['invoices', 'invoice_items', 'service_entries', 'customers', 'organization_settings']);
+  const settings = d.organization_settings[0];
+  if (!settings) return { errors: { _form: 'Die Betriebseinstellungen fehlen.' } };
+
+  const plan = planFinalize({
+    invoice, items: d.invoice_items.filter((i) => i.invoice_id === id), entries: d.service_entries,
+    customer: d.customers.find((c) => c.id === invoice.customer_id), settings, invoices: d.invoices, issueDate: issue_date,
+  });
+  if (plan.errors) return { errors: plan.errors };
+
+  for (const entryId of plan.entryIds) await store.update('service_entries', entryId, { billing_status: 'billed' });
+  const updated = await store.update('invoices', id, plan.invoicePatch);
+  await store.update('organization_settings', settings.id, plan.settingsPatch);
+  return { invoice: updated };
+}
+
+/** Empfängeranschrift im Entwurf aus den aktuellen Kundendaten neu übernehmen (nur Entwürfe) */
+export async function refreshRecipient(id) {
+  const invoice = await store.get('invoices', id);
+  if (!invoice) return { errors: { _form: 'Diesen Entwurf gibt es nicht mehr.' } };
+  if (invoice.status !== 'draft') return { errors: { _form: 'Nur ein Entwurf lässt sich ändern.' } };
+  const customer = await store.get('customers', invoice.customer_id);
+  if (!customer) return { errors: { _form: 'Den Kunden gibt es nicht mehr.' } };
+  return { invoice: await store.update('invoices', id, { recipient_snapshot: recipientSnapshot(customer) }) };
 }

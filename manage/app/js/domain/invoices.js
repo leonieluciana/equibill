@@ -7,6 +7,7 @@
    Hinweis: Demo – keine Aussage zur Rechtskonformität (offene Frage O1).
    ===================================================================== */
 import { sumLines } from '../core/money.js';
+import { addDays } from '../core/dates.js';
 import { customerName } from './labels.js';
 
 export const INVOICE_STATUS_LABEL = {
@@ -118,4 +119,61 @@ export function validateInvoiceTexts({ intro_text = '', closing_text = '' }) {
 export function invoiceTotals(items) {
   const s = sumLines(items);
   return { net_total_cents: s.net_cents, tax_total_cents: s.tax_cents, gross_total_cents: s.gross_cents };
+}
+
+/** Nummer aus Nummernkreis: Kürzel, Jahr des Rechnungsdatums, laufende Nummer – z. B. RE-2026-0001 */
+export function formatInvoiceNumber(prefix, issueDate, counter) {
+  return `${prefix}-${issueDate.slice(0, 4)}-${String(counter).padStart(4, '0')}`;
+}
+
+/** Betriebsdaten zum Zeitpunkt des Finalisierens (bleiben auf der Rechnung, auch wenn sich die Einstellungen ändern) */
+export function sellerSnapshot(settings) {
+  const keys = ['legal_name', 'street', 'postal_code', 'city', 'country', 'email', 'phone', 'website', 'tax_number', 'small_business',
+    'bank_account_holder', 'bank_iban', 'bank_bic', 'invoice_footer_text'];
+  return Object.fromEntries(keys.map((k) => [k, settings[k] ?? null]));
+}
+
+/**
+ * Finalisieren planen (noch nichts speichern).
+ * Prüft, ob die Rechnung vollständig ist, und liefert, was sich ändert.
+ * @param {object} p  { invoice, items, entries, customer, settings, invoices, issueDate }
+ * @returns {{errors:object}|{invoicePatch:object, entryIds:string[], settingsPatch:object}}
+ */
+export function planFinalize({ invoice, items, entries, customer, settings, invoices, issueDate }) {
+  const errors = {};
+  if (!ISO_DATE.test(String(issueDate ?? ''))) errors.issue_date = 'Bitte ein Rechnungsdatum wählen.';
+  if (invoice.status !== 'draft') errors._form = 'Nur ein Entwurf lässt sich finalisieren.';
+  else if (!items.length) errors._form = 'Der Entwurf hat keine Positionen.';
+  if (errors._form || errors.issue_date) return { errors };
+
+  const r = invoice.recipient_snapshot ?? {};
+  const missingRecipient = [!r.street && 'Straße', !r.postal_code && 'PLZ', !r.city && 'Ort'].filter(Boolean);
+  if (missingRecipient.length) return { errors: { _form: `Auf der Empfängeranschrift fehlt: ${missingRecipient.join(', ')}. Ergänze sie beim Kunden und übernimm sie dann im Entwurf („Anschrift aktualisieren“).` } };
+  const missingSeller = ['legal_name', 'street', 'postal_code', 'city'].filter((k) => !String(settings[k] ?? '').trim());
+  if (missingSeller.length) return { errors: { _form: 'Die Betriebsdaten (Name und Anschrift) sind unvollständig. Bitte zuerst in den Einstellungen ergänzen.' } };
+
+  // Jede Position muss noch zu einer Leistung gehören, die in genau diesem Entwurf steht
+  const entryIds = [];
+  for (const item of items) {
+    const entry = entries.find((e) => e.id === item.service_entry_id);
+    if (!entry || entry.invoice_id !== invoice.id || entry.billing_status !== 'drafted') {
+      return { errors: { _form: `Die Leistung „${item.description}“ gehört nicht mehr zu diesem Entwurf. Bitte den Entwurf verwerfen und neu erzeugen.` } };
+    }
+    entryIds.push(entry.id);
+  }
+
+  const used = new Set(invoices.map((i) => i.invoice_number).filter(Boolean));
+  let counter = settings.next_invoice_number;
+  let number = formatInvoiceNumber(settings.invoice_number_prefix, issueDate, counter);
+  while (used.has(number)) { counter += 1; number = formatInvoiceNumber(settings.invoice_number_prefix, issueDate, counter); }
+
+  const terms = customer?.payment_terms_days ?? settings.default_payment_terms_days;
+  return {
+    entryIds,
+    invoicePatch: {
+      status: 'finalized', invoice_number: number, issue_date: issueDate, due_date: addDays(issueDate, terms),
+      seller_snapshot: sellerSnapshot(settings), finalized_at: new Date().toISOString(),
+    },
+    settingsPatch: { next_invoice_number: counter + 1 },
+  };
 }
