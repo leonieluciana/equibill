@@ -549,3 +549,15 @@ select.input { appearance: none; padding-right: 36px; background-image: linear-g
 .chip__x { min-width: 28px; min-height: 28px; border: 0; background: none; border-radius: 50%; cursor: pointer; font-size: 1.1rem; line-height: 1; color: var(--muted, #5E5550); }
 .chip__x:hover { background: rgba(0, 0, 0, 0.06); }
 #doc-list .row-actions { flex-wrap: wrap; }
+
+/* Dashboard (Runde 6): Umsatzverlauf mit <meter> (zugänglich, ohne Bibliothek), Schnellaktionen */
+.trend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.trend__row { display: grid; grid-template-columns: minmax(96px, 8.5rem) 1fr auto; align-items: center; gap: var(--s3); }
+.trend__label { font-size: 13px; color: var(--muted); }
+.trend__value { font-variant-numeric: tabular-nums; font-size: 14px; text-align: right; min-width: 6.5rem; }
+.trend__bar { width: 100%; height: 14px; }
+.trend__bar::-webkit-meter-bar { background: var(--sidebar); border: 0; border-radius: 7px; height: 14px; }
+.trend__bar::-webkit-meter-optimum-value { background: var(--ox); border-radius: 7px; }
+.trend__bar::-moz-meter-bar { background: var(--ox); border-radius: 7px; }
+.quick { display: flex; flex-wrap: wrap; gap: var(--s2); }
+@media (max-width: 480px) { .trend__row { grid-template-columns: 1fr auto; } .trend__bar { grid-column: 1 / -1; grid-row: 2; } .trend__label { grid-row: 1; } .trend__value { grid-row: 1; grid-column: 2; } }

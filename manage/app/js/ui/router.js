@@ -17,11 +17,12 @@ import * as billing from '../pages/billing/index.js';
 import * as tournaments from '../pages/tournaments/index.js';
 import * as calendar from '../pages/calendar/index.js';
 import * as documents from '../pages/documents.js';
+import * as reports from '../pages/reports.js';
 import * as planned from '../pages/planned.js';
 import * as notFound from '../pages/not-found.js';
 
 /** Bereiche, die schon umgesetzt sind. Alle anderen zeigen „Geplant“. */
-const PAGES = { uebersicht: overview, pferde: horses, kunden: customers, leistungen: services, abrechnungen: billing, turniere: tournaments, kalender: calendar, dokumente: documents, einstellungen: settings };
+const PAGES = { uebersicht: overview, pferde: horses, kunden: customers, leistungen: services, abrechnungen: billing, turniere: tournaments, kalender: calendar, dokumente: documents, auswertungen: reports, einstellungen: settings };
 const ALL = [...NAV, ...NAV_FOOTER];
 
 let firstRender = true;

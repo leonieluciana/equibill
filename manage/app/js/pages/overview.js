@@ -1,8 +1,7 @@
 /* =====================================================================
-   pages/overview.js – Übersicht (Runde 1: einfache Fassung)
+   pages/overview.js – Übersicht / Dashboard (Runde 1, vollständig in Runde 6)
    Alle Zahlen werden aus den gespeicherten Daten berechnet
-   (domain/metrics.js). Forderungen, Umsatzverlauf und Schnellaktionen
-   folgen, sobald es Rechnungen gibt (Runde 4/6).
+   (domain/metrics.js, domain/reports.js, domain/payments.js).
    ===================================================================== */
 import * as store from '../data/store.js';
 import { h, mount } from '../ui/dom.js';
@@ -12,6 +11,7 @@ import { todayISO, monthKeyOf, formatMonth, formatDate, formatShortDate, fromISO
 import { countByStatus, entriesOfMonth, unbilled, latestEntries, upcomingTournaments, upcomingEvents, openExpenses } from '../domain/metrics.js';
 import { customerName, TOURNAMENT_STATUS, EVENT_TYPE } from '../domain/labels.js';
 import { receivables } from '../domain/payments.js';
+import { revenueLines, revenueTrend, paymentsSummary } from '../domain/reports.js';
 
 const LONG_DATE = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -19,7 +19,7 @@ const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digi
 export async function render(main) {
   const today = todayISO();
   const month = monthKeyOf(today);
-  const d = await store.snapshot(['organizations', 'horses', 'customers', 'service_entries', 'tournaments', 'tournament_participants', 'calendar_events', 'expenses', 'invoices', 'payments']);
+  const d = await store.snapshot(['organizations', 'horses', 'customers', 'service_entries', 'tournaments', 'tournament_participants', 'calendar_events', 'expenses', 'invoices', 'invoice_items', 'payments']);
 
   const byId = (rows) => new Map(rows.map((r) => [r.id, r]));
   const horses = byId(d.horses);
@@ -31,6 +31,9 @@ export async function render(main) {
   const open = unbilled(d.service_entries);
   const openExp = openExpenses(d.expenses);
   const claims = receivables(d.invoices, d.payments, today);
+  const received = paymentsSummary(d.payments, d.invoices, month);
+  const trend = revenueTrend(revenueLines({ invoices: d.invoices, items: d.invoice_items, entries: d.service_entries }), month, 6);
+  const trendMax = Math.max(1, ...trend.map((x) => x.net_cents));
 
   mount(main,
     h('header', { class: 'page-head' },
@@ -48,6 +51,7 @@ export async function render(main) {
       kpi(`Leistungen ${formatMonth(month)}`, formatCents(thisMonth.net_cents), `${thisMonth.count} Einträge · netto`),
       kpi('Noch nicht abgerechnet', formatCents(open.net_cents), open.count ? `${open.count} Leistungen seit ${formatDate(open.oldest)} · netto` : 'alles abgerechnet', open.count > 0),
       kpi('Offene Forderungen', formatCents(claims.open_cents), claims.count ? `${claims.count} Rechnung(en)${claims.overdue_count ? `, ${claims.overdue_count} überfällig` : ''} · brutto` : 'keine offenen Rechnungen', claims.overdue_count > 0),
+      kpi(`Zahlungseingang ${formatMonth(month)}`, formatCents(received.received_cents), `${received.payment_count} Zahlung(en) · ${received.paid_invoices} Rechnung(en) bezahlt`),
     ),
 
     openExp.count
@@ -56,6 +60,20 @@ export async function render(main) {
       : null,
 
     h('div', { class: 'grid-2' },
+      card('Umsatzverlauf', 'trend',
+        h('ul', { class: 'trend', 'aria-label': 'Umsatz netto der letzten sechs Monate' }, trend.map((x) => h('li', { class: 'trend__row' },
+          h('span', { class: 'trend__label', text: formatMonth(x.key) }),
+          h('meter', { class: 'trend__bar', min: 0, max: trendMax, value: Math.max(0, x.net_cents), 'aria-label': `${formatMonth(x.key)}: ${formatCents(x.net_cents)} netto` }),
+          h('span', { class: 'trend__value', text: formatCents(x.net_cents) })))),
+        'Netto, nach Rechnungsdatum, nur finalisierte Rechnungen (Stornos ziehen ab). Mehr unter „Auswertungen“.',
+        h('p', { class: 'card__foot' }, h('a', { class: 'link', href: '#/auswertungen', text: 'Zu den Auswertungen' }))),
+
+      card('Schnellaktionen', 'quick',
+        h('div', { class: 'quick' }, [
+          ['Leistung erfassen', '#/leistungen/neu', true], ['Mehrere Leistungen erfassen', '#/leistungen/mehrfach'], ['Monatsabschluss starten', '#/abrechnungen/monatsabschluss'],
+          ['Termin ansehen oder anlegen', '#/kalender'], ['Neues Turnier', '#/turniere/neu'], ['Neues Pferd', '#/pferde/neu'], ['Neuer Kunde', '#/kunden/neu'],
+        ].map(([label, href, primary]) => h('a', { class: `btn ${primary ? 'btn--primary' : 'btn--ghost'}`, href, text: label })))),
+
       card('Noch nicht abgerechnet je Rechnungsempfänger', 'unbilled',
         open.groups.length
           ? table(['Rechnungsempfänger', 'Pferde', 'Leistungen', 'Netto'], open.groups.map((g) => [
@@ -94,7 +112,7 @@ export async function render(main) {
           h('span', { class: `badge badge--${e.type}`, text: EVENT_TYPE[e.type] })), 'Keine Termine.'), null, h('p', { class: 'card__foot' }, h('a', { class: 'link', href: '#/kalender', text: 'Zum Kalender' }))),
     ),
 
-    h('p', { class: 'footnote', text: 'Umsatzentwicklung und Schnellaktionen kommen mit dem vollständigen Dashboard (Runde 6). Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Alle Daten sind erfunden.' }),
   );
 }
 
