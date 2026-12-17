@@ -91,7 +91,7 @@ export async function render(main) {
           h('span', { class: 'row-item__main' },
             h('strong', { text: e.title }),
             h('span', { class: 'muted', text: e.all_day ? 'ganztägig' : `${TIME.format(new Date(e.starts_at))} Uhr` })),
-          h('span', { class: `badge badge--${e.type}`, text: EVENT_TYPE[e.type] })), 'Keine Termine.')),
+          h('span', { class: `badge badge--${e.type}`, text: EVENT_TYPE[e.type] })), 'Keine Termine.'), null, h('p', { class: 'card__foot' }, h('a', { class: 'link', href: '#/kalender', text: 'Zum Kalender' }))),
     ),
 
     h('p', { class: 'footnote', text: 'Umsatzentwicklung und Schnellaktionen kommen mit dem vollständigen Dashboard (Runde 6). Alle Daten sind erfunden.' }),
