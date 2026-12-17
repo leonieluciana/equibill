@@ -121,7 +121,7 @@ export async function render(main, { rerender }) {
   const openCount = [...openByCustomer.values()].reduce((n, l) => n + l.length, 0);
 
   mount(main,
-    pageHead({ title: 'Abrechnungen', sub: 'Rechnungsentwürfe aus offenen Leistungen' }),
+    pageHead({ title: 'Abrechnungen', sub: 'Rechnungsentwürfe aus offenen Leistungen', actions: [button({ label: 'Monatsabschluss starten', variant: 'primary', href: '#/abrechnungen/monatsabschluss?neu=1' })] }),
     kpiStrip([
       { label: 'Noch offen (netto)', value: formatCents(openAll.net_cents), sub: `${openCount} Leistungen ohne Rechnung`, accent: openCount > 0 },
       { label: 'Entwürfe', value: String(invoices.filter((i) => i.status === 'draft').length), sub: 'noch nicht finalisiert' },

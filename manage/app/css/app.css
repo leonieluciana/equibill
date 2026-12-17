@@ -447,3 +447,12 @@ select.input { appearance: none; padding-right: 36px; background-image: linear-g
   .multi-row__pick { grid-column: 1 / -1; }
   .multi-row__net { text-align: right; }
 }
+
+/* ---------- Schrittanzeige (Monatsabschluss-Assistent) ---------- */
+.stepper { display: flex; gap: var(--s2); list-style: none; margin: 0 0 var(--s5); padding: 0; flex-wrap: wrap; }
+.stepper__item { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.875rem; }
+.stepper__item[aria-current="step"] { border-color: var(--ox); color: var(--ink); font-weight: 600; }
+.stepper__item.is-done { color: var(--ink); }
+.stepper__no { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--line); font-size: 0.75rem; }
+.stepper__item[aria-current="step"] .stepper__no { background: var(--ox); color: #fff; }
+@media (max-width: 560px) { .stepper__item:not([aria-current="step"]) .stepper__label { display: none; } }
