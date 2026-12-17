@@ -102,7 +102,10 @@ export async function render(main, { query }) {
     pageHead({
       title: 'Leistungen & Kosten',
       sub: 'Alle erfassten Leistungen mit eingefrorenem Preis',
-      actions: [button({ label: 'Leistung erfassen', iconName: 'plus', variant: 'primary', href: '#/leistungen/neu' })],
+      actions: [
+        button({ label: 'Für mehrere Pferde', variant: 'ghost', href: '#/leistungen/mehrfach' }),
+        button({ label: 'Leistung erfassen', iconName: 'plus', variant: 'primary', href: '#/leistungen/neu' }),
+      ],
     }),
     kpiSlot,
     h('div', { class: 'card card--flush' },
@@ -115,7 +118,7 @@ export async function render(main, { query }) {
         selectFilter('leistungen-status', 'Status', state.status, [['all', 'Alle'], ...Object.entries(BILLING_STATUS_LABEL)], (v) => { state.status = v; update(); }),
         count),
       h('div', { class: 'card__inner' }, tableSlot)),
-    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Mehrfacherfassung, Bearbeiten und wiederkehrende Leistungen folgen in den nächsten Schritten von Runde 3. Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Bearbeiten und wiederkehrende Leistungen folgen in den nächsten Schritten von Runde 3. Alle Daten sind erfunden.' }),
   );
   update();
 }

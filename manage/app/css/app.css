@@ -427,3 +427,23 @@ select.input { appearance: none; padding-right: 36px; background-image: linear-g
 .entry-preview .facts dt, .entry-preview .facts dd { padding: var(--s1) 0; }
 .entry-preview .facts dd { font-variant-numeric: tabular-nums; }
 .entry-preview .field__hint { margin-top: var(--s3); }
+
+/* ---------- Mehrfacherfassung: eine Zeile je Pferd (Runde 3) ---------- */
+.multi-tools { display: flex; gap: var(--s2); margin-bottom: var(--s3); }
+.multi-list { border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); }
+.multi-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px 110px; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
+.multi-row:first-child { border-top: 0; }
+.multi-row.is-off .multi-row__name { color: var(--muted); }
+.multi-row__pick { display: flex; align-items: flex-start; gap: var(--s3); cursor: pointer; min-width: 0; }
+.multi-row__pick .checkbox { margin-top: 2px; flex: none; }
+.multi-row__name { display: block; font-weight: 500; }
+.multi-row__sub { display: block; font-size: 12.5px; color: var(--muted); }
+.multi-row__net { display: block; text-align: right; font-variant-numeric: tabular-nums; }
+.multi-row .input { min-height: 38px; text-align: right; }
+.multi-row__note, .multi-row__error { grid-column: 1 / -1; margin: 0; }
+.multi-summary { margin-top: var(--s3); font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .multi-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--s3); }
+  .multi-row__pick { grid-column: 1 / -1; }
+  .multi-row__net { text-align: right; }
+}

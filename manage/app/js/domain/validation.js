@@ -108,6 +108,17 @@ export function validateServiceEntryInput(v) {
   return e;
 }
 
+/**
+ * Mehrfacherfassung: nur die Angaben, die für alle Pferde gleich sind
+ * (Leistung, Datum, Menge, Bezeichnung). Preis und Pferd prüft jede Zeile einzeln.
+ */
+export function validateSharedEntryInput(v) {
+  const all = validateServiceEntryInput({ ...v, horse_id: 'x', price: '0' });
+  const shared = {};
+  for (const key of ['service_id', 'service_date', 'quantity', 'description']) if (all[key]) shared[key] = all[key];
+  return shared;
+}
+
 /** Datum zum Beenden einer Vereinbarung */
 export function validateEndDate(date, validFrom) {
   if (!isDate(date)) return { valid_to: 'Bitte ein Datum wählen.' };
