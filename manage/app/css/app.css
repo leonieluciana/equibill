@@ -538,3 +538,7 @@ select.input { appearance: none; padding-right: 36px; background-image: linear-g
   .cal__more { display: none; }
   .cal__month { flex-basis: 100%; order: -1; }
 }
+
+/* Leistungskatalog verwalten (Runde 6): deaktivierte Zeilen gedämpft, Aktionen dürfen umbrechen */
+.table tr.row--muted td:first-child { color: var(--muted, #5c5651); font-style: italic; }
+#cat-services .row-actions, #cat-categories .row-actions { flex-wrap: wrap; }

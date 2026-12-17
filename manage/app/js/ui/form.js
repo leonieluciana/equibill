@@ -25,6 +25,7 @@ export function field(formId, f) {
     id, name: f.name, class: 'input',
     'aria-describedby': [hintId, errorId].filter(Boolean).join(' '),
     'aria-required': f.required ? 'true' : null,
+    disabled: f.disabled ? true : null, // gesperrt, bleibt aber in form.elements lesbar
   };
   const hint = f.hint ? h('p', { id: hintId, class: 'field__hint', text: f.hint }) : null;
   const error = h('p', { id: errorId, class: 'field__error', hidden: true });

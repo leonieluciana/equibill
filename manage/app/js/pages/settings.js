@@ -1,7 +1,7 @@
 /* =====================================================================
    pages/settings.js – Einstellungen (Runde 1)
    Umgesetzt: Betriebsprofil bearbeiten (settings-form.js), Leistungskatalog
-   (nur Anzeige, Bearbeiten folgt), Demodaten zurücksetzen.
+   verwalten (catalog.js), Demodaten zurücksetzen.
    ===================================================================== */
 import * as store from '../data/store.js';
 import { h, mount } from '../ui/dom.js';
@@ -11,9 +11,11 @@ import { formatCents, formatTaxRate } from '../core/money.js';
 import { UNIT_LABEL } from '../domain/entries.js';
 
 import { render as renderForm } from './settings-form.js';
+import { render as renderCatalog } from './catalog.js';
 
 export async function render(main, ctx) {
   if (ctx.segments?.[0] === 'betrieb') return renderForm(main, ctx);
+  if (ctx.segments?.[0] === 'katalog') return renderCatalog(main, ctx);
   return renderOverview(main, ctx);
 }
 
@@ -48,7 +50,8 @@ async function renderOverview(main, { rerender }) {
         fact('Nummernkreis', `${settings.invoice_number_prefix}-JJJJ-0001 · nächste Nummer ${settings.next_invoice_number}`),
       )),
 
-    section('Leistungskatalog', 'catalog', 'Standardpreise sind Netto-Demopreise. Individuelle Preise je Pferd oder Kunde haben Vorrang (Runde 2–3).',
+    section('Leistungskatalog', 'catalog', 'Standardpreise sind Netto-Demopreise. Individuelle Preise je Pferd oder Kunde haben Vorrang.',
+      h('p', {}, h('a', { class: 'btn btn--ghost', href: '#/einstellungen/katalog', text: 'Katalog verwalten' })),
       h('div', { class: 'table-wrap' },
         h('table', { class: 'table' },
           h('thead', {}, h('tr', {},
