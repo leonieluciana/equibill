@@ -126,6 +126,15 @@ export function formatInvoiceNumber(prefix, issueDate, counter) {
   return `${prefix}-${issueDate.slice(0, 4)}-${String(counter).padStart(4, '0')}`;
 }
 
+/** Nächste freie Nummer (lückenlos aus dem Zähler; eine schon vergebene Nummer wird übersprungen) */
+export function nextInvoiceNumber(settings, issueDate, invoices) {
+  const used = new Set(invoices.map((i) => i.invoice_number).filter(Boolean));
+  let counter = settings.next_invoice_number;
+  let number = formatInvoiceNumber(settings.invoice_number_prefix, issueDate, counter);
+  while (used.has(number)) { counter += 1; number = formatInvoiceNumber(settings.invoice_number_prefix, issueDate, counter); }
+  return { number, counter };
+}
+
 /** Betriebsdaten zum Zeitpunkt des Finalisierens (bleiben auf der Rechnung, auch wenn sich die Einstellungen ändern) */
 export function sellerSnapshot(settings) {
   const keys = ['legal_name', 'street', 'postal_code', 'city', 'country', 'email', 'phone', 'website', 'tax_number', 'small_business',
@@ -162,10 +171,7 @@ export function planFinalize({ invoice, items, entries, customer, settings, invo
     entryIds.push(entry.id);
   }
 
-  const used = new Set(invoices.map((i) => i.invoice_number).filter(Boolean));
-  let counter = settings.next_invoice_number;
-  let number = formatInvoiceNumber(settings.invoice_number_prefix, issueDate, counter);
-  while (used.has(number)) { counter += 1; number = formatInvoiceNumber(settings.invoice_number_prefix, issueDate, counter); }
+  const { number, counter } = nextInvoiceNumber(settings, issueDate, invoices);
 
   const terms = customer?.payment_terms_days ?? settings.default_payment_terms_days;
   return {
@@ -176,4 +182,43 @@ export function planFinalize({ invoice, items, entries, customer, settings, invo
     },
     settingsPatch: { next_invoice_number: counter + 1 },
   };
+}
+
+/** Darf diese Rechnung storniert werden? */
+export function cancelability(invoice) {
+  if (invoice.kind === 'cancellation') return { ok: false, reason: 'Eine Stornorechnung kann nicht storniert werden.' };
+  if (invoice.status === 'draft') return { ok: false, reason: 'Ein Entwurf wird verworfen, nicht storniert.' };
+  if (invoice.status === 'cancelled') return { ok: false, reason: 'Diese Rechnung ist schon storniert.' };
+  if (!['finalized', 'sent'].includes(invoice.status)) return { ok: false, reason: 'Eine Rechnung mit Zahlungen lässt sich hier noch nicht stornieren.' };
+  return { ok: true, reason: null };
+}
+
+/**
+ * Storno planen (noch nichts speichern). Die Stornorechnung spiegelt die Positionen
+ * mit negativen Beträgen; die Ursprungsrechnung bleibt unverändert bis auf den Status.
+ * @returns {{errors:object}|{cancellation:object, items:Array, original:object, entryIds:string[], settingsPatch:object}}
+ */
+export function planCancel({ invoice, items, entries, settings, invoices, issueDate }) {
+  const check = cancelability(invoice);
+  if (!check.ok) return { errors: { _form: check.reason } };
+  if (!ISO_DATE.test(String(issueDate ?? ''))) return { errors: { issue_date: 'Bitte ein Datum für die Stornorechnung wählen.' } };
+  if (invoice.issue_date && issueDate < invoice.issue_date) return { errors: { issue_date: 'Die Stornorechnung darf nicht vor der Rechnung liegen.' } };
+
+  const { number, counter } = nextInvoiceNumber(settings, issueDate, invoices);
+  const entryIds = items.map((i) => i.service_entry_id).filter((id) => entries.some((e) => e.id === id && e.invoice_id === invoice.id && e.billing_status === 'billed'));
+  const now = new Date().toISOString();
+  const cancellation = {
+    customer_id: invoice.customer_id, invoice_number: number, status: 'finalized', kind: 'cancellation', cancels_invoice_id: invoice.id,
+    period_start: invoice.period_start, period_end: invoice.period_end, issue_date: issueDate, due_date: issueDate,
+    recipient_snapshot: invoice.recipient_snapshot, seller_snapshot: invoice.seller_snapshot ?? sellerSnapshot(settings),
+    net_total_cents: -invoice.net_total_cents, tax_total_cents: -invoice.tax_total_cents, gross_total_cents: -invoice.gross_total_cents,
+    intro_text: '', closing_text: `Stornorechnung zu ${invoice.invoice_number}. Die ursprüngliche Rechnung bleibt unverändert und gilt als storniert.`,
+    finalized_at: now, sent_at: null, cancelled_at: null,
+  };
+  const negItems = items.map((i) => ({
+    position: i.position, service_entry_id: null, horse_id: i.horse_id, horse_name_snapshot: i.horse_name_snapshot, service_date: i.service_date,
+    description: `Storno: ${i.description}`, quantity_milli: i.quantity_milli, unit: i.unit, unit_price_cents: i.unit_price_cents, tax_rate_bp: i.tax_rate_bp,
+    net_cents: -i.net_cents, tax_cents: -i.tax_cents, gross_cents: -i.gross_cents,
+  }));
+  return { cancellation, items: negItems, original: { status: 'cancelled', cancelled_at: now }, entryIds, settingsPatch: { next_invoice_number: counter + 1 } };
 }

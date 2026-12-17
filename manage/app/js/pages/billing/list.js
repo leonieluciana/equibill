@@ -107,7 +107,7 @@ export async function render(main, { rerender }) {
       caption: 'Rechnungen und Entwürfe',
       columns: [{ label: 'Empfänger' }, { label: 'Zeitraum', optional: true }, { label: 'Pos.', num: true, optional: true }, { label: 'Netto', num: true }, { label: 'Brutto', num: true, optional: true }, { label: 'Status' }, { label: 'Aktion' }],
       rows: invoices.map((inv) => [
-        twoLine(link(inv.recipient_snapshot?.name ?? '–', `#/abrechnungen/${inv.id}`), inv.invoice_number ?? 'ohne Nummer (Entwurf)'),
+        twoLine(link(inv.recipient_snapshot?.name ?? '–', `#/abrechnungen/${inv.id}`), `${inv.kind === 'cancellation' ? 'Storno ' : ''}${inv.invoice_number ?? 'ohne Nummer (Entwurf)'}`),
         `${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}`,
         String(itemCount(inv.id)),
         formatCents(inv.net_total_cents), formatCents(inv.gross_total_cents),
@@ -128,6 +128,6 @@ export async function render(main, { rerender }) {
     ]),
     card({ title: 'Entwurf erzeugen', id: 'erzeugen', foot: 'Eine Rechnung fasst alle offenen Leistungen eines Rechnungsempfängers zusammen, nach Pferd gruppiert. Beträge und Anschrift werden im Entwurf eingefroren. Demo: keine echte Rechnung, keine Rechtsprüfung.' },
       form, errorBox, previewSlot),
-    card({ title: 'Entwürfe und Rechnungen', id: 'liste', foot: 'Klicke einen Empfänger an, um den Entwurf zu sehen und anzupassen. Finalisieren, Storno und Vorschau folgen in den nächsten Schritten von Runde 4. Alle Daten sind erfunden.' }, drafts));
+    card({ title: 'Entwürfe und Rechnungen', id: 'liste', foot: 'Klicke einen Empfänger an, um den Entwurf zu sehen und anzupassen. Die Vorschau zum Drucken folgt in den nächsten Schritten von Runde 4. Alle Daten sind erfunden.' }, drafts));
   await drawPreview();
 }

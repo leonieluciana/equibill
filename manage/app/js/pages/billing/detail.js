@@ -14,8 +14,8 @@ import { formatCents, formatQuantity, formatTaxRate } from '../../core/money.js'
 import { formatDate, todayISO } from '../../core/dates.js';
 import { COUNTRY } from '../../domain/labels.js';
 import { UNIT_LABEL } from '../../domain/entries.js';
-import { INVOICE_STATUS_LABEL } from '../../domain/invoices.js';
-import { loadInvoice, removeDraftItem, saveDraftTexts, discardDraft, finalizeInvoice, refreshRecipient } from '../../services/invoices.js';
+import { INVOICE_STATUS_LABEL, cancelability } from '../../domain/invoices.js';
+import { loadInvoice, removeDraftItem, saveDraftTexts, discardDraft, finalizeInvoice, refreshRecipient, cancelInvoice } from '../../services/invoices.js';
 import { renderMissing } from '../shared/missing.js';
 
 const STATUS_VARIANT = { draft: 'open', finalized: 'ok', sent: 'ok', partially_paid: 'warn', paid: 'ok', cancelled: 'muted' };
@@ -29,6 +29,9 @@ export async function render(main, { id, rerender, navigate }) {
   const isDraft = invoice.status === 'draft';
   const r = invoice.recipient_snapshot ?? {};
   const seller = invoice.seller_snapshot;
+  const isCancellation = invoice.kind === 'cancellation';
+  const related = isCancellation ? await store.get('invoices', invoice.cancels_invoice_id)
+    : (invoice.status === 'cancelled' ? (await store.list('invoices', (i) => i.cancels_invoice_id === invoice.id))[0] ?? null : null);
 
   const address = [r.contact, r.street, [r.postal_code, r.city].filter(Boolean).join(' '), COUNTRY[r.country] && r.country !== 'DE' ? COUNTRY[r.country] : null].filter(Boolean).join('\n');
 
@@ -66,6 +69,14 @@ export async function render(main, { id, rerender, navigate }) {
     fields: (formId) => [field(formId, { name: 'issue_date', label: 'Rechnungsdatum', type: 'date', value: todayISO(), required: true, hint: 'Die Fälligkeit ergibt sich aus dem Zahlungsziel des Kunden.' })],
     onSubmit: async (values) => finalizeInvoice(invoice.id, values),
   }).then((done) => { if (done) { toast('Die Rechnung wurde finalisiert.'); rerender(); } });
+
+  const cancel = () => formDialog({
+    title: 'Rechnung stornieren?',
+    intro: `Zu ${invoice.invoice_number} entsteht eine Stornorechnung mit eigener Nummer und negativen Beträgen. Die Rechnung selbst bleibt unverändert und gilt danach als storniert. Ihre Leistungen sind wieder offen und können neu abgerechnet werden. Das lässt sich nicht rückgängig machen.`,
+    submitLabel: 'Stornorechnung erstellen',
+    fields: (formId) => [field(formId, { name: 'issue_date', label: 'Datum der Stornorechnung', type: 'date', value: todayISO(), required: true })],
+    onSubmit: async (values) => cancelInvoice(invoice.id, values),
+  }).then((done) => { if (done) { toast('Die Rechnung wurde storniert.'); rerender(); } });
 
   const updateAddress = async () => {
     const res = await refreshRecipient(invoice.id);
@@ -113,14 +124,17 @@ export async function render(main, { id, rerender, navigate }) {
 
   mount(main,
     pageHead({
-      title: isDraft ? 'Rechnungsentwurf' : `Rechnung ${invoice.invoice_number ?? ''}`.trim(),
+      title: isDraft ? 'Rechnungsentwurf' : `${isCancellation ? 'Stornorechnung' : 'Rechnung'} ${invoice.invoice_number ?? ''}`.trim(),
       sub: r.name ?? '', back: BACK,
       badges: [badge(INVOICE_STATUS_LABEL[invoice.status] ?? invoice.status, STATUS_VARIANT[invoice.status] ?? 'muted')],
-      actions: isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard }), button({ label: 'Finalisieren', variant: 'primary', onClick: finalize })] : [],
+      actions: isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard }), button({ label: 'Finalisieren', variant: 'primary', onClick: finalize })] : (cancelability(invoice).ok ? [button({ label: 'Stornieren', variant: 'danger', onClick: cancel })] : []),
     }),
     isDraft
       ? h('p', { class: 'notice', role: 'note' }, h('span', { text: 'Das ist ein Entwurf: Er hat noch keine Rechnungsnummer und lässt sich ändern. Demo – keine echte Rechnung.' }))
-      : h('p', { class: 'notice', role: 'note' }, h('span', { text: 'Diese Rechnung ist finalisiert und unveränderlich. Demo – keine echte Rechnung, keine geprüfte Rechtskonformität (Pflichtangaben, GoBD, E-Rechnung).' })),
+      : h('p', { class: 'notice', role: 'note' },
+        h('span', { text: isCancellation ? 'Das ist eine Stornorechnung (negative Beträge). ' : (invoice.status === 'cancelled' ? 'Diese Rechnung ist storniert und bleibt unverändert zur Nachvollziehbarkeit. ' : 'Diese Rechnung ist finalisiert und unveränderlich. ') }),
+        related ? link(isCancellation ? `Zur Rechnung ${related.invoice_number}` : `Zur Stornorechnung ${related.invoice_number}`, `#/abrechnungen/${related.id}`) : null,
+        h('span', { text: ' Demo – keine echte Rechnung, keine geprüfte Rechtskonformität (Pflichtangaben, GoBD, E-Rechnung).' })),
     kpiStrip([
       { label: 'Netto', value: formatCents(invoice.net_total_cents), sub: `${items.length} Position(en)` },
       { label: 'Steuer', value: formatCents(invoice.tax_total_cents), sub: 'je Position gerundet' },

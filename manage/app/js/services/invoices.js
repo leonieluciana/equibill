@@ -4,7 +4,7 @@
    Rechnungen werden nie gelöscht (kommt in Schritt 4).
    ===================================================================== */
 import * as store from '../data/store.js';
-import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals, planFinalize, recipientSnapshot } from '../domain/invoices.js';
+import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals, planFinalize, planCancel, recipientSnapshot } from '../domain/invoices.js';
 
 export async function loadBillingContext() {
   const d = await store.snapshot(['customers', 'horses', 'service_entries', 'invoices', 'invoice_items']);
@@ -124,4 +124,29 @@ export async function refreshRecipient(id) {
   const customer = await store.get('customers', invoice.customer_id);
   if (!customer) return { errors: { _form: 'Den Kunden gibt es nicht mehr.' } };
   return { invoice: await store.update('invoices', id, { recipient_snapshot: recipientSnapshot(customer) }) };
+}
+
+/**
+ * Finalisierte Rechnung stornieren: Es entsteht eine Stornorechnung mit eigener Nummer und
+ * negativen Beträgen, die Ursprungsrechnung wird „storniert“, ihre Leistungen sind wieder offen.
+ * Nichts wird gelöscht. Erst planen und prüfen, dann schreiben.
+ * @returns {{errors}|{cancellation, original}}
+ */
+export async function cancelInvoice(id, { issue_date }) {
+  const invoice = await store.get('invoices', id);
+  if (!invoice) return { errors: { _form: 'Diese Rechnung gibt es nicht mehr.' } };
+  const d = await store.snapshot(['invoices', 'invoice_items', 'service_entries', 'organization_settings']);
+  const settings = d.organization_settings[0];
+  const plan = planCancel({
+    invoice, items: d.invoice_items.filter((i) => i.invoice_id === id).sort((a, b) => a.position - b.position),
+    entries: d.service_entries, settings, invoices: d.invoices, issueDate: issue_date,
+  });
+  if (plan.errors) return { errors: plan.errors };
+
+  const cancellation = await store.insert('invoices', plan.cancellation);
+  for (const item of plan.items) await store.insert('invoice_items', { ...item, invoice_id: cancellation.id });
+  for (const entryId of plan.entryIds) await store.update('service_entries', entryId, { billing_status: 'unbilled', invoice_id: null });
+  const original = await store.update('invoices', id, plan.original);
+  await store.update('organization_settings', settings.id, plan.settingsPatch);
+  return { cancellation, original };
 }
