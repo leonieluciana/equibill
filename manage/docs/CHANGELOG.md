@@ -1,5 +1,19 @@
 # EquiBill Manage – Änderungsprotokoll
 
+## 0.1.0-runde5 – 17.12.2026
+
+**Neu**
+- Turniere (`#/turniere`): Liste mit Suche und Filtern (Zeitraum, Status), anlegen, bearbeiten, absagen, löschen (nur ohne Teilnehmende, Kosten und Leistungen). Turnierseite mit Angaben, Teilnehmenden und gemeinsamen Kosten; auf der Pferdeseite verlinkt der Reiter „Turniere“ dorthin.
+- Teilnehmende Pferde: mehrere auf einmal hinzufügen (nur aktive, keine Doppelten, nicht bei abgesagten Turnieren), entfernen (gesperrt, solange Kostenanteile oder Leistungen des Turniers zum Pferd gehören).
+- Gemeinsame Kosten (`#/turniere/kosten`): Ausgaben mit Kategorie, Datum, Nettobetrag, Steuersatz (Demo-Annahme 19/7/0 %) und optionalem Turnier erfassen, ändern, löschen; auch auf der Turnierseite. Verteilte Ausgaben sind gesperrt.
+- Kosten verteilen (`#/turniere/kosten/<id>/verteilen`): gleichmäßig, individuell oder auf ein Pferd, mit Live-Vorschau. Die Summe der Anteile ist immer genau der Gesamtbetrag (Rest-Cent an die ersten Pferde, alphabetisch). Jeder Anteil wird zu einer offenen Leistung beim Rechnungsempfänger des Pferdes am Datum der Ausgabe und erscheint im Monatsabschluss. Abgelehnt: Anteil 0 €, falsche Summe, nicht aktive Pferde, Pferd ohne Rechnungsempfänger, doppeltes Verteilen. „Verteilung aufheben“ nur, solange kein Anteil in einem Entwurf oder auf einer Rechnung steht.
+- Kalender (`#/kalender`): Monatsraster und Liste; Termine (Training, Termin, Frist, Sonstiges) anlegen, bearbeiten, löschen; Turniere und wiederkehrende Leistungen werden aus ihren Tabellen angezeigt (nicht doppelt gespeichert), Filter nach Art; auf schmalen Bildschirmen Punkte im Raster plus Liste. Übersicht verlinkt „Zum Kalender“.
+- Neue Dateien: `domain/{tournaments,expenses,calendar}.js`, `services/{tournaments,expenses,allocations,calendar}.js`, `pages/tournaments/` (index, list, form, detail, costs, expense-dialog, allocate), `pages/calendar/index.js`; `domain/allocation.js` erweitert.
+
+**Geprüft:** alle Schritte im Browser durchgespielt (Rechenfälle der Verteilung, Sperren, Rechnungsentwurf mit Anteilen und Aufheben danach); alle Runde-5-Seiten (13 Adressen) bei 320, 390, 768 und 1440 px ohne seitliches Scrollen; Konsole ohne Fehler; Tastatur: Dialoge setzen den Fokus auf das erste Feld, Escape schließt und der Fokus kehrt zurück, Termine im Raster sind mit Tab erreichbar (sichtbarer Fokus), Fehlerübersicht bekommt den Fokus. **Nicht geprüft:** Screenreader, bei 320 px sind die Punkte im Kalenderraster klein (Bedienung dort über die Liste).
+
+**Bewusst noch nicht:** Wochen- und Tagesansicht im Kalender, mehrtägige Termine, Wiederholungen von Terminen, Belege zu Ausgaben (Runde 6), Auswertungen (Runde 6), NEON-Import. Der Steuersatz der Weiterberechnung ist fachlich nicht geprüft (DATA_MODEL.md, O4).
+
 ## 0.1.0-runde4 – 17.12.2026
 
 **Neu**

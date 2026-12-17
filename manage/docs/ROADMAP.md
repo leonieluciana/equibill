@@ -4,11 +4,11 @@ Stand 02.12.2026. Runden des MVP 0.1 siehe `../CLAUDE.md`, Kap. 4. Freigabe für
 
 ## MVP 0.1 (P0, lokal mit Demodaten)
 
-Runde 1 Fundament ✔ · Runde 2 Kunden und Pferde ✔ · Runde 3 Leistungen ✔ · Runde 4 Monatsabschluss und Rechnungen ✔
+Runde 1 Fundament ✔ · Runde 2 Kunden und Pferde ✔ · Runde 3 Leistungen ✔ · Runde 4 Monatsabschluss und Rechnungen ✔ · Runde 5 Turniere und Kalender ✔
 
 ## MVP 0.2 (P1)
 
-Runde 5 Turniere und Kalender · Runde 6 Dashboard, Auswertungen, Dokumente, Einstellungen · Runde 7 Gesamttest und Doku
+Runde 6 Dashboard, Auswertungen, Dokumente, Einstellungen · Runde 7 Gesamttest und Doku
 
 ## Später (P2, architektonisch vorbereitet)
 

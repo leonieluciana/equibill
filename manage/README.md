@@ -14,7 +14,15 @@ Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pf
 
 Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …`). Browser laden Module aus Sicherheitsgründen nur über eine Webadresse, nicht direkt aus einer Datei. Es muss nichts installiert werden (Python 3 ist auf dem Mac vorhanden). `server.py` sorgt zusätzlich dafür, dass der Browser nach Änderungen immer die neue Fassung lädt.
 
-## Stand nach Runde 4 (17.12.2026)
+## Stand nach Runde 5 (17.12.2026)
+
+**Neu in Runde 5 (Turniere und Kalender), im Browser getestet**
+- **Turniere:** Liste, anlegen, bearbeiten, absagen; teilnehmende Pferde hinzufügen und entfernen.
+- **Gemeinsame Kosten** (Transport, Startgeld, Übernachtung …) erfassen und **auf Pferde verteilen**: gleichmäßig, individuell oder auf ein Pferd, mit Vorschau; die Summe stimmt immer auf den Cent. Anteile werden zu offenen Leistungen und laufen in den Monatsabschluss; nichts wird doppelt abgerechnet.
+- **Kalender:** Monatsraster und Liste mit Terminen, Turnieren und (optional) wiederkehrenden Leistungen; Termine anlegen, bearbeiten, löschen.
+- Noch nicht: Wochenansicht, Belege (Runde 6), Auswertungen, Screenreader-Test; Steuersatz der Weiterberechnung ist eine Demo-Annahme.
+
+## Stand nach Runde 4
 
 **Neu in Runde 4 (Monatsabschluss und Rechnungen), im Browser getestet**
 - **Rechnungsentwürfe** aus offenen Leistungen, **Monatsabschluss-Assistent** (5 Schritte mit Prüfung auf Unstimmigkeiten), **Finalisieren** mit lückenloser Nummer, **Storno** mit Stornorechnung, **Vorschau zum Drucken** (PDF über den Druckdialog) und **Zahlungen** (teilweise/voll, zurücknehmen).
@@ -27,7 +35,7 @@ Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …
 - **Leistungsliste** mit Filtern (Monat, Pferd, Kunde, Kategorie, Status), Suche und Summen; jede Zeile zeigt, woher der Preis kommt.
 - **Leistung erfassen** mit automatischer Preisfindung, **für mehrere Pferde auf einmal**, **bearbeiten und löschen** (nur solange offen) und **wiederkehrende Leistungen** (Vorlagen, Monat erzeugen mit Vorschau). Preise werden beim Erfassen eingefroren.
 - Pferde-, Kunden- und Übersichtsseite verlinken auf die Leistungen.
-- Noch nicht: Katalog bearbeiten (Runde 6), Auslagen (5), Leistungen ohne Pferd, Screenreader-Test.
+- Noch nicht: Katalog bearbeiten (Runde 6), Leistungen ohne Pferd, Screenreader-Test.
 
 **Aus Runde 2**
 - **Kunden:** Liste mit Suche (auch nach Pferdenamen), Status-Filter und Sortierung; Anlegen und Bearbeiten mit Prüfung und deutschen Fehlermeldungen (Knopf „Testdaten einfügen“ für erfundene Daten); Detailseite mit Stammdaten, Pferden (Eigentümer/Rechnungsempfänger), nicht abgerechneten Leistungen, Preisvereinbarungen und Notizen; Archivieren (gesperrt, solange der Kunde noch für ein Pferd zuständig ist) und Reaktivieren.
@@ -36,7 +44,7 @@ Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …
 - Abnahmeschritte 1–3 (Kunde anlegen, Pferd anlegen und zuordnen, individuelle Preisvereinbarung) über die Oberfläche durchgespielt; Daten bleiben nach dem Neuladen erhalten.
 - Aus Runde 1: App-Rahmen, Demodaten mit Zurücksetzen, Übersicht, Einstellungen, Rechenkern.
 
-**Noch nicht umgesetzt** (in der App als „Geplant“ gekennzeichnet): Turniere und Kalender (5), Dashboard komplett, Auswertungen, Dokumente/Profilbilder, Einstellungen bearbeiten (6). Plan: `CLAUDE.md`, Kap. 4.
+**Noch nicht umgesetzt** (in der App als „Geplant“ gekennzeichnet): Dashboard komplett, Auswertungen, Dokumente/Profilbilder, Einstellungen bearbeiten (6). Plan: `CLAUDE.md`, Kap. 4.
 
 ## Bekannte Einschränkungen
 

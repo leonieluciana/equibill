@@ -16,8 +16,8 @@ Stand 02.12.2026 · Quelle: Projektauftrag (Kap. 5, 10, 13). Stufen: **P0** Kern
 | Leistungen | Schnelle Erfassung, Mehrfacherfassung, wiederkehrende Leistungen, Filter, Bearbeiten nur wenn offen | P0 | 3 | umgesetzt (Erfassen, mehrfach für mehrere Pferde, wiederkehrend, Filter, Bearbeiten/Löschen nur wenn offen; ohne Auslagen und ohne Leistungen ohne Pferd) |
 | Abrechnung | Monatsabschluss-Assistent (5 Schritte), Unstimmigkeiten, Sammelrechnung nach Pferd gruppiert, Vorschau/PDF (Druck) | P0 | 4 | umgesetzt (PDF über den Druckdialog; echter Druck ungetestet) |
 | Abrechnung | Statusmodell Entwurf … storniert; finalisierte Rechnungen unveränderlich; Storno; Zahlungen | P0 | 4 | umgesetzt |
-| Turniere | Liste/Kalender, Teilnehmer, Kosten, Verteilung (gleich/individuell/ein Pferd) ohne Doppelabrechnung | P1 | 5 | Verteilungslogik umgesetzt (`allocation.js`), Oberfläche offen |
-| Kalender | Monats- und Wochenansicht | P1 | 5 | offen |
+| Turniere | Liste/Kalender, Teilnehmer, Kosten, Verteilung (gleich/individuell/ein Pferd) ohne Doppelabrechnung | P1 | 5 | umgesetzt (Liste, Teilnehmende, Kosten, Verteilung mit Vorschau, Aufheben); Steuersatz der Weiterberechnung nicht fachlich geprüft |
+| Kalender | Monats- und Wochenansicht | P1 | 5 | Monatsraster und Liste umgesetzt; Wochenansicht nicht |
 | Dokumente | Übersicht, Zuordnung (Metadaten) | P1 | 6 | offen |
 | Auswertungen | Umsatz nach Monat/Kunde/Pferd/Kategorie, Forderungen, nicht abgerechnet, Auslagen | P1 | 6 | offen |
 | Einstellungen | Betriebsprofil, Steuer, Zahlungsziel, Katalog, Nummernkreis, Rechnungslayout | P1 | 6 | teilweise (nur Demodaten-Bereich) |
