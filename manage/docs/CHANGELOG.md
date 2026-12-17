@@ -1,5 +1,23 @@
 # EquiBill Manage – Änderungsprotokoll
 
+## 0.1.0-runde3 – 17.12.2026
+
+**Neu**
+- Leistungsliste (`#/leistungen`): Filter nach Monat, Pferd, Kunde, Kategorie, Status, Suche; Kennzahlen (Anzahl, Netto, Brutto, noch offen) gelten für genau die sichtbaren Zeilen; Preisquelle je Zeile.
+- Leistung erfassen: Preisfindung (Vereinbarung Pferd → Vereinbarung Kunde → Katalog) mit Vorschau, Rechnungsempfänger wird gefunden, Preis darf überschrieben werden (Quelle dann „manuell“), „Speichern und nächste erfassen“.
+- Mehrfacherfassung: eine Leistung für mehrere Pferde, Preis je Zeile, Hinweis auf mögliche Doppelungen, alles oder nichts.
+- Bearbeiten und Löschen offener Leistungen (mit Bestätigung). Gesperrt: im Entwurf, abgerechnet, verworfen, Turnier-Kostenanteile; bei wiederkehrenden Leistungen bleiben Pferd, Leistung und Datum fest. Preis, Steuersatz und Empfänger bleiben eingefroren, bis Pferd, Leistung oder Datum wechseln. Geprüft auch im Speichern, nicht nur im Formular.
+- Wiederkehrende Leistungen (`#/leistungen/wiederkehrend`): Vorlagen anlegen, pausieren, beenden; „Monat erzeugen“ mit Vorschau. Der Preis wird bei jedem Erzeugen neu gefunden und eingefroren; je Vorlage und Monat höchstens eine Leistung.
+- Anbindung: Pferdeseite (Leistung erfassen, Links zum Bearbeiten), Kundenseite (Karte „Leistungen für diesen Kunden“), Übersicht (Links auf gefilterte Liste).
+- Neue Dateien: `domain/recurring.js`, `services/entries.js`, `services/recurring.js`, `pages/services/` (list, form, multi, recurring, index); `domain/entries.js` und `validation.js` erweitert.
+
+**Behoben (während der Runde)**
+- Beim Wechsel von Pferd oder Datum blieb der alte Steuersatz hängen; es gilt jetzt der aktuelle Katalog-Steuersatz.
+
+**Geprüft:** alle Runde-3-Seiten bei 320/768/1440 px ohne seitliches Scrollen (390 px nur bei der Seite „Wiederkehrende“ und früheren Schritten einzeln); Konsole ohne Fehler; Rechenfälle (Rundung, eingefrorene Werte nach Katalogänderung); Sperren; zweimaliges Erzeugen eines Monats; Tastatur im Erfassungsformular (Tab-Reihenfolge, sichtbarer Fokus, Fehlerübersicht bekommt den Fokus). **Nicht geprüft:** Screenreader.
+
+**Bewusst noch nicht:** Katalog bearbeiten (Runde 6), Auslagen/Kostenverteilung (Runde 5), Leistungen ohne Pferd (betriebliche Leistungen), Rechnungsentwürfe (Runde 4).
+
 ## 0.1.0-runde2 – 02.12.2026
 
 **Neu**
