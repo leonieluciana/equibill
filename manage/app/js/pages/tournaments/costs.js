@@ -40,6 +40,7 @@ export async function render(main, { rerender }) {
             formatCents(x.net_cents),
             locked ? badge(`verteilt · ${ALLOCATION_LABEL[x.allocation_method] ?? ''}`, 'ok') : badge('noch nicht verteilt', 'warn'),
             h('span', { class: 'row-actions' },
+              button({ label: locked ? 'Anteile' : 'Verteilen', small: true, variant: locked ? 'quiet' : 'primary', href: `#/turniere/kosten/${x.id}/verteilen` }),
               ...(locked ? [] : [button({ label: 'Bearbeiten', small: true, variant: 'quiet', onClick: async () => { if (await openExpenseDialog({ expense: x })) rerender(); } }),
                 button({ label: 'Löschen', small: true, variant: 'quiet', onClick: async () => { if (await confirmDeleteExpense(x)) rerender(); } })]),
               t ? link(t.name, `#/turniere/${t.id}`) : null),
@@ -64,7 +65,7 @@ export async function render(main, { rerender }) {
         selectFilter('kosten-status', 'Verteilung', state.status, [['all', 'Alle'], ['open', 'Noch nicht verteilt'], ['allocated', 'Verteilt']], (v) => { state.status = v; update(); }),
         count),
       h('div', { class: 'card__inner' }, tableSlot)),
-    h('p', { class: 'footnote', text: 'Abgerechnet werden später nur die Anteile je Pferd, nie die Ausgabe selbst. Verteilte Ausgaben sind gesperrt. Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Abgerechnet werden nur die Anteile je Pferd, nie die Ausgabe selbst. Verteilte Ausgaben sind gesperrt; die Verteilung lässt sich aufheben, solange nichts abgerechnet ist. Alle Daten sind erfunden.' }),
   );
   update();
 }

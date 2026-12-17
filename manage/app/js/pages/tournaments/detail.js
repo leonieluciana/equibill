@@ -76,7 +76,7 @@ export async function render(main, { id, navigate, rerender }) {
       participants.length
         ? dataTable({ caption: 'Teilnehmende Pferde', columns: [{ label: 'Pferd' }, { label: 'Status', optional: true }, { label: 'Aktion' }], rows: participants.map((p) => [link(p.name, `#/pferde/${p.id}`), p.status === 'active' ? 'aktiv' : p.status === 'archived' ? 'archiviert' : 'inaktiv', button({ label: 'Entfernen', small: true, variant: 'quiet', onClick: () => drop(p) })]) })
         : emptyState({ iconName: 'horse', title: 'Noch keine Pferde zugeordnet.', text: 'Füge die Pferde hinzu, die bei diesem Turnier starten.' })),
-    card({ title: 'Gemeinsame Kosten', id: 'kosten', actions: [button({ label: 'Kosten erfassen', small: true, variant: 'primary', iconName: 'plus', onClick: async () => { if (await openExpenseDialog({ tournamentId: id, lockTournament: true })) rerender(); } })], foot: 'Verteilen auf die Pferde folgt im nächsten Schritt. Bis dahin lassen sich die Kosten noch ändern und löschen.' },
+    card({ title: 'Gemeinsame Kosten', id: 'kosten', actions: [button({ label: 'Kosten erfassen', small: true, variant: 'primary', iconName: 'plus', onClick: async () => { if (await openExpenseDialog({ tournamentId: id, lockTournament: true })) rerender(); } })], foot: 'Verteilen legt Anteile je Pferd an, die im Monatsabschluss abgerechnet werden. Verteilte Kosten sind gesperrt, bis die Verteilung aufgehoben wird.' },
       expenses.length
         ? dataTable({
           caption: 'Gemeinsame Kosten des Turniers',
@@ -84,7 +84,7 @@ export async function render(main, { id, navigate, rerender }) {
           rows: expenses.map((x) => {
             const locked = x.allocation_status === 'allocated';
             return [formatDate(x.expense_date), x.description, locked ? (ALLOCATION_LABEL[x.allocation_method] ?? x.allocation_method) : '–', formatCents(x.net_cents), locked ? badge('verteilt', 'ok') : badge('noch nicht verteilt', 'warn'),
-              h('span', { class: 'row-actions' }, ...(locked ? [] : [button({ label: 'Bearbeiten', small: true, variant: 'quiet', onClick: async () => { if (await openExpenseDialog({ expense: x, lockTournament: true })) rerender(); } }), button({ label: 'Löschen', small: true, variant: 'quiet', onClick: async () => { if (await confirmDeleteExpense(x)) rerender(); } })]))];
+              h('span', { class: 'row-actions' }, button({ label: locked ? 'Anteile' : 'Verteilen', small: true, variant: locked ? 'quiet' : 'primary', href: `#/turniere/kosten/${x.id}/verteilen` }), ...(locked ? [] : [button({ label: 'Bearbeiten', small: true, variant: 'quiet', onClick: async () => { if (await openExpenseDialog({ expense: x, lockTournament: true })) rerender(); } }), button({ label: 'Löschen', small: true, variant: 'quiet', onClick: async () => { if (await confirmDeleteExpense(x)) rerender(); } })]))];
           }),
         })
         : emptyState({ iconName: 'list', title: 'Noch keine Kosten erfasst.', text: 'Transport, Startgelder und Übernachtung erscheinen hier.' })),

@@ -116,7 +116,7 @@ export function entryEditability(entry) {
     return { canEdit: false, lockedFields: [], reason: 'Die Leistung wurde verworfen und kann nicht mehr geändert werden.' };
   }
   if (entry.expense_allocation_id) {
-    return { canEdit: false, lockedFields: [], reason: 'Diese Leistung ist ein Kostenanteil aus einem Turnier. Sie wird bei der Kostenverteilung des Turniers geändert (Turniere, Runde 5).' };
+    return { canEdit: false, lockedFields: [], reason: 'Diese Leistung ist ein Kostenanteil aus einem Turnier. Sie wird über die Kostenverteilung geändert (Turniere, Gemeinsame Kosten: „Anteile“, Verteilung aufheben).' };
   }
   if (!entry.service_id) {
     return { canEdit: false, lockedFields: [], reason: 'Freie Leistungen ohne Vorlage aus dem Katalog lassen sich hier noch nicht bearbeiten.' };
