@@ -1,7 +1,7 @@
 # CLAUDE.md – EquiBill Manage
 
 Gilt für alle Arbeiten im Ordner `manage/`. Zusätzlich gilt die zentrale `../CLAUDE.md` (Rolle, Pflichtanforderungen, Sicherheit, Arbeitsweise). Bei Widersprüchen gilt die zentrale Datei; Ergänzungen für Manage stehen hier.
-Stand: 17.12.2026 (MVP 0.1, Runde 3: Leistungen und Kosten)
+Stand: 17.12.2026 (MVP 0.1, Runde 4: Monatsabschluss und Rechnungen)
 
 ## 1. Was ist das?
 
@@ -30,10 +30,10 @@ manage/
       ├─ config.js      Konstanten (Speicherschlüssel, Version, Navigation)
       ├─ core/          reine Hilfsfunktionen: money.js (Cent), dates.js, ids.js
       ├─ data/          Datenzugriff: store.js (Schnittstelle), local-adapter.js, seed.js (Demodaten)
-      ├─ domain/        Geschäftsregeln (rein, ohne Speicher): pricing.js, agreements.js, allocation.js, entries.js, recurring.js, validation.js, labels.js, metrics.js
-      ├─ services/      Abläufe mit Speichern: customers.js, horses.js, agreements.js, entries.js, recurring.js (später Datenbankfunktionen)
+      ├─ domain/        Geschäftsregeln (rein, ohne Speicher): pricing.js, agreements.js, allocation.js, entries.js, recurring.js, invoices.js, closing.js, payments.js, validation.js, labels.js, metrics.js
+      ├─ services/      Abläufe mit Speichern: customers.js, horses.js, agreements.js, entries.js, recurring.js, invoices.js, closing.js, payments.js (später Datenbankfunktionen)
       ├─ ui/            Bausteine: dom.js, components.js, form.js, dialog.js, icons.js, layout.js, router.js, toast.js
-      └─ pages/         Seiten: overview.js, settings.js, planned.js, horses/ und customers/ (index, list, form, detail), services/ (list, form, multi, recurring, index), shared/ (Preisvereinbarungen, Notizen)
+      └─ pages/         Seiten: overview.js, settings.js, planned.js, horses/ und customers/ (index, list, form, detail), services/ (list, form, multi, recurring, index), billing/ (index, list, detail, closing, preview), shared/ (Preisvereinbarungen, Notizen)
 ```
 
 ## 3. Verbindliche Regeln
@@ -60,7 +60,7 @@ manage/
 | 1 | Fundament: Doku, Datenmodell, App-Rahmen mit Sidebar, Datenschicht, Demodaten, Zurücksetzen, Übersicht (einfach) | erledigt |
 | 2 | Kunden und Pferde (Liste, Suche, Filter, Anlegen, Bearbeiten, Archivieren, Detailseiten, Preisvereinbarungen) | erledigt |
 | 3 | Leistungskatalog und Leistungserfassung (schnell, mehrfach, wiederkehrend, Filter) | erledigt |
-| 4 | Monatsabschluss-Assistent, Rechnungsentwürfe, Rechnungsvorschau/PDF | offen |
+| 4 | Monatsabschluss-Assistent, Rechnungsentwürfe, Finalisieren, Storno, Rechnungsvorschau/PDF, Zahlungen | erledigt |
 | 5 | Turniere mit Kostenverteilung, Kalender | offen |
 | 6 | Dashboard vollständig, Auswertungen, Dokumente, Einstellungen | offen |
 | 7 | Gesamttest (Abnahmekriterien), Fehlerbehebung, Doku | offen |

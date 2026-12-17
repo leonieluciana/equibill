@@ -14,7 +14,14 @@ Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pf
 
 Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …`). Browser laden Module aus Sicherheitsgründen nur über eine Webadresse, nicht direkt aus einer Datei. Es muss nichts installiert werden (Python 3 ist auf dem Mac vorhanden). `server.py` sorgt zusätzlich dafür, dass der Browser nach Änderungen immer die neue Fassung lädt.
 
-## Stand nach Runde 3 (17.12.2026)
+## Stand nach Runde 4 (17.12.2026)
+
+**Neu in Runde 4 (Monatsabschluss und Rechnungen), im Browser getestet**
+- **Rechnungsentwürfe** aus offenen Leistungen, **Monatsabschluss-Assistent** (5 Schritte mit Prüfung auf Unstimmigkeiten), **Finalisieren** mit lückenloser Nummer, **Storno** mit Stornorechnung, **Vorschau zum Drucken** (PDF über den Druckdialog) und **Zahlungen** (teilweise/voll, zurücknehmen).
+- **Offene Forderungen** in Übersicht, Abrechnungsliste und Kundenseite; „überfällig“ wird aus dem Fälligkeitsdatum berechnet.
+- Alles Demo: keine echte Rechnungsstellung, keine geprüfte Rechtskonformität. Noch nicht: Versand, Mahnungen, E-Rechnung, Jahreswechsel beim Nummernzähler, echter Druck getestet.
+
+## Stand nach Runde 3
 
 **Neu in Runde 3 (Leistungen und Kosten), im Browser getestet**
 - **Leistungsliste** mit Filtern (Monat, Pferd, Kunde, Kategorie, Status), Suche und Summen; jede Zeile zeigt, woher der Preis kommt.
@@ -29,12 +36,12 @@ Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …
 - Abnahmeschritte 1–3 (Kunde anlegen, Pferd anlegen und zuordnen, individuelle Preisvereinbarung) über die Oberfläche durchgespielt; Daten bleiben nach dem Neuladen erhalten.
 - Aus Runde 1: App-Rahmen, Demodaten mit Zurücksetzen, Übersicht, Einstellungen, Rechenkern.
 
-**Noch nicht umgesetzt** (in der App als „Geplant“ gekennzeichnet): Monatsabschluss und Rechnungen (4), Turniere und Kalender (5), Dashboard komplett, Auswertungen, Dokumente/Profilbilder, Einstellungen bearbeiten (6). Plan: `CLAUDE.md`, Kap. 4.
+**Noch nicht umgesetzt** (in der App als „Geplant“ gekennzeichnet): Turniere und Kalender (5), Dashboard komplett, Auswertungen, Dokumente/Profilbilder, Einstellungen bearbeiten (6). Plan: `CLAUDE.md`, Kap. 4.
 
 ## Bekannte Einschränkungen
 
 - Daten liegen nur in diesem Browser auf diesem Gerät (`localStorage`, Schlüssel `equibill-manage-demo`); kein Abgleich zwischen Geräten, kein Login.
-- In den Demodaten gibt es noch keine Rechnungen und Zahlungen; alle Leistungen sind daher „noch nicht abgerechnet“ (Rechnungen kommen mit Runde 4).
+- In den Demodaten gibt es keine Rechnungen und Zahlungen; alle Leistungen sind zu Beginn „noch nicht abgerechnet“. Rechnungen entstehen erst durch dich (Abrechnungen); „Demodaten zurücksetzen“ löscht sie wieder.
 - Steuersätze (alle 19 %) und Preise sind Demo-Annahmen; Rechnungs- und Steuerrecht (UStG, GoBD, E-Rechnung) ist nicht geprüft.
 - Das Änderungsprotokoll wächst mit jeder Änderung; beim Zurücksetzen wird es geleert.
 - Kein TypeScript, kein Build (siehe `docs/ARCHITECTURE.md`, A1).

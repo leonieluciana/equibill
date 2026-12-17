@@ -1,5 +1,21 @@
 # EquiBill Manage – Änderungsprotokoll
 
+## 0.1.0-runde4 – 17.12.2026
+
+**Neu**
+- Abrechnungen (`#/abrechnungen`): Rechnungsentwurf aus den offenen Leistungen eines Rechnungsempfängers und Zeitraums; Beträge und Anschrift werden eingefroren, Positionen nach Pferd gruppiert. Entwurf ansehen, Positionen entfernen, Texte anpassen, Anschrift aktualisieren, verwerfen (Leistungen werden wieder offen).
+- Monatsabschluss-Assistent (`#/abrechnungen/monatsabschluss`, 5 Schritte): Monat wählen, Unstimmigkeiten prüfen (fehlende Anschrift, Preis 0, mögliche Doppelungen, vorhandener Entwurf, ältere offene Leistungen, offene Auslagen), Empfänger wählen, Entwürfe erzeugen.
+- Finalisieren: lückenlose Rechnungsnummer (`RE-JJJJ-0001`, ein durchgehender Zähler), Fälligkeit aus Zahlungsziel, Aussteller-Momentaufnahme; danach unveränderlich, Leistungen „abgerechnet“.
+- Stornieren: Stornorechnung mit eigener Nummer und negativen Beträgen, Ursprungsrechnung „storniert“, Leistungen wieder offen; beide verweisen aufeinander. Nichts wird gelöscht.
+- Rechnungsvorschau (`…/vorschau`): Blatt mit Absender, Empfänger, Positionen, Steuer je Satz, Demo-Hinweis; Druck-Layout A4, PDF über den Druckdialog des Browsers.
+- Zahlungen: erfassen (voll oder teilweise, Zahlungsart, Notiz), zurücknehmen. Status „teilweise bezahlt“/„bezahlt“ folgt aus der Summe; „überfällig“ wird aus dem Fälligkeitsdatum berechnet, nie gespeichert. Rechnungen mit Zahlungen lassen sich nicht stornieren.
+- Anbindung: „Offene Forderungen“ in Übersicht, Abrechnungsliste (mit Spalte „Noch offen“) und Kundenseite; Rechnungsliste je Kunde.
+- Neue Dateien: `domain/invoices.js`, `domain/closing.js`, `domain/payments.js`, `services/invoices.js`, `services/closing.js`, `services/payments.js`, `pages/billing/` (index, list, detail, closing, preview).
+
+**Geprüft:** alle Schritte im Browser durchgespielt (Rechenfälle, Sperren, Doppel-Finalisieren/-Storno, Zahlungsfehler, Zahlung zurücknehmen); Konsole ohne Fehler; die Abrechnungs- und Übersichtsseiten bei 320 und 768 px ohne seitliches Scrollen, einzelne Seiten früher auch bei 390 px; Tastatur: Fokus springt in Dialogen auf das erste Feld. **Nicht geprüft:** echter Druck/PDF-Export und Seitenumbrüche langer Rechnungen, 1440 px nur über die Desktop-Ansicht, Screenreader.
+
+**Offen / bewusst nicht:** Nummernzähler beginnt nicht jedes Jahr neu (Entscheidung der Teilnehmerin offen); Versand, Mahnungen, E-Rechnung, echtes PDF, rechtliche Prüfung (UStG, GoBD); Leistungen ohne Pferd; Turnier-Kostenanteile erscheinen automatisch als Leistungen (Turnierseite folgt in Runde 5).
+
 ## 0.1.0-runde3 – 17.12.2026
 
 **Neu**

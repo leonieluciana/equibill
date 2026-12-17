@@ -10,15 +10,17 @@ import { pageHead, button, card, dataTable, badge, facts, kpiStrip, link } from 
 import { field, errorSummary, readValues, showErrors } from '../../ui/form.js';
 import { confirmDialog, infoDialog, formDialog } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
-import { formatCents, formatQuantity, formatTaxRate } from '../../core/money.js';
+import { formatCents, formatQuantity, formatTaxRate, centsToInput } from '../../core/money.js';
 import { formatDate, todayISO } from '../../core/dates.js';
 import { COUNTRY } from '../../domain/labels.js';
 import { UNIT_LABEL } from '../../domain/entries.js';
 import { INVOICE_STATUS_LABEL, cancelability } from '../../domain/invoices.js';
+import { PAYMENT_METHOD_LABEL, isPayable, paidTotal, openAmount, displayStatus } from '../../domain/payments.js';
+import { addPayment, removePayment } from '../../services/payments.js';
 import { loadInvoice, removeDraftItem, saveDraftTexts, discardDraft, finalizeInvoice, refreshRecipient, cancelInvoice } from '../../services/invoices.js';
 import { renderMissing } from '../shared/missing.js';
 
-const STATUS_VARIANT = { draft: 'open', finalized: 'ok', sent: 'ok', partially_paid: 'warn', paid: 'ok', cancelled: 'muted' };
+const STATUS_VARIANT = { draft: 'open', finalized: 'ok', sent: 'ok', partially_paid: 'warn', paid: 'ok', cancelled: 'muted', overdue: 'warn' };
 const BACK = { label: 'Abrechnungen', href: '#/abrechnungen' };
 const FORM_ID = 'invoice-texts';
 
@@ -30,6 +32,9 @@ export async function render(main, { id, rerender, navigate }) {
   const r = invoice.recipient_snapshot ?? {};
   const seller = invoice.seller_snapshot;
   const isCancellation = invoice.kind === 'cancellation';
+  const payments = (await store.list('payments', (p) => p.invoice_id === invoice.id)).sort((a, b) => a.payment_date.localeCompare(b.payment_date));
+  const shownStatus = displayStatus(invoice, payments, todayISO());
+  const open = openAmount(invoice, payments);
   const related = isCancellation ? await store.get('invoices', invoice.cancels_invoice_id)
     : (invoice.status === 'cancelled' ? (await store.list('invoices', (i) => i.cancels_invoice_id === invoice.id))[0] ?? null : null);
 
@@ -77,6 +82,32 @@ export async function render(main, { id, rerender, navigate }) {
     fields: (formId) => [field(formId, { name: 'issue_date', label: 'Datum der Stornorechnung', type: 'date', value: todayISO(), required: true })],
     onSubmit: async (values) => cancelInvoice(invoice.id, values),
   }).then((done) => { if (done) { toast('Die Rechnung wurde storniert.'); rerender(); } });
+
+  const pay = () => formDialog({
+    title: 'Zahlung erfassen',
+    intro: `Rechnung ${invoice.invoice_number}: offen sind ${formatCents(open)}. Demo – es wird nichts mit einer Bank abgeglichen.`,
+    submitLabel: 'Zahlung buchen',
+    fields: (formId) => [
+      field(formId, { name: 'payment_date', label: 'Zahlungsdatum', type: 'date', value: todayISO(), required: true }),
+      field(formId, { name: 'amount', label: 'Betrag in Euro', value: centsToInput(open), required: true, inputmode: 'decimal', hint: 'Teilzahlungen sind möglich.' }),
+      field(formId, { name: 'method', label: 'Zahlungsart', type: 'select', value: 'transfer', options: Object.entries(PAYMENT_METHOD_LABEL).map(([value, label]) => ({ value, label })) }),
+      field(formId, { name: 'note', label: 'Notiz (optional)', maxlength: 200, wide: true }),
+    ],
+    onSubmit: async (values) => addPayment(invoice.id, values),
+  }).then((done) => { if (done) { toast('Die Zahlung wurde gebucht.'); rerender(); } });
+
+  const unpay = async (payment) => {
+    const ok = await confirmDialog({
+      title: 'Zahlung zurücknehmen?',
+      message: `Die Zahlung vom ${formatDate(payment.payment_date)} über ${formatCents(payment.amount_cents)} wird gelöscht. Der Zahlungsstatus der Rechnung wird neu berechnet. Nutze das nur, wenn sie falsch erfasst wurde.`,
+      confirmLabel: 'Zurücknehmen', danger: true,
+    });
+    if (!ok) return;
+    const res = await removePayment(payment.id);
+    if (res.errors) { await infoDialog({ title: 'Das hat nicht geklappt', message: Object.values(res.errors).join(' ') }); return; }
+    toast('Die Zahlung wurde zurückgenommen.');
+    rerender();
+  };
 
   const updateAddress = async () => {
     const res = await refreshRecipient(invoice.id);
@@ -126,7 +157,7 @@ export async function render(main, { id, rerender, navigate }) {
     pageHead({
       title: isDraft ? 'Rechnungsentwurf' : `${isCancellation ? 'Stornorechnung' : 'Rechnung'} ${invoice.invoice_number ?? ''}`.trim(),
       sub: r.name ?? '', back: BACK,
-      badges: [badge(INVOICE_STATUS_LABEL[invoice.status] ?? invoice.status, STATUS_VARIANT[invoice.status] ?? 'muted')],
+      badges: [badge(INVOICE_STATUS_LABEL[shownStatus] ?? shownStatus, STATUS_VARIANT[shownStatus] ?? 'muted')],
       actions: [button({ label: 'Vorschau / Drucken', variant: 'ghost', href: `#/abrechnungen/${invoice.id}/vorschau` }), ...(isDraft ? [button({ label: 'Entwurf verwerfen', variant: 'quiet', onClick: discard }), button({ label: 'Finalisieren', variant: 'primary', onClick: finalize })] : (cancelability(invoice).ok ? [button({ label: 'Stornieren', variant: 'danger', onClick: cancel })] : []))],
     }),
     isDraft
@@ -162,6 +193,22 @@ export async function render(main, { id, rerender, navigate }) {
         ['Bank', [seller.bank_account_holder, seller.bank_iban, seller.bank_bic].filter(Boolean).join(' · ')],
         ['Hinweis', seller.invoice_footer_text],
       ])) : null,
+    isPayable(invoice) ? card({
+      title: 'Zahlungen', id: 'zahlungen',
+      actions: open > 0 ? [button({ label: 'Zahlung erfassen', small: true, variant: 'primary', iconName: 'plus', onClick: pay })] : [],
+      foot: 'Der Status folgt aus den Zahlungen. „Überfällig“ wird aus dem Fälligkeitsdatum berechnet. Demo: kein Bankabgleich.',
+    },
+      facts([
+        ['Rechnungsbetrag', formatCents(invoice.gross_total_cents)],
+        ['Bezahlt', formatCents(paidTotal(payments, invoice.id))],
+        ['Noch offen', h('strong', { text: formatCents(open) })],
+        ['Fällig am', invoice.due_date ? formatDate(invoice.due_date) : '–'],
+      ]),
+      payments.length ? dataTable({
+        caption: 'Gebuchte Zahlungen',
+        columns: [{ label: 'Datum' }, { label: 'Art' }, { label: 'Notiz', optional: true }, { label: 'Betrag', num: true }, { label: 'Aktion' }],
+        rows: payments.map((p) => [formatDate(p.payment_date), PAYMENT_METHOD_LABEL[p.method] ?? p.method, p.note || '–', formatCents(p.amount_cents), button({ label: 'Zurücknehmen', small: true, variant: 'quiet', onClick: () => unpay(p) })]),
+      }) : h('p', { class: 'muted', text: 'Noch keine Zahlung gebucht.' })) : null,
     card({ title: 'Positionen', id: 'positionen', foot: 'Nach Pferd gruppiert. Eine entfernte Position bleibt als Leistung erhalten und ist wieder offen.' }, itemsView),
     card({ title: 'Texte', id: 'texte' }, textsView));
 }

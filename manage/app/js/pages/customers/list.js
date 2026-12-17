@@ -69,7 +69,7 @@ export async function render(main) {
         selectFilter('kunden-sort', 'Sortieren', state.sort, [['name', 'Name A–Z'], ['open', 'Nicht abgerechnet']], (v) => { state.sort = v; update(); }),
         count),
       h('div', { class: 'card__inner' }, tableSlot)),
-    h('p', { class: 'footnote', text: '„Nicht abgerechnet“ = erfasste Leistungen ohne Rechnung (netto). Offene Forderungen aus Rechnungen folgen mit der Abrechnung (Runde 4). Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: '„Nicht abgerechnet“ = erfasste Leistungen ohne Rechnung (netto). Offene Forderungen aus Rechnungen siehst du auf der Kundenseite. Alle Daten sind erfunden.' }),
   );
   update();
 }

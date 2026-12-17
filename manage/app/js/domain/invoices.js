@@ -11,7 +11,7 @@ import { addDays } from '../core/dates.js';
 import { customerName } from './labels.js';
 
 export const INVOICE_STATUS_LABEL = {
-  draft: 'Entwurf', finalized: 'finalisiert', sent: 'versendet', partially_paid: 'teilweise bezahlt', paid: 'bezahlt', cancelled: 'storniert',
+  draft: 'Entwurf', finalized: 'finalisiert', sent: 'versendet', partially_paid: 'teilweise bezahlt', paid: 'bezahlt', cancelled: 'storniert', overdue: 'überfällig',
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -189,7 +189,7 @@ export function cancelability(invoice) {
   if (invoice.kind === 'cancellation') return { ok: false, reason: 'Eine Stornorechnung kann nicht storniert werden.' };
   if (invoice.status === 'draft') return { ok: false, reason: 'Ein Entwurf wird verworfen, nicht storniert.' };
   if (invoice.status === 'cancelled') return { ok: false, reason: 'Diese Rechnung ist schon storniert.' };
-  if (!['finalized', 'sent'].includes(invoice.status)) return { ok: false, reason: 'Eine Rechnung mit Zahlungen lässt sich hier noch nicht stornieren.' };
+  if (!['finalized', 'sent'].includes(invoice.status)) return { ok: false, reason: 'Eine Rechnung mit Zahlungen lässt sich nicht stornieren. Wurde eine Zahlung falsch erfasst, nimm sie zuerst zurück.' };
   return { ok: true, reason: null };
 }
 

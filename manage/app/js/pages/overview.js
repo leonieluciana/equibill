@@ -11,6 +11,7 @@ import { formatCents } from '../core/money.js';
 import { todayISO, monthKeyOf, formatMonth, formatDate, formatShortDate, fromISODate } from '../core/dates.js';
 import { countByStatus, entriesOfMonth, unbilled, latestEntries, upcomingTournaments, upcomingEvents, openExpenses } from '../domain/metrics.js';
 import { customerName, TOURNAMENT_STATUS, EVENT_TYPE } from '../domain/labels.js';
+import { receivables } from '../domain/payments.js';
 
 const LONG_DATE = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -18,7 +19,7 @@ const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digi
 export async function render(main) {
   const today = todayISO();
   const month = monthKeyOf(today);
-  const d = await store.snapshot(['organizations', 'horses', 'customers', 'service_entries', 'tournaments', 'tournament_participants', 'calendar_events', 'expenses']);
+  const d = await store.snapshot(['organizations', 'horses', 'customers', 'service_entries', 'tournaments', 'tournament_participants', 'calendar_events', 'expenses', 'invoices', 'payments']);
 
   const byId = (rows) => new Map(rows.map((r) => [r.id, r]));
   const horses = byId(d.horses);
@@ -29,6 +30,7 @@ export async function render(main) {
   const thisMonth = entriesOfMonth(d.service_entries, month);
   const open = unbilled(d.service_entries);
   const openExp = openExpenses(d.expenses);
+  const claims = receivables(d.invoices, d.payments, today);
 
   mount(main,
     h('header', { class: 'page-head' },
@@ -45,6 +47,7 @@ export async function render(main) {
       kpi('Aktive Kunden', String(customerStatus.active ?? 0), `${customerStatus.archived ?? 0} archiviert`),
       kpi(`Leistungen ${formatMonth(month)}`, formatCents(thisMonth.net_cents), `${thisMonth.count} Einträge · netto`),
       kpi('Noch nicht abgerechnet', formatCents(open.net_cents), open.count ? `${open.count} Leistungen seit ${formatDate(open.oldest)} · netto` : 'alles abgerechnet', open.count > 0),
+      kpi('Offene Forderungen', formatCents(claims.open_cents), claims.count ? `${claims.count} Rechnung(en)${claims.overdue_count ? `, ${claims.overdue_count} überfällig` : ''} · brutto` : 'keine offenen Rechnungen', claims.overdue_count > 0),
     ),
 
     openExp.count
@@ -59,7 +62,7 @@ export async function render(main) {
             customerName(customers.get(g.customer_id)), String(g.horseCount), String(g.count), formatCents(g.net_cents),
           ]), [false, true, true, true])
           : empty('Keine offenen Leistungen.'),
-        'Der Monatsabschluss mit Rechnungsentwürfen folgt in Runde 4.',
+        'Rechnungsentwürfe erzeugst du unter „Abrechnungen“, am besten mit dem Monatsabschluss.',
         h('a', { class: 'link', href: '#/leistungen?status=unbilled&monat=all', text: 'Alle offenen Leistungen ansehen' })),
 
       card('Zuletzt erfasst', 'latest',
@@ -91,7 +94,7 @@ export async function render(main) {
           h('span', { class: `badge badge--${e.type}`, text: EVENT_TYPE[e.type] })), 'Keine Termine.')),
     ),
 
-    h('p', { class: 'footnote', text: 'Offene Forderungen, bezahlte Rechnungen, Umsatzentwicklung und Schnellaktionen kommen mit der Abrechnung (Runde 4) und dem vollständigen Dashboard (Runde 6). Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Umsatzentwicklung und Schnellaktionen kommen mit dem vollständigen Dashboard (Runde 6). Alle Daten sind erfunden.' }),
   );
 }
 

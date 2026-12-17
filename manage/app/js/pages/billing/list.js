@@ -13,9 +13,10 @@ import { formatCents, formatQuantity, sumLines } from '../../core/money.js';
 import { customerName, customerSortKey } from '../../domain/labels.js';
 import { UNIT_LABEL } from '../../domain/entries.js';
 import { INVOICE_STATUS_LABEL, groupByHorse, missingAddress, validatePeriod } from '../../domain/invoices.js';
+import { displayStatus, receivables, openAmount, isPayable } from '../../domain/payments.js';
 import { loadBillingContext, previewDraft, createDraft, discardDraft } from '../../services/invoices.js';
 
-const STATUS_VARIANT = { draft: 'open', finalized: 'ok', sent: 'ok', partially_paid: 'warn', paid: 'ok', cancelled: 'muted' };
+const STATUS_VARIANT = { draft: 'open', finalized: 'ok', sent: 'ok', partially_paid: 'warn', paid: 'ok', cancelled: 'muted', overdue: 'warn' };
 const month = monthKeyOf(todayISO());
 const state = { customer: '', from: dayInMonth(month, 1), to: lastDayOfMonth(month) };
 
@@ -105,18 +106,20 @@ export async function render(main, { rerender }) {
   const drafts = invoices.length
     ? dataTable({
       caption: 'Rechnungen und Entwürfe',
-      columns: [{ label: 'Empfänger' }, { label: 'Zeitraum', optional: true }, { label: 'Pos.', num: true, optional: true }, { label: 'Netto', num: true }, { label: 'Brutto', num: true, optional: true }, { label: 'Status' }, { label: 'Aktion' }],
+      columns: [{ label: 'Empfänger' }, { label: 'Zeitraum', optional: true }, { label: 'Pos.', num: true, optional: true }, { label: 'Netto', num: true }, { label: 'Brutto', num: true, optional: true }, { label: 'Noch offen', num: true, optional: true }, { label: 'Status' }, { label: 'Aktion' }],
       rows: invoices.map((inv) => [
         twoLine(link(inv.recipient_snapshot?.name ?? '–', `#/abrechnungen/${inv.id}`), `${inv.kind === 'cancellation' ? 'Storno ' : ''}${inv.invoice_number ?? 'ohne Nummer (Entwurf)'}`),
         `${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}`,
         String(itemCount(inv.id)),
         formatCents(inv.net_total_cents), formatCents(inv.gross_total_cents),
-        badge(INVOICE_STATUS_LABEL[inv.status] ?? inv.status, STATUS_VARIANT[inv.status] ?? 'muted'),
+        isPayable(inv) ? formatCents(openAmount(inv, d.payments)) : '–',
+        badge(INVOICE_STATUS_LABEL[displayStatus(inv, d.payments, todayISO())] ?? inv.status, STATUS_VARIANT[displayStatus(inv, d.payments, todayISO())] ?? 'muted'),
         inv.status === 'draft' ? button({ label: 'Verwerfen', small: true, variant: 'quiet', onClick: () => discard(inv) }) : null,
       ]),
     })
     : emptyState({ iconName: 'invoice', title: 'Noch keine Entwürfe oder Rechnungen.', text: 'Wähle oben einen Empfänger und einen Zeitraum und erzeuge den ersten Entwurf.' });
 
+  const claims = receivables(d.invoices, d.payments, todayISO());
   const openAll = sumLines([...openByCustomer.values()].flat());
   const openCount = [...openByCustomer.values()].reduce((n, l) => n + l.length, 0);
 
@@ -125,6 +128,7 @@ export async function render(main, { rerender }) {
     kpiStrip([
       { label: 'Noch offen (netto)', value: formatCents(openAll.net_cents), sub: `${openCount} Leistungen ohne Rechnung`, accent: openCount > 0 },
       { label: 'Entwürfe', value: String(invoices.filter((i) => i.status === 'draft').length), sub: 'noch nicht finalisiert' },
+      { label: 'Offene Forderungen', value: formatCents(claims.open_cents), sub: claims.count ? `${claims.count} Rechnung(en)${claims.overdue_count ? `, davon ${claims.overdue_count} überfällig` : ''}` : 'keine', accent: claims.overdue_count > 0 },
     ]),
     card({ title: 'Entwurf erzeugen', id: 'erzeugen', foot: 'Eine Rechnung fasst alle offenen Leistungen eines Rechnungsempfängers zusammen, nach Pferd gruppiert. Beträge und Anschrift werden im Entwurf eingefroren. Demo: keine echte Rechnung, keine Rechtsprüfung.' },
       form, errorBox, previewSlot),

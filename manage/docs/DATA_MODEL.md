@@ -49,7 +49,7 @@ Dieses Dokument beschreibt die fachliche Datenstruktur von **EquiBill Manage** (
 | Kalender | `calendar_events` | Trainings, Termine, Fristen | ja |
 | Abrechnung | `invoices` | Rechnungen (Entwurf bis bezahlt/storniert) | ab Runde 4 |
 | | `invoice_items` | Rechnungspositionen (Momentaufnahme) | ab Runde 4 |
-| | `payments` | Zahlungseingänge | ab Runde 4 |
+| | `payments` | Zahlungseingänge | Runde 4 |
 | Dokumente | `documents` | Dateien (Belege, Verträge, Fotos) | Metadaten |
 | | `document_links` | Zuordnung eines Dokuments zu Pferd, Kunde, Turnier, Leistung oder Rechnung | Metadaten |
 | Protokoll | `audit_logs` | Wer hat wann was geändert | ja (lokal) |
@@ -428,7 +428,7 @@ Positionen werden auf der Rechnung **nach Pferd gruppiert** (Sammelrechnung: meh
 
 ### 4.18 `payments`
 
-`id` PK, `organization_id` P, `invoice_id` P FK, `payment_date` P, `amount_cents` P (> 0), `method` P in (`transfer`, `cash`, `other`), `note`. Der Status `partially_paid`/`paid` folgt aus der Summe der Zahlungen. Erstattungen sind P2.
+`id` PK, `organization_id` P, `invoice_id` P FK, `payment_date` P, `amount_cents` P (> 0), `method` P in (`transfer`, `cash`, `other`), `note`. Der Status `partially_paid`/`paid` folgt aus der Summe der Zahlungen (ohne Zahlung: `finalized` bzw. `sent`); „überfällig“ wird berechnet, nicht gespeichert. Zahlungen dürfen den offenen Betrag nicht übersteigen und können (Tippfehler) zurückgenommen werden; Rechnungen mit Zahlungen lassen sich nicht stornieren. Erstattungen sind P2.
 
 ### 4.19 `documents` und `document_links`
 

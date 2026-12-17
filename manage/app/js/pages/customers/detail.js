@@ -6,10 +6,12 @@
    ===================================================================== */
 import * as store from '../../data/store.js';
 import { h, mount } from '../../ui/dom.js';
-import { pageHead, button, card, dataTable, statusBadge, avatar, link, facts, kpiStrip, emptyState } from '../../ui/components.js';
+import { pageHead, button, card, dataTable, statusBadge, badge, avatar, link, facts, kpiStrip, emptyState } from '../../ui/components.js';
 import { confirmDialog, infoDialog } from '../../ui/dialog.js';
 import { toast } from '../../ui/toast.js';
 import { formatCents, sumLines } from '../../core/money.js';
+import { INVOICE_STATUS_LABEL } from '../../domain/invoices.js';
+import { displayStatus, receivables, openAmount, isPayable } from '../../domain/payments.js';
 import { UNIT_LABEL, BILLING_STATUS_LABEL } from '../../domain/entries.js';
 import { todayISO, formatDate, isWithin } from '../../core/dates.js';
 import { customerName, contactPerson, CUSTOMER_STATUS, HORSE_STATUS, RELATION_ROLE, COUNTRY } from '../../domain/labels.js';
@@ -23,7 +25,7 @@ export async function render(main, { id, rerender }) {
   if (!customer) return renderMissing(main, { what: 'Kunde', back: { label: 'Zur Kundenliste', href: '#/kunden' } });
 
   const today = todayISO();
-  const d = await store.snapshot(['horses', 'horse_customer_relationships', 'service_entries', 'price_agreements', 'service_catalog', 'organization_settings']);
+  const d = await store.snapshot(['horses', 'horse_customer_relationships', 'service_entries', 'price_agreements', 'service_catalog', 'organization_settings', 'invoices', 'payments']);
   const name = customerName(customer);
   document.title = `${name} – Kunden – EquiBill Manage (Demo)`;
   const horses = new Map(d.horses.map((x) => [x.id, x]));
@@ -35,6 +37,8 @@ export async function render(main, { id, rerender }) {
   const horseIds = [...new Set(rels.map((r) => r.horse_id))];
   const open = d.service_entries.filter((e) => e.customer_id === id && e.billing_status === 'unbilled');
   const openSum = sumLines(open);
+  const myInvoices = d.invoices.filter((i) => i.customer_id === id && i.status !== 'draft').sort((a, b) => (b.issue_date ?? '').localeCompare(a.issue_date ?? '') || (b.invoice_number ?? '').localeCompare(a.invoice_number ?? ''));
+  const claims = receivables(d.invoices, d.payments, today, id);
   const recentEntries = d.service_entries.filter((e) => e.customer_id === id)
     .sort((a, b) => b.service_date.localeCompare(a.service_date) || b.created_at.localeCompare(a.created_at)).slice(0, 8);
   const currentHorseCount = horseIds.filter((hid) => horses.get(hid)?.status !== 'archived'
@@ -114,7 +118,7 @@ export async function render(main, { id, rerender }) {
       { label: 'Nicht abgerechnet', value: formatCents(openSum.net_cents), sub: `${open.length} Leistungen · netto`, accent: open.length > 0 },
       { label: 'Pferde', value: String(currentHorseCount), sub: 'aktuell betreut' },
       { label: 'Zahlungsziel', value: `${terms} Tage`, sub: customer.payment_terms_days === null ? 'Standard aus den Einstellungen' : 'individuell' },
-      { label: 'Offene Forderungen', value: '–', sub: 'aus Rechnungen, ab Runde 4' },
+      { label: 'Offene Forderungen', value: formatCents(claims.open_cents), sub: claims.count ? `${claims.count} Rechnung(en)${claims.overdue_count ? `, ${claims.overdue_count} überfällig` : ''}` : 'keine offenen Rechnungen', accent: claims.overdue_count > 0 },
     ]),
 
     h('div', { class: 'grid-2' },
@@ -161,7 +165,17 @@ export async function render(main, { id, rerender }) {
     }),
 
     card({ title: 'Abrechnungshistorie und offene Forderungen', id: 'rechnungen' },
-      emptyState({ iconName: 'invoice', title: 'Noch keine Rechnungen.', text: 'Rechnungen, Zahlungsstatus und offene Forderungen erscheinen hier, sobald der Monatsabschluss umgesetzt ist (Runde 4).' })),
+      myInvoices.length
+        ? dataTable({
+          caption: 'Rechnungen des Kunden',
+          columns: [{ label: 'Nummer' }, { label: 'Datum', optional: true }, { label: 'Brutto', num: true }, { label: 'Noch offen', num: true, optional: true }, { label: 'Status' }],
+          rows: myInvoices.map((i) => {
+            const st = displayStatus(i, d.payments, today);
+            return [link(`${i.kind === 'cancellation' ? 'Storno ' : ''}${i.invoice_number}`, `#/abrechnungen/${i.id}`), formatDate(i.issue_date), formatCents(i.gross_total_cents),
+              isPayable(i) ? formatCents(openAmount(i, d.payments)) : '–', badge(INVOICE_STATUS_LABEL[st] ?? st, ['overdue', 'partially_paid'].includes(st) ? 'warn' : (st === 'cancelled' ? 'muted' : 'ok'))];
+          }),
+        })
+        : emptyState({ iconName: 'invoice', title: 'Noch keine Rechnungen.', text: 'Sobald für diesen Kunden eine Rechnung finalisiert wird, erscheint sie hier. Entwürfe stehen unter „Abrechnungen“.' })),
 
     notesCard({ id: `kunde-${id}`, notes: customer.notes, onSave: (notes) => customers.saveNotes(id, notes) }),
   );

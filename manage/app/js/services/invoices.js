@@ -7,8 +7,8 @@ import * as store from '../data/store.js';
 import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals, planFinalize, planCancel, recipientSnapshot } from '../domain/invoices.js';
 
 export async function loadBillingContext() {
-  const d = await store.snapshot(['customers', 'horses', 'service_entries', 'invoices', 'invoice_items']);
-  return { customers: d.customers, horses: d.horses, entries: d.service_entries, invoices: d.invoices, items: d.invoice_items };
+  const d = await store.snapshot(['customers', 'horses', 'service_entries', 'invoices', 'invoice_items', 'payments']);
+  return { customers: d.customers, horses: d.horses, entries: d.service_entries, invoices: d.invoices, items: d.invoice_items, payments: d.payments };
 }
 
 /** Vorschau: was käme in den Entwurf? (ändert nichts) */
