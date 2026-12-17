@@ -40,7 +40,7 @@ export const NAV = [
     plan: ['Liste und Kalender', 'Teilnehmende Pferde, Startgelder, Transport, Übernachtung', 'Gemeinsame Kosten verteilen: gleichmäßig, individuell oder auf ein Pferd – ohne Doppelabrechnung'] },
   { route: 'kalender', label: 'Kalender', icon: 'calendar', round: 5,
     plan: ['Monats- und Wochenansicht', 'Turniere, Trainings, wiederkehrende Leistungen, Termine, Abrechnungsfristen'] },
-  { route: 'abrechnungen', label: 'Abrechnungen', icon: 'invoice', round: 4,
+  { route: 'abrechnungen', label: 'Abrechnungen', icon: 'invoice', round: null,
     plan: ['Monatsabschluss-Assistent in 5 Schritten', 'Unstimmigkeiten erkennen (fehlende Preise, Empfänger, unverteilte Turnierkosten, mögliche Doppelungen)', 'Einzel- und Sammelrechnungen, nach Pferd gruppiert', 'Rechnungsvorschau als PDF (Druck), Statusverlauf bis bezahlt'] },
   { route: 'dokumente', label: 'Dokumente', icon: 'folder', round: 6,
     plan: ['Belege und Dokumente Pferden, Kunden, Turnieren, Leistungen und Rechnungen zuordnen', 'Vorbereitet: Foto-/Belegimport, Texterkennung (OCR), automatische Zuordnung'] },
