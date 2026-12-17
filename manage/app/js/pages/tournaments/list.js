@@ -53,7 +53,7 @@ export async function render(main) {
   mount(main,
     pageHead({
       title: 'Turniere', sub: 'Termine, Teilnehmende und gemeinsame Kosten',
-      actions: [button({ label: 'Turnier hinzufügen', iconName: 'plus', variant: 'primary', href: '#/turniere/neu' })],
+      actions: [button({ label: 'Gemeinsame Kosten', href: '#/turniere/kosten' }), button({ label: 'Turnier hinzufügen', iconName: 'plus', variant: 'primary', href: '#/turniere/neu' })],
     }),
     h('div', { class: 'card card--flush' },
       h('div', { class: 'toolbar', role: 'search' },
