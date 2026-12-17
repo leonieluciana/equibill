@@ -82,7 +82,7 @@ export async function render(main, { query }) {
           return [
             formatDate(e.service_date),
             horse ? link(horse.name, `#/pferde/${horse.id}`) : 'Betrieb',
-            twoLine(e.description, categories.get(e.category_id)?.name),
+            twoLine(link(e.description, `#/leistungen/${e.id}/bearbeiten`), categories.get(e.category_id)?.name),
             customer ? link(customerName(customer), `#/kunden/${customer.id}`) : '–',
             `${formatQuantity(e.quantity_milli)} ${UNIT_LABEL[e.unit] ?? e.unit}`,
             twoLine(formatCents(e.unit_price_cents), PRICE_SOURCE_LABEL[e.price_source] ?? e.price_source),
@@ -118,7 +118,7 @@ export async function render(main, { query }) {
         selectFilter('leistungen-status', 'Status', state.status, [['all', 'Alle'], ...Object.entries(BILLING_STATUS_LABEL)], (v) => { state.status = v; update(); }),
         count),
       h('div', { class: 'card__inner' }, tableSlot)),
-    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Bearbeiten und wiederkehrende Leistungen folgen in den nächsten Schritten von Runde 3. Alle Daten sind erfunden.' }),
+    h('p', { class: 'footnote', text: 'Preise sind beim Erfassen eingefroren: Spätere Preisänderungen verändern diese Beträge nicht. Klicke auf eine Leistung, um sie zu bearbeiten oder zu löschen (nur solange sie offen ist). Wiederkehrende Leistungen folgen im nächsten Schritt von Runde 3. Alle Daten sind erfunden.' }),
   );
   update();
 }

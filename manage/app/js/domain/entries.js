@@ -97,6 +97,36 @@ export function prepareServiceEntry(v, data) {
   return { entry, context };
 }
 
+/**
+ * Darf eine erfasste Leistung geändert oder gelöscht werden?
+ * Historie schützen (DATA_MODEL.md, Kap. 5): Was in einer Rechnung oder einem
+ * Rechnungsentwurf steht, bleibt unverändert. Auch Kostenanteile aus einem
+ * Turnier werden dort gepflegt, nicht hier (sonst stimmt die Verteilung nicht mehr).
+ * @returns {{canEdit:boolean, reason:string|null, lockedFields:string[]}}
+ *   lockedFields: Felder, die bei einer änderbaren Leistung fest bleiben
+ */
+export function entryEditability(entry) {
+  if (entry.billing_status === 'drafted') {
+    return { canEdit: false, lockedFields: [], reason: 'Die Leistung steht in einem Rechnungsentwurf. Um sie zu ändern, müsste zuerst der Entwurf verworfen werden (Abrechnung, Runde 4).' };
+  }
+  if (entry.billing_status === 'billed') {
+    return { canEdit: false, lockedFields: [], reason: 'Die Leistung ist abgerechnet und bleibt unverändert, damit Rechnungen nachvollziehbar bleiben. Korrekturen laufen über eine Stornorechnung.' };
+  }
+  if (entry.billing_status === 'void') {
+    return { canEdit: false, lockedFields: [], reason: 'Die Leistung wurde verworfen und kann nicht mehr geändert werden.' };
+  }
+  if (entry.expense_allocation_id) {
+    return { canEdit: false, lockedFields: [], reason: 'Diese Leistung ist ein Kostenanteil aus einem Turnier. Sie wird bei der Kostenverteilung des Turniers geändert (Turniere, Runde 5).' };
+  }
+  if (!entry.service_id) {
+    return { canEdit: false, lockedFields: [], reason: 'Freie Leistungen ohne Vorlage aus dem Katalog lassen sich hier noch nicht bearbeiten.' };
+  }
+  // Aus einer wiederkehrenden Leistung erzeugt: Pferd, Leistung und Datum bleiben fest
+  // (je Vorlage und Monat gibt es höchstens eine Leistung).
+  const lockedFields = entry.recurring_service_id ? ['horse_id', 'service_id', 'service_date'] : [];
+  return { canEdit: true, reason: null, lockedFields };
+}
+
 export const UNIT_LABEL = { month: 'Monat', session: 'Einheit', hour: 'Std.', day: 'Tag', km: 'km', flat: 'Pauschale', piece: 'Stück' };
 
 export const BILLING_STATUS_LABEL = { unbilled: 'offen', drafted: 'im Entwurf', billed: 'abgerechnet', void: 'verworfen' };
