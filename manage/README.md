@@ -14,7 +14,16 @@ Verwaltungs- und Abrechnungssoftware für Berufsreiter, Bereiter, Trainer und Pf
 
 Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …`). Browser laden Module aus Sicherheitsgründen nur über eine Webadresse, nicht direkt aus einer Datei. Es muss nichts installiert werden (Python 3 ist auf dem Mac vorhanden). `server.py` sorgt zusätzlich dafür, dass der Browser nach Änderungen immer die neue Fassung lädt.
 
-## Stand nach Runde 5 (17.12.2026)
+## Stand nach Runde 6 (18.12.2026)
+
+**Neu in Runde 6 (Dashboard, Auswertungen, Dokumente, Einstellungen), im Browser getestet**
+- **Einstellungen:** Betriebsprofil und Rechnungsvorgaben bearbeiten (Platzhalter für Steuer und Bank, echt aussehende IBANs werden abgelehnt; die laufende Rechnungsnummer bleibt gesperrt). **Leistungskatalog** verwalten: Leistungen und Kategorien anlegen, ändern, deaktivieren, löschen (nur wenn unbenutzt); Preisänderungen gelten nur für neue Erfassungen.
+- **Dokumente:** nur **Angaben** (Titel, Art, Dateiname, Größe), **keine Dateien**; Zuordnung zu Pferd, Kunde, Turnier und Rechnung, auch direkt auf deren Seiten.
+- **Auswertungen:** Umsatz netto nach Monat, Kunde, Pferd und Kategorie mit Zeitraumfilter, offene Forderungen, nicht abgerechnete Leistungen, Auslagen. Die Grundlage steht auf der Seite.
+- **Dashboard:** Zahlungseingang, Umsatzverlauf der letzten sechs Monate, Schnellaktionen.
+- Noch nicht: Screenreader-Test, Export (CSV/DATEV), echte Dateien, Profilbilder, Verknüpfung eines Dokuments mit einer einzelnen Leistung, Wochenansicht im Kalender. Runde 7 ist der Gesamttest.
+
+## Stand nach Runde 5
 
 **Neu in Runde 5 (Turniere und Kalender), im Browser getestet**
 - **Turniere:** Liste, anlegen, bearbeiten, absagen; teilnehmende Pferde hinzufügen und entfernen.
@@ -44,7 +53,7 @@ Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …
 - Abnahmeschritte 1–3 (Kunde anlegen, Pferd anlegen und zuordnen, individuelle Preisvereinbarung) über die Oberfläche durchgespielt; Daten bleiben nach dem Neuladen erhalten.
 - Aus Runde 1: App-Rahmen, Demodaten mit Zurücksetzen, Übersicht, Einstellungen, Rechenkern.
 
-**Noch nicht umgesetzt** (in der App als „Geplant“ gekennzeichnet): Dashboard komplett, Auswertungen, Dokumente/Profilbilder, Einstellungen bearbeiten (6). Plan: `CLAUDE.md`, Kap. 4.
+**Noch nicht umgesetzt:** Gesamttest (Runde 7), Hilfe & Support (in der App als „Geplant“ gekennzeichnet). Plan: `CLAUDE.md`, Kap. 4.
 
 ## Bekannte Einschränkungen
 
@@ -53,7 +62,7 @@ Warum nicht per Doppelklick? Die Anwendung ist in Module aufgeteilt (`import …
 - Steuersätze (alle 19 %) und Preise sind Demo-Annahmen; Rechnungs- und Steuerrecht (UStG, GoBD, E-Rechnung) ist nicht geprüft.
 - Das Änderungsprotokoll wächst mit jeder Änderung; beim Zurücksetzen wird es geleert.
 - Kein TypeScript, kein Build (siehe `docs/ARCHITECTURE.md`, A1).
-- Profilbilder für Pferde gibt es noch nicht (Monogramm als Platzhalter); sie kommen mit der Dokumentenverwaltung.
+- Profilbilder für Pferde gibt es noch nicht (Monogramm als Platzhalter); die Dokumentenverwaltung speichert keine Dateien, Profilbilder bräuchten echte Dateien.
 - Miteigentum (mehrere Eigentümer mit Anteilen) ist noch nicht abbildbar (Datenmodell O2).
 - Ein Wechsel des Rechnungsempfängers ändert bereits erfasste, offene Leistungen nicht (sie behalten ihren Empfänger); der Monatsabschluss soll das später anzeigen.
 

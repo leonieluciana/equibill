@@ -1,5 +1,18 @@
 # EquiBill Manage – Änderungsprotokoll
 
+## 0.1.0-runde6 – 18.12.2026
+
+**Neu**
+- Einstellungen bearbeiten (`#/einstellungen/betrieb`): Betriebsprofil, Kontakt, Platzhalter für Steuer und Bank (echt aussehende IBANs werden abgelehnt), Standard-Steuersatz, Zahlungsziel, Nummernpräfix und Rechnungsfuß. Der Nummernzähler bleibt gesperrt (vergibt nur das Finalisieren). Finalisierte Rechnungen behalten ihre eingefrorenen Betriebsdaten.
+- Leistungskatalog verwalten (`#/einstellungen/katalog`): Leistungen und Kategorien anlegen, ändern, deaktivieren, löschen (nur wenn unbenutzt). Preis und Steuer gelten nur für neue Erfassungen, die Einheit ist bei verwendeten Leistungen gesperrt, Deaktivieren ist bei aktiven wiederkehrenden Leistungen gesperrt. Formularfelder können jetzt „gesperrt“ sein (`ui/form.js`).
+- Dokumente (`#/dokumente`): **nur Angaben, keine Dateien** (Titel, Art, Dateiname, Größe, Zuordnung). Zuordnung zu Pferd, Kunde, Turnier, Rechnung (mehrere möglich), Suche und Filter, Löschschutz bei verwendeten Belegen. Karte „Dokumente“ auf den Seiten von Pferd (Reiter), Kunde und Turnier (`pages/shared/documents.js`). Regeln in DATA_MODEL.md 4.19 (Version 0.1.2).
+- Auswertungen (`#/auswertungen`): Umsatz netto nach Monat, Kunde, Pferd und Kategorie mit Zeitraumfilter, offene Forderungen, nicht abgerechnete Leistungen, Auslagen und gemeinsame Kosten. Grundlage steht auf der Seite (netto, nach Rechnungsdatum, Stornos ziehen im Monat ihres Datums ab).
+- Dashboard (`#/uebersicht`): Zahlungseingang des Monats, Umsatzverlauf der letzten sechs Monate (`<meter>`-Balken, ohne Bibliothek), Schnellaktionen.
+- Neue Dateien: `domain/{settings,catalog,documents,reports}.js`, `services/{settings,catalog,documents}.js`, `pages/{settings-form,catalog,documents,reports}.js`, `pages/shared/documents.js`.
+
+**Geprüft:** Rechenwege mit Testrechnungen (drei Monate, zwei Kunden, Storno, Zahlungen) von Hand nachgerechnet: Auswertungen, Forderungen und Dashboard stimmen überein; Katalogänderungen ließen erfasste Leistungen und Rechnungen unverändert; die neun Seiten und Dialoge der Runde bei 320, 390, 768 und 1440 px ohne seitliches Scrollen der Seite; Konsole ohne Fehler; Tastatur: Dialoge setzen den Fokus auf das erste Feld, Escape schließt und der Fokus kehrt zurück, Filter der Auswertungen behalten den Fokus. Gefunden und behoben: Aktions-Knöpfe quetschten die Titelspalte (Kartenklasse `card--row-actions`; die Karten-Kennung sitzt auf der Überschrift, nicht auf der Karte).
+**Nicht geprüft / Einschränkungen:** Screenreader; auf Handys scrollen einige Tabellen (Katalog, Dokumente, Übersicht) in ihrem Rahmen (bestehendes Muster); Dokumente ohne echte Dateien; keine Verknüpfung eines Dokuments mit einer einzelnen Leistung; kein Profilbild für Pferde; kein Export (CSV, DATEV); Steuersatz der Weiterberechnung bleibt Demo-Annahme.
+
 ## 0.1.0-runde5 – 17.12.2026
 
 **Neu**

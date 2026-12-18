@@ -96,7 +96,7 @@ export async function render(main, { rerender }) {
   mount(main,
     pageHead({ title: 'Dokumente', sub: 'Belege, Verträge und Fotos Pferden, Kunden, Turnieren und Rechnungen zuordnen', actions: [button({ label: 'Dokument anlegen', variant: 'primary', iconName: 'plus', onClick: () => editDoc(null) })] }),
     h('p', { class: 'notice notice--info' }, 'Demo: Hier werden nur Angaben zu Dokumenten verwaltet (Titel, Art, Dateiname, Größe, Zuordnung). Es wird keine Datei hochgeladen oder gespeichert. Echte Dateien, Texterkennung und automatische Zuordnung sind für eine spätere Version geplant.'),
-    card({ title: 'Alle Dokumente', id: 'doc-list' },
+    card({ title: 'Alle Dokumente', id: 'doc-list', className: 'card--row-actions' },
       h('div', { class: 'toolbar' },
         searchField('doc-q', 'Dokumente suchen', 'Titel oder Dateiname', state.q, (v) => { state.q = v; draw(); }),
         selectFilter('doc-type', 'Art', state.type, [['', 'Alle Arten'], ...Object.entries(DOC_TYPE)], (v) => { state.type = v; draw(); }),

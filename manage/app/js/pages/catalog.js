@@ -97,7 +97,7 @@ export async function render(main, { rerender }) {
 
   mount(main,
     pageHead({ title: 'Leistungskatalog', sub: 'Leistungen und Kategorien verwalten', back: { label: 'Einstellungen', href: '#/einstellungen' } }),
-    card({ title: 'Leistungen', id: 'cat-services', foot: 'Preisänderungen gelten nur für neue Erfassungen. Erfasste Leistungen, Rechnungen und Vereinbarungen bleiben unverändert. Verwendete Leistungen lassen sich deaktivieren, aber nicht löschen.',
+    card({ title: 'Leistungen', id: 'cat-services', className: 'card--row-actions', foot: 'Preisänderungen gelten nur für neue Erfassungen. Erfasste Leistungen, Rechnungen und Vereinbarungen bleiben unverändert. Verwendete Leistungen lassen sich deaktivieren, aber nicht löschen.',
       actions: [button({ label: 'Leistung anlegen', variant: 'primary', iconName: 'plus', onClick: () => editService(null) })] },
       services.length ? dataTable({
         caption: 'Leistungskatalog',
@@ -106,7 +106,7 @@ export async function render(main, { rerender }) {
           aria(actions(s.name, { active: s.status === 'active', edit: () => editService(s), toggle: () => toggleService(s), remove: () => removeService(s) }), s.name)]),
         rowClass: (i) => (services[i].status === 'active' ? null : 'row--muted'),
       }) : emptyState({ title: 'Noch keine Leistungen', text: 'Lege die erste Leistung an.' })),
-    card({ title: 'Kategorien', id: 'cat-categories', foot: 'Kategorien mit Leistungen lassen sich erst deaktivieren, wenn alle ihre Leistungen deaktiviert oder verschoben sind.',
+    card({ title: 'Kategorien', id: 'cat-categories', className: 'card--row-actions', foot: 'Kategorien mit Leistungen lassen sich erst deaktivieren, wenn alle ihre Leistungen deaktiviert oder verschoben sind.',
       actions: [button({ label: 'Kategorie anlegen', iconName: 'plus', onClick: () => editCategory(null) })] },
       dataTable({
         caption: 'Kategorien',
