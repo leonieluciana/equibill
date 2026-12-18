@@ -107,7 +107,7 @@ export function prepareServiceEntry(v, data) {
  */
 export function entryEditability(entry) {
   if (entry.billing_status === 'drafted') {
-    return { canEdit: false, lockedFields: [], reason: 'Die Leistung steht in einem Rechnungsentwurf. Um sie zu ändern, müsste zuerst der Entwurf verworfen werden (Abrechnung, Runde 4).' };
+    return { canEdit: false, lockedFields: [], reason: 'Die Leistung steht in einem Rechnungsentwurf. Um sie zu ändern, müsste zuerst der Entwurf verworfen werden (unter Abrechnungen).' };
   }
   if (entry.billing_status === 'billed') {
     return { canEdit: false, lockedFields: [], reason: 'Die Leistung ist abgerechnet und bleibt unverändert, damit Rechnungen nachvollziehbar bleiben. Korrekturen laufen über eine Stornorechnung.' };

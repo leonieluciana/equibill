@@ -110,7 +110,7 @@ export async function render(main, { query, rerender }) {
     const create = async (event) => {
       event.currentTarget.disabled = true;
       const ok = await confirmDialog({
-        title: `${chosen.length} Entwurf/Entwürfe erzeugen?`,
+        title: chosen.length === 1 ? '1 Entwurf erzeugen?' : `${chosen.length} Entwürfe erzeugen?`,
         message: `Für ${formatMonth(state.month)} entstehen Rechnungsentwürfe (zusammen ${formatCents(t.gross_cents)} brutto). Die Leistungen darin sind danach nicht mehr offen. Finalisiert wird noch nichts.`,
         details: chosen.map((r) => `${customerName(r.customer)}: ${formatCents(r.sum.gross_cents)} brutto`), confirmLabel: 'Entwürfe erzeugen',
       });
@@ -137,7 +137,7 @@ export async function render(main, { query, rerender }) {
   const okCount = results.filter((r) => r.ok).length;
   mount(body,
     results.length
-      ? card({ title: `${okCount} von ${results.length} Entwürfen erzeugt`, id: 'ergebnis', foot: 'Öffne jeden Entwurf, um die Positionen zu prüfen und Texte zu ergänzen. Finalisieren folgt in Schritt 4 von Runde 4.' },
+      ? card({ title: `${okCount} von ${results.length} Entwürfen erzeugt`, id: 'ergebnis', foot: 'Öffne jeden Entwurf, um die Positionen zu prüfen und Texte zu ergänzen. Danach kannst du ihn finalisieren.' },
         h('ul', { class: 'plain-list' }, results.map((r) => h('li', {},
           r.ok ? [badge('Entwurf', 'open'), ' ', link(r.invoice.recipient_snapshot.name, `#/abrechnungen/${r.invoice.id}`), ` – ${formatCents(r.invoice.gross_total_cents)} brutto`]
             : [badge('Fehler', 'warn'), ` ${r.customer_id}: ${r.message}`]))))

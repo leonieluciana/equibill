@@ -4,11 +4,12 @@
    Änderung aus der Summe der Zahlungen neu bestimmt.
    ===================================================================== */
 import * as store from '../data/store.js';
+import { exclusive } from '../core/lock.js';
 import { parseEuroToCents } from '../core/money.js';
 import { validatePayment, statusForPaid, paidTotal } from '../domain/payments.js';
 
 /** @returns {{errors}|{payment, invoice}} */
-export async function addPayment(invoiceId, values) {
+async function addPaymentUnlocked(invoiceId, values) {
   const invoice = await store.get('invoices', invoiceId);
   if (!invoice) return { errors: { _form: 'Diese Rechnung gibt es nicht mehr.' } };
   const payments = await store.list('payments', (p) => p.invoice_id === invoiceId);
@@ -23,7 +24,7 @@ export async function addPayment(invoiceId, values) {
 }
 
 /** Zahlung zurücknehmen (z. B. Tippfehler); der Status wird neu bestimmt */
-export async function removePayment(paymentId) {
+async function removePaymentUnlocked(paymentId) {
   const payment = await store.get('payments', paymentId);
   if (!payment) return { errors: { _form: 'Diese Zahlung gibt es nicht mehr.' } };
   const invoice = await store.get('invoices', payment.invoice_id);
@@ -32,3 +33,7 @@ export async function removePayment(paymentId) {
   const updated = await store.update('invoices', invoice.id, { status: statusForPaid(invoice, paidTotal(rest, invoice.id)) });
   return { invoice: updated };
 }
+
+/* Schreibende Abläufe laufen nacheinander (core/lock.js), damit nichts doppelt abgerechnet wird. */
+export const addPayment = (...args) => exclusive(() => addPaymentUnlocked(...args));
+export const removePayment = (...args) => exclusive(() => removePaymentUnlocked(...args));

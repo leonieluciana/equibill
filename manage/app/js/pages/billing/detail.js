@@ -69,7 +69,7 @@ export async function render(main, { id, rerender, navigate }) {
 
   const finalize = () => formDialog({
     title: 'Rechnung finalisieren?',
-    intro: 'Dabei wird die Rechnungsnummer vergeben und die Rechnung eingefroren: Positionen, Beträge, Empfänger und Betriebsdaten lassen sich danach nicht mehr ändern. Die Leistungen gelten als abgerechnet. Eine Korrektur ist nur über eine Stornorechnung möglich (kommt in Schritt 5). Demo – keine echte Rechnung.',
+    intro: 'Dabei wird die Rechnungsnummer vergeben und die Rechnung eingefroren: Positionen, Beträge, Empfänger und Betriebsdaten lassen sich danach nicht mehr ändern. Die Leistungen gelten als abgerechnet. Eine Korrektur ist danach nur über eine Stornorechnung möglich. Demo – keine echte Rechnung.',
     submitLabel: 'Finalisieren',
     fields: (formId) => [field(formId, { name: 'issue_date', label: 'Rechnungsdatum', type: 'date', value: todayISO(), required: true, hint: 'Die Fälligkeit ergibt sich aus dem Zahlungsziel des Kunden.' })],
     onSubmit: async (values) => finalizeInvoice(invoice.id, values),
@@ -165,6 +165,7 @@ export async function render(main, { id, rerender, navigate }) {
       : h('p', { class: 'notice', role: 'note' },
         h('span', { text: isCancellation ? 'Das ist eine Stornorechnung (negative Beträge). ' : (invoice.status === 'cancelled' ? 'Diese Rechnung ist storniert und bleibt unverändert zur Nachvollziehbarkeit. ' : 'Diese Rechnung ist finalisiert und unveränderlich. ') }),
         related ? link(isCancellation ? `Zur Rechnung ${related.invoice_number}` : `Zur Stornorechnung ${related.invoice_number}`, `#/abrechnungen/${related.id}`) : null,
+        (!isCancellation && invoice.status !== 'cancelled' && !cancelability(invoice).ok) ? h('span', { text: ` ${cancelability(invoice).reason}` }) : null,
         h('span', { text: ' Demo – keine echte Rechnung, keine geprüfte Rechtskonformität (Pflichtangaben, GoBD, E-Rechnung).' })),
     kpiStrip([
       { label: 'Netto', value: formatCents(invoice.net_total_cents), sub: `${items.length} Position(en)` },

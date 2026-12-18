@@ -126,7 +126,7 @@ function masterTab({ horse, d, customers }) {
         ['Betreuungsbeginn', formatDate(horse.care_start)],
         ['Betreuungsende', horse.care_end ? formatDate(horse.care_end) : 'offen'],
         ['Status', statusBadge(horse.status, HORSE_STATUS)],
-        ['Profilbild', 'folgt mit der Dokumentenverwaltung (Runde 6)'],
+        ['Profilbild', 'nicht vorgesehen (die Demo speichert keine Dateien)'],
       ])),
     card({ title: 'Eigentümer und Rechnungsempfänger', id: 'verlauf', foot: 'Ein Wechsel beendet die bisherige Zuordnung am Vortag. So bleibt nachvollziehbar, wer wann zuständig war.' },
       dataTable({
@@ -236,7 +236,7 @@ function billingTab({ entries }) {
   return h('div', { class: 'grid-2' },
     card({ title: 'Abrechnungsstand der Leistungen', id: 'abr-stand', focus: true }, facts(byStatus)),
     card({ title: 'Rechnungen', id: 'abr-rechnungen' },
-      emptyState({ iconName: 'invoice', title: 'Noch keine Rechnungen.', text: 'Rechnungen mit Positionen für dieses Pferd erscheinen hier, sobald der Monatsabschluss umgesetzt ist (Runde 4).' })));
+      emptyState({ iconName: 'invoice', title: 'Noch keine Rechnungen.', text: 'Rechnungen mit Positionen für dieses Pferd erscheinen hier, sobald sie über den Monatsabschluss erzeugt wurden.' })));
 }
 
 function documentsTab({ documentsCard }) {

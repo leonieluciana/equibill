@@ -1,9 +1,10 @@
 /* =====================================================================
    services/invoices.js – Rechnungsentwürfe erzeugen und verwerfen
    Regeln: domain/invoices.js. Entwürfe sind veränderlich; finalisierte
-   Rechnungen werden nie gelöscht (kommt in Schritt 4).
+   Rechnungen werden nie gelöscht.
    ===================================================================== */
 import * as store from '../data/store.js';
+import { exclusive } from '../core/lock.js';
 import { buildInvoiceDraft, openEntriesFor, validateInvoiceTexts, invoiceTotals, planFinalize, planCancel, recipientSnapshot } from '../domain/invoices.js';
 
 export async function loadBillingContext() {
@@ -25,7 +26,7 @@ export async function previewDraft({ customer_id, from, to }) {
  * Alles oder nichts: Erst wird geprüft, dann geschrieben.
  * @returns {{errors}|{invoice, items}}
  */
-export async function createDraft({ customer_id, from, to }) {
+async function createDraftUnlocked({ customer_id, from, to }) {
   const d = await loadBillingContext();
   const customer = d.customers.find((c) => c.id === customer_id) ?? null;
   const entries = customer ? openEntriesFor(d.entries, customer.id, from, to) : [];
@@ -97,7 +98,7 @@ export async function saveDraftTexts(invoiceId, values) {
  * Es wird erst alles geprüft (planFinalize), dann geschrieben.
  * @returns {{errors}|{invoice}}
  */
-export async function finalizeInvoice(id, { issue_date }) {
+async function finalizeInvoiceUnlocked(id, { issue_date }) {
   const invoice = await store.get('invoices', id);
   if (!invoice) return { errors: { _form: 'Diesen Entwurf gibt es nicht mehr.' } };
   const d = await store.snapshot(['invoices', 'invoice_items', 'service_entries', 'customers', 'organization_settings']);
@@ -132,7 +133,7 @@ export async function refreshRecipient(id) {
  * Nichts wird gelöscht. Erst planen und prüfen, dann schreiben.
  * @returns {{errors}|{cancellation, original}}
  */
-export async function cancelInvoice(id, { issue_date }) {
+async function cancelInvoiceUnlocked(id, { issue_date }) {
   const invoice = await store.get('invoices', id);
   if (!invoice) return { errors: { _form: 'Diese Rechnung gibt es nicht mehr.' } };
   const d = await store.snapshot(['invoices', 'invoice_items', 'service_entries', 'organization_settings']);
@@ -150,3 +151,8 @@ export async function cancelInvoice(id, { issue_date }) {
   await store.update('organization_settings', settings.id, plan.settingsPatch);
   return { cancellation, original };
 }
+
+/* Schreibende Abläufe laufen nacheinander (core/lock.js), damit nichts doppelt abgerechnet wird. */
+export const createDraft = (...args) => exclusive(() => createDraftUnlocked(...args));
+export const finalizeInvoice = (...args) => exclusive(() => finalizeInvoiceUnlocked(...args));
+export const cancelInvoice = (...args) => exclusive(() => cancelInvoiceUnlocked(...args));

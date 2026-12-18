@@ -65,7 +65,7 @@ export async function render(main, { id, query, navigate }) {
     ),
     horse ? null : fieldset('Notizen',
       f({ name: 'notes', label: 'Notizen', type: 'textarea', rows: 3, maxlength: 2000, wide: true })),
-    h('p', { class: 'field__hint', text: 'Profilbild: folgt mit der Dokumentenverwaltung (Runde 6). Bis dahin zeigt EquiBill ein Monogramm.' }),
+    h('p', { class: 'field__hint', text: 'Profilbild: nicht vorgesehen, die Demo speichert keine Dateien. EquiBill zeigt ein Monogramm.' }),
     h('div', { class: 'form-actions' },
       h('button', { type: 'submit', class: 'btn btn--primary', text: horse ? 'Änderungen speichern' : 'Pferd anlegen' }),
       button({ label: 'Abbrechen', href: horse ? `#/pferde/${horse.id}` : (query.kunde ? `#/kunden/${query.kunde}` : '#/pferde') })),
